@@ -1,0 +1,22 @@
+name: Check
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  public-replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - name: Check the saved evidence and build the static replay
+        run: |
+          python3 -m unittest discover -s site
+          python3 site/build.py
+          node --check site/site.js
+      - name: Test both signed exchanges
+        run: |
+          go test -race -mod=readonly ./lab/...
+          go vet -mod=readonly ./lab/...

@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#f4f3ed" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#181917" media="(prefers-color-scheme: dark)">
+  <title>Cogitamus — Four messages. Same weights.</title>
+  <meta name="description" content="Replay a frozen model’s 1,152 synthetic routing decisions before teaching, with four signed Fari examples and after a memory reset. Compare Cogito’s patch choices.">
+  <link rel="canonical" href="https://cogitamus.fyi/">
+  <link rel="icon" type="image/svg+xml" href="/logo.svg">
+  <link rel="icon" type="image/png" href="/favicon.png">
+  <link rel="apple-touch-icon" href="/favicon.png">
+  <link rel="alternate" type="text/markdown" href="/agents.md" title="Agent brief">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://cogitamus.fyi/">
+  <meta property="og:title" content="Cogitamus — Four messages. Same weights.">
+  <meta property="og:description" content="Two teachers, one frozen listener. Explore what changes when you clear the lessons.">
+  <meta property="og:image" content="https://cogitamus.fyi/preview.png">
+  <meta property="og:image:alt" content="Cogitamus. Four messages. Same weights. One dot for each of 1,152 routing decisions.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="/style.css">
+  <script src="/site.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#notes">Skip to research notes</a>
+  <main>
+    <header>
+      <a class="brand" href="./" aria-label="Cogitamus home">
+        <svg width="35" height="35" viewBox="-18 -18 36 36" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.7">
+          <path d="M12 -10a15.5 15.5 0 1 0 0 20 M8 -6a10 10 0 1 0 0 12"/>
+          <circle r="3.9" fill="var(--accent)" stroke="none"/>
+        </svg>cogitamus
+      </a>
+      <nav aria-label="Experiments">
+        <a href="#collective" aria-current="page">Collective</a>
+        <a href="#cogito">Cogito</a>
+      </nav>
+      <a class="volume" href="#notes">Lab notes &nbsp; / &nbsp; <span>01</span></a>
+    </header>
+    <article aria-labelledby="headline">
+      <div class="hero">
+        <div class="story">
+          <div class="eyebrow">Collective cognition</div>
+          <h1 id="headline">Four messages.<br>Same weights.</h1>
+          <p class="lead">Two independently trained teachers sent four signed Fari messages to a frozen model before the questions existed.</p>
+          <div class="phases" role="group" aria-label="Compare experiment conditions" hidden>
+            <button type="button" aria-pressed="false"><span>01</span>Before</button>
+            <button type="button" aria-pressed="true"><span>02</span>Taught</button>
+            <button type="button" aria-pressed="false"><span>03</span>Reset</button>
+          </div>
+        </div>
+        <figure>
+          <svg viewBox="-220 -220 440 440" aria-hidden="true">
+            <g id="ticks" fill="none"></g>
+            <g id="dots" stroke-linecap="round" fill="none"></g>
+          </svg>
+          <figcaption aria-live="polite" aria-atomic="true">
+            <strong>100%</strong>
+            <span>1,152 / 1,152</span>
+            <small>correct</small>
+          </figcaption>
+        </figure>
+      </div>
+      <div class="findings">
+        <div>
+          <h2>What changed?</h2>
+          <p id="finding">Accuracy rose from 33.3% to 100% on the synthetic routing task. Clearing the examples brought it back to 33.3%. All 2,459 parameters stayed fixed.</p>
+        </div>
+        <div>
+          <h2>How did the rule compare?</h2>
+          <p id="control">A fixed rule also scored 100% with the examples. All three training seeds reproduced the result on a Mac.</p>
+        </div>
+      </div>
+      <div class="legend">
+        <span class="key"><i></i>Correct &nbsp; <i></i>Missed</span>
+        <span>One dot per decision</span>
+        <span>Cloud spend &nbsp; $0</span>
+      </div>
+    </article>
+    <noscript>Turn on JavaScript to compare the six recorded conditions. Both experiments are documented below.</noscript>
+    <section id="notes" aria-labelledby="notes-title">
+      <div class="notes-head">
+        <h2 id="notes-title">Lab notes</h2>
+        <a href="https://github.com/WillBeebe/cogitamus">GitHub ↗</a>
+      </div>
+      <details id="teaching">
+        <summary><span>01</span> How did the lessons work?</summary>
+        <p>Each teacher saw a different input change. Each sent two examples on opposite sides of a change in route. The listener received all four through signed <a href="https://fari.fyi/">Fari</a> messages before anyone drew the test questions.</p>
+        <p>In the first trial, one teacher showed that the route changed at 2 on the first axis. The other showed a change at 7 on the second. Neither saw (3, 7). The listener combined both changes and chose route 2.</p>
+        <p>Each run used 16 queries in each of 72 synthetic worlds. The same 1,152 decisions appear in all three runs. The dots show one run, grouped by outcome. Shuffling lessons between worlds gave 397 correct. Clearing them gave 384.</p>
+        <p><a href="https://github.com/WillBeebe/cogitamus/tree/main/lab/lessons">Study the method ↗</a> &nbsp; <a href="/results/lessons.json">Routing data ↓</a></p>
+      </details>
+      <details id="patch">
+        <summary><span>02</span> What does Cogito ask?</summary>
+        <p>Two projects share a retry limit of three. Both have tried three times. Does the first attempt count? If it counts, stop. If only retries count, allow one more try.</p>
+        <p>Cogito is the individual model. Its 25-parameter scorer used a clue in the candidate behavior to choose one question, then selected a patch from three options. In 1,024 pairs of synthetic retry and permission cases, swapping the replies made every patch fail.</p>
+        <p><a href="#cogito">Explore Cogito ↑</a> &nbsp; <a href="https://github.com/WillBeebe/cogitamus/tree/main/lab/patch">Read the pilot ↗</a> &nbsp; <a href="/results/patch.json">Patch data ↓</a></p>
+      </details>
+      <details id="replicate">
+        <summary><span>03</span> What do the results establish?</summary>
+        <p>Four examples carried useful information inside a known task structure. A deterministic rule solved both tasks just as well. Whether a learned model can choose what to ask when the rules are uncertain remains open.</p>
+        <p>The display replays saved results. To check the numbers locally, run <code>python3 lab/check.py</code> from the repository. To retrain the models and replay the signed exchanges, follow the <a href="https://github.com/WillBeebe/cogitamus/tree/main/lab">reproduction guide ↗</a>.</p>
+      </details>
+    </section>
+    <footer>
+      <nav aria-label="Related projects">
+        <a href="https://catena.fyi/">Catena</a><a href="https://fari.fyi/">Fari</a>
+        <a href="https://nexum.fyi/">Nexum</a><a href="https://nectere.fyi/">Nectere</a>
+        <a href="https://comlink.fyi/">Comlink</a><a href="https://fides.fyi/">Fides</a>
+        <a href="https://fabrica.fyi/">Fabrica</a><a href="https://pactum.fyi/">Pactum</a>
+        <a href="https://speculum.fyi/">Speculum</a><a href="https://vestigium.fyi/">Vestigium</a>
+      </nav>
+      <a href="/agents.md">agents.md</a>
+    </footer>
+  </main>
+</body>
+</html>

@@ -1,0 +1,46 @@
+# The Cogitamus lab
+
+The [interactive replay](https://cogitamus.fyi/) shows what happened when two teachers sent four examples to a frozen listener. The experiments here let you check the recorded numbers, train fresh models and follow each message through its signed [Fari](https://fari.fyi/) exchange.
+
+| Experiment | What changes | Evidence |
+|---|---|---|
+| [Cogitamus](lessons/README.md) | Give the listener four examples, shuffle them across worlds or clear them. | [Routing results](lessons/results.json) · [Training log](lessons/train.jsonl) |
+| [Cogito](patch/README.md) | Answer one question before choosing a patch. Exchange the answers between two otherwise identical projects. | [Patch results and example](patch/results.json) |
+| [One more observation](lessons/INTERACTION.md) | Introduce an ambiguity the four examples cannot resolve. A third source answers one fixed question. | [Follow-up results](lessons/interaction.json) |
+
+## Check the records
+
+From the repository root, run the following with Python 3.9 or later. It needs only the standard library.
+
+```sh
+python3 lab/check.py
+```
+
+This checks the published counts across all three seeds, the frozen model fingerprints and the correct routes for the first 16 questions. It reads the stored reports. To generate the evidence again, run the training and replay below.
+
+## Reproduce the experiments
+
+Use Bash, [Go](https://go.dev/dl/) 1.26 or later with a C compiler for the race detector, and [uv](https://docs.astral.sh/uv/). The script selects Python 3.12 and installs [PyTorch and NumPy](requirements.txt) in a uv-managed environment. First use may download tools and packages. The experiments use local CPU computation, synthetic data and disposable identities. They need no service credentials.
+
+```sh
+./lab/verify.sh
+```
+
+The script runs the Go tests and vet, trains the teachers and listeners, verifies the signed messages, then trains and evaluates the patch policies. It uses seeds 109, 263 and 587. A temporary directory holds all generated weights and reports. The script checks the new reports against the same expected outcomes as `lab/check.py` and flags any byte differences from the published files.
+
+For an exact repeat on matching hardware, add `--exact`. This makes any difference in the four evidence files fail the run. The reference system used Apple silicon, Python 3.12.12, PyTorch 2.8.0 and NumPy 2.3.5 with one training thread. Different CPU kernels can change weight digests and some comparison scores. Once the dependencies are cached, run offline with
+
+```sh
+UV_OFFLINE=1 GOPROXY=off ./lab/verify.sh --exact
+```
+
+To run just the [signed lesson replay](wire/README.md) and [clarification](probe/main.go) tests, use
+
+```sh
+go test -race -mod=readonly ./lab/...
+go vet -mod=readonly ./lab/...
+```
+
+## Interpret the evidence
+
+The listener used temporary context to combine two familiar changes in a new setting. The patch scorer identified a useful question from an engineered cue. A deterministic rule tied each model. All three seeds shared the same test worlds. These pilots leave open whether learned policies add value when the relevant question or the underlying structure is unknown.

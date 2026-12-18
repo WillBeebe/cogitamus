@@ -1,0 +1,81 @@
+<p align="center">
+  <img src="site/logo.svg" width="76" height="76" alt="" />
+</p>
+
+<h1 align="center">Cogitamus</h1>
+
+<p align="center">
+  <strong>Four messages. Same weights.</strong><br>
+  Two teachers show a frozen model how to solve a new combination of familiar problems.
+</p>
+
+<p align="center">
+  <a href="https://cogitamus.fyi/">Try the memory test</a> ·
+  <a href="https://cogitamus.fyi/#cogito">Explore Cogito</a> ·
+  <a href="lab/README.md">Reproduce the results</a> ·
+  <a href="site/agents.md">Agent brief</a> ·
+  <a href="LICENSE">Apache 2.0</a>
+</p>
+
+## What changes when a model gets a lesson?
+
+**Cogitamus** means *we think*. Two independently trained teachers each see one input of a routing problem vary. Each sends two examples through a signed [Fari](https://fari.fyi/) conversation. Only then do we generate the questions. The listener has 2,459 parameters, and we keep every one of them fixed.
+
+| Replay the synthetic routing task | Correct decisions per run | Accuracy |
+|---|---:|---:|
+| [Before teaching](https://cogitamus.fyi/#collective/before) | 384 / 1,152 | 33.3% |
+| [With four examples](https://cogitamus.fyi/#collective) | 1,152 / 1,152 | 100% |
+| [After clearing memory](https://cogitamus.fyi/#collective/reset) | 384 / 1,152 | 33.3% |
+| Examples from another world | 397 / 1,152 | 34.5% |
+| Fixed teacher and symbolic rule | 1,152 / 1,152 | 100% |
+
+In the [first recorded trial](lab/lessons/README.md), one teacher shows a change at 2 and the other shows a change at 7. Neither sees the pair (3, 7). The listener combines both changes and chooses route 2. Reset the examples and the advantage disappears.
+
+**Cogito** means *I think*. One model has a single question to spend before choosing a patch. A project has tried three times and its retry limit is three. Does the first attempt count? One reply means stop. The other permits a fourth attempt.
+
+In the [patch pilot](lab/patch/README.md), a 25-parameter scorer selected a passing repair in all 2,048 synthetic retry and permission cases. [Silence](https://cogitamus.fyi/#cogito/silent) cut that to 1,024. [Swapping the replies](https://cogitamus.fyi/#cogito/swapped) brought it to zero.
+
+## Try it locally
+
+Use Python 3.9 or later to check the recorded results and serve the interactive replay. These commands use the standard library.
+
+```sh
+git clone https://github.com/WillBeebe/cogitamus.git
+cd cogitamus
+python3 lab/check.py
+python3 site/build.py
+python3 -m http.server 8080 --bind 127.0.0.1 --directory site/dist
+```
+
+Open [localhost:8080](http://127.0.0.1:8080/). Each dot represents one decision. Select **Before**, **Taught** and **Reset**, then switch to **Cogito** to exchange the replies. The page replays local data and makes no inference requests.
+
+To train fresh models and replay the signed exchanges, install Go 1.26+, a C compiler, Bash and uv, then run
+
+```sh
+./lab/verify.sh
+```
+
+The [lab guide](lab/README.md) covers pinned dependencies, exact comparisons and offline runs. The reference pilots ran on a Mac with zero cloud spend. No account or API key is required.
+
+## What the evidence supports
+
+A fixed rule tied both models. The listener could use short lessons within a known family of routing rules. The patch scorer had an engineered clue to the useful question. Three training seeds reproduced the scores on shared test cases. These results leave open whether learning helps when the relevant structure is unknown.
+
+The [follow-up experiment](lab/lessons/INTERACTION.md) makes three different rules agree on all four lessons. A single programmed question can separate them. Learning **which** question to ask when the rules are uncertain is the next challenge.
+
+| Inspect | Source | Recorded evidence |
+|---|---|---|
+| Teachers and frozen listener | [Model](lab/lessons/model.py) · [Replay](lab/lessons/replay.py) | [Routing results](lab/lessons/results.json) |
+| Individual patch selection | [Pilot](lab/patch/pilot.py) | [Patch results](lab/patch/results.json) |
+| Hidden interactions | [Decoder](lab/lessons/interaction.py) | [Results](lab/lessons/interaction.json) |
+| Message delivery | [Signed lessons](lab/wire) · [Clarification](lab/probe) | [Wire format](lab/wire/README.md) |
+
+## Around Cogitamus
+
+[Nexum](https://nexum.fyi/) supplies identities and relationships. [Fari](https://fari.fyi/) expresses the lessons. The Go adapters use [Nectere](https://nectere.fyi/)’s Fari implementation in memory. For live private calls, see [Comlink](https://comlink.fyi/).
+
+The [Catena](https://catena.fyi/) collection also covers [worker records](https://fides.fyi/), [compute reservations](https://fabrica.fyi/), [agreement terms](https://pactum.fyi/), [reproducible builds](https://speculum.fyi/) and [stale evidence](https://vestigium.fyi/).
+
+## Contributing
+
+Run `python3 -m unittest discover -s site`, `go test -race -mod=readonly ./lab/...` and `go vet -mod=readonly ./lab/...`. For changes to an experiment, include the baseline, the counterfactual and the command that reproduces the result. The site build checks the reports before publishing them.

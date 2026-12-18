@@ -1,0 +1,74 @@
+"""Build only the public static files. Read the two reports without training."""
+import json
+import math
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+
+SITE = Path(__file__).resolve().parent
+LAB = SITE.parent / "lab"
+OUT = SITE / "dist"
+ASSETS = ("site.js", "style.css", "agents.md", "logo.svg", "favicon.png",
+          "favicon.ico", "preview.png", "robots.txt", "sitemap.xml")
+
+
+def point(radius, turn):
+    a = 2 * math.pi * (turn - 0.25)
+    return f"{radius * math.cos(a):.2f} {radius * math.sin(a):.2f}"
+
+
+def ticks():
+    def tick(n):
+        return f"M{point(210, n / 120)}L{point(214 if n % 10 else 219, n / 120)}"
+    minor = "".join(tick(n) for n in range(120) if n % 10)
+    major = "".join(tick(n) for n in range(0, 120, 10))
+    return f'<path d="{minor}"/><path d="{major}"/>'
+
+
+def dots(sizes, cut, width, active):
+    # Split each experiment at its low score. Switching conditions then only
+    # changes two strokes. A dot represents a decision, ordered by outcome.
+    positions = []
+    for k, size in enumerate(sizes):
+        radius = 102 + k * 99 / (len(sizes) - 1)
+        for j in range(size):
+            turn = (j + .5) / size
+            positions.append((turn, f"M{point(radius, turn + .004 * k)}h.01"))
+    paths = [d for _, d in sorted(positions)]
+    visibility = "" if active else ' display="none"'
+    return (f'<g data-total="{len(paths)}" data-low="{cut}" stroke-width="{width}"{visibility}>'
+            f'<path class="correct" d="{"".join(paths[:cut])}"/>'
+            f'<path class="correct" d="{"".join(paths[cut:])}"/></g>')
+
+
+def build(out=OUT):
+    subprocess.run([sys.executable, str(LAB / "check.py")], check=True)
+    files = {name: LAB / name / "results.json" for name in ("lessons", "patch")}
+    scores = json.loads(files["lessons"].read_text())["runs"][0]["first16"]
+    passed = json.loads(files["patch"].read_text())["policies"]["shared_109"]["total_passes"]
+    collective = [scores[k]["correct"] for k in ("silence", "aligned", "reset")]
+    cogito = [passed[k] for k in ("silent", "honest", "swap_twins")]
+    a = list(range(63, 130, 6))
+    b = list(range(80, 185, 8)) + [200]
+    if collective[1] != sum(a) or cogito[1] != sum(b):
+        raise ValueError("Update the dot layout for the new experimental sample sizes")
+    page = (SITE / "index.html").read_text()
+    page = page.replace('<g id="ticks" fill="none"></g>', f'<g id="ticks" fill="none">{ticks()}</g>')
+    marks = dots(a, collective[0], 6.76, True) + dots(b, cogito[0], 4.98, False)
+    page = page.replace('<g id="dots" stroke-linecap="round" fill="none"></g>',
+                        f'<g id="dots" stroke-linecap="round" fill="none">{marks}</g>')
+    page = page.replace("<figure>", f'<figure data-scores="{json.dumps([collective, cogito])}">')
+    if "data-scores" not in page or page.count("data-total=") != 2 or ticks() not in page:
+        raise ValueError("Incomplete chart template")
+    out.mkdir(exist_ok=True)
+    (out / "results").mkdir(exist_ok=True)
+    (out / "index.html").write_text(page)
+    for name in ASSETS:
+        shutil.copyfile(SITE / name, out / name)
+    for name, path in files.items():
+        shutil.copyfile(path, out / "results" / f"{name}.json")
+
+
+if __name__ == "__main__":
+    build()
