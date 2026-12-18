@@ -25,3 +25,7 @@ jobs:
           ./lab/talk/run.sh collective-audit
           ./lab/talk/run.sh collective-audit device-evidence/synthetic/trace.json
           ./lab/talk/run.sh collective-audit device-evidence/human/trace.json
+          ./lab/talk/run.sh language-check | diff - lab/talk/language-results.json
+          ./lab/talk/run.sh language-audit
+          ./lab/talk/run.sh language-audit language-evidence/spelling-confirmed/trace.json
+          ./lab/talk/run.sh language-audit language-evidence/spelling-holdout/trace.json

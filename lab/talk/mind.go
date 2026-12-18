@@ -453,7 +453,18 @@ func main() {
 		return
 	}
 	if len(os.Args) == 2 && os.Args[1] == "--collective-audit" {
-		if err := auditCollective(os.Stdin); err != nil {
+		if err := auditCollective(os.Stdin, collectiveBundle()); err != nil {
+			os.Stderr.WriteString(err.Error() + "\n")
+			os.Exit(1)
+		}
+		return
+	}
+	if len(os.Args) == 2 && os.Args[1] == "--language-peer" {
+		runLanguagePeer()
+		return
+	}
+	if len(os.Args) == 2 && os.Args[1] == "--language-audit" {
+		if err := auditCollective(os.Stdin, languageBundle()); err != nil {
 			os.Stderr.WriteString(err.Error() + "\n")
 			os.Exit(1)
 		}

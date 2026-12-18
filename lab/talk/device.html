@@ -23,6 +23,7 @@
 <button id="restart">Restart both minds</button>
 </div>
 <p id="status" role="status">Connecting…</p>
+<form id="text-form" hidden><label for="text">Spell a new name or type a correction</label><div class="controls"><input type="text" id="text" maxlength="180" style="font:inherit;padding:10px;min-width:min(100%,320px);background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:8px" placeholder="The thing spelled zulu oscar …"><button id="send-text" type="submit">Send</button></div><small class="intro">You can also say a spelling aloud using words like Alpha, Bravo and Charlie.</small></form>
 <section id="history" aria-label="Conversation" aria-live="polite"></section>
 <footer>Your browser captures your speech. The selected machine recognizes it, thinks and synthesizes a reply locally. Audio is held in memory. The SSH connection carries the browser's audio to Elora; the two minds exchange only signed Fari envelopes.</footer>
 </main>
@@ -48,6 +49,8 @@ function controls(){
   document.querySelectorAll('input[name="device"],#share').forEach(el=>el.disabled=disabled);
   $('forget').disabled=disabled||!online[selected()];
   $('restart').disabled=disabled;
+  $('send-text').disabled=disabled||!online[selected()];
+  $('text').disabled=disabled;
   document.querySelectorAll('[data-stop]').forEach(el=>el.disabled=disabled||!online[el.dataset.stop]);
 }
 async function request(path,payload){
@@ -58,6 +61,7 @@ async function request(path,payload){
 }
 async function refresh(){
   const data=await (await fetch('/devices',{cache:'no-store'})).json();
+  $('text-form').hidden=!data.open_names;
   for(const d of data.devices){
     online[d.name]=d.online;
     $('host-'+d.name).textContent=d.host+' · '+d.system+' '+d.arch+(d.online?' · online':' · stopped');
@@ -68,12 +72,28 @@ function node(tag,text,cls){
   const e=document.createElement(tag);if(text)e.textContent=text;if(cls)e.className=cls;return e;
 }
 function show(row){
+  history.querySelectorAll('[data-choice]').forEach(el=>el.disabled=true);
   const box=node('article',null,'message');
   box.append(node('strong',row.mind+' · '+row.host),node('p','You: '+row.heard,'heard'));
   if(row.before)box.append(node('p','Before sharing: '+row.before.reply,'heard'));
   box.append(node('p',row.reply,'reply'));
+  if(row.answer?.options?.length){
+    const choices=node('div',null,'controls');
+    for(const choice of row.answer.options){
+      const button=node('button',choice);button.type='button';button.dataset.choice=choice;
+      button.onclick=async()=>{
+        if(busy||job)return;
+        busy=true;controls();choices.querySelectorAll('button').forEach(el=>el.disabled=true);
+        try{show(await request('/turn',{device:row.mind,share:$('share').checked,text:choice}));say('Ready.');}
+        catch(error){say(error.message);}
+        finally{busy=false;await refresh();}
+      };
+      choices.append(button);
+    }
+    box.append(choices);
+  }
   if(row.transfer)box.append(node('code','Verified Fari history '+row.transfer.matching_root));
-  if(row.evidence?.length)for(const item of row.evidence)box.append(node('p','Source '+item.source.author.slice(0,12)+(item.source.frame?' · signed frame '+item.source.frame.slice(0,12):' · direct observation'),'heard'));
+  if(row.evidence?.length)for(const item of row.evidence)box.append(node('p',(typeof item.item==='string'?item.item+' → '+item.place+(item.status===1?' (uncertain)':'')+' · ':'')+'Source '+item.source.author.slice(0,12)+(item.source.frame?' · signed frame '+item.source.frame.slice(0,12):' · direct observation'),'heard'));
   const player=node('audio');player.controls=true;player.src='data:audio/wav;base64,'+row.voice;box.append(player);history.prepend(box);
   player.play().catch(()=>say('Answer ready. Press play to listen.'));
 }
@@ -135,6 +155,17 @@ async function action(path,device){
 }
 $('forget').onclick=()=>action('/forget',selected());
 $('restart').onclick=()=>action('/restart',selected());
+$('text-form').onsubmit=async event=>{
+  event.preventDefault();
+  const text=$('text').value.trim();
+  if(!text||busy||job)return;
+  busy=true;controls();say('Thinking on '+selected()+'…');
+  try{
+    const row=await request('/turn',{device:selected(),share:$('share').checked,text});
+    show(row);$('text').value='';say('Ready.');
+  }catch(error){say(error.message);}
+  finally{busy=false;await refresh();}
+};
 document.querySelectorAll('[data-stop]').forEach(el=>el.onclick=()=>action('/stop',el.dataset.stop));
 refresh().then(()=>say('Both minds ready. Choose a mind and speak.')).catch(e=>say(e.message));
 </script>

@@ -1,0 +1,377 @@
+{
+  "worlds": 40,
+  "unknown_before": 40,
+  "uncertainty_preserved": 40,
+  "conflicts_surfaced": 40,
+  "clarifications_resolved": 40,
+  "changed_reports_reopened_conflict": 40,
+  "remote_retractions_honored": 40,
+  "independently_answered_after_disconnect": 40,
+  "modified_and_replayed_packets_rejected": 120,
+  "ambiguity_cases": 1,
+  "cycles_abstained": 1,
+  "spelled_name_grounded": 1,
+  "phonetic_clarifications": 1,
+  "trials": [
+    {
+      "item": "jade pendant",
+      "path": [
+        "jade pendant",
+        "woven pouch 6",
+        "workroom 6"
+      ],
+      "alternative": "alcove 6"
+    },
+    {
+      "item": "copper compass",
+      "path": [
+        "copper compass",
+        "woven pouch 33",
+        "workroom 33"
+      ],
+      "alternative": "alcove 33"
+    },
+    {
+      "item": "brass pendant",
+      "path": [
+        "brass pendant",
+        "woven pouch 1",
+        "workroom 1"
+      ],
+      "alternative": "alcove 1"
+    },
+    {
+      "item": "copper pendant",
+      "path": [
+        "copper pendant",
+        "woven pouch 31",
+        "workroom 31"
+      ],
+      "alternative": "alcove 31"
+    },
+    {
+      "item": "cerulean spindle",
+      "path": [
+        "cerulean spindle",
+        "woven pouch 22",
+        "workroom 22"
+      ],
+      "alternative": "alcove 22"
+    },
+    {
+      "item": "jade spindle",
+      "path": [
+        "jade spindle",
+        "woven pouch 7",
+        "workroom 7"
+      ],
+      "alternative": "alcove 7"
+    },
+    {
+      "item": "violet sextant",
+      "path": [
+        "violet sextant",
+        "woven pouch 14",
+        "workroom 14"
+      ],
+      "alternative": "alcove 14"
+    },
+    {
+      "item": "silver astrolabe",
+      "path": [
+        "silver astrolabe",
+        "woven pouch 15",
+        "workroom 15"
+      ],
+      "alternative": "alcove 15"
+    },
+    {
+      "item": "violet pendant",
+      "path": [
+        "violet pendant",
+        "woven pouch 11",
+        "workroom 11"
+      ],
+      "alternative": "alcove 11"
+    },
+    {
+      "item": "violet spindle",
+      "path": [
+        "violet spindle",
+        "woven pouch 12",
+        "workroom 12"
+      ],
+      "alternative": "alcove 12"
+    },
+    {
+      "item": "jade astrolabe",
+      "path": [
+        "jade astrolabe",
+        "woven pouch 5",
+        "workroom 5"
+      ],
+      "alternative": "alcove 5"
+    },
+    {
+      "item": "crimson spindle",
+      "path": [
+        "crimson spindle",
+        "woven pouch 37",
+        "workroom 37"
+      ],
+      "alternative": "alcove 37"
+    },
+    {
+      "item": "brass spindle",
+      "path": [
+        "brass spindle",
+        "woven pouch 2",
+        "workroom 2"
+      ],
+      "alternative": "alcove 2"
+    },
+    {
+      "item": "copper astrolabe",
+      "path": [
+        "copper astrolabe",
+        "woven pouch 30",
+        "workroom 30"
+      ],
+      "alternative": "alcove 30"
+    },
+    {
+      "item": "linen pendant",
+      "path": [
+        "linen pendant",
+        "woven pouch 26",
+        "workroom 26"
+      ],
+      "alternative": "alcove 26"
+    },
+    {
+      "item": "jade sextant",
+      "path": [
+        "jade sextant",
+        "woven pouch 9",
+        "workroom 9"
+      ],
+      "alternative": "alcove 9"
+    },
+    {
+      "item": "brass compass",
+      "path": [
+        "brass compass",
+        "woven pouch 3",
+        "workroom 3"
+      ],
+      "alternative": "alcove 3"
+    },
+    {
+      "item": "linen astrolabe",
+      "path": [
+        "linen astrolabe",
+        "woven pouch 25",
+        "workroom 25"
+      ],
+      "alternative": "alcove 25"
+    },
+    {
+      "item": "cerulean compass",
+      "path": [
+        "cerulean compass",
+        "woven pouch 23",
+        "workroom 23"
+      ],
+      "alternative": "alcove 23"
+    },
+    {
+      "item": "silver compass",
+      "path": [
+        "silver compass",
+        "woven pouch 18",
+        "workroom 18"
+      ],
+      "alternative": "alcove 18"
+    },
+    {
+      "item": "violet compass",
+      "path": [
+        "violet compass",
+        "woven pouch 13",
+        "workroom 13"
+      ],
+      "alternative": "alcove 13"
+    },
+    {
+      "item": "brass sextant",
+      "path": [
+        "brass sextant",
+        "woven pouch 4",
+        "workroom 4"
+      ],
+      "alternative": "alcove 4"
+    },
+    {
+      "item": "crimson sextant",
+      "path": [
+        "crimson sextant",
+        "woven pouch 39",
+        "workroom 39"
+      ],
+      "alternative": "alcove 39"
+    },
+    {
+      "item": "violet astrolabe",
+      "path": [
+        "violet astrolabe",
+        "woven pouch 10",
+        "workroom 10"
+      ],
+      "alternative": "alcove 10"
+    },
+    {
+      "item": "cerulean astrolabe",
+      "path": [
+        "cerulean astrolabe",
+        "woven pouch 20",
+        "workroom 20"
+      ],
+      "alternative": "alcove 20"
+    },
+    {
+      "item": "copper sextant",
+      "path": [
+        "copper sextant",
+        "woven pouch 34",
+        "workroom 34"
+      ],
+      "alternative": "alcove 34"
+    },
+    {
+      "item": "silver sextant",
+      "path": [
+        "silver sextant",
+        "woven pouch 19",
+        "workroom 19"
+      ],
+      "alternative": "alcove 19"
+    },
+    {
+      "item": "silver spindle",
+      "path": [
+        "silver spindle",
+        "woven pouch 17",
+        "workroom 17"
+      ],
+      "alternative": "alcove 17"
+    },
+    {
+      "item": "crimson astrolabe",
+      "path": [
+        "crimson astrolabe",
+        "woven pouch 35",
+        "workroom 35"
+      ],
+      "alternative": "alcove 35"
+    },
+    {
+      "item": "crimson compass",
+      "path": [
+        "crimson compass",
+        "woven pouch 38",
+        "workroom 38"
+      ],
+      "alternative": "alcove 38"
+    },
+    {
+      "item": "crimson pendant",
+      "path": [
+        "crimson pendant",
+        "woven pouch 36",
+        "workroom 36"
+      ],
+      "alternative": "alcove 36"
+    },
+    {
+      "item": "copper spindle",
+      "path": [
+        "copper spindle",
+        "woven pouch 32",
+        "workroom 32"
+      ],
+      "alternative": "alcove 32"
+    },
+    {
+      "item": "brass astrolabe",
+      "path": [
+        "brass astrolabe",
+        "woven pouch 0",
+        "workroom 0"
+      ],
+      "alternative": "alcove 0"
+    },
+    {
+      "item": "linen compass",
+      "path": [
+        "linen compass",
+        "woven pouch 28",
+        "workroom 28"
+      ],
+      "alternative": "alcove 28"
+    },
+    {
+      "item": "linen sextant",
+      "path": [
+        "linen sextant",
+        "woven pouch 29",
+        "workroom 29"
+      ],
+      "alternative": "alcove 29"
+    },
+    {
+      "item": "jade compass",
+      "path": [
+        "jade compass",
+        "woven pouch 8",
+        "workroom 8"
+      ],
+      "alternative": "alcove 8"
+    },
+    {
+      "item": "silver pendant",
+      "path": [
+        "silver pendant",
+        "woven pouch 16",
+        "workroom 16"
+      ],
+      "alternative": "alcove 16"
+    },
+    {
+      "item": "cerulean sextant",
+      "path": [
+        "cerulean sextant",
+        "woven pouch 24",
+        "workroom 24"
+      ],
+      "alternative": "alcove 24"
+    },
+    {
+      "item": "cerulean pendant",
+      "path": [
+        "cerulean pendant",
+        "woven pouch 21",
+        "workroom 21"
+      ],
+      "alternative": "alcove 21"
+    },
+    {
+      "item": "linen spindle",
+      "path": [
+        "linen spindle",
+        "woven pouch 27",
+        "workroom 27"
+      ],
+      "alternative": "alcove 27"
+    }
+  ]
+}

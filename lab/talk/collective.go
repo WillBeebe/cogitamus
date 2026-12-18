@@ -110,22 +110,26 @@ func (p *collectivePeer) join(c collectiveCommand) error {
 }
 
 func (p *collectivePeer) sign(kind string, tokens words, ref string, out *collectiveReply) error {
-	var wav bytes.Buffer
-	if err := score.WriteTokens(&wav, tokens); err != nil {
-		return err
-	}
-	decoded, err := score.ReadTokens(&wav)
-	if err != nil {
-		return err
-	}
-	if !slices.Equal(decoded, tokens) {
-		return errors.New("Fari score mismatch")
-	}
-	packet, frame, err := p.stream.SignAs(p.public.ID(), p.key, kind, decoded, ref)
+	packet, frame, err := signFari(p.stream, p.key, p.public, kind, tokens, ref)
 	if err == nil {
 		out.Packet, out.Frame = packet, &frame
 	}
 	return err
+}
+
+func signFari(s *stream.Stream, key nex.Identity, pub nex.Public, kind string, tokens words, ref string) ([]byte, stream.Frame, error) {
+	var wav bytes.Buffer
+	if err := score.WriteTokens(&wav, tokens); err != nil {
+		return nil, stream.Frame{}, err
+	}
+	decoded, err := score.ReadTokens(&wav)
+	if err != nil {
+		return nil, stream.Frame{}, err
+	}
+	if !slices.Equal(decoded, tokens) {
+		return nil, stream.Frame{}, errors.New("Fari score mismatch")
+	}
+	return s.SignAs(pub.ID(), key, kind, decoded, ref)
 }
 
 func (p *collectivePeer) local(tokens words, out *collectiveReply) error {
@@ -274,7 +278,7 @@ func runCollectivePeer() {
 
 // Reopen the saved wire envelopes with public pins only, in their original
 // order. No private keys, running teacher, speech model or Python required.
-func auditCollective(input io.Reader) error {
+func auditCollective(input io.Reader, bundle string) error {
 	var report struct {
 		Circuit struct {
 			Call string        `json:"call"`
@@ -294,7 +298,7 @@ func auditCollective(input io.Reader) error {
 	if len(report.Transfers) == 0 {
 		return errors.New("no transfers in saved trace")
 	}
-	s, err := stream.NewV1(report.Circuit.Call, collectiveBundle(), report.Circuit.Pins[0], report.Circuit.Pins[1])
+	s, err := stream.NewV1(report.Circuit.Call, bundle, report.Circuit.Pins[0], report.Circuit.Pins[1])
 	if err != nil {
 		return err
 	}

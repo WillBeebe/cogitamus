@@ -8,6 +8,8 @@ The [collective conversation experiment](COLLECTIVE.md) extends this lab to two 
 
 [Two-device voice lab](DEVICES.md) runs the same minds on distinct machines across an SSH connection.
 
+[Unfamiliar vocabulary and uncertainty](LANGUAGE.md) lets the devices introduce new names, propagate tentative reports and ask for clarification when reports disagree.
+
 ## Try a conversation
 
 Choose **Try a conversation** to run six spoken turns with two synthetic voices. The recognizer receives a recording on every turn. The third and fifth prompts are identical WAV files. Try continuing the conversation yourself.

@@ -1,0 +1,689 @@
+{
+  "devices": [
+    {
+      "author": "5d6c7bc680d847ac06f7f3389b92aa40df645ef1fb5aa3ff358765160614ed3a",
+      "public": {
+        "signing_key": "0aF2pPtEoM6li18cVhC0gzgaDrsmSclWy5EhbP1MJh0=",
+        "encryption_key": "lpw+EF09E1t0rFfFXlKPZxnX8fjNFpbQ5DpT1EsLSR4="
+      },
+      "host": "edge-mac.local",
+      "system": "Darwin",
+      "arch": "arm64",
+      "mind_pid": 23351,
+      "reader_sha256": null,
+      "protocol": "open-name"
+    },
+    {
+      "author": "59fe09db95d64c88a3e319fcb13ac6a06054fc3da55b101bfcd0059383ca8c17",
+      "public": {
+        "signing_key": "7WdjYHkYTfITCQZkzWkc0XS9keUvngFlfbDWnQqu3qA=",
+        "encryption_key": "/1zNPr+aBn+HL87n6Ea2ev0qJW+CuuE+7dj2WNu2T3k="
+      },
+      "host": "elora",
+      "system": "Linux",
+      "arch": "x86_64",
+      "mind_pid": 1629485,
+      "reader_sha256": null,
+      "protocol": "open-name"
+    }
+  ],
+  "circuit": {
+    "call": "ffead56df5114a99a2b57b471c626e57",
+    "pins": [
+      {
+        "signing_key": "0aF2pPtEoM6li18cVhC0gzgaDrsmSclWy5EhbP1MJh0=",
+        "encryption_key": "lpw+EF09E1t0rFfFXlKPZxnX8fjNFpbQ5DpT1EsLSR4="
+      },
+      {
+        "signing_key": "7WdjYHkYTfITCQZkzWkc0XS9keUvngFlfbDWnQqu3qA=",
+        "encryption_key": "/1zNPr+aBn+HL87n6Ea2ev0qJW+CuuE+7dj2WNu2T3k="
+      }
+    ]
+  },
+  "transfers": [
+    {
+      "request": {
+        "id": "235a537b9814bcb84cfd57d4281b37c6320500c0a08e5ff603601204186a520b",
+        "sender": "59fe09db95d64c88a3e319fcb13ac6a06054fc3da55b101bfcd0059383ca8c17",
+        "kind": "say",
+        "tokens": [
+          321,
+          6,
+          122,
+          111,
+          114,
+          118,
+          101,
+          120
+        ],
+        "seq": 1,
+        "root": "fb70249e564563bd46f66265a0cbd96e1e5d58a4aeb55d85917a02b7f9b59ff5"
+      },
+      "response": {
+        "id": "986e0eae84da25a18756c6657ed7888b27cab3674e6fda86d72b20ae980a3f2f",
+        "sender": "5d6c7bc680d847ac06f7f3389b92aa40df645ef1fb5aa3ff358765160614ed3a",
+        "kind": "refer",
+        "tokens": [
+          322,
+          2,
+          6,
+          122,
+          111,
+          114,
+          118,
+          101,
+          120,
+          12,
+          98,
+          108,
+          117,
+          101,
+          32,
+          115,
+          97,
+          116,
+          99,
+          104,
+          101,
+          108
+        ],
+        "reply_to": "235a537b9814bcb84cfd57d4281b37c6320500c0a08e5ff603601204186a520b",
+        "seq": 2,
+        "root": "da63bc2159ab0187b5c081475953134d6909e68a5c93f402c17775c8432779af"
+      },
+      "request_envelope": "eyJmcm9tIjoiYiIsInRva2VucyI6WzMyMSw2LDEyMiwxMTEsMTE0LDExOCwxMDEsMTIwXSwia2luZCI6InNheSIsInNhbHQiOiJjZTBhOWU4NWZkMDY1MDQ3YWY3NGIyYjRlMjMwNTYzZSIsInNlcSI6MSwic2lnIjoiQ1dPTXk2Y0ZoV05RaGpWQ2hHV2VUNjNNVU9la29pWTRxcFk4bk1HcGh6b2lMWWYvdmorTnk0MnMwc0x4MEYxSDM2RUpJMkpNMkxLNXhLaHgvaTg4Qnc9PSJ9",
+      "response_envelope": "eyJmcm9tIjoiYSIsInRva2VucyI6WzMyMiwyLDYsMTIyLDExMSwxMTQsMTE4LDEwMSwxMjAsMTIsOTgsMTA4LDExNywxMDEsMzIsMTE1LDk3LDExNiw5OSwxMDQsMTAxLDEwOF0sImtpbmQiOiJyZWZlciIsInJlcGx5X3RvIjoiMjM1YTUzN2I5ODE0YmNiODRjZmQ1N2Q0MjgxYjM3YzYzMjA1MDBjMGEwOGU1ZmY2MDM2MDEyMDQxODZhNTIwYiIsInNhbHQiOiJjOWVlZTI0OWNmZWZmYTI3OTExNDM4OGMzMTZmMzliYSIsInNlcSI6Miwic2lnIjoiK25tWS9ib2JndVFUQ2cxUU14WWVmeVRrWTRIbHVNNjY5RDBuUTYxYjdDQVNwbTJPWUUzT2wvd1RXLzlkM1gvY3lqWTA5SE94L0lheWMzL2pQRnFEQWc9PSJ9",
+      "matching_root": "da63bc2159ab0187b5c081475953134d6909e68a5c93f402c17775c8432779af",
+      "rejected_modified_and_replayed": true
+    }
+  ],
+  "turns": [
+    {
+      "mind": "Mac",
+      "heard": "the thing spelled zulu oscar romeo victor ecco x ray is in the blue satchel",
+      "tokens": [
+        312
+      ],
+      "answer": {
+        "state": "spell-confirm",
+        "options": [
+          "zorvex"
+        ],
+        "requestable": false
+      },
+      "evidence": [],
+      "requestable": false,
+      "reply": "Did you mean Z, O, R, V, E, X?",
+      "input_sha256": "c266d22aa876f558d2942314e6b38ee27ab312ee3f711e03b1c194c44de3503e",
+      "input": "utterance",
+      "voice_sha256": "3899bdc429c24d2fdbae11666e577e2636d0444b2c7599cc90a1c85862a3148c",
+      "host": "edge-mac.local",
+      "timing_ms": {
+        "recognition": 149.42,
+        "cognition": 2.87,
+        "synthesis": 663.06
+      },
+      "intended": "the thing spelled zulu oscar romeo victor echo x-ray is in the blue satchel."
+    },
+    {
+      "mind": "Mac",
+      "heard": "yes",
+      "tokens": [
+        301,
+        2,
+        6,
+        122,
+        111,
+        114,
+        118,
+        101,
+        120,
+        12,
+        98,
+        108,
+        117,
+        101,
+        32,
+        115,
+        97,
+        116,
+        99,
+        104,
+        101,
+        108
+      ],
+      "answer": {
+        "state": "recorded",
+        "subject": "zorvex",
+        "path": [
+          "zorvex",
+          "blue satchel"
+        ],
+        "evidence": [
+          {
+            "item": "zorvex",
+            "place": "blue satchel",
+            "status": 2,
+            "source": {
+              "author": "5d6c7bc680d847ac06f7f3389b92aa40df645ef1fb5aa3ff358765160614ed3a"
+            }
+          }
+        ],
+        "requestable": false
+      },
+      "evidence": [
+        {
+          "item": "zorvex",
+          "place": "blue satchel",
+          "status": 2,
+          "source": {
+            "author": "5d6c7bc680d847ac06f7f3389b92aa40df645ef1fb5aa3ff358765160614ed3a"
+          }
+        }
+      ],
+      "requestable": false,
+      "reply": "I\u2019ll remember that the zorvex is in the blue satchel.",
+      "confirmed_text": "the thing spelled z o r v e x is in the blue satchel",
+      "input_sha256": "481910dd66048d14c309bc3301ffbece4338a38ff47fb01b4c94c71f38eec5f7",
+      "input": "utterance",
+      "voice_sha256": "a281fa021fa06df3999a3418085379d5227e58636c88c523de8bee06e9d95de9",
+      "host": "edge-mac.local",
+      "timing_ms": {
+        "recognition": 31.71,
+        "cognition": 0.25,
+        "synthesis": 792.09
+      },
+      "intended": "Yes."
+    },
+    {
+      "mind": "Elora",
+      "heard": "the blue satchel is in the office",
+      "tokens": [
+        301,
+        2,
+        12,
+        98,
+        108,
+        117,
+        101,
+        32,
+        115,
+        97,
+        116,
+        99,
+        104,
+        101,
+        108,
+        6,
+        111,
+        102,
+        102,
+        105,
+        99,
+        101
+      ],
+      "answer": {
+        "state": "recorded",
+        "subject": "blue satchel",
+        "path": [
+          "blue satchel",
+          "office"
+        ],
+        "evidence": [
+          {
+            "item": "blue satchel",
+            "place": "office",
+            "status": 2,
+            "source": {
+              "author": "59fe09db95d64c88a3e319fcb13ac6a06054fc3da55b101bfcd0059383ca8c17"
+            }
+          }
+        ],
+        "requestable": false
+      },
+      "evidence": [
+        {
+          "item": "blue satchel",
+          "place": "office",
+          "status": 2,
+          "source": {
+            "author": "59fe09db95d64c88a3e319fcb13ac6a06054fc3da55b101bfcd0059383ca8c17"
+          }
+        }
+      ],
+      "requestable": false,
+      "reply": "I\u2019ll remember that the blue satchel is in the office.",
+      "input_sha256": "df149e2c880209ece100f640851417753231599c26792a4291fdef097a1afd72",
+      "input": "utterance",
+      "voice_sha256": "8587716ed93baa83177f3d26a5ce243d83002e07c47ae5d74ce7c3c6dc03e36a",
+      "host": "elora",
+      "timing_ms": {
+        "recognition": 98.85,
+        "cognition": 0.91,
+        "synthesis": 767.41
+      },
+      "intended": "The blue satchel is in the office."
+    },
+    {
+      "mind": "Elora",
+      "heard": "where is the thing spelled zulu oscar romeo victor ecco x ray",
+      "tokens": [
+        312
+      ],
+      "answer": {
+        "state": "spell-confirm",
+        "options": [
+          "zorvex"
+        ],
+        "requestable": false
+      },
+      "evidence": [],
+      "requestable": false,
+      "reply": "Did you mean Z, O, R, V, E, X?",
+      "input_sha256": "0b8b291d60a4492cc740a5e8bb0af3c6545cb7bd278aa9e7f670d65f2d1e8f03",
+      "input": "utterance",
+      "voice_sha256": "45021fd8581de1aa1b818d99f9b0a4860656295b3a2fea03b181e40910deaf04",
+      "host": "elora",
+      "timing_ms": {
+        "recognition": 159.88,
+        "cognition": 2.04,
+        "synthesis": 667.03
+      },
+      "intended": "Where is the thing spelled zulu oscar romeo victor echo x-ray?"
+    },
+    {
+      "mind": "Elora",
+      "heard": "yes",
+      "tokens": [
+        303,
+        6,
+        122,
+        111,
+        114,
+        118,
+        101,
+        120
+      ],
+      "answer": {
+        "state": "unknown",
+        "subject": "zorvex",
+        "path": [
+          "zorvex"
+        ],
+        "requestable": true
+      },
+      "evidence": [],
+      "requestable": true,
+      "reply": "I don\u2019t know where the zorvex is yet. Do you have a clue?",
+      "confirmed_text": "where is the thing spelled z o r v e x",
+      "input_sha256": "900d5b6f6f8c11fb3198cf994f37cf656ab67e6a7281a2e368d3036f51965a51",
+      "input": "utterance",
+      "voice_sha256": "f1e4468464e6733d3f737517ac8a2e9037770227dfc0d45e7ae9dad52021a146",
+      "host": "elora",
+      "timing_ms": {
+        "recognition": 46.69,
+        "cognition": 0.48,
+        "synthesis": 798.37
+      },
+      "intended": "Yes."
+    },
+    {
+      "mind": "Elora",
+      "heard": "where is the thing spelled zulu oscar romeo victor ecco x ray",
+      "tokens": [
+        312
+      ],
+      "answer": {
+        "state": "spell-confirm",
+        "options": [
+          "zorvex"
+        ],
+        "requestable": false
+      },
+      "evidence": [],
+      "requestable": false,
+      "reply": "Did you mean Z, O, R, V, E, X?",
+      "input_sha256": "0b8b291d60a4492cc740a5e8bb0af3c6545cb7bd278aa9e7f670d65f2d1e8f03",
+      "input": "utterance",
+      "voice_sha256": "d02feed48b7aa44ac31deee403f8c9791168ed74c3dd19c824cc690c2ec1d896",
+      "host": "elora",
+      "timing_ms": {
+        "recognition": 163.07,
+        "cognition": 2.04,
+        "synthesis": 649.69
+      },
+      "intended": "Where is the thing spelled zulu oscar romeo victor echo x-ray?"
+    },
+    {
+      "mind": "Elora",
+      "heard": "yes",
+      "tokens": [
+        303,
+        6,
+        122,
+        111,
+        114,
+        118,
+        101,
+        120
+      ],
+      "answer": {
+        "state": "reported",
+        "subject": "zorvex",
+        "path": [
+          "zorvex",
+          "blue satchel",
+          "office"
+        ],
+        "evidence": [
+          {
+            "item": "zorvex",
+            "place": "blue satchel",
+            "status": 2,
+            "source": {
+              "author": "5d6c7bc680d847ac06f7f3389b92aa40df645ef1fb5aa3ff358765160614ed3a",
+              "frame": "986e0eae84da25a18756c6657ed7888b27cab3674e6fda86d72b20ae980a3f2f"
+            }
+          },
+          {
+            "item": "blue satchel",
+            "place": "office",
+            "status": 2,
+            "source": {
+              "author": "59fe09db95d64c88a3e319fcb13ac6a06054fc3da55b101bfcd0059383ca8c17"
+            }
+          }
+        ],
+        "requestable": true
+      },
+      "evidence": [
+        {
+          "item": "zorvex",
+          "place": "blue satchel",
+          "status": 2,
+          "source": {
+            "author": "5d6c7bc680d847ac06f7f3389b92aa40df645ef1fb5aa3ff358765160614ed3a",
+            "frame": "986e0eae84da25a18756c6657ed7888b27cab3674e6fda86d72b20ae980a3f2f"
+          }
+        },
+        {
+          "item": "blue satchel",
+          "place": "office",
+          "status": 2,
+          "source": {
+            "author": "59fe09db95d64c88a3e319fcb13ac6a06054fc3da55b101bfcd0059383ca8c17"
+          }
+        }
+      ],
+      "requestable": true,
+      "reply": "The zorvex is in the blue satchel, in the office.",
+      "confirmed_text": "where is the thing spelled z o r v e x",
+      "input_sha256": "ba841dafe3632be78d48b221127c7dfc30f7c13a0901f2f9b7f926ac82d73d96",
+      "input": "utterance",
+      "voice_sha256": "1388f3fe4498ca950202c5814e0c318c8b9d221d9e28dc098639eb368d62d19b",
+      "host": "elora",
+      "timing_ms": {
+        "recognition": 45.39,
+        "cognition": 0.27,
+        "synthesis": 779.82
+      },
+      "intended": "Yes."
+    },
+    {
+      "mind": "Elora",
+      "heard": "how do you know",
+      "tokens": [
+        305
+      ],
+      "answer": {
+        "state": "reported",
+        "subject": "zorvex",
+        "path": [
+          "zorvex",
+          "blue satchel",
+          "office"
+        ],
+        "evidence": [
+          {
+            "item": "zorvex",
+            "place": "blue satchel",
+            "status": 2,
+            "source": {
+              "author": "5d6c7bc680d847ac06f7f3389b92aa40df645ef1fb5aa3ff358765160614ed3a",
+              "frame": "986e0eae84da25a18756c6657ed7888b27cab3674e6fda86d72b20ae980a3f2f"
+            }
+          },
+          {
+            "item": "blue satchel",
+            "place": "office",
+            "status": 2,
+            "source": {
+              "author": "59fe09db95d64c88a3e319fcb13ac6a06054fc3da55b101bfcd0059383ca8c17"
+            }
+          }
+        ],
+        "kind": "why",
+        "requestable": false
+      },
+      "evidence": [
+        {
+          "item": "zorvex",
+          "place": "blue satchel",
+          "status": 2,
+          "source": {
+            "author": "5d6c7bc680d847ac06f7f3389b92aa40df645ef1fb5aa3ff358765160614ed3a",
+            "frame": "986e0eae84da25a18756c6657ed7888b27cab3674e6fda86d72b20ae980a3f2f"
+          }
+        },
+        {
+          "item": "blue satchel",
+          "place": "office",
+          "status": 2,
+          "source": {
+            "author": "59fe09db95d64c88a3e319fcb13ac6a06054fc3da55b101bfcd0059383ca8c17"
+          }
+        }
+      ],
+      "requestable": false,
+      "reply": "Mac told me that the zorvex is in the blue satchel. You told me that the blue satchel is in the office.",
+      "input_sha256": "1cb55183c59a875077e1dd84799c946e0ac4399cce273291b7039727d8691e3b",
+      "input": "utterance",
+      "voice_sha256": "1e3afc2db9b30142c9b85cc42486dfa7c38c854f550b316c42354d04c616f73e",
+      "host": "elora",
+      "timing_ms": {
+        "recognition": 57.67,
+        "cognition": 0.2,
+        "synthesis": 1461.82
+      },
+      "intended": "How do you know?"
+    },
+    {
+      "mind": "Elora",
+      "heard": "where is zorves",
+      "tokens": [
+        303,
+        6,
+        122,
+        111,
+        114,
+        118,
+        101,
+        115
+      ],
+      "answer": {
+        "state": "phonetic",
+        "subject": "zorves",
+        "options": [
+          "zorvex",
+          "zorves"
+        ],
+        "requestable": false
+      },
+      "evidence": [],
+      "requestable": false,
+      "reply": "I heard the zorves. Did you mean the zorvex or the zorves?",
+      "input_sha256": "9c1886fdbe131fc429d179f9680c8b0d70c32b3d9368aed4d5a03d6d43d09cce",
+      "input": "utterance",
+      "voice_sha256": "bdcd8abdf0aa04a9823a91e77a2debbe62e38c5f85216a36a1740e38447ba9e5",
+      "host": "elora",
+      "timing_ms": {
+        "recognition": 66.86,
+        "cognition": 0.51,
+        "synthesis": 893.19
+      },
+      "intended": "Where is Zorvex?"
+    },
+    {
+      "mind": "Elora",
+      "heard": "versed",
+      "tokens": [
+        312
+      ],
+      "answer": {
+        "state": "retry",
+        "requestable": false
+      },
+      "evidence": [],
+      "requestable": false,
+      "reply": "I didn\u2019t understand that. Could you say it another way?",
+      "input_sha256": "c701273869e73b24544dccc6d1d00103b2bb1c0e217584ac785e1477af32d99a",
+      "input": "utterance",
+      "voice_sha256": "6e8f8e8a0ea8bfee16210523623c7ee12375cdd5135677e5b9efd96659c000bd",
+      "host": "elora",
+      "timing_ms": {
+        "recognition": 48.69,
+        "cognition": 0.31,
+        "synthesis": 775.9
+      },
+      "intended": "First."
+    }
+  ],
+  "spelling_panel": [
+    {
+      "name": "glimlock",
+      "split": "development",
+      "heard": "where is the thing spelled golf lima india mike lima oscar charlie kiloh",
+      "exact_symbols": false,
+      "candidates": [
+        "glimlock"
+      ],
+      "confirmed_symbols": true,
+      "state": "unknown"
+    },
+    {
+      "name": "zorvex",
+      "split": "development",
+      "heard": "where is the thing spelled zulu oscar romeo victor ecco x ray",
+      "exact_symbols": false,
+      "candidates": [
+        "zorvex"
+      ],
+      "confirmed_symbols": true,
+      "state": "unknown"
+    },
+    {
+      "name": "quindle",
+      "split": "development",
+      "heard": "where is the thing spelled quebec uniform india november delt a lima echo",
+      "exact_symbols": false,
+      "candidates": [
+        "quindle"
+      ],
+      "confirmed_symbols": true,
+      "state": "unknown"
+    },
+    {
+      "name": "nuvarek",
+      "split": "development",
+      "heard": "where is the thing spelled november uniform victor alpher romeo echo keilo",
+      "exact_symbols": false,
+      "candidates": [
+        "nuvarek"
+      ],
+      "confirmed_symbols": true,
+      "state": "unknown"
+    },
+    {
+      "name": "flarnix",
+      "split": "development",
+      "heard": "where is the thing spelled fox drop lima alpha romeo november india x ray",
+      "exact_symbols": false,
+      "candidates": [
+        "flarnix"
+      ],
+      "confirmed_symbols": true,
+      "state": "unknown"
+    },
+    {
+      "name": "tessavon",
+      "split": "development",
+      "heard": "where is the thing spelled tangle echo sierra sierra alpha victor oscar november",
+      "exact_symbols": false,
+      "candidates": [
+        "tessavon"
+      ],
+      "confirmed_symbols": true,
+      "state": "unknown"
+    },
+    {
+      "name": "vexrin",
+      "split": "holdout",
+      "heard": "where is the thing spelled victor echo x ray romeo india november",
+      "exact_symbols": true,
+      "candidates": [],
+      "confirmed_symbols": true,
+      "state": "unknown"
+    },
+    {
+      "name": "marnak",
+      "split": "holdout",
+      "heard": "where is the thing spelled mike alfor romeo november alphachillo",
+      "exact_symbols": false,
+      "candidates": [],
+      "confirmed_symbols": false,
+      "state": "retry"
+    },
+    {
+      "name": "oulven",
+      "split": "holdout",
+      "heard": "where is the thing spelled oscar uniform lema victor echo november",
+      "exact_symbols": false,
+      "candidates": [
+        "oulven"
+      ],
+      "confirmed_symbols": true,
+      "state": "unknown"
+    },
+    {
+      "name": "zirpold",
+      "split": "holdout",
+      "heard": "where is the thing spelled zulu india romeo papa oscar lima delta",
+      "exact_symbols": true,
+      "candidates": [],
+      "confirmed_symbols": true,
+      "state": "unknown"
+    },
+    {
+      "name": "krelvix",
+      "split": "holdout",
+      "heard": "where is the thing spelled kilo romeo echo lema victor india x ray",
+      "exact_symbols": false,
+      "candidates": [
+        "krelvix"
+      ],
+      "confirmed_symbols": true,
+      "state": "unknown"
+    },
+    {
+      "name": "sylmora",
+      "split": "holdout",
+      "heard": "where is the thing spelled sierra yankee lima mike oscar romeo alpha",
+      "exact_symbols": true,
+      "candidates": [],
+      "confirmed_symbols": true,
+      "state": "unknown"
+    }
+  ],
+  "target": "zorvex",
+  "grounded_and_shared": true
+}
