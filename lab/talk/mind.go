@@ -448,6 +448,17 @@ func parse(line []byte) words {
 }
 
 func main() {
+	if len(os.Args) == 2 && os.Args[1] == "--collective-peer" {
+		runCollectivePeer()
+		return
+	}
+	if len(os.Args) == 2 && os.Args[1] == "--collective-audit" {
+		if err := auditCollective(os.Stdin); err != nil {
+			os.Stderr.WriteString(err.Error() + "\n")
+			os.Exit(1)
+		}
+		return
+	}
 	out := json.NewEncoder(os.Stdout)
 	peers, err := pair()
 	if err != nil {

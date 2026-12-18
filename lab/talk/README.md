@@ -4,6 +4,8 @@
 
 Tell Cogitamus where you put something. Move its container. Ask the same question again. The microphone, speech recognition, signed messages, memory and spoken replies all run on your computer.
 
+The [collective conversation experiment](COLLECTIVE.md) extends this lab to two independent processes. Hear one mind teach the other a missing fact, then stop the teacher and ask the listener to explain where the keys are.
+
 ## Try a conversation
 
 Choose **Try a conversation** to run six spoken turns with two synthetic voices. The recognizer receives a recording on every turn. The third and fifth prompts are identical WAV files. Try continuing the conversation yourself.

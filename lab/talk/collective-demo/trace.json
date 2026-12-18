@@ -1,0 +1,211 @@
+{
+  "input": "synthetic speech",
+  "authors": {
+    "13c9a5f4de95e509640c0142568911220f11c7756080f207b5c69b1f40de21a2": "Mac",
+    "ef60e65dbc86901a632e3c08076970657eb63f720d11a6a46c5272b21574ada3": "Phone"
+  },
+  "circuit": {
+    "call": "7c09bfaf9de9476f94ccf06bd4d058f8",
+    "pins": [
+      {
+        "signing_key": "JBy984dXrWILVVB5O5l4yD2warFoq6vrAIWI4BgZbfU=",
+        "encryption_key": "I8sVZ6sbZu6wF7FslbYSjJDm4ktZVkGI8K9UZULFnzk="
+      },
+      {
+        "signing_key": "1Sf2vd45VkP76qfknpgQ3cn1PqQrhqRFc1gnUTsBWqU=",
+        "encryption_key": "0QO9DGelfRv7wLNUVjB/ydmXtpZGVy13ZF47xD7EmWE="
+      }
+    ]
+  },
+  "distinct_processes": true,
+  "teacher_exited_before_answer": true,
+  "transfers": [
+    {
+      "request": {
+        "id": "a305237a1f1acbddeb0cffd6df717ce9f3024d9dd7f7c5e66461a14bed7209f3",
+        "sender": "ef60e65dbc86901a632e3c08076970657eb63f720d11a6a46c5272b21574ada3",
+        "kind": "say",
+        "tokens": [
+          201,
+          100
+        ],
+        "seq": 1,
+        "root": "97a3c7a05a4dd42ac2e88eb45b34d31b97efa789f6b3bb6800a909a847c80d13"
+      },
+      "response": {
+        "id": "79ce5f76b76def40bb157395e58b1620838c69a2e831aec1cb5fb6e960198b2e",
+        "sender": "13c9a5f4de95e509640c0142568911220f11c7756080f207b5c69b1f40de21a2",
+        "kind": "refer",
+        "tokens": [
+          202,
+          100,
+          101
+        ],
+        "reply_to": "a305237a1f1acbddeb0cffd6df717ce9f3024d9dd7f7c5e66461a14bed7209f3",
+        "seq": 2,
+        "root": "038e788cc760fc8f8b3f27bdd1bd89e42c42932fbb0ac81ed00ac5b82a26c58f"
+      },
+      "request_envelope": "eyJmcm9tIjoiYiIsInRva2VucyI6WzIwMSwxMDBdLCJraW5kIjoic2F5Iiwic2FsdCI6ImMxODFhNjExZTljY2U4ZjAzYzdjZjIwNzRlYjMxYmRkIiwic2VxIjoxLCJzaWciOiJCNUxNRW9ERGtqcDFPTjgzZVZKcEVQMW5mUU56SG9YNElRQ3YxWTlPbjhXK3NtNFE2bkJzeG5UTDB1MlJyM0FBOVhDMHpRMGVLMGNOa1VzQXVITDlDdz09In0=",
+      "response_envelope": "eyJmcm9tIjoiYSIsInRva2VucyI6WzIwMiwxMDAsMTAxXSwia2luZCI6InJlZmVyIiwicmVwbHlfdG8iOiJhMzA1MjM3YTFmMWFjYmRkZWIwY2ZmZDZkZjcxN2NlOWYzMDI0ZDlkZDdmN2M1ZTY2NDYxYTE0YmVkNzIwOWYzIiwic2FsdCI6IjhiYmViMjQyNjA1NzI5YjY0YWU2MTJmZmEyNDY5NDJiIiwic2VxIjoyLCJzaWciOiI0R3QrN2hMNGJTbGRORjJBblI2VDdGVlp0OFcrTFQ0bm9kczZuaVNQcGlVSC9YbXEzUEsrbTZUSmppMEsxK3NSTnM2TGoyaHM5M0o1NlFmK0lmQmJEUT09In0=",
+      "matching_root": "038e788cc760fc8f8b3f27bdd1bd89e42c42932fbb0ac81ed00ac5b82a26c58f",
+      "rejected_modified_and_replayed": true
+    },
+    {
+      "request": {
+        "id": "015fadba9f0a8eb18601999053106bea8b77701169ba2f3dcb8085659a5922e6",
+        "sender": "13c9a5f4de95e509640c0142568911220f11c7756080f207b5c69b1f40de21a2",
+        "kind": "say",
+        "tokens": [
+          201,
+          101
+        ],
+        "seq": 3,
+        "root": "a1ba97f956d234bed108463f55e2710584500fe98f811b30ee521f5e766653ba"
+      },
+      "response": {
+        "id": "29b1e9b0dc44fae9eaa59a78f10369a73890056ad4dde8d74663fd5285c2389f",
+        "sender": "ef60e65dbc86901a632e3c08076970657eb63f720d11a6a46c5272b21574ada3",
+        "kind": "refer",
+        "tokens": [
+          202,
+          101,
+          103
+        ],
+        "reply_to": "015fadba9f0a8eb18601999053106bea8b77701169ba2f3dcb8085659a5922e6",
+        "seq": 4,
+        "root": "779b3f95c7070afddee6cb3c3ee0e2f2ac439c9052a7616d8feaf15310a06621"
+      },
+      "request_envelope": "eyJmcm9tIjoiYSIsInRva2VucyI6WzIwMSwxMDFdLCJraW5kIjoic2F5Iiwic2FsdCI6ImQ3ZTNjMWIxZDYxZGYwODgzMzRjMTNmYjg3NWNmM2UxIiwic2VxIjozLCJzaWciOiJ3WlU5ZXRrVklIek5zWXUxWVZQaHlUVklvNVdMQVVZeHc5V2dSQnNvTHJONzd6VVhMVVc2QTVJNmJBWGZtUDB3S24xNmpyc3VQQ29FTTVORXhQVUdBQT09In0=",
+      "response_envelope": "eyJmcm9tIjoiYiIsInRva2VucyI6WzIwMiwxMDEsMTAzXSwia2luZCI6InJlZmVyIiwicmVwbHlfdG8iOiIwMTVmYWRiYTlmMGE4ZWIxODYwMTk5OTA1MzEwNmJlYThiNzc3MDExNjliYTJmM2RjYjgwODU2NTlhNTkyMmU2Iiwic2FsdCI6IjJmM2JlYjI4MDk2MTI3Yzk2ZjcyNDZkYzU4YzkyZTVkIiwic2VxIjo0LCJzaWciOiJjUnBzQmtqT1dBSG1wVk8rblpZUHlvbkhRNnJINFJMdG1rQ0lMSXNYaEx0cVRsR0xELzllV0tpUWo5VzlJcWRTSnJpRVlwcEFqR0RrdVdZVCttZnpBQT09In0=",
+      "matching_root": "779b3f95c7070afddee6cb3c3ee0e2f2ac439c9052a7616d8feaf15310a06621",
+      "rejected_modified_and_replayed": false
+    }
+  ],
+  "turns": [
+    {
+      "mind": "Mac",
+      "heard": "my keys are in the blue bag",
+      "tokens": [
+        1,
+        100,
+        101
+      ],
+      "answer": [
+        101,
+        100,
+        101,
+        0
+      ],
+      "reply": "Your keys are in the blue bag. I\u2019ll remember that.",
+      "evidence": []
+    },
+    {
+      "mind": "Phone",
+      "heard": "the blue bag is in the car",
+      "tokens": [
+        1,
+        101,
+        103
+      ],
+      "answer": [
+        101,
+        101,
+        103,
+        0
+      ],
+      "reply": "The blue bag is in the car. I\u2019ll remember that.",
+      "evidence": []
+    },
+    {
+      "mind": "Mac",
+      "heard": "where are my keys",
+      "tokens": [
+        2,
+        100
+      ],
+      "answer": [
+        102,
+        100,
+        101
+      ],
+      "reply": "Your keys are in the blue bag.",
+      "evidence": []
+    },
+    {
+      "mind": "Phone",
+      "heard": "where are my keys",
+      "tokens": [
+        2,
+        100
+      ],
+      "answer": [
+        104,
+        100
+      ],
+      "reply": "I don\u2019t know where your keys are yet. Where should I look?",
+      "evidence": []
+    },
+    {
+      "mind": "Phone",
+      "heard": "where are my keys",
+      "tokens": [
+        2,
+        100
+      ],
+      "answer": [
+        102,
+        100,
+        101,
+        103
+      ],
+      "reply": "Your keys are in the blue bag, in the car.",
+      "evidence": []
+    },
+    {
+      "mind": "Phone",
+      "heard": "how do you know",
+      "tokens": [
+        3
+      ],
+      "answer": [
+        103,
+        100,
+        101,
+        103
+      ],
+      "reply": "Mac told me your keys are in the blue bag. I heard you say the blue bag is in the car.",
+      "evidence": [
+        {
+          "item": 100,
+          "place": 101,
+          "source": {
+            "author": "13c9a5f4de95e509640c0142568911220f11c7756080f207b5c69b1f40de21a2",
+            "frame": "79ce5f76b76def40bb157395e58b1620838c69a2e831aec1cb5fb6e960198b2e"
+          }
+        },
+        {
+          "item": 101,
+          "place": 103,
+          "source": {
+            "author": "ef60e65dbc86901a632e3c08076970657eb63f720d11a6a46c5272b21574ada3"
+          }
+        }
+      ]
+    },
+    {
+      "mind": "Phone",
+      "heard": "where are my keys",
+      "tokens": [
+        2,
+        100
+      ],
+      "answer": [
+        104,
+        100
+      ],
+      "reply": "I don\u2019t know where your keys are yet. Where should I look?",
+      "evidence": []
+    }
+  ],
+  "repeated_question_sha256": "07b7e660e5c99c6787bac3872fafb59dfe6245cbe81dc33c79a26b0964898298"
+}

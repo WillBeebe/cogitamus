@@ -9,6 +9,7 @@ The [interactive replay](https://cogitamus.fyi/) shows what happened when two te
 | [One more observation](lessons/INTERACTION.md) | Introduce an ambiguity the four examples cannot resolve. A third source answers one fixed question. | [Follow-up results](lessons/interaction.json) |
 | [Spoken digits](human/README.md) | Two human recordings enter the same frozen routing task. Switch the lessons while keeping the words fixed. | [Listen](human/demo/exchange.wav) · [Results](human/results.json) |
 | [Conversation](talk/README.md) | Move the bag, repeat a spoken question and inspect the updated chain of locations. | [Listen](talk/demo/conversation.wav) · [Turn trace](talk/demo/trace.json) |
+| [Tell one mind, ask another](talk/COLLECTIVE.md) | Split two facts between independent minds, exchange them through signed Fari, stop the teacher and ask the listener. | [Listen](talk/collective-demo/conversation.wav) · [20 worlds](talk/collective-results.json) |
 
 The voice experiments have independent launchers and tests. Run `./lab/talk/run.sh text` from the repository root for a terminal conversation using only Python 3 and Go. The browser microphone and speech models are optional.
 

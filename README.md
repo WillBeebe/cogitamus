@@ -24,6 +24,12 @@
 
 The conversation lab uses local speech recognition and synthesis, signed Fari messages and a small memory graph. Both voices in the sample are synthetic. It handles a bounded set of questions, corrections and clarifications. The [spoken digit lab](lab/human/README.md) shows the earlier step from human audio to the frozen routing model.
 
+## Tell one mind, ask another
+
+Two independent Cogitamus processes each learn one location. A signed Fari request and reply deliver the missing fact, enabling the listener to answer after the teacher exits. Across 20 synthetic worlds, complete answers went from 0 to 20 and returned to 0 when imported memory was cleared.
+
+[Listen to the demonstration](lab/talk/collective-demo/conversation.wav) · [Reproduce the experiment](lab/talk/COLLECTIVE.md) · [Inspect the verified exchanges](lab/talk/collective-demo/trace.json)
+
 ## What changes when a model gets a lesson?
 
 **Cogitamus** means *we think*. Two independently trained teachers each see one input of a routing problem vary. Each sends two examples through a signed [Fari](https://fari.fyi/) conversation. Only then do we generate the questions. The listener has 2,459 parameters, and we keep every one of them fixed.
