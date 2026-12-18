@@ -13,11 +13,14 @@ class Page(HTMLParser):
     def __init__(self, source):
         super().__init__()
         self.urls = set()
+        self.ids = set()
         self.rings = []
         self.feed(source)
 
     def handle_starttag(self, tag, attrs):
         attrs = dict(attrs)
+        if "id" in attrs:
+            self.ids.add(attrs["id"])
         for key in ("href", "src"):
             if key in attrs:
                 self.urls.add(attrs[key])
@@ -60,6 +63,13 @@ class SiteTests(unittest.TestCase):
             self.assertIn(url, self.page.urls)
             self.assertIn(url, (self.out / "agents.md").read_text())
             self.assertIn(url, (build.SITE.parent / "README.md").read_text())
+
+    def test_repeat_navigation(self):
+        # A link to the current fragment gets no hashchange event. The browser
+        # must be able to scroll there on its own, including from the notes.
+        for url in self.page.urls:
+            if url.startswith("#"):
+                self.assertIn(url[1:], self.page.ids)
 
     def test_readmes(self):
         for readme in build.SITE.parent.rglob("*.md"):

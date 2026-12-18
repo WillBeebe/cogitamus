@@ -34,8 +34,8 @@
         </svg>cogitamus
       </a>
       <nav aria-label="Experiments">
-        <a href="#collective" aria-current="page">Collective</a>
-        <a href="#cogito">Cogito</a>
+        <a id="collective" href="#collective" aria-current="page">Collective</a>
+        <a id="cogito" href="#cogito">Cogito</a>
       </nav>
       <a class="volume" href="#notes">Lab notes &nbsp; / &nbsp; <span>01</span></a>
     </header>
@@ -46,9 +46,9 @@
           <h1 id="headline">Four messages.<br>Same weights.</h1>
           <p class="lead">Two independently trained teachers sent four signed Fari messages to a frozen model before the questions existed.</p>
           <div class="phases" role="group" aria-label="Compare experiment conditions" hidden>
-            <button type="button" aria-pressed="false"><span>01</span>Before</button>
-            <button type="button" aria-pressed="true"><span>02</span>Taught</button>
-            <button type="button" aria-pressed="false"><span>03</span>Reset</button>
+            <button type="button" aria-pressed="false"><span aria-hidden="true">01</span>Before</button>
+            <button type="button" aria-pressed="true"><span aria-hidden="true">02</span>Taught</button>
+            <button type="button" aria-pressed="false"><span aria-hidden="true">03</span>Reset</button>
           </div>
         </div>
         <figure>

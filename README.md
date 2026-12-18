@@ -1,12 +1,11 @@
 <p align="center">
-  <img src="site/logo.svg" width="76" height="76" alt="" />
+  <a href="https://cogitamus.fyi/">
+    <img src="site/preview.png" width="100%" alt="Cogitamus — Four messages. Same weights. Two teachers and one frozen listener. 1,152 of 1,152 synthetic routing decisions correct with the lessons." />
+  </a>
 </p>
 
-<h1 align="center">Cogitamus</h1>
-
 <p align="center">
-  <strong>Four messages. Same weights.</strong><br>
-  Two teachers show a frozen model how to solve a new combination of familiar problems.
+  <strong>Cogitamus</strong> studies what models can teach each other without changing their weights.
 </p>
 
 <p align="center">
