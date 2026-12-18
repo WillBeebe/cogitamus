@@ -19,6 +19,9 @@ case "${1:-}" in
   language-check) python3 -B language.py check; exit ;;
   language-audit) "$TALK_MIND" --language-audit < "${2:-language-evidence/device/trace.json}"; exit ;;
   language-text) python3 -B language.py interactive; exit ;;
+  events-check) python3 -B event_trials.py check; exit ;;
+  events-text) python3 -B event_trials.py interactive; exit ;;
+  events-audit) "$TALK_MIND" --event-audit < "${2:-event-evidence/trace.json}"; exit ;;
 esac
 
 voice() {
@@ -44,6 +47,8 @@ case "${1:-}" in
   device-serve) shift; voice device.py serve "$@" ;;
   language-demo) shift; voice language.py demo "$@" ;;
   language-spell-demo) shift; voice language.py spell "$@" ;;
+  events-demo) shift; voice event_audio.py "$@" ;;
+  events-panel) voice event_panel.py ;;
   evaluate) voice evaluate.py ;;
   *) voice server.py "$@" ;;
 esac

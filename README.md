@@ -34,6 +34,12 @@ The [two-device voice lab](lab/talk/DEVICES.md) repeats this experiment across a
 
 The [open-name dialogue lab](lab/talk/LANGUAGE.md) explores unfamiliar names and uncertainty. Two minds can communicate a new name without a fixed entity dictionary, retain tentative and conflicting reports, ask for clarification and attribute their answers to the originating report.
 
+## Did Ben follow through?
+
+Tell one mind that Sam is Ben’s brother. Tell the other that Ben plans to give his brother a book. It can now name the intended recipient while keeping track of who still has the book. Report the handoff and ask the same recorded question again.
+
+[Hear the two devices](lab/talk/event-evidence/conversation.wav) · [Try the events lab](lab/talk/EVENTS.md) · [Hear a name mix-up and clarification](lab/talk/event-evidence/clarified/conversation.wav)
+
 ## What changes when a model gets a lesson?
 
 **Cogitamus** means *we think*. Two independently trained teachers each see one input of a routing problem vary. Each sends two examples through a signed [Fari](https://fari.fyi/) conversation. Only then do we generate the questions. The listener has 2,459 parameters, and we keep every one of them fixed.

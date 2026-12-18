@@ -21,7 +21,7 @@ from dialogue import input_pcm, samples
 
 ROOT = Path(__file__).resolve().parent
 MAX_AUDIO = 500_000
-MAX_LINE = 1_000_000
+MAX_LINE = 4_000_000
 
 
 def encode(data):
@@ -59,11 +59,14 @@ def send_json(obj):
     print(json.dumps(obj, ensure_ascii=True), flush=True)
 
 
-def worker(name, language=False):
+def worker(name, language=False, events=False):
     """Speech and cognition execute on the machine that owns the signing key."""
     from speech import Speech
 
-    if language:
+    if events:
+        from event_dialogue import EventPeer
+        peer_type = EventPeer
+    elif language:
         from language import LanguagePeer
         peer_type=LanguagePeer
     else:
@@ -71,11 +74,12 @@ def worker(name, language=False):
     with peer_type(name) as peer:
         speech = Speech()
         names = {peer.author: name}
+        current_input = None
         send_json(dict(author=peer.author, public=peer.public, host=socket.gethostname(),
                        system=platform.system(), arch=platform.machine(),
                        mind_pid=peer.process.pid,
-                       reader_sha256=None if language else sha((ROOT/'pointer.json').read_bytes()),
-                       protocol='open-name' if language else 'fixed-name'))
+                       reader_sha256=None if language or events else sha((ROOT/'pointer.json').read_bytes()),
+                       protocol='events' if events else ('open-name' if language else 'fixed-name')))
         while line := sys.stdin.readline(MAX_LINE + 1):
             if len(line) > MAX_LINE:
                 return
@@ -83,29 +87,47 @@ def worker(name, language=False):
                 message = json.loads(line)
                 op = message.pop('op')
                 expect_error = message.pop('expect_error', False)
-                if op in ('utterance','text'):
+                if op in ('utterance','text') or (events and op == 'resume'):
                     begin = time.monotonic()
-                    if op=='utterance':
+                    if op == 'resume':
+                        if peer.turn is None or current_input is None:
+                            raise ValueError('No question to resume.')
+                        text = peer.turn[0]
+                    elif op=='utterance':
                         recording = decode(message['wav'])
                         text = speech.listen(read_recording(recording))
                     else:
                         text = message['text']
-                        if not language or not isinstance(text,str) or not 0<len(text.strip())<=180:
+                        if not (language or events) or not isinstance(text,str) or not 0<len(text.strip())<=180:
                             raise ValueError('Enter one short sentence in the open-name lab.')
                         recording=text.encode('utf-8')
                     recognized = time.monotonic()
                     if not text:
                         raise ValueError('I could not hear a sentence.')
-                    if language:
+                    if events and op == 'utterance' and message.get('review') and peer.needs_review(text):
+                        # Recognition only. Neither peer sees a new report until
+                        # the speaker submits the checked text as another turn.
+                        send_json(dict(review=True, heard=text, mind=name))
+                        continue
+                    if op == 'resume':
+                        row = peer.resume(names)
+                    elif language:
                         row = peer.talk(text,names,speech.pronunciation if op=='utterance' else None)
                     else:
                         row = peer.talk(text,names)
                     reasoned = time.monotonic()
+                    if op != 'resume':
+                        current_input = (sha(recording), round((recognized-begin)*1000, 2))
+                        cognition_ms = 0
+                    cognition_ms += (reasoned-recognized)*1000
+                    if events and row['requestable'] and message.get('defer_voice'):
+                        send_json(dict(row, input_sha256=current_input[0], input=op, host=socket.gethostname()))
+                        continue
                     reply = speech.say(row['reply'], 'af_heart' if name == 'Elora' else 'am_adam')
-                    result = dict(row, input_sha256=sha(recording), voice=encode(reply), input=op,
+                    result = dict(row, input_sha256=current_input[0], voice=encode(reply), input=op,
                                   voice_sha256=sha(reply), host=socket.gethostname(),
-                                  timing_ms=dict(recognition=round((recognized-begin)*1000, 2),
-                                                 cognition=round((reasoned-recognized)*1000, 2),
+                                  timing_ms=dict(recognition=current_input[1],
+                                                 cognition=round(cognition_ms, 2),
                                                  synthesis=round((time.monotonic()-reasoned)*1000, 2)))
                 elif op == 'fixture':
                     text = message['text']
@@ -117,6 +139,10 @@ def worker(name, language=False):
                     result = peer.command(op, **message)
                 elif op in ('request', 'receive', 'forget-peer'):
                     result = peer.command(op, expect_error=expect_error, **message)
+                    if events and op == 'forget-peer':
+                        peer.options = []
+                        peer.missing_role = False
+                        peer.turn = None
                 else:
                     raise ValueError('Unknown device operation.')
             except (ValueError, RuntimeError, KeyError, TypeError, wave.Error) as error:
@@ -183,7 +209,8 @@ def remote_command(args):
     setup = ('cd '+remote+' && export PATH="$HOME/.local/bin:$HOME/.cargo/bin:$PATH" '
              '&& export COGITAMUS_VOICE_DIR="$PWD/models" '
              '&& exec ./lab/talk/run.sh device-peer Elora'
-             + (' --language' if getattr(args,'language',False) else ''))
+             + (' --language' if getattr(args,'language',False) else '')
+             + (' --events' if getattr(args, 'events', False) else ''))
     return ssh + ['--', args.target, setup]
 
 
@@ -194,6 +221,8 @@ class Circuit:
             local=[sys.executable, '-B', str(ROOT/'device.py'), 'peer', 'Mac']
             if getattr(args,'language',False):
                 local.append('--language')
+            if getattr(args,'events',False):
+                local.append('--events')
             self.a = self.stack.enter_context(Device('Mac',local))
             self.b = self.stack.enter_context(Device('Elora', remote_command(args)))
             if (self.a.info['host'] == self.b.info['host'] or self.a.author == self.b.author
@@ -215,8 +244,8 @@ class Circuit:
     def __exit__(self, *_):
         self.stack.close()
 
-    def turn(self, target, recording, share=False):
-        return self.exchange(target,'utterance',dict(wav=encode(recording)),share)
+    def turn(self, target, recording, share=False, review=False):
+        return self.exchange(target,'utterance',dict(wav=encode(recording), review=review),share)
 
     def text_turn(self,target,text,share=False):
         return self.exchange(target,'text',dict(text=text),share)
@@ -225,7 +254,17 @@ class Circuit:
         if target not in ('Mac', 'Elora'):
             raise ValueError('Choose Mac or Elora.')
         device, other = (self.a, self.b) if target == 'Mac' else (self.b, self.a)
+        if share and device.info.get('protocol') == 'events':
+            from event_dialogue import complete_turn
+            first = device.command(operation, defer_voice=True, **payload)
+            if first.get('review'):
+                return first
+            row = complete_turn(device, other, first, lambda: device.command('resume', defer_voice=True))
+            row['input'] = operation
+            return row
         before = device.command(operation,**payload)
+        if before.get('review'):
+            return before
         answer=before['answer']
         requestable=before.get('requestable',False) if isinstance(answer,dict) else (
             answer[0] in (102,104) and before['tokens'][0]==2)
@@ -322,7 +361,9 @@ def main():
     modes = parser.add_subparsers(dest='mode', required=True)
     peer = modes.add_parser('peer')
     peer.add_argument('name', choices=['Mac','Elora'])
-    peer.add_argument('--language', action='store_true')
+    modes_peer = peer.add_mutually_exclusive_group()
+    modes_peer.add_argument('--language', action='store_true')
+    modes_peer.add_argument('--events', action='store_true')
     for mode in ('demo','serve'):
         command = modes.add_parser(mode)
         command.add_argument('--target', required=True, help='SSH user and host')
@@ -333,10 +374,12 @@ def main():
             command.add_argument('--human-question', type=Path)
         else:
             command.add_argument('--port', type=int, default=8175)
-            command.add_argument('--language', action='store_true')
+            console_mode = command.add_mutually_exclusive_group()
+            console_mode.add_argument('--language', action='store_true')
+            console_mode.add_argument('--events', action='store_true')
     args = parser.parse_args()
     if args.mode == 'peer':
-        worker(args.name,args.language)
+        worker(args.name,args.language,args.events)
     elif args.mode == 'demo':
         demo(args)
     else:

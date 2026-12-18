@@ -4,29 +4,155 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tell one mind · Cogitamus</title>
+<link rel="icon" href="data:,">
 <style>
-:root{color-scheme:dark;--bg:#151a1b;--panel:#1c2527;--line:#354548;--ink:#e9ece3;--muted:#9eb2af;--accent:#a7dcb9}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,sans-serif}main{max-width:850px;margin:auto;padding:40px 24px}h1{font:clamp(2rem,6vw,3.3rem)/1.1 Georgia,serif;margin:0 0 14px}p{margin:8px 0}.intro{max-width:675px;color:var(--muted)}.devices{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:28px 0}.device{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px}.device:has(input:checked){border-color:var(--accent)}.device label{font-size:20px;font-weight:600}.device small{color:var(--muted);display:block;margin:5px 0 14px}.controls{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin:16px 0 8px}button{border:1px solid var(--line);border-radius:8px;padding:9px 15px;background:#283639;color:var(--ink);font:inherit;cursor:pointer}button:disabled{opacity:.5;cursor:default}button.primary{background:var(--accent);color:#173527;border:0;font-weight:650}button.recording{background:#b86758;color:#fff}input{accent-color:var(--accent)}#status{color:var(--accent);min-height:1.5em}.message{margin-top:16px;padding:16px 20px;border:1px solid var(--line);border-radius:10px;background:var(--panel)}.message strong{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--accent)}.heard{color:var(--muted)}.reply{font-size:19px}code{font-size:12px;overflow-wrap:anywhere;color:var(--muted)}audio{display:block;margin-top:12px;max-width:100%}footer{color:var(--muted);font-size:13px;margin-top:32px}@media(max-width:560px){main{padding:24px 15px}.devices{grid-template-columns:1fr}}
+:root {
+  color-scheme:dark;
+  --bg:#151a1b; --panel:#1c2527; --line:#354548;
+  --ink:#e9ece3; --muted:#a9bcb9; --accent:#a7dcb9; --warm:#efbe8e;
+  --mono:ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+* { box-sizing:border-box }
+[hidden] { display:none!important }
+body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.5 system-ui,sans-serif }
+main { max-width:1100px; margin:auto; padding:32px 28px }
+h1,h2,p,ol { margin:0 }
+h1 { font:normal clamp(2rem,5vw,3.3rem)/1.12 Georgia,serif; letter-spacing:-.035em }
+h2 { font-size:18px; font-weight:600; letter-spacing:-.02em }
+.intro { color:var(--muted); max-width:76ch; margin-top:12px }
+.workspace { display:grid; gap:24px 36px; grid-template-columns: .94fr 1.06fr; margin:24px 0;
+  grid-template-areas:"guide latest" "composer latest" "composer history";
+  grid-template-rows:auto auto 1fr; align-items:start }
+.workspace > * { min-width:0 }
+#guide { grid-area:guide; padding:20px; background:var(--panel); border-radius:12px; border:1px solid var(--line) }
+#guide-quote { font:24px/1.3 Georgia,serif; margin:14px 0 20px; text-wrap:pretty }
+#guide-step { white-space:nowrap }
+#guide-button { color:var(--accent); background:transparent; border-color:var(--accent) }
+#guide-button:enabled:hover { color:var(--ink); background:#273b36 }
+#composer { grid-area:composer; display:grid; gap:14px }
+#latest { grid-area:latest; align-self:stretch; border-top:1px solid var(--line); padding-top:14px }
+#previous { grid-area:history; border-top:1px solid var(--line); padding-top:10px }
+#empty { color:var(--muted); text-wrap:pretty; max-width:36ch; padding-top:12px }
+.row,.controls,.devices { display:flex; gap:10px; align-items:center }
+.row { justify-content:space-between }
+.controls { flex-wrap:wrap }
+.devices { align-items:stretch }
+.device { flex:1; min-width:0; cursor:pointer; padding:12px; border-radius:10px; border:1px solid var(--line); background:var(--panel) }
+.device:has(input:checked) { border-color:var(--accent) }
+.device input { margin:0 7px 0 0 }
+.device small { display:block; color:var(--muted); margin-top:4px; font:12px/1.4 var(--mono); overflow-wrap:anywhere }
+label,button,summary { touch-action:manipulation }
+button,summary { cursor:pointer; color:inherit }
+button { border:1px solid var(--line); border-radius:8px; padding:9px 14px; background:#283639; font:500 15px/1.4 system-ui,sans-serif; min-height:44px; overflow-wrap:anywhere }
+button:enabled:hover { border-color:var(--accent) }
+button:disabled { opacity:.55; cursor:default }
+button.primary { background:var(--accent); color:#173527; border:0; font-weight:650 }
+button.recording { background:#a54a3a; color:#fff }
+:focus-visible { outline:2px solid var(--accent); outline-offset:3px }
+input { accent-color:var(--accent); font:inherit }
+#text-form label,#share-label,#review-label,summary { font-size:14px }
+dialog { width:min(440px,90vw); color:var(--ink); background:var(--panel); border:1px solid var(--line); padding:24px; border-radius:14px }
+dialog::backdrop { background:#000a }
+dialog textarea { font:inherit; color:inherit; width:100%; resize:vertical; margin:12px 0; background:var(--bg); padding:10px; border:1px solid var(--line); border-radius:6px }
+#text-form .row { margin:6px 0 }
+#text { padding:10px; flex:1; min-width:0; background:var(--panel); color:var(--ink); border:1px solid var(--line); border-radius:8px }
+#status { color:var(--accent); font-size:14px; flex:1 1 130px }
+#guide-step,#guide-note,#text-help,summary,footer,.muted { color:var(--muted) }
+#guide-note { display:block; margin-top:10px }
+summary { padding:6px 0 }
+summary:hover { color:var(--accent) }
+#manage { border-top:1px solid var(--line); padding-top:6px }
+#manage .controls { margin:8px 0 }
+.message { overflow-wrap:anywhere }
+.message header { font:600 13px/1.5 var(--mono); color:var(--accent); margin-bottom:12px }
+.message .state { font-weight:500; color:var(--muted) }
+.message .question { color:var(--muted); font-size:16px; margin-bottom:10px }
+.message .reply { font:normal clamp(23px,2.6vw,31px)/1.24 Georgia,serif; letter-spacing:-.015em; text-wrap:pretty }
+.message .before { margin-top:12px; font-size:14px; color:var(--muted) }
+.message .controls { margin-top:14px }
+.message ol { padding:0; list-style:none; margin-top:16px }
+.message li { display:grid; gap:12px; grid-template-columns:54px 1fr; border-top:1px solid var(--line); padding:9px 0; font-size:14px }
+.message li strong { font-weight:600; color:var(--accent) }
+.message li em { color:var(--warm) }
+.message code { color:var(--muted); font-size:12px; display:block; padding:6px 0 }
+audio { display:block; margin-top:16px; height:38px; width:100% }
+#history article { padding:16px 0; border-bottom:1px solid var(--line) }
+#history .reply { font-size:20px }
+footer { border-top:1px solid var(--line); font-size:13px; padding-top:18px; margin-top:24px }
+@media(min-width:741px) {
+  .workspace:has(#guide[hidden]) { grid-template-areas:"composer latest" "composer history"; grid-template-rows:auto 1fr }
+}
+@media(max-width:740px) {
+  main { padding:22px 16px }
+  .workspace { grid-template-columns:minmax(0,1fr); grid-template-rows:auto; grid-template-areas:"guide" "latest" "composer" "history"; gap:16px }
+  #guide { padding:15px }
+  #guide-quote { font-size:20px; margin:8px 0 12px }
+  #latest:has(#empty:not([hidden])) { display:none }
+  .device { padding:10px }
+}
 </style>
 </head>
-<body><main>
+<body>
+<main>
 <h1>Tell one mind, ask another.</h1>
-<p class="intro">Tell the Mac that your keys are in the blue bag. Tell Elora that the blue bag is in the car. Ask Elora where your keys are, with sharing enabled. The two minds exchange signed Fari facts, then you can stop the Mac mind and ask Elora again.</p>
-<section class="devices" aria-label="Choose a mind">
-<div class="device"><label><input name="device" type="radio" value="Mac" checked> Mac</label><small id="host-Mac">Connecting…</small><button data-stop="Mac">Stop Mac mind</button></div>
-<div class="device"><label><input name="device" type="radio" value="Elora"> Elora</label><small id="host-Elora">Connecting…</small><button data-stop="Elora">Stop Elora mind</button></div>
-</section>
-<label><input type="checkbox" id="share" checked> Ask the other mind for a missing location</label>
-<div class="controls">
-<button class="primary" id="record" disabled>Press to talk</button>
-<button id="forget">Clear imported facts</button>
-<button id="restart">Restart both minds</button>
+<p id="intro" class="intro">Tell the Mac that your keys are in the blue bag. Tell Elora that the blue bag is in the car. Ask Elora where your keys are, with sharing enabled. The two minds exchange signed Fari facts, then you can stop the Mac mind and ask Elora again.</p>
+<div class="workspace">
+  <section id="guide" hidden aria-label="Guided conversation">
+    <div class="row"><h2>The camera handoff</h2><small id="guide-step"></small></div>
+    <p id="guide-quote"></p>
+    <button id="guide-button" type="button" disabled></button>
+    <small id="guide-note">Each step sends the line above as text with Fari sharing on. The selected mind speaks its reply.</small>
+  </section>
+  <section id="latest" aria-label="Latest reply" aria-live="polite">
+    <div id="empty"><h2>Conversation</h2><p class="intro">Choose a mind and speak to hear its reply.</p></div>
+    <div id="answer"></div>
+  </section>
+  <section id="composer" aria-label="Speak or type to a mind">
+    <h2 id="composer-heading">Choose a mind</h2>
+    <div class="devices" role="radiogroup" aria-labelledby="composer-heading">
+      <label class="device"><input name="device" type="radio" value="Mac" checked>Mac<small id="host-Mac">Connecting…</small></label>
+      <label class="device"><input name="device" type="radio" value="Elora">Elora<small id="host-Elora">Connecting…</small></label>
+    </div>
+    <label id="share-label"><input type="checkbox" id="share" checked> <span id="share-caption">Ask the other mind for a missing location</span></label>
+    <label id="review-label" hidden><input type="checkbox" id="review" checked> Check spoken updates before saving</label>
+    <div class="controls">
+      <button class="primary" id="record" disabled>Press to talk</button>
+      <p id="status" role="status">Connecting…</p>
+    </div>
+    <form id="text-form" hidden>
+      <label for="text" id="text-label">Spell a new name or type a correction</label>
+      <div class="row">
+        <input type="text" id="text" maxlength="180" placeholder="The thing spelled zulu oscar …" autocomplete="off">
+        <button id="send-text" type="submit">Send</button>
+      </div>
+      <small id="text-help">You can also say a spelling aloud using words like Alpha, Bravo and Charlie.</small>
+    </form>
+    <details id="manage">
+      <summary>Memory and device controls</summary>
+      <div class="controls">
+        <button id="forget">Clear imported facts</button>
+        <button id="restart">Restart both minds</button>
+        <button data-stop="Mac">Stop Mac mind</button>
+        <button data-stop="Elora">Stop Elora mind</button>
+      </div>
+      <small class="muted">Restarting clears both memories and gives each mind a fresh signing identity.</small>
+    </details>
+  </section>
+  <details id="previous" hidden><summary id="history-count">Earlier turns</summary><div id="history"></div></details>
 </div>
-<p id="status" role="status">Connecting…</p>
-<form id="text-form" hidden><label for="text">Spell a new name or type a correction</label><div class="controls"><input type="text" id="text" maxlength="180" style="font:inherit;padding:10px;min-width:min(100%,320px);background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:8px" placeholder="The thing spelled zulu oscar …"><button id="send-text" type="submit">Send</button></div><small class="intro">You can also say a spelling aloud using words like Alpha, Bravo and Charlie.</small></form>
-<section id="history" aria-label="Conversation" aria-live="polite"></section>
-<footer>Your browser captures your speech. The selected machine recognizes it, thinks and synthesizes a reply locally. Audio is held in memory. The SSH connection carries the browser's audio to Elora; the two minds exchange only signed Fari envelopes.</footer>
+<footer>Your browser captures your speech. The selected machine recognizes it and synthesizes a reply locally. Audio stays in memory. SSH carries Elora’s audio and the signed Fari messages between minds.</footer>
 </main>
+<dialog id="review-dialog" aria-labelledby="review-title">
+  <form method="dialog">
+    <h2 id="review-title">Did I hear that right?</h2>
+    <label for="review-text" id="review-prompt"></label>
+    <textarea id="review-text" rows="3" maxlength="180" required autofocus></textarea>
+    <div class="controls">
+      <button value="discard" formnovalidate>Discard</button>
+      <button value="send" class="primary">Send to mind</button>
+    </div>
+  </form>
+</dialog>
 <script id="capture-worker" type="text/plain">
 class Capture extends AudioWorkletProcessor {
   process(inputs) {
@@ -38,135 +164,388 @@ class Capture extends AudioWorkletProcessor {
 registerProcessor('capture',Capture);
 </script>
 <script>
-const $=id=>document.getElementById(id);
-const record=$('record'),status=$('status'),history=$('history');
-let busy=false,job=null,audio=null,worklet=null,online={};
-const selected=()=>document.querySelector('input[name="device"]:checked').value;
-function say(text){status.textContent=text;}
-function controls(){
-  const disabled=busy||!!job;
-  record.disabled=busy||(!job&&!online[selected()]);
-  document.querySelectorAll('input[name="device"],#share').forEach(el=>el.disabled=disabled);
-  $('forget').disabled=disabled||!online[selected()];
-  $('restart').disabled=disabled;
-  $('send-text').disabled=disabled||!online[selected()];
-  $('text').disabled=disabled;
-  document.querySelectorAll('[data-stop]').forEach(el=>el.disabled=disabled||!online[el.dataset.stop]);
+const $ = id => document.getElementById(id);
+const record = $('record');
+const selected = () => document.querySelector('input[name="device"]:checked').value;
+const guide = [
+  ['Mac', "Maya is Leo's sister."],
+  ['Mac', 'Leo has the camera.'],
+  ['Elora', 'Leo plans to give the camera to his sister tomorrow.'],
+  ['Elora', 'Who is going to get the camera?'],
+  ['Elora', 'Does Maya have it yet?'],
+  ['Mac', 'Leo gave the camera to Maya.'],
+  ['Elora', 'Who has it now?'],
+  ['Elora', 'Did Leo follow through?'],
+  ['Elora', 'How do you know?']
+];
+let busy = false, job = null, audio = null, worklet = null;
+let events = false, step = 0;
+const online = {};
+
+function say(text) {
+  $('status').textContent = text;
 }
-async function request(path,payload){
-  const res=await fetch(path,{method:'POST',mode:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
-  const row=await res.json();
-  if(!res.ok||row.error)throw Error(row.error||'The device could not complete the request.');
+function pauseReplies() {
+  for (const player of document.querySelectorAll('audio')) {
+    if (!player.paused) player.pause();
+  }
+}
+function drawGuide() {
+  if (!events) return;
+  const complete = step === guide.length;
+  $('guide-step').textContent = complete ? 'Complete' : 'Step '+(step+1)+' of '+guide.length;
+  $('guide-quote').textContent = complete
+    ? 'Try a follow-up in your own words.'
+    : '“'+guide[step][1]+'”';
+  if (complete) {
+    $('guide-button').textContent = 'Return to step one';
+    $('guide-note').textContent = 'Returning to the first step keeps both memories. Restart both minds for a fresh conversation.';
+    return;
+  }
+  const [mind, line] = guide[step];
+  $('guide-button').textContent = (line.endsWith('?') ? 'Ask ' : 'Tell ')+mind;
+  $('guide-note').textContent = online.Mac && online.Elora
+    ? 'Each step sends the line above as text with sharing on. '+mind+' speaks its reply.'
+    : 'The guide needs both minds. Restart them in Memory and device controls.';
+}
+function controls() {
+  const disabled = busy || !!job;
+  const connected = online[selected()];
+  const paired = online.Mac && online.Elora;
+  record.disabled = busy || (!job && !connected);
+  for (const radio of document.querySelectorAll('input[name="device"]')) radio.disabled = disabled;
+  $('share').disabled = disabled || !paired;
+  $('review').disabled = disabled;
+  $('forget').disabled = disabled || !connected;
+  $('forget').textContent = 'Clear '+selected()+'’s imported facts';
+  $('restart').disabled = disabled;
+  $('send-text').disabled = disabled || !connected;
+  $('text').disabled = disabled || !connected;
+  $('guide-button').disabled = disabled || (step < guide.length && !paired);
+  for (const button of document.querySelectorAll('[data-stop]')) {
+    button.disabled = disabled || !online[button.dataset.stop];
+  }
+  for (const button of document.querySelectorAll('[data-choice]')) {
+    button.disabled = disabled || !online[button.dataset.device];
+  }
+}
+async function request(path, payload) {
+  const res = await fetch(path, {method:'POST', mode:'same-origin', redirect:'error',
+    headers:{'Content-Type':'application/json'}, body:JSON.stringify(payload)});
+  const row = await res.json();
+  if (!res.ok || row.error) throw Error(row.error || 'The device could not complete the request.');
   return row;
 }
-async function refresh(){
-  const data=await (await fetch('/devices',{cache:'no-store'})).json();
-  $('text-form').hidden=!data.open_names;
-  for(const d of data.devices){
-    online[d.name]=d.online;
-    $('host-'+d.name).textContent=d.host+' · '+d.system+' '+d.arch+(d.online?' · online':' · stopped');
+function configure(data) {
+  events = !!data.events;
+  $('text-form').hidden = !data.open_names;
+  $('guide').hidden = !events;
+  $('review-label').hidden = !events;
+  if (data.open_names) $('share-caption').textContent = 'Ask the other mind for more information';
+  if (events) {
+    document.title = 'The camera handoff · Cogitamus';
+    $('intro').textContent = 'Follow a camera from a plan to a handoff. The two minds use family ties and events to work out who has it.';
+    $('composer-heading').textContent = 'Ask your own question';
+    $('text-label').textContent = 'Type a statement or question';
+    $('text').placeholder = 'Who has the camera?';
+    $('text-help').hidden = true;
+    $('empty').querySelector('p').textContent = 'Start with the guided example or speak to either mind. Replies and their sources appear here.';
   }
-  controls();
 }
-function node(tag,text,cls){
-  const e=document.createElement(tag);if(text)e.textContent=text;if(cls)e.className=cls;return e;
+async function refresh() {
+  try {
+    const response = await fetch('/devices', {cache:'no-store'});
+    if (!response.ok) throw Error('Unable to check the connected devices.');
+    const data = await response.json();
+    configure(data);
+    for (const d of data.devices) {
+      online[d.name] = d.online;
+      $('host-'+d.name).textContent = d.host+' · '+d.system+' '+d.arch+(d.online ? ' · online' : ' · stopped');
+    }
+    drawGuide();
+    return true;
+  } catch (error) {
+    say('Cannot reach the console. '+error.message);
+    return false;
+  } finally {
+    controls();
+  }
 }
-function show(row){
-  history.querySelectorAll('[data-choice]').forEach(el=>el.disabled=true);
-  const box=node('article',null,'message');
-  box.append(node('strong',row.mind+' · '+row.host),node('p','You: '+row.heard,'heard'));
-  if(row.before)box.append(node('p','Before sharing: '+row.before.reply,'heard'));
-  box.append(node('p',row.reply,'reply'));
-  if(row.answer?.options?.length){
-    const choices=node('div',null,'controls');
-    for(const choice of row.answer.options){
-      const button=node('button',choice);button.type='button';button.dataset.choice=choice;
-      button.onclick=async()=>{
-        if(busy||job)return;
-        busy=true;controls();choices.querySelectorAll('button').forEach(el=>el.disabled=true);
-        try{show(await request('/turn',{device:row.mind,share:$('share').checked,text:choice}));say('Ready.');}
-        catch(error){say(error.message);}
-        finally{busy=false;await refresh();}
-      };
+function node(tag, text, cls) {
+  const element = document.createElement(tag);
+  if (text) element.textContent = text;
+  if (cls) element.className = cls;
+  return element;
+}
+function showEvidence(box, row) {
+  const evidence = row.evidence || row.answer?.evidence || [];
+  const transfers = row.transfers || (row.transfer ? [row.transfer] : []);
+  const list = node('ol');
+  list.setAttribute('aria-label', 'Sources');
+  const details = node('details');
+  const other = row.mind === 'Mac' ? 'Elora' : 'Mac';
+  for (const item of evidence) {
+    const source = item.source;
+    if (!source) continue;
+    const from = source.frame ? other : row.mind;
+    const line = node('li');
+    const claim = item.description || (typeof item.item === 'string'
+      ? item.item+' → '+item.place : 'Location fact');
+    const label = node('span', claim);
+    if (item.status === 1) label.append(node('em', ' · uncertain'));
+    line.append(node('strong', from), label);
+    list.append(line);
+    details.append(node('code', from+' · '+source.author+
+      (source.frame ? ' · signed frame '+source.frame : ' · direct observation')));
+  }
+  if (list.childElementCount) box.append(list);
+  for (const transfer of transfers) {
+    if (transfer.matching_root) details.append(node('code','Verified Fari history '+transfer.matching_root));
+  }
+  if (details.childElementCount) {
+    const n = transfers.length;
+    details.prepend(node('summary', n ? n+' verified Fari exchange'+(n === 1 ? '' : 's') : 'Source details'));
+    box.append(details);
+  }
+}
+function show(row) {
+  pauseReplies();
+  // Choices belong to the last unresolved prompt on the corresponding device.
+  for (const prior of document.querySelectorAll('[data-choice]')) {
+    if (prior.dataset.device === row.mind) prior.remove();
+  }
+  const box = node('article', null, 'message');
+  const heading = node('header', null, 'row');
+  heading.append(node('span', row.mind+' · '+row.host));
+  if (events && row.answer?.state) heading.append(node('span', row.answer.state.replaceAll('-', ' '), 'state'));
+  box.append(heading, node('p', '“'+row.heard+'”', 'question'), node('p', row.reply, 'reply'));
+  if (row.answer?.options?.length) {
+    const choices = node('div', null, 'controls');
+    for (const choice of row.answer.options) {
+      const button = node('button', choice);
+      button.type = 'button';
+      button.dataset.choice = choice;
+      button.dataset.device = row.mind;
+      button.onclick = () => submitTurn(row.mind, {text:choice}, $('share').checked);
       choices.append(button);
     }
     box.append(choices);
   }
-  if(row.transfer)box.append(node('code','Verified Fari history '+row.transfer.matching_root));
-  if(row.evidence?.length)for(const item of row.evidence)box.append(node('p',(typeof item.item==='string'?item.item+' → '+item.place+(item.status===1?' (uncertain)':'')+' · ':'')+'Source '+item.source.author.slice(0,12)+(item.source.frame?' · signed frame '+item.source.frame.slice(0,12):' · direct observation'),'heard'));
-  const player=node('audio');player.controls=true;player.src='data:audio/wav;base64,'+row.voice;box.append(player);history.prepend(box);
-  player.play().catch(()=>say('Answer ready. Press play to listen.'));
+  if (row.before && row.before.reply && row.before.reply !== row.reply) {
+    box.append(node('p', 'Before sharing, '+row.mind+' said “'+row.before.reply+'”', 'before'));
+  }
+  showEvidence(box, row);
+  const player = node('audio');
+  if (row.voice) {
+    player.controls = true;
+    player.src = 'data:audio/wav;base64,'+row.voice;
+    player.setAttribute('aria-label', 'Play '+row.mind+'’s reply');
+    player.onplay = () => {
+      for (const other of document.querySelectorAll('audio')) {
+        if (player !== other && !other.paused) other.pause();
+      }
+    };
+    box.append(player);
+  }
+  if ($('answer').firstElementChild) {
+    $('history').prepend($('answer').firstElementChild);
+    const n = $('history').childElementCount;
+    $('history-count').textContent = n+' earlier turn'+(n === 1 ? '' : 's');
+    $('previous').hidden = false;
+  }
+  $('empty').hidden = true;
+  $('answer').append(box);
+  if (row.voice) player.play().catch(() => say('Answer ready. Press play to listen.'));
 }
-async function renderPCM(frames,rate){
-  const length=frames.reduce((n,x)=>n+x.length,0),input=audio.createBuffer(1,length,rate);
-  let offset=0;for(const frame of frames){input.copyToChannel(frame,0,offset);offset+=frame.length;}
-  const out=new OfflineAudioContext(1,Math.min(160000,Math.round(length*16000/rate)),16000);
-  const src=out.createBufferSource();src.buffer=input;src.connect(out.destination);src.start();
-  const data=(await out.startRendering()).getChannelData(0),bytes=new Uint8Array(data.length*2),view=new DataView(bytes.buffer);
-  for(let i=0;i<data.length;i++)view.setInt16(i*2,Math.round(Math.max(-1,Math.min(1,data[i]))*32767),true);
-  let raw='';for(let i=0;i<bytes.length;i+=8192)raw+=String.fromCharCode(...bytes.subarray(i,i+8192));
-  return btoa(raw);
-}
-async function start(){
-  const current={frames:[],device:selected(),share:$('share').checked,finish:false};job=current;
-  controls();record.textContent='Stop and send';record.classList.add('recording');say('Allow the microphone, then speak.');
-  try{
-    audio??=new AudioContext();await audio.resume();
-    if(!worklet){
-      const url=URL.createObjectURL(new Blob([$('capture-worker').textContent],{type:'text/javascript'}));
-      worklet=audio.audioWorklet.addModule(url).finally(()=>URL.revokeObjectURL(url));
+async function submitTurn(device, input, share, onSuccess) {
+  if (busy || job || !online[device]) return;
+  pauseReplies();
+  busy = true;
+  controls();
+  say('Thinking on '+device+'…');
+  try {
+    let row = await request('/turn', {device, share, ...input});
+    if (row.review) {
+      const dialog = $('review-dialog');
+      $('review-text').value = row.heard;
+      $('review-prompt').textContent = 'Check the words before '+device+' remembers them.';
+      say('Waiting for your review.');
+      dialog.returnValue = '';
+      const closed = new Promise(resolve => dialog.addEventListener('close',resolve,{once:true}));
+      dialog.showModal();
+      await closed;
+      const text = $('review-text').value.trim();
+      $('review-text').value = '';
+      if (dialog.returnValue !== 'send' || !text) {
+        say('Discarded. Neither mind was updated.');
+        return;
+      }
+      say('Thinking on '+device+'…');
+      row = await request('/turn', {device, share, text});
     }
-    await worklet;
-    current.stream=await navigator.mediaDevices.getUserMedia({audio:{channelCount:1},video:false});
-    if(current.finish)return stop(false);
-    current.input=audio.createMediaStreamSource(current.stream);
-    current.capture=new AudioWorkletNode(audio,'capture',{channelCount:1,channelCountMode:'explicit'});
-    current.capture.port.onmessage=e=>current.frames.push(e.data);
-    current.input.connect(current.capture).connect(audio.destination);
-    say('Listening on this browser. Speaking to '+current.device+'.');
-    current.timer=setTimeout(()=>stop(true),10000);
-  }catch(error){
-    current.stream?.getTracks().forEach(t=>t.stop());job=null;record.textContent='Press to talk';record.classList.remove('recording');say(error.message);controls();
+    show(row);
+    if (onSuccess) onSuccess();
+    say('Ready.');
+  } catch (error) {
+    say(error.message);
+  } finally {
+    busy = false;
+    await refresh();
   }
 }
-async function stop(send){
-  const current=job;if(!current)return;
-  if(!current.stream){current.finish=true;return;}
-  job=null;clearTimeout(current.timer);current.stream.getTracks().forEach(t=>t.stop());
-  current.input?.disconnect();current.capture?.port.close();current.capture?.disconnect();
-  record.textContent='Press to talk';record.classList.remove('recording');
-  if(!send||current.frames.length===0){say('Recording cancelled.');controls();return;}
-  busy=true;controls();say('Recognizing and thinking on '+current.device+'…');
-  try{
-    const pcm=await renderPCM(current.frames,audio.sampleRate);
-    const row=await request('/turn',{device:current.device,share:current.share,pcm});
-    show(row);say('Ready.');
-  }catch(error){say(error.message);}
-  finally{busy=false;await refresh();}
-}
-record.onclick=()=>job?stop(true):start();
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&job)stop(false)});
-document.querySelectorAll('input[name="device"]').forEach(el=>el.onchange=controls);
-async function action(path,device){
-  busy=true;controls();
-  try{const row=await request(path,{device});say(row.status);}
-  catch(error){say(error.message);}
-  finally{busy=false;await refresh();}
-}
-$('forget').onclick=()=>action('/forget',selected());
-$('restart').onclick=()=>action('/restart',selected());
-$('text-form').onsubmit=async event=>{
-  event.preventDefault();
-  const text=$('text').value.trim();
-  if(!text||busy||job)return;
-  busy=true;controls();say('Thinking on '+selected()+'…');
-  try{
-    const row=await request('/turn',{device:selected(),share:$('share').checked,text});
-    show(row);$('text').value='';say('Ready.');
-  }catch(error){say(error.message);}
-  finally{busy=false;await refresh();}
+$('guide-button').onclick = () => {
+  if (step === guide.length) {
+    step = 0;
+    drawGuide();
+    controls();
+    return;
+  }
+  const [device, text] = guide[step];
+  document.querySelector('input[value="'+device+'"]').checked = true;
+  $('guide-note').textContent = 'Waiting for '+device+' to reply…';
+  submitTurn(device, {text}, true, () => {
+    step++;
+    drawGuide();
+  });
 };
-document.querySelectorAll('[data-stop]').forEach(el=>el.onclick=()=>action('/stop',el.dataset.stop));
-refresh().then(()=>say('Both minds ready. Choose a mind and speak.')).catch(e=>say(e.message));
+async function renderPCM(frames,rate) {
+  const length = frames.reduce((n,x) => n+x.length, 0);
+  const input = audio.createBuffer(1,length,rate);
+  let offset = 0;
+  for (const frame of frames) {
+    input.copyToChannel(frame,0,offset);
+    offset += frame.length;
+  }
+  const out = new OfflineAudioContext(1, Math.min(160000,Math.round(length*16000/rate)), 16000);
+  const src = out.createBufferSource();
+  src.buffer = input;
+  src.connect(out.destination);
+  src.start();
+  const data = (await out.startRendering()).getChannelData(0);
+  const bytes = new Uint8Array(data.length*2);
+  const view = new DataView(bytes.buffer);
+  for (let i=0; i<data.length; i++) {
+    view.setInt16(i*2, Math.round(Math.max(-1,Math.min(1,data[i]))*32767), true);
+  }
+  let raw = '';
+  for (let i=0; i<bytes.length; i+=8192) raw += String.fromCharCode(...bytes.subarray(i,i+8192));
+  return btoa(raw);
+}
+function release(current) {
+  clearTimeout(current.timer);
+  current.stream?.getTracks().forEach(t => t.stop());
+  current.input?.disconnect();
+  current.capture?.port.close();
+  current.capture?.disconnect();
+  if (current === job) {
+    job = null;
+    record.textContent = 'Press to talk';
+    record.classList.remove('recording');
+  }
+}
+async function start() {
+  pauseReplies();
+  const current = {frames:[],device:selected(),share:$('share').checked};
+  job = current;
+  controls();
+  record.textContent = 'Cancel';
+  record.classList.add('recording');
+  say('Allow microphone access, then wait for the listening indicator.');
+  try {
+    if (!navigator.mediaDevices?.getUserMedia) throw Error('This browser cannot access a microphone.');
+    audio ??= new AudioContext();
+    await audio.resume();
+    if (!worklet) {
+      const url = URL.createObjectURL(new Blob([$('capture-worker').textContent],{type:'text/javascript'}));
+      worklet = audio.audioWorklet.addModule(url).finally(() => URL.revokeObjectURL(url));
+    }
+    await worklet;
+    if (current !== job) return;
+    current.stream = await navigator.mediaDevices.getUserMedia({audio:{channelCount:1},video:false});
+    if (current !== job || document.hidden) {
+      release(current);
+      return;
+    }
+    current.input = audio.createMediaStreamSource(current.stream);
+    current.capture = new AudioWorkletNode(audio,'capture',{channelCount:1,channelCountMode:'explicit'});
+    current.capture.port.onmessage = e => current.frames.push(e.data);
+    current.input.connect(current.capture).connect(audio.destination);
+    record.textContent = 'Stop and send';
+    say('Listening for up to 10 seconds. Speaking to '+current.device+'.');
+    current.timer = setTimeout(() => stop(true),10000);
+  } catch (error) {
+    if (current === job) say(error.message);
+    release(current);
+    controls();
+  }
+}
+async function stop(send) {
+  const current = job;
+  if (!current) return;
+  release(current);
+  if (!send || current.frames.length === 0) {
+    say('Recording cancelled.');
+    controls();
+    return;
+  }
+  busy = true;
+  controls();
+  say('Preparing your recording…');
+  try {
+    const pcm = await renderPCM(current.frames,audio.sampleRate);
+    busy = false;
+    await submitTurn(current.device,{pcm,review:$('review').checked},current.share);
+  } catch (error) {
+    busy = false;
+    say(error.message);
+    controls();
+  }
+}
+record.onclick = () => job ? stop(true) : start();
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden && job) stop(false);
+});
+for (const radio of document.querySelectorAll('input[name="device"]')) radio.onchange = controls;
+async function action(path,device) {
+  if (busy || job) return;
+  busy = true;
+  controls();
+  pauseReplies();
+  say(path === '/restart' ? 'Restarting both minds…' : 'Updating '+device+'…');
+  try {
+    const row = await request(path,{device});
+    if (path === '/restart') {
+      step = 0;
+      $('answer').replaceChildren();
+      $('history').replaceChildren();
+      $('previous').hidden = true;
+      $('empty').hidden = false;
+    }
+    for (const prior of document.querySelectorAll('[data-choice]')) {
+      if (prior.dataset.device === device) prior.remove();
+    }
+    say(row.status);
+  } catch (error) {
+    say(error.message);
+  } finally {
+    busy = false;
+    await refresh();
+  }
+}
+$('forget').onclick = () => action('/forget',selected());
+$('restart').onclick = () => action('/restart',selected());
+$('text-form').onsubmit = event => {
+  event.preventDefault();
+  const text = $('text').value.trim();
+  if (text) submitTurn(selected(),{text},$('share').checked,() => { $('text').value = ''; });
+};
+for (const button of document.querySelectorAll('[data-stop]')) {
+  button.onclick = () => action('/stop',button.dataset.stop);
+}
+controls();
+refresh().then(connected => {
+  if (connected) say(online.Mac && online.Elora ? 'Both minds ready.' : 'Select an online mind or restart both.');
+});
 </script>
-</body></html>
+</body>
+</html>

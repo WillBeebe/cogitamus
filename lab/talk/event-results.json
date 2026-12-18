@@ -1,0 +1,200 @@
+{
+  "worlds": 24,
+  "passed": {
+    "neither_alone_resolved_recipient": 24,
+    "resolved_with_signed_sources": 24,
+    "reverse_direction": 24,
+    "intent_and_cancellation_preserved_holder": 24,
+    "relationship_swap_changed_answer": 24,
+    "unrelated_handoff_ignored": 24,
+    "matched_handoff": 24,
+    "onward_handoff_kept_prior_event": 24,
+    "answered_after_disconnect": 24,
+    "forgot_imports_and_proof": 24
+  },
+  "rejected_packets": 144,
+  "boundary_checks": {
+    "unsupported_inputs_rejected": 7,
+    "multiple_people": "clarified",
+    "identity": [
+      "distinct",
+      "reopened",
+      "same"
+    ],
+    "missing_name": "resumed and shared",
+    "uncertain_link": "possible",
+    "contradictory_transfer": "conflict",
+    "inconsistent_time": "unknown",
+    "cycle": "conflict"
+  },
+  "cases": [
+    {
+      "actor": "Leo",
+      "item": "camera",
+      "role": "sister",
+      "expected": "Maya",
+      "swapped": "Nora"
+    },
+    {
+      "actor": "Leo",
+      "item": "silver compass",
+      "role": "sister",
+      "expected": "Maya",
+      "swapped": "Nora"
+    },
+    {
+      "actor": "Leo",
+      "item": "sketchbook",
+      "role": "sister",
+      "expected": "Maya",
+      "swapped": "Nora"
+    },
+    {
+      "actor": "Leo",
+      "item": "raincoat",
+      "role": "sister",
+      "expected": "Maya",
+      "swapped": "Nora"
+    },
+    {
+      "actor": "Ben",
+      "item": "camera",
+      "role": "brother",
+      "expected": "Sam",
+      "swapped": "Finn"
+    },
+    {
+      "actor": "Ben",
+      "item": "silver compass",
+      "role": "brother",
+      "expected": "Sam",
+      "swapped": "Finn"
+    },
+    {
+      "actor": "Ben",
+      "item": "sketchbook",
+      "role": "brother",
+      "expected": "Sam",
+      "swapped": "Finn"
+    },
+    {
+      "actor": "Ben",
+      "item": "raincoat",
+      "role": "brother",
+      "expected": "Sam",
+      "swapped": "Finn"
+    },
+    {
+      "actor": "Ari",
+      "item": "camera",
+      "role": "colleague",
+      "expected": "Lena",
+      "swapped": "Omar"
+    },
+    {
+      "actor": "Ari",
+      "item": "silver compass",
+      "role": "colleague",
+      "expected": "Lena",
+      "swapped": "Omar"
+    },
+    {
+      "actor": "Ari",
+      "item": "sketchbook",
+      "role": "colleague",
+      "expected": "Lena",
+      "swapped": "Omar"
+    },
+    {
+      "actor": "Ari",
+      "item": "raincoat",
+      "role": "colleague",
+      "expected": "Lena",
+      "swapped": "Omar"
+    },
+    {
+      "actor": "Kim",
+      "item": "camera",
+      "role": "friend",
+      "expected": "June",
+      "swapped": "Paul"
+    },
+    {
+      "actor": "Kim",
+      "item": "silver compass",
+      "role": "friend",
+      "expected": "June",
+      "swapped": "Paul"
+    },
+    {
+      "actor": "Kim",
+      "item": "sketchbook",
+      "role": "friend",
+      "expected": "June",
+      "swapped": "Paul"
+    },
+    {
+      "actor": "Kim",
+      "item": "raincoat",
+      "role": "friend",
+      "expected": "June",
+      "swapped": "Paul"
+    },
+    {
+      "actor": "Nell",
+      "item": "camera",
+      "role": "partner",
+      "expected": "Eli",
+      "swapped": "Ada"
+    },
+    {
+      "actor": "Nell",
+      "item": "silver compass",
+      "role": "partner",
+      "expected": "Eli",
+      "swapped": "Ada"
+    },
+    {
+      "actor": "Nell",
+      "item": "sketchbook",
+      "role": "partner",
+      "expected": "Eli",
+      "swapped": "Ada"
+    },
+    {
+      "actor": "Nell",
+      "item": "raincoat",
+      "role": "partner",
+      "expected": "Eli",
+      "swapped": "Ada"
+    },
+    {
+      "actor": "Theo",
+      "item": "camera",
+      "role": "cousin",
+      "expected": "Tara",
+      "swapped": "Rory"
+    },
+    {
+      "actor": "Theo",
+      "item": "silver compass",
+      "role": "cousin",
+      "expected": "Tara",
+      "swapped": "Rory"
+    },
+    {
+      "actor": "Theo",
+      "item": "sketchbook",
+      "role": "cousin",
+      "expected": "Tara",
+      "swapped": "Rory"
+    },
+    {
+      "actor": "Theo",
+      "item": "raincoat",
+      "role": "cousin",
+      "expected": "Tara",
+      "swapped": "Rory"
+    }
+  ]
+}
