@@ -16,6 +16,12 @@
   <a href="LICENSE">Apache 2.0</a>
 </p>
 
+## Can a mind investigate a mistake?
+
+Grace’s cousin should get the spare key. One report names Mae and another names Ivy. Atlas has three chances to inspect an anonymous pickup slip. It chooses each test from the evidence so far, then decides whether to correct two other minds. In one trial, its evidence points to Ella, whom neither report mentioned.
+
+[Follow the investigation](lab/talk/INVESTIGATION.md) · [Hear the third possibility](lab/talk/investigation-evidence/4.wav) · [Compare question strategies](lab/talk/investigation-results.json)
+
 ## What happens when a belief turns out to be wrong?
 
 Atlas told Elora the key was for Mae. Elora sent Piper a plan for the red locker. When a confirmed record named Ivy, Atlas corrected Elora and Elora corrected Piper. The key moved to the blue route. A separate parcel kept the red stop on the schedule.

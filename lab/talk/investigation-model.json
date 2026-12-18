@@ -1,0 +1,14 @@
+{
+  "names":["Ivy","Mae","Ella"],
+  "original":1, "rival":0, "budget":3,
+  "tests":[
+    {"label":"Time stamp","question":"Was the slip stamped before noon?","origin":1,"yes":[false,true,true],"accuracy":76,"availability":92},
+    {"label":"Round seal","question":"Is the seal round?","origin":2,"yes":[true,false,false],"accuracy":92,"availability":98},
+    {"label":"Seal photo","question":"Does the archive photo show a round seal?","origin":2,"yes":[true,false,false],"accuracy":92,"availability":98},
+    {"label":"Blue ink","question":"Was the slip signed in blue ink?","origin":3,"yes":[false,true,false],"accuracy":88,"availability":97},
+    {"label":"Fold","question":"Was the slip folded twice?","origin":4,"yes":[false,false,true],"accuracy":95,"availability":90},
+    {"label":"Corner notch","question":"Is the upper corner notched?","origin":5,"yes":[true,false,false],"accuracy":87,"availability":97},
+    {"label":"Watermark","question":"Does the paper carry a watermark?","origin":6,"yes":[true,false,true],"accuracy":85,"availability":98},
+    {"label":"Serial code","question":"Does the code begin with K?","origin":7,"yes":[true,true,true],"accuracy":99,"availability":99}
+  ]
+}

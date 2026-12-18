@@ -18,10 +18,11 @@ The [interactive replay](https://cogitamus.fyi/) shows what happened when two te
 | [Adaptive curiosity](talk/ADAPTIVE.md) | Test whether one paid question per turn can reveal an unexpected change in the witness. | [First study](talk/adaptive-results.json) · [Fresh seeds](talk/selective-results.json) |
 | [Epistemic trust](talk/TRUST.md) | Compare contradictory reports, trace shared origins and learn which witness to ask by topic. | [Signed exchanges](talk/trust-evidence/trace.json) · [Benchmark and follow-up](talk/trust-results.json) |
 | [Belief revision](talk/REVISION.md) | Trace what follows from a mistaken belief and correct the minds that heard its consequences. | [Signed exchanges](talk/revision-evidence/trace.json) · [2,048 worlds](talk/revision-results.json) |
+| [Autonomous investigation](talk/INVESTIGATION.md) | Choose indirect tests without an answer key, then decide whether to correct the recipients. | [Signed trials](talk/investigation-evidence/trace.json) · [Paired simulations](talk/investigation-results.json) |
 
 ## Lab pages
 
-Each link in the first column opens the checked-in HTML source. Use the corresponding launcher from the repository root to serve its data and audio. The voice and live device consoles have additional setup instructions in the linked guides. The three most recent replays work offline once Go dependencies are cached.
+Each link in the first column opens the checked-in HTML source. Use the corresponding launcher from the repository root to serve its data and audio. The voice and live device consoles have additional setup instructions in the linked guides. The four most recent replays work offline once Go dependencies are cached.
 
 | Page source | Launcher or setup | Local address |
 |---|---|---|
@@ -32,6 +33,7 @@ Each link in the first column opens the checked-in HTML source. Use the correspo
 | [Adaptive curiosity](talk/adaptive.html) | `./lab/talk/run.sh adaptive-serve` | [8182](http://127.0.0.1:8182/) |
 | [Epistemic trust](talk/trust.html) | `./lab/talk/run.sh trust-serve` | [8183](http://127.0.0.1:8183/) |
 | [Belief revision](talk/revision.html) | `./lab/talk/run.sh revision-serve` | [8184](http://127.0.0.1:8184/) |
+| [Autonomous investigation](talk/investigation.html) | `./lab/talk/run.sh investigation-serve` | [8185](http://127.0.0.1:8185/) |
 
 The voice experiments have independent launchers and tests. Run `./lab/talk/run.sh text` from the repository root for a terminal conversation using only Python 3 and Go. The browser microphone and speech models are optional.
 

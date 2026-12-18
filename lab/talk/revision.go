@@ -173,7 +173,16 @@ func (p *revisionPeer) observe(t words) (rev.Change, error) {
 	if t[3] == provisionalRecord || (t[3] == initialEstimate && (p.confirmed || p.identityFact != 0)) {
 		return rev.Change{}, nil
 	}
-	value := p.world.Candidates[t[4]-1]
+	change, err := p.replaceIdentity(p.world.Candidates[t[4]-1])
+	if err == nil {
+		p.confirmed = t[3] == confirmedRecord
+	}
+	return change, err
+}
+
+// A local inference can revise the same premise as the registry experiment,
+// without representing a posterior choice as a confirmed record.
+func (p *revisionPeer) replaceIdentity(value int) (rev.Change, error) {
 	var change rev.Change
 	if value != p.identityFact {
 		var old []int
@@ -187,7 +196,6 @@ func (p *revisionPeer) observe(t words) (rev.Change, error) {
 		}
 		p.identityFact = value
 	}
-	p.confirmed = t[3] == confirmedRecord
 	return change, nil
 }
 
@@ -246,6 +254,20 @@ func (p *revisionPeer) receive(packet []byte, out *revisionReply) error {
 	if err != nil {
 		return err
 	}
+	if err := p.publish(change, out); err != nil {
+		return err
+	}
+	out.Accepted = &f
+	if err = p.upstream.sign("refer", words{rvReceipt}, f.ID, &out.collectiveReply); err != nil {
+		return err
+	}
+	out.Root = p.upstream.stream.Root()
+	p.receipt = out.collectiveReply
+	p.lastPacket = bytes.Clone(packet)
+	return nil
+}
+
+func (p *revisionPeer) publish(change rev.Change, out *revisionReply) error {
 	if !p.shared && p.downstream != nil {
 		scope := p.world.Minds[p.id-1].Scope
 		for _, id := range change.Add {
@@ -267,13 +289,6 @@ func (p *revisionPeer) receive(packet []byte, out *revisionReply) error {
 		}
 	}
 	out.Change = &change
-	out.Accepted = &f
-	if err = p.upstream.sign("refer", words{rvReceipt}, f.ID, &out.collectiveReply); err != nil {
-		return err
-	}
-	out.Root = p.upstream.stream.Root()
-	p.receipt = out.collectiveReply
-	p.lastPacket = bytes.Clone(packet)
 	return nil
 }
 

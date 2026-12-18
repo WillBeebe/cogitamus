@@ -37,6 +37,8 @@ case "${1:-}" in
   trust-text) python3 -B trust.py text; exit ;;
   trust-serve) shift; python3 -B trust.py serve "$@"; exit ;;
   revision-bench) go run -mod=readonly ../revision/bench; exit ;;
+  investigation-bench) go run -mod=readonly ../investigation/bench; exit ;;
+  investigation-audit|investigation-text|investigation-check|investigation-serve) mode=${1#investigation-}; shift; python3 -B investigation.py "$mode" "$@"; exit ;;
   revision-audit|revision-text|revision-check|revision-serve) mode=${1#revision-}; shift; python3 -B revision.py "$mode" "$@"; exit ;;
   curiosity-text) shift; python3 -B curious.py text "$@"; exit ;;
   curiosity-audit) "$TALK_MIND" --event-audit < "${2:-curiosity-evidence/learned/trace.json}"; exit ;;
@@ -73,6 +75,7 @@ case "${1:-}" in
   adaptive-demo) shift; voice adaptive.py demo "$@" ;;
   trust-demo) shift; voice trust.py demo "$@" ;;
   revision-demo) shift; voice revision.py demo "$@" ;;
+  investigation-demo) shift; voice investigation.py demo "$@" ;;
   curiosity-serve) shift; voice curious.py serve "$@" ;;
   events-panel) voice event_panel.py ;;
   evaluate) voice evaluate.py ;;

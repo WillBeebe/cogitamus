@@ -22,6 +22,8 @@ The [collective conversation experiment](COLLECTIVE.md) extends this lab to two 
 
 [Belief revision](REVISION.md) follows a mistaken assumption through three minds. Trace the evidence behind each conclusion, then watch a correction travel back through the delivery plan.
 
+[Autonomous investigation](INVESTIGATION.md) lets Atlas investigate competing claims with three noisy tests and decide whether the evidence justifies a correction.
+
 ## Try a conversation
 
 Choose **Try a conversation** to run six spoken turns with two synthetic voices. The recognizer receives a recording on every turn. The third and fifth prompts are identical WAV files. Try continuing the conversation yourself.

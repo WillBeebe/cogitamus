@@ -52,6 +52,9 @@ jobs:
           ./lab/talk/run.sh trust-check
           ./lab/talk/run.sh revision-bench | diff - lab/talk/revision-results.json
           ./lab/talk/run.sh revision-check
+          ./lab/talk/run.sh investigation-bench | diff - lab/talk/investigation-results.json
+          ./lab/talk/run.sh investigation-check
+          (cd lab/talk && python3 -B -c 'import investigation as lab; assert len(lab.replay()["runs"]) == 4')
       - name: Check the tracked lab pages and their scripts
         run: |
           node <<'JS'
