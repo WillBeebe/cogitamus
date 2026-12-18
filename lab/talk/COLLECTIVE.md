@@ -2,6 +2,8 @@
 
 [Listen to the exchange](collective-demo/conversation.wav) · [Inspect the signed trace](collective-demo/trace.json) · [Results across 20 worlds](collective-results.json)
 
+The [two-device experiment](DEVICES.md) runs this protocol on the Mac and a separate Linux machine, including a microphone console and real human question recording.
+
 Tell the Mac mind that your keys are in the blue bag. Tell the phone mind the bag is in the car. Ask the phone where your keys are. Both minds are separate Go processes on the same Mac, each with a fresh Nexum signing key, private memory graph and the frozen 17-coefficient memory reader from the conversation lab.
 
 The phone lacks a location for the keys. It generates a Fari request for the missing entity. The Mac reads its own memory and returns the edge it knows. The phone checks the signed response, remembers the edge with its origin and resolves the two-hop path. The same exchange also runs in the opposite direction. We terminate the Mac process, then ask the phone the identical question again.

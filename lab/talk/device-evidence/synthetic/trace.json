@@ -1,0 +1,289 @@
+{
+  "devices": [
+    {
+      "author": "ff99ea9a6db0ff6353859f737f1e49b6b44123c735e0d038e27d6ba3a726a4bc",
+      "public": {
+        "signing_key": "43/f9Qjt2QEhWphjjT5TFpE9exsqexgqnflKVQxVUZ8=",
+        "encryption_key": "cWEXSG9GdKw3BNEtx+7qQJHh+WckKr6B8BSsgYLNDWY="
+      },
+      "host": "edge-mac.local",
+      "system": "Darwin",
+      "arch": "arm64",
+      "mind_pid": 12028,
+      "reader_sha256": "9794337753d157723bbc7fe4225018a57024109f1b0fe9ac01486882af726958"
+    },
+    {
+      "author": "01fecd08d6de2fca283b5113d472f1251db247559acbf82ded5ffced9373c476",
+      "public": {
+        "signing_key": "/qzC7RQF3QjO7w2HFgMaqkRKA3SysVncfse0uujE7io=",
+        "encryption_key": "IP58lKJmlMKMlEE30bKwwBRJ+/3OD/FZ+Ur0RxgkWjA="
+      },
+      "host": "elora",
+      "system": "Linux",
+      "arch": "x86_64",
+      "mind_pid": 1590213,
+      "reader_sha256": "9794337753d157723bbc7fe4225018a57024109f1b0fe9ac01486882af726958"
+    }
+  ],
+  "circuit": {
+    "call": "993471aefb6d4152b72d9bba28b2f398",
+    "pins": [
+      {
+        "signing_key": "43/f9Qjt2QEhWphjjT5TFpE9exsqexgqnflKVQxVUZ8=",
+        "encryption_key": "cWEXSG9GdKw3BNEtx+7qQJHh+WckKr6B8BSsgYLNDWY="
+      },
+      {
+        "signing_key": "/qzC7RQF3QjO7w2HFgMaqkRKA3SysVncfse0uujE7io=",
+        "encryption_key": "IP58lKJmlMKMlEE30bKwwBRJ+/3OD/FZ+Ur0RxgkWjA="
+      }
+    ]
+  },
+  "transfers": [
+    {
+      "request": {
+        "id": "cf1c5bbd7d10d2d548aa9b291f0fa00b727e7860733017cf5380f436a646ab53",
+        "sender": "01fecd08d6de2fca283b5113d472f1251db247559acbf82ded5ffced9373c476",
+        "kind": "say",
+        "tokens": [
+          201,
+          100
+        ],
+        "seq": 1,
+        "root": "c2173b647eda9f57879a4f1147dd8782027a03c43259dc80980259b12a103267"
+      },
+      "response": {
+        "id": "a41fbe83acae2dc1cc527ce03a84c38261606a782d77a20f3aaea728f967006d",
+        "sender": "ff99ea9a6db0ff6353859f737f1e49b6b44123c735e0d038e27d6ba3a726a4bc",
+        "kind": "refer",
+        "tokens": [
+          202,
+          100,
+          101
+        ],
+        "reply_to": "cf1c5bbd7d10d2d548aa9b291f0fa00b727e7860733017cf5380f436a646ab53",
+        "seq": 2,
+        "root": "ad22310a63047b15f5155a409d843c2a97b8a1aac310014d5ce023a3f07b9fe4"
+      },
+      "request_envelope": "eyJmcm9tIjoiYiIsInRva2VucyI6WzIwMSwxMDBdLCJraW5kIjoic2F5Iiwic2FsdCI6IjY1MmFjNjhhOGZhZmE3ZjdiMzk3NDBjZDE5MWZmM2QzIiwic2VxIjoxLCJzaWciOiI1TS9FUFk1ZTAyRFNyeXl2SWMzR1dHT2ZNcDFQZE1HQXRyNEVYeTZZVXNlL0pzcCsyckhSM3ZUaG5ZVEgxY0ZsTVJ4WHE1bUlFMUVCZHhrakw4RzdCQT09In0=",
+      "response_envelope": "eyJmcm9tIjoiYSIsInRva2VucyI6WzIwMiwxMDAsMTAxXSwia2luZCI6InJlZmVyIiwicmVwbHlfdG8iOiJjZjFjNWJiZDdkMTBkMmQ1NDhhYTliMjkxZjBmYTAwYjcyN2U3ODYwNzMzMDE3Y2Y1MzgwZjQzNmE2NDZhYjUzIiwic2FsdCI6IjY1NTFjZWMyMDU2Njg4N2ExOTZjMmE3YmMwMTJhMmViIiwic2VxIjoyLCJzaWciOiJBeW9nUG1Yb2paMnNFSitVMFlQUVRVa2M3SEFDNEFlbmFIZzFoVkR4aXAwcnV4Q3piVGkram5LUmhZNVRwc2VyY2luQlhkdGg2VjV5dURENlc3U0NEUT09In0=",
+      "matching_root": "ad22310a63047b15f5155a409d843c2a97b8a1aac310014d5ce023a3f07b9fe4",
+      "rejected_modified_and_replayed": true
+    },
+    {
+      "request": {
+        "id": "bcd4f07ab8330cb95da2e4dbb68889b1f59cad6e33116788fa2c881d0b8cf3c4",
+        "sender": "ff99ea9a6db0ff6353859f737f1e49b6b44123c735e0d038e27d6ba3a726a4bc",
+        "kind": "say",
+        "tokens": [
+          201,
+          101
+        ],
+        "seq": 3,
+        "root": "8c1787eb250b09e56e509ef41593709e564db27854f5264b5c4ad160044af201"
+      },
+      "response": {
+        "id": "3951ffbd0dceb267c0a31d407efcb1a71916151ee7daf4dd49c456eab707a23e",
+        "sender": "01fecd08d6de2fca283b5113d472f1251db247559acbf82ded5ffced9373c476",
+        "kind": "refer",
+        "tokens": [
+          202,
+          101,
+          103
+        ],
+        "reply_to": "bcd4f07ab8330cb95da2e4dbb68889b1f59cad6e33116788fa2c881d0b8cf3c4",
+        "seq": 4,
+        "root": "3d3dbba99877bf4378a39b9220fd4804c57b689a29dbcf6cfd85a70de2b106fa"
+      },
+      "request_envelope": "eyJmcm9tIjoiYSIsInRva2VucyI6WzIwMSwxMDFdLCJraW5kIjoic2F5Iiwic2FsdCI6IjhmNTRmMTQ0MzYzOTExYmRjNzMyODdiOGFmNjhjZmVmIiwic2VxIjozLCJzaWciOiJLOCtqaHg5UjRzM1FzWXZ5WDZBQXhpM1JUU1FjL0lKcFZuNnpkRUlZK3dWUDJQN0pYaFQ0aEZBSDhPSXZZQ3dnay8vdUk4YkpjMXFoS2ZEMUNvYXdDUT09In0=",
+      "response_envelope": "eyJmcm9tIjoiYiIsInRva2VucyI6WzIwMiwxMDEsMTAzXSwia2luZCI6InJlZmVyIiwicmVwbHlfdG8iOiJiY2Q0ZjA3YWI4MzMwY2I5NWRhMmU0ZGJiNjg4ODliMWY1OWNhZDZlMzMxMTY3ODhmYTJjODgxZDBiOGNmM2M0Iiwic2FsdCI6IjVhNzc5NDg2MjYwYzA1ZGQ3NTQ3YzIyMGMyOWQzMDRiIiwic2VxIjo0LCJzaWciOiJ2L1NjYk1rOGQ3NTVOMnZ5ZTJ2cFh1alJYSlZ3NllXWEI2bTlHaFNQZ0h4a2h0YkNrUVBmb090R2lDMXROMitOcG5ONlI3TXcwNGhsZ1B0VTBlcENCZz09In0=",
+      "matching_root": "3d3dbba99877bf4378a39b9220fd4804c57b689a29dbcf6cfd85a70de2b106fa",
+      "rejected_modified_and_replayed": false
+    }
+  ],
+  "teacher_stopped": true,
+  "turns": [
+    {
+      "mind": "Mac",
+      "heard": "my keys are in the blue bag",
+      "tokens": [
+        1,
+        100,
+        101
+      ],
+      "answer": [
+        101,
+        100,
+        101,
+        0
+      ],
+      "reply": "Your keys are in the blue bag. I\u2019ll remember that.",
+      "evidence": [],
+      "input_sha256": "24bfec56aef5db76f648135b22187d3741ff921a95be24125ecc87efe7a65b0f",
+      "voice_sha256": "f9e2c3f425055a9ccc4ba798eece544eb9230916bbfecdc28b4bee5ff709a9be",
+      "host": "edge-mac.local",
+      "timing_ms": {
+        "recognition": 79.37,
+        "cognition": 1.69,
+        "synthesis": 767.56
+      }
+    },
+    {
+      "mind": "Elora",
+      "heard": "the blue bag is in the car",
+      "tokens": [
+        1,
+        101,
+        103
+      ],
+      "answer": [
+        101,
+        101,
+        103,
+        0
+      ],
+      "reply": "The blue bag is in the car. I\u2019ll remember that.",
+      "evidence": [],
+      "input_sha256": "e865e56b615a784185b4964bba660ad874b66f6e788a852b422ecdf892c19568",
+      "voice_sha256": "469881984987c841d326d34869f2c6323db469a7a1b13e02b6b3452d853c162f",
+      "host": "elora",
+      "timing_ms": {
+        "recognition": 105.2,
+        "cognition": 2.52,
+        "synthesis": 716.82
+      }
+    },
+    {
+      "mind": "Mac",
+      "heard": "where are my keys",
+      "tokens": [
+        2,
+        100
+      ],
+      "answer": [
+        102,
+        100,
+        101
+      ],
+      "reply": "Your keys are in the blue bag.",
+      "evidence": [],
+      "input_sha256": "15dc2533f4f7c9769b780d9f66c9d9e6f35aa205677c4cb77c925bff67f18fe8",
+      "voice_sha256": "2ae880838e8fe083a22e350c1d93eb8aec71ab14811f9a349a692a3305e48b76",
+      "host": "edge-mac.local",
+      "timing_ms": {
+        "recognition": 46.34,
+        "cognition": 0.18,
+        "synthesis": 557.16
+      }
+    },
+    {
+      "mind": "Elora",
+      "heard": "where are my keys",
+      "tokens": [
+        2,
+        100
+      ],
+      "answer": [
+        104,
+        100
+      ],
+      "reply": "I don\u2019t know where your keys are yet. Where should I look?",
+      "evidence": [],
+      "input_sha256": "15dc2533f4f7c9769b780d9f66c9d9e6f35aa205677c4cb77c925bff67f18fe8",
+      "voice_sha256": "9f8c51757b861769d7302cc618b0657f87220911dcfbaf71bf86e29b73c2b9dc",
+      "host": "elora",
+      "timing_ms": {
+        "recognition": 69.33,
+        "cognition": 0.21,
+        "synthesis": 767.49
+      }
+    },
+    {
+      "mind": "Elora",
+      "heard": "where are my keys",
+      "tokens": [
+        2,
+        100
+      ],
+      "answer": [
+        102,
+        100,
+        101,
+        103
+      ],
+      "reply": "Your keys are in the blue bag, in the car.",
+      "evidence": [],
+      "input_sha256": "15dc2533f4f7c9769b780d9f66c9d9e6f35aa205677c4cb77c925bff67f18fe8",
+      "voice_sha256": "ea46c40ef921e257e33c92e5b6a871984fd87e78472c4e838671529898ae5ea1",
+      "host": "elora",
+      "timing_ms": {
+        "recognition": 70.99,
+        "cognition": 0.21,
+        "synthesis": 646.28
+      }
+    },
+    {
+      "mind": "Elora",
+      "heard": "how do you know",
+      "tokens": [
+        3
+      ],
+      "answer": [
+        103,
+        100,
+        101,
+        103
+      ],
+      "reply": "Mac told me your keys are in the blue bag. I heard you say the blue bag is in the car.",
+      "evidence": [
+        {
+          "item": 100,
+          "place": 101,
+          "source": {
+            "author": "ff99ea9a6db0ff6353859f737f1e49b6b44123c735e0d038e27d6ba3a726a4bc",
+            "frame": "a41fbe83acae2dc1cc527ce03a84c38261606a782d77a20f3aaea728f967006d"
+          }
+        },
+        {
+          "item": 101,
+          "place": 103,
+          "source": {
+            "author": "01fecd08d6de2fca283b5113d472f1251db247559acbf82ded5ffced9373c476"
+          }
+        }
+      ],
+      "input_sha256": "56d50d28af5b5c3c0d02deabec8a85c587c5fd5088e1e9aee0872a4990c93f7b",
+      "voice_sha256": "76503d97d585bb232e45f7c49e5554e97371b72ac6a93ad8abeaca7fa2d71890",
+      "host": "elora",
+      "timing_ms": {
+        "recognition": 56.39,
+        "cognition": 0.23,
+        "synthesis": 1310.42
+      }
+    },
+    {
+      "mind": "Elora",
+      "heard": "where are my keys",
+      "tokens": [
+        2,
+        100
+      ],
+      "answer": [
+        104,
+        100
+      ],
+      "reply": "I don\u2019t know where your keys are yet. Where should I look?",
+      "evidence": [],
+      "input_sha256": "15dc2533f4f7c9769b780d9f66c9d9e6f35aa205677c4cb77c925bff67f18fe8",
+      "voice_sha256": "22f2695c8b356c919b7c454d8ee5653e4637bf79e00fad8d202e88782e95289d",
+      "host": "elora",
+      "timing_ms": {
+        "recognition": 81.68,
+        "cognition": 0.19,
+        "synthesis": 728.83
+      }
+    }
+  ],
+  "question_sha256": "15dc2533f4f7c9769b780d9f66c9d9e6f35aa205677c4cb77c925bff67f18fe8",
+  "question_source_sha256": null,
+  "question_input": "synthetic"
+}
