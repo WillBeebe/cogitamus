@@ -2,6 +2,7 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 umask 077
+unset PYTHONOPTIMIZE
 work=$(mktemp -d)
 trap 'rm -f "$work/mind"; rmdir "$work"' EXIT
 export TALK_MIND="$work/mind"
@@ -12,6 +13,9 @@ go build -mod=readonly -o "$TALK_MIND" .
 case "${1:-}" in
   text) python3 -B dialogue.py; exit ;;
   check) python3 -B -m unittest -v test_talk.Conversations; exit ;;
+  collective) python3 -B collective.py; exit ;;
+  collective-check) python3 -B collective.py check; exit ;;
+  collective-audit) "$TALK_MIND" --collective-audit < collective-demo/trace.json; exit ;;
 esac
 
 voice() {
@@ -31,6 +35,7 @@ python3 -B assets.py
 case "${1:-}" in
   test) voice -m unittest -v test_talk ;;
   demo) voice demo.py ;;
+  collective-demo) voice collective.py demo ;;
   evaluate) voice evaluate.py ;;
   *) voice server.py "$@" ;;
 esac
