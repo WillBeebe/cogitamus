@@ -143,7 +143,7 @@ def worker(name, language=False, events=False, initiative=False, curiosity=False
                     for change in result['followups']:
                         reply = speech.say(change['reply'], 'af_heart' if name == 'Elora' else 'am_adam')
                         change.update(voice=encode(reply), voice_sha256=sha(reply))
-                elif curiosity and op in ('round', 'status', 'local'):
+                elif curiosity and op in ('round', 'status', 'local', 'adaptive', 'next-plans', 'witness'):
                     result = peer.command(op, expect_error=expect_error, **message)
                 elif op == 'fixture' or (op == 'speak' and curiosity):
                     text = message['text']

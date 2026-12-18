@@ -12,6 +12,7 @@ import (
 )
 
 type curiosityRound struct {
+	History []c.Answer `json:"history,omitempty"`
 	Explore *int       `json:"explore,omitempty"`
 	Profile string     `json:"profile"`
 	Budget  int        `json:"budget"`
@@ -22,7 +23,8 @@ type curiosityRound struct {
 
 type curiosityCommand struct {
 	collectiveCommand
-	Round *curiosityRound `json:"round,omitempty"`
+	Round   *curiosityRound `json:"round,omitempty"`
+	Reports []words         `json:"reports,omitempty"`
 }
 
 type observationStep struct {
@@ -34,6 +36,7 @@ type observationStep struct {
 }
 
 type curiosityStatus struct {
+	Adaptive  *adaptiveStatus   `json:"adaptive,omitempty"`
 	Next      int               `json:"next"`
 	Spent     int               `json:"spent"`
 	Initial   float64           `json:"initial_bits"`
@@ -44,9 +47,10 @@ type curiosityStatus struct {
 
 type curiousPeer struct {
 	eventPeer
-	round  *curiosityRound
-	status curiosityStatus
-	issued int
+	round   *curiosityRound
+	status  curiosityStatus
+	issued  int
+	learner *c.Adaptive
 }
 
 var errRound = errors.New("invalid or completed curiosity round")
@@ -90,6 +94,9 @@ func (p *curiousPeer) openRound(r *curiosityRound) error {
 	}
 	p.events, p.round = m, r
 	p.status = curiosityStatus{Initial: bits, Remaining: bits, Model: r.Model}
+	if p.learner != nil {
+		p.status.Adaptive = &adaptiveStatus{Rates: p.rates()}
+	}
 	p.issued = -1
 	p.selectNext()
 	return nil
@@ -98,6 +105,10 @@ func (p *curiousPeer) openRound(r *curiosityRound) error {
 func (p *curiousPeer) selectNext() {
 	p.status.Next = -1
 	if p.status.Spent >= p.round.Budget {
+		return
+	}
+	if p.learner != nil {
+		p.status.Next, p.status.Adaptive.Probe = p.learner.Choose(p.round.Options)
 		return
 	}
 	available := slices.Clone(p.round.Options)
@@ -139,7 +150,14 @@ func (p *curiousPeer) observe() {
 		s.Person, s.Bits = a.Person, c.Bits(o)
 		p.status.Remaining -= s.Bits
 	}
-	if p.round.Train {
+	if p.learner != nil {
+		adaptive := p.status.Adaptive
+		s.Rate = p.learner.Rate(o.Role)
+		adaptive.Alarm = p.learner.Observe(o.Role, s.Person != "")
+		adaptive.Scope = p.learner.Scope
+		adaptive.Surprise = p.learner.Surprise
+		adaptive.Rates = p.rates()
+	} else if p.round.Train {
 		p.status.Model.Observe(p.round.Profile, o.Role, s.Person != "")
 	}
 	p.status.Steps = append(p.status.Steps, s)
@@ -160,6 +178,10 @@ func (p *curiousPeer) executeCuriosity(cmd curiosityCommand) (out curiosityReply
 		out.eventReply = p.executeEvent(c)
 	case "round":
 		err = p.openRound(cmd.Round)
+	case "adaptive", "next-plans":
+		err = p.adaptiveRound(c.Op, cmd.Round)
+	case "witness":
+		err = p.replaceReports(cmd.Reports)
 	case "status":
 		if p.round == nil {
 			err = errRound
@@ -196,7 +218,7 @@ func (p *curiousPeer) executeCuriosity(cmd curiosityCommand) (out curiosityReply
 	if err != nil {
 		out.Error = err.Error()
 	}
-	if p.round != nil && (c.Op == "status" || c.Op == "round") {
+	if p.round != nil && (c.Op == "status" || c.Op == "round" || c.Op == "adaptive" || c.Op == "next-plans") {
 		out.Status = &p.status
 	}
 	return out

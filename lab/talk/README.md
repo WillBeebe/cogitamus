@@ -16,6 +16,8 @@ The [collective conversation experiment](COLLECTIVE.md) extends this lab to two 
 
 [Curiosity](CURIOSITY.md) gives Elora one or two questions for four plans and measures how much uncertainty each choice resolves.
 
+[Adaptive curiosity](ADAPTIVE.md) follows Elora as it detects changing answer patterns, revises old beliefs and spends questions testing new ones.
+
 ## Try a conversation
 
 Choose **Try a conversation** to run six spoken turns with two synthetic voices. The recognizer receives a recording on every turn. The third and fifth prompts are identical WAV files. Try continuing the conversation yourself.

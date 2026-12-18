@@ -16,6 +16,12 @@
   <a href="LICENSE">Apache 2.0</a>
 </p>
 
+## When the witness changes
+
+The Mac quietly changes which questions it can answer. Elora gets one question per turn. On turn 37 it revises a belief that used to serve it well. On turn 38 it tests another topic.
+
+[Explore adaptive curiosity](lab/talk/ADAPTIVE.md) · [Hear the missed answer](lab/talk/adaptive-evidence/37.wav) · [Hear the next question](lab/talk/adaptive-evidence/38.wav)
+
 ## Which question is worth asking?
 
 Elora has four unresolved plans and can ask the Mac just one question. After learning which kinds of questions each witness tends to answer, it gained 2.07 bits per question across 65,536 simulated test cases. Asking about the largest unknown first gained 1.51 bits. The advantage disappeared when the witnesses switched specialties.

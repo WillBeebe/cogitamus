@@ -25,6 +25,12 @@ case "${1:-}" in
   initiative-check) python3 -B initiative_trials.py; exit ;;
   curiosity-bench) go run -mod=readonly ../curiosity/bench; exit ;;
   curiosity-check) python3 -B curious.py check; exit ;;
+  adaptive-bench) go run -mod=readonly ../curiosity/bench -adaptive; exit ;;
+  adaptive-selective) go run -mod=readonly ../curiosity/bench -selective; exit ;;
+  adaptive-check) python3 -B adaptive.py check; exit ;;
+  adaptive-text) shift; python3 -B adaptive.py text "$@"; exit ;;
+  adaptive-serve) shift; python3 -B adaptive.py serve "$@"; exit ;;
+  adaptive-audit) "$TALK_MIND" --event-audit < "${2:-adaptive-evidence/trace.json}"; exit ;;
   curiosity-text) shift; python3 -B curious.py text "$@"; exit ;;
   curiosity-audit) "$TALK_MIND" --event-audit < "${2:-curiosity-evidence/learned/trace.json}"; exit ;;
   initiative-audit) "$TALK_MIND" --event-audit < "${2:-initiative-evidence/trace.json}"; exit ;;
@@ -57,6 +63,7 @@ case "${1:-}" in
   events-demo) shift; voice event_audio.py "$@" ;;
   initiative-demo) shift; voice initiative_audio.py "$@" ;;
   curiosity-demo) shift; voice curious.py demo "$@" ;;
+  adaptive-demo) shift; voice adaptive.py demo "$@" ;;
   curiosity-serve) shift; voice curious.py serve "$@" ;;
   events-panel) voice event_panel.py ;;
   evaluate) voice evaluate.py ;;

@@ -146,6 +146,21 @@ func summarize(episodes int, runs [seedCount]evaluation) report {
 }
 
 func main() {
+	if len(os.Args) == 2 && os.Args[1] == "-history" {
+		trial := newWitnessTrial(1)
+		if err := json.NewEncoder(os.Stdout).Encode(trial.recentAnswers()); err != nil {
+			panic(err)
+		}
+		return
+	}
+	if len(os.Args) == 2 && os.Args[1] == "-selective" {
+		selectiveBenchmark()
+		return
+	}
+	if len(os.Args) == 2 && os.Args[1] == "-adaptive" {
+		adaptiveBenchmark()
+		return
+	}
 	if len(os.Args) == 2 && os.Args[1] == "-training-fixtures" {
 		// For the independent signed replay, emit the witness's knowledge
 		// separately from the public plans. No policy is evaluated here.
