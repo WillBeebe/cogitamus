@@ -7,6 +7,10 @@ The [interactive replay](https://cogitamus.fyi/) shows what happened when two te
 | [Cogitamus](lessons/README.md) | Give the listener four examples, shuffle them across worlds or clear them. | [Routing results](lessons/results.json) · [Training log](lessons/train.jsonl) |
 | [Cogito](patch/README.md) | Answer one question before choosing a patch. Exchange the answers between two otherwise identical projects. | [Patch results and example](patch/results.json) |
 | [One more observation](lessons/INTERACTION.md) | Introduce an ambiguity the four examples cannot resolve. A third source answers one fixed question. | [Follow-up results](lessons/interaction.json) |
+| [Spoken digits](human/README.md) | Two human recordings enter the same frozen routing task. Switch the lessons while keeping the words fixed. | [Listen](human/demo/exchange.wav) · [Results](human/results.json) |
+| [Conversation](talk/README.md) | Move the bag, repeat a spoken question and inspect the updated chain of locations. | [Listen](talk/demo/conversation.wav) · [Turn trace](talk/demo/trace.json) |
+
+The voice experiments have independent launchers and tests. Run `./lab/talk/run.sh text` from the repository root for a terminal conversation using only Python 3 and Go. The browser microphone and speech models are optional.
 
 ## Check the records
 

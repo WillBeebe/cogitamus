@@ -3,3 +3,26 @@ Copyright 2026 William Beebe and Cogitamus contributors.
 
 The research pilots originated in the Nectere project by William Beebe.
 This distribution adapts the pilots for standalone use and public replay.
+
+Voice experiments
+
+The code license does not replace the separate terms of third-party audio.
+The Free Spoken Digit Dataset contributors provided 3_jackson_0.wav and
+7_jackson_0.wav in lab/human/samples. The originals and the adapted comparison
+and acoustic encodings in lab/human/demo are available under CC BY-SA 4.0.
+The comparison resamples and normalizes both words, repeats them and inserts
+synthesized replies. See lab/human/README.md for the data and audio credits.
+
+https://github.com/Jakobovski/free-spoken-digit-dataset
+https://creativecommons.org/licenses/by-sa/4.0/
+
+Speech Commands by Pete Warden and contributors was used for local training
+and testing under CC BY 4.0. The archive is not included.
+https://arxiv.org/abs/1804.03209
+https://creativecommons.org/licenses/by/4.0/
+
+The dialogue demo and route replies use Kokoro-82M with the am_michael and
+af_heart voices through kokoro-onnx. The synthetic demo contains no Tatoeba
+recordings. See lab/talk/README.md for evaluation credits and model sources.
+https://huggingface.co/hexgrad/Kokoro-82M
+https://github.com/thewh1teagle/kokoro-onnx

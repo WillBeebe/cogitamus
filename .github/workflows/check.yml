@@ -16,7 +16,8 @@ jobs:
           python3 -m unittest discover -s site
           python3 site/build.py
           node --check site/site.js
-      - name: Test both signed exchanges
+      - name: Test the signed exchanges and voice adapters
         run: |
           go test -race -mod=readonly ./lab/...
           go vet -mod=readonly ./lab/...
+          ./lab/talk/run.sh check

@@ -16,6 +16,14 @@
   <a href="LICENSE">Apache 2.0</a>
 </p>
 
+## Ask the same question twice
+
+[Listen to a 34-second conversation](lab/talk/demo/conversation.wav) · [Try it on your computer](lab/talk/README.md) · [Inspect the signed exchange](lab/talk/demo/trace.json)
+
+“Where are my keys?” The keys are in a blue bag. Move the bag from the kitchen to the office and play the identical question again. The answer changes. Ask “How do you know?” to hear the two facts that support it.
+
+The conversation lab uses local speech recognition and synthesis, signed Fari messages and a small memory graph. Both voices in the sample are synthetic. It handles a bounded set of questions, corrections and clarifications. The [spoken digit lab](lab/human/README.md) shows the earlier step from human audio to the frozen routing model.
+
 ## What changes when a model gets a lesson?
 
 **Cogitamus** means *we think*. Two independently trained teachers each see one input of a routing problem vary. Each sends two examples through a signed [Fari](https://fari.fyi/) conversation. Only then do we generate the questions. The listener has 2,459 parameters, and we keep every one of them fixed.
@@ -77,4 +85,4 @@ The [Catena](https://catena.fyi/) collection also covers [worker records](https:
 
 ## Contributing
 
-Run `python3 -m unittest discover -s site`, `go test -race -mod=readonly ./lab/...` and `go vet -mod=readonly ./lab/...`. For changes to an experiment, include the baseline, the counterfactual and the command that reproduces the result. The site build checks the reports before publishing them.
+Run `python3 -m unittest discover -s site`, `go test -race -mod=readonly ./lab/...`, `go vet -mod=readonly ./lab/...` and `./lab/talk/run.sh check`. For changes to an experiment, include the baseline, the counterfactual and the command that reproduces the result. See [NOTICE](NOTICE) for audio credits and separate data terms.
