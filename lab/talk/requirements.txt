@@ -1,0 +1,7 @@
+numpy==2.5.5
+onnxruntime==1.32.0
+kokoro-onnx==0.6.1
+sherpa-onnx==2.0.4
+webrtcvad-wheels==2.0.14.post1
+espeakng-loader==0.2.4
+phonemizer==3.6.0

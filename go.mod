@@ -3,6 +3,7 @@ module github.com/WillBeebe/cogitamus
 go 1.26.0
 
 require (
+	github.com/WillBeebe/fari/wire v0.0.0-20261218081716-41a3b86ffdc6
 	github.com/WillBeebe/nectere v1.20.2
 	github.com/WillBeebe/nexum/v3 v3.5.1-0.20261218065237-0803000bdab0
 )
