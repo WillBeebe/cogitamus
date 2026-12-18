@@ -16,6 +16,12 @@
   <a href="LICENSE">Apache 2.0</a>
 </p>
 
+## What happens when a belief turns out to be wrong?
+
+Atlas told Elora the key was for Mae. Elora sent Piper a plan for the red locker. When a confirmed record named Ivy, Atlas corrected Elora and Elora corrected Piper. The key moved to the blue route. A separate parcel kept the red stop on the schedule.
+
+[Trace the correction](lab/talk/REVISION.md) · [Hear Elora revise the plan](lab/talk/revision-evidence/6.wav) · [Find every lab page](lab/README.md#lab-pages)
+
 ## Who should Elora trust?
 
 Two witnesses said Ian. One was quoting the other. Elora counted one observation, asked an independent source and correctly switched to Tara. Across 65,536 synthetic test cases, choosing the best available source for the topic reached 89.36% accuracy. Asking the first eligible independent source with the same budget reached 83.34%.

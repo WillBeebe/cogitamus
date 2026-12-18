@@ -1,0 +1,706 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>How far does a correction travel? · Cogitamus</title>
+<link rel="icon" href="data:,">
+<style>
+:root {
+  color-scheme:light dark;
+  --paper:light-dark(#f4f3ed,#181917);
+  --ink:light-dark(#20211e,#f3f2e9);
+  --muted:light-dark(#555750,#bbbdb5);
+  --rule:light-dark(#b3b5ab,#585951);
+  --quiet:light-dark(#e6e6df,#2c2e29);
+  --accent:light-dark(#b73c12,#ff8e55);
+  --hot:light-dark(#d6450b,#ff905a);
+  --cool:light-dark(#436672,#9cbac5);
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  background:var(--paper);
+  color:var(--ink);
+  font:400 15px/1.45 "Helvetica Neue",Helvetica,Arial,sans-serif;
+  letter-spacing:-.015em;
+}
+* { box-sizing:border-box; min-width:0 }
+body,h1,h2,h3,p,figure,ol,dl,dd { margin:0; padding:0 }
+[hidden] { display:none!important }
+button,select,a { color:inherit; background:transparent; font:inherit; letter-spacing:inherit }
+button,select,summary,a { cursor:pointer; touch-action:manipulation }
+button,select { border:0; padding:0; min-height:42px; font-weight:550 }
+select { background-color:var(--paper); text-overflow:ellipsis; max-width:100% }
+a { text-decoration:none }
+button:enabled:hover,select:hover,a:hover,summary:hover { color:var(--accent) }
+button:disabled { opacity:.38; cursor:default }
+:focus-visible { outline:2px solid var(--accent); outline-offset:4px }
+.skip { position:absolute; top:10px; left:10px; padding:10px; background:var(--paper); z-index:2 }
+.skip:not(:focus) { clip-path:inset(50%) }
+main { width:min(91.2%,1160px); margin:auto }
+p { text-wrap:pretty }
+.muted,small,.note { color:var(--muted) }
+.note { font-size:14px; margin:8px 0 14px; max-width:70ch }
+.hot { color:var(--accent) }
+.line,header,.brand,nav,.eyebrow,footer,.legend,.controls,.group { display:flex; align-items:center }
+header,.line,.controls,footer { justify-content:space-between; gap:16px }
+.line,.controls,.legend { flex-wrap:wrap; row-gap:5px }
+header { min-height:69px; border-bottom:1.5px solid }
+.brand { font-weight:700; font-size:24px; letter-spacing:-.067em; gap:8px }
+nav { gap:26px; font-weight:530; font-size:14px }
+nav a:last-child { color:var(--accent) }
+.mono,small,.eyebrow,.legend { font:500 12px/1.4 var(--mono); letter-spacing:0; font-variant-numeric:tabular-nums }
+.eyebrow { text-transform:uppercase; letter-spacing:.11em; gap:9px; color:var(--accent); font-weight:650 }
+.eyebrow::before { content:""; width:9px; height:9px; border-radius:50%; background:currentColor }
+.split { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:6% }
+.hero { padding:clamp(24px,4.5vh,50px) 0; align-items:center }
+h1 { font-size:clamp(44px,5.2vw,64px); line-height:.99; letter-spacing:-.068em; font-weight:600; text-wrap:balance; margin-top:14px }
+h2 { font-size:clamp(24px,2.4vw,30px); letter-spacing:-.05em; line-height:1.15; font-weight:600; text-wrap:balance }
+h3 { font-size:20px; letter-spacing:-.04em; line-height:1.18; font-weight:550 }
+.lead { max-width:48ch; font-size:clamp(16px,1.47vw,19px); line-height:1.42; color:var(--muted) }
+.lead strong { color:var(--ink); font-weight:550 }
+#loading,.section { border-top:1.5px solid; padding:20px 0 }
+#retry,#listen { color:var(--accent); text-decoration:underline; text-underline-offset:4px }
+#listen:hover,#retry:hover { color:var(--ink) }
+#replay { padding-bottom:0 }
+#prev,#next { font-size:23px; min-width:38px }
+#position { font-size:14px; min-width:12ch; text-align:center }
+#run { background:var(--ink); color:var(--paper); padding:0 17px; border-radius:24px; min-width:9.5em }
+#run:hover { background:var(--accent); color:var(--paper) }
+#sound { flex-wrap:wrap; column-gap:14px; font-size:14px }
+#buttons { gap:8px }
+#steps { display:flex; gap:5px; margin:12px 0 18px; width:100% }
+#steps button { flex:1; text-align:left; color:var(--muted); padding:4px 0 6px; font-size:14px; border-bottom:4px solid var(--rule); border-radius:0 }
+#steps button.done { border-color:var(--ink); color:var(--ink) }
+#steps button[aria-current], #steps button:hover { border-color:var(--hot); color:var(--accent) }
+#steps span { margin-right:8px; font-weight:normal }
+#title { font-size:clamp(23px,2.25vw,27px); line-height:1.1; letter-spacing:-.04em; margin-bottom:7px }
+#narrative { color:var(--muted); max-width:82ch }
+#legend { gap:16px; flex-wrap:wrap; font-size:12px; }
+#legend span { display:inline-flex; align-items:center; gap:5px }
+.plus { color:var(--accent) }
+.minus { color:var(--cool) }
+.marker { display:inline-grid; width:18px; height:18px; place-items:center; font:600 13px/1 var(--mono); border:1px solid; border-radius:50% }
+details { border-top:1px solid var(--rule) }
+summary { padding:14px 0; font-size:17px; letter-spacing:-.025em; font-weight:550 }
+details p,dl { color:var(--muted); max-width:78ch; margin-bottom:16px }
+dt { margin-top:10px; font-weight:550; color:var(--ink) }
+#benchmarks { padding:30px 0 }
+#benchmarks h2 { font-size:clamp(28px,3.3vw,40px); margin:12px 0 18px }
+label select { color:var(--ink); border-bottom:1px solid var(--rule); margin:0 6px 8px }
+#benchmarks .note { max-width:62ch }
+footer { border-top:1.5px solid; padding:20px 0 30px; color:var(--muted); font-size:14px }
+#replay .controls { justify-content:flex-start; gap:16px }
+#steps button[aria-current] { font-weight:650 }
+#scene { margin:18px 0 14px; display:grid; grid-template-columns:1fr auto; align-items:center; gap:15px }
+#sound { flex-direction:column; align-items:end }
+#sound small { display:block }
+#sound small:empty { display:none }
+#chain { display:grid; grid-template-columns:repeat(3,1fr); column-gap:4%; margin-top:20px }
+.mind { position:relative; padding:0 0 20px }
+.mind .head { display:flex; align-items:center; gap:10px; padding-bottom:12px; border-bottom:1px solid var(--rule) }
+.mind .head h3 { font-size:25px; letter-spacing:-.052em; line-height:1.05; font-weight:600 }
+.mind .head .pin { width:13px; height:13px; flex-shrink:0; border-radius:50%; border:1.5px solid currentColor }
+.mind.active .head .pin { background:var(--hot); border-color:var(--hot); box-shadow:0 0 0 5px color-mix(in srgb,var(--hot) 15%,transparent) }
+.mind.active .head { color:var(--accent); border-color:var(--accent) }
+.mind .head small { white-space:nowrap; color:var(--muted); padding-top:5px }
+.mind .link { display:flex; align-items:center; flex:1; color:var(--muted); position:relative; margin-right:-9%; background:var(--paper) }
+.link::before { content:""; flex:1; border-top:1px solid }
+.link::after { content:""; width:7px; height:7px; border-top:1.5px solid; border-right:1.5px solid; transform:rotate(45deg); margin-left:-9px }
+.link b { font-weight:500; font-size:11px; line-height:1.1; text-transform:uppercase; white-space:nowrap; letter-spacing:.035em; position:absolute; right:50%; transform:translateX(50%); background:var(--paper); padding:0 6px }
+.mind .link.sending { color:var(--accent) }
+.link.sending::before { border-top-width:2px }
+.mind .link.waiting::before { border-top-style:dashed; opacity:.6 }
+.mind .link.waiting::after { opacity:.6 }
+.mind .link.sending b { font-weight:bold }
+.belief { border-bottom:1px solid var(--rule); width:100%; display:grid; grid-template-columns:20px 1fr; padding:8px 3px; text-align:left; align-items:center; gap:8px; line-height:1.25 }
+.belief.held { font-weight:450 }
+.belief.held .marker { color:var(--muted); border:0; font-size:17px }
+.belief.minus span:last-child { text-decoration:line-through; text-decoration-thickness:1px }
+.belief[aria-pressed=true] { background:var(--quiet); box-shadow:inset -3px 0 currentColor }
+.belief:enabled:hover { background:var(--quiet); text-decoration:underline; text-underline-offset:3px }
+.belief.held:enabled:hover,.belief.kept:enabled:hover { color:var(--ink) }
+.belief.minus:enabled:hover { color:var(--cool) }
+.mind .sent { font-size:14px; margin-top:12px; color:var(--accent) }
+.mind .sent + p { font-size:14px; margin-top:6px }
+#legend { margin:0 0 18px; padding-top:13px; border-top:1px solid var(--rule) }
+.held-key { width:18px; text-align:center; font-size:15px }
+#explore { margin:8px 0 24px; padding:22px 0; border-top:1.5px solid }
+#proof-title { margin:12px 0 7px; font-size:clamp(23px,2.4vw,31px); line-height:1.15 }
+#proof-note { color:var(--muted); max-width:52ch }
+#proof { list-style:none; padding:0 0 0 12px }
+#proof li { position:relative; border-left:1px solid var(--rule); padding:0 0 14px 20px; display:grid; grid-template-columns:78px 1fr; gap:8px; line-height:1.35 }
+#proof li:last-child { border-color:transparent; padding-bottom:0 }
+#proof li::before { content:""; position:absolute; top:5px; left:-5px; border-radius:50%; width:9px; height:9px; background:var(--ink); box-shadow:0 0 0 4px var(--paper) }
+#proof li:last-child::before { background:currentColor }
+#proof li:last-child { font-weight:600 }
+#proof small { display:block; color:var(--muted); font-size:11px; margin:2px 0 }
+#proof .mono { padding-top:2px; text-align:left }
+#proof .mono strong { font-size:13px; font-weight:550 }
+#switch { margin-top:7px; font-size:14px; text-decoration:underline; text-underline-offset:4px }
+#trials { margin-top:15px; line-height:1.4; max-width:55ch }
+#scores { list-style:none }
+#scores li { display:grid; grid-template-columns:minmax(110px,33%) 1fr minmax(6ch,17%); border-top:1px solid var(--rule); gap:8px; align-items:center; min-height:45px }
+#scores b { font-size:14px; text-align:right }
+.track { height:12px; border-radius:2px; background:var(--quiet) }
+.track i { display:block; height:100%; border-radius:2px; background:var(--cool) }
+.hot .track i { background:var(--hot) }
+#condition { border-top:1px solid var(--rule); padding:20px 0; align-items:center }
+#pathways { display:flex; justify-content:space-between; list-style:none; gap:10px }
+#pathways li { display:flex; flex-direction:column; text-align:center; gap:6px; font-size:14px }
+#pathways b { font-size:clamp(25px,3vw,36px); letter-spacing:-.05em; font-weight:550; line-height:1.15 }
+#pathways span { color:var(--muted) }
+#condition h3 { margin-bottom:8px }
+@media(max-width:1000px){
+ .link b { display:none }
+ #chain { column-gap:3% }
+ #steps span { display:block }
+ .belief { font-size:14px }
+ .mind .head h3 { font-size:22px }
+}
+@media(max-width:745px){
+ .split { grid-template-columns:1fr; gap:20px }
+ .hero { gap:12px }
+ .hero h1 { font-size:clamp(40px,9.5vw,55px); margin-top:8px }
+ .lead { max-width:58ch }
+ .mind { padding:0 0 22px }
+ #chain { grid-template-columns:1fr; margin-top:15px }
+ .mind .head .link { flex:none; margin-left:auto; margin-right:0; width:42%; max-width:170px }
+ .link::before,.link::after { display:none }
+ .link b { display:block; font-size:11px; position:static; transform:none; white-space:nowrap; width:100%; text-align:right }
+ .link b::after { content:' ↓' }
+ .belief { font-size:15px }
+ #steps button { text-align:center; font-size:12px; line-height:1.15 }
+ #steps span { margin:0 0 5px }
+ #scene { align-items:flex-start; gap:8px }
+ #position { min-width:11ch }
+ #replay .controls { gap:10px }
+ #explore { margin:0; padding-top:20px }
+ #legend { gap:9px 14px; margin-bottom:14px }
+ #legend span { font-size:11px }
+ #benchmarks { gap:10px }
+}
+@media(max-width:540px){
+ .brand { font-size:21px; gap:5px }
+ .brand svg { width:29px }
+ header { min-height:58px }
+ nav a:first-child { display:none }
+ #steps button { font-size:0 }
+ #steps span { font-size:14px; margin-bottom:0 }
+ #scene { grid-template-columns:1fr; gap:0; margin-bottom:6px }
+ #sound { flex-direction:row; align-items:center }
+ #title { font-size:21px }
+ #replay .controls { width:100%; justify-content:space-between }
+ #run { min-width:0; padding:0 12px; font-size:14px }
+ #buttons { gap:0 }
+ #legend { font-size:11px }
+ .lead { font-size:16px }
+ #pathways { justify-content:space-around }
+ #proof li { grid-template-columns:62px 1fr }
+ #scores li { font-size:14px }
+ footer { font-size:13px }
+}
+.output { display:flex; justify-content:space-between; align-items:center; gap:6px; border-bottom:1px solid var(--rule); padding:7px 0 }
+.output div { font-size:clamp(22px,2.2vw,28px); font-weight:450; letter-spacing:-.045em }
+.output strong { font-weight:550 }
+.output del { color:var(--muted); text-decoration-thickness:1px }
+#transcript > div { display:grid; grid-template-columns:120px 175px 1fr; padding:10px 0; align-items:center; border-top:1px solid var(--rule); gap:10px }
+#transcript { margin-bottom:18px }
+@media(max-width:745px){
+ #transcript > div { grid-template-columns:100px 1fr; gap:5px }
+ #transcript > div > div { grid-column:1/-1 }
+}
+</style>
+</head>
+<body>
+<a href="#replay" class="skip">Skip to the replay</a>
+<main>
+  <header>
+    <div class="brand">
+      <svg width="35" height="35" viewBox="-18 -18 36 36" fill="none" stroke="currentColor" stroke-width="2.7" aria-hidden="true">
+        <path d="M12 -10a15.5 15.5 0 1 0 0 20 M8 -6a10 10 0 1 0 0 12"/>
+        <circle r="3.9" fill="var(--accent)" stroke="none"/>
+      </svg>cogitamus
+    </div>
+    <nav><a href="#replay">Replay</a><a href="#benchmarks">Benchmarks ↓</a></nav>
+  </header>
+  <section class="hero split">
+    <div>
+      <div class="eyebrow">Autonomous belief revision</div>
+      <h1>How far does a correction travel?</h1>
+    </div>
+    <p class="lead">Two witnesses agreed on the wrong name. Three minds made plans for a key based on that mistake. When Atlas learns the truth, can it <strong>correct the plan</strong> without being asked?</p>
+  </section>
+  <section id="loading" class="section">
+    <p id="message" role="status">Loading the signed exchanges…</p>
+    <button id="retry" hidden>Retry replay</button>
+    <noscript>Enable JavaScript to inspect the recorded exchange.</noscript>
+  </section>
+  <div id="lab" hidden>
+    <section id="replay" class="section" aria-labelledby="replay-title">
+      <div class="line">
+        <h2 id="replay-title">Device replay</h2>
+        <div class="controls">
+          <button id="run">Play from start</button>
+          <div class="group" id="buttons">
+            <button id="prev" aria-label="Previous step">←</button>
+            <span id="position" class="mono"></span>
+            <button id="next" aria-label="Next step">→</button>
+          </div>
+        </div>
+      </div>
+      <div id="steps" role="group" aria-label="Jump to a recorded step"></div>
+      <div id="scene">
+        <div aria-live="polite" aria-atomic="true">
+          <h3 id="title"></h3>
+          <p id="narrative"></p>
+        </div>
+        <div id="sound" class="group">
+          <button id="listen" aria-pressed="false">Play narration</button>
+          <small id="audio-status" role="status"></small>
+        </div>
+      </div>
+      <div id="chain"></div>
+      <div id="legend" class="legend">
+        <span class="plus"><i class="marker">+</i>Added</span>
+        <span class="minus"><i class="marker">−</i>Withdrawn</span>
+        <span><i class="marker">✓</i>Rechecked and kept</span>
+        <span><i class="held-key">•</i>Unchanged</span>
+      </div>
+      <p class="note">Select a belief to trace its evidence below. The marks show changes at this step.</p>
+    </section>
+    <section class="split" id="explore" aria-labelledby="proof-title">
+      <div>
+        <div class="eyebrow">Evidence trail</div>
+        <div aria-live="polite" aria-atomic="true">
+          <h2 id="proof-title"></h2>
+          <p id="proof-note"></p>
+        </div>
+        <button id="switch" hidden></button>
+      </div>
+      <ol id="proof"></ol>
+    </section>
+    <details>
+      <summary>What did each mind actually send?</summary>
+      <div id="transcript"></div>
+      <p id="source"></p>
+      <p>Three minds on two devices exchanged signed Fari messages. A separate registry supplied the initial estimate, the provisional record and the confirmation. The spoken narration explains the reasoning after the run. The signed corrections contain only the changes listed above.</p>
+    </details>
+    <section id="benchmarks" class="section split" aria-labelledby="bench-title">
+      <div>
+        <div id="worlds" class="eyebrow"></div>
+        <h2 id="bench-title">Which corrections worked?</h2>
+        <p>We recalculated every belief from scratch after each edit, then compared four approaches to updating the minds. A world counts as an exact match only if all four minds hold the expected beliefs.</p>
+        <p id="trials" class="note"></p>
+      </div>
+      <div>
+        <label>Measure
+          <select id="metric">
+            <option value="exact_worlds">Exact matches</option>
+            <option value="stale_beliefs">Stale beliefs</option>
+            <option value="lost_beliefs">Lost supportable beliefs</option>
+            <option value="missed_new">Missed conclusions</option>
+          </select>
+        </label>
+        <ol id="scores"></ol>
+        <p id="meaning" class="note"></p>
+      </div>
+    </section>
+    <section id="condition" class="split" aria-labelledby="cond-title">
+      <div>
+        <h3 id="cond-title">Who needs a correction?</h3>
+        <label>Test
+          <select id="scenario">
+            <option value="replace">Replacement</option>
+            <option value="withdraw">Withdrawal</option>
+            <option value="sender_backup">Sender has another reason</option>
+            <option value="listener_backup">Listener has another reason</option>
+          </select>
+        </label>
+        <p id="explanation" class="note"></p>
+      </div>
+      <ol id="pathways"></ol>
+    </section>
+    <details>
+      <summary>What do the controls measure?</summary>
+      <dl id="policies"></dl>
+      <p>These are separate simulations. Each has a sender, two listeners in sequence and an observer interested in a different subject. The scores compare belief sets. Two minds can hold the same beliefs for different reasons.</p>
+    </details>
+    <footer><span>Cogitamus · Revision lab</span><a href="#replay">Back to the replay ↑</a></footer>
+  </div>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const el=(tag,text,style)=>{
+  const obj=document.createElement(tag);
+  if (text!==undefined) obj.textContent=text;
+  if (style) obj.className=style;
+  return obj;
+};
+const list=a=>a??[];
+const num=n=>n.toLocaleString('en-US');
+const terms={adopt:'Adopt',teach:'Report',challenge:'Challenge',verify:'Verify',correct:'Correct'};
+let data,position,clip,timer;
+const step=n=>data.steps[n-1];
+const state=(n,id)=>step(n).states.find(s=>s.id===id);
+const mind=id=>data.minds.find(m=>m.id===id);
+const text=id=>data.facts.find(f=>f.id===id).text;
+const factList=ids=>list(ids).map(text).join(' · ');
+const outputs={
+  1:{label:'Recipient',values:{4:'Mae',5:'Ivy',20:'Ella'}},
+  2:{label:'Locker',values:{8:'Red',9:'Blue'}},
+  3:{label:'Key route',values:{13:'Red',14:'Blue'}}
+};
+const policies={
+  revision:['Revision','Replace unsupported conclusions and send changes automatically to the people who heard them.'],
+  local_only:['Sender only','Recalculate only the sender’s beliefs. Both listeners keep their earlier beliefs.'],
+  one_hop:['One listener','Recalculate the sender and first listener. The second listener receives no correction.'],
+  overdelete:['Blanket removal','Remove every consequence of the old premise, even when it has independent support. Then propagate new premises.']
+};
+const metrics={
+  exact_worlds:'Worlds where all four belief sets matched the independent calculation. Higher is better.',
+  stale_beliefs:'Old conclusions kept without sufficient support, summed across all minds and worlds. Lower is better.',
+  lost_beliefs:'Previously held beliefs lost despite surviving support, summed across all minds and worlds. Lower is better.',
+  missed_new:'Newly justified beliefs missing after revision, summed across all minds and worlds. Lower is better.'
+};
+const conditions={
+  replace:'The original premise changes to a new one. Each listener has to reconsider the earlier report and its replacement.',
+  withdraw:'The sender withdraws a premise without replacing it. The old consequences lose their support.',
+  sender_backup:'The sender still has an independent reason for its earlier report. No correction needs to go out.',
+  listener_backup:'The first listener gets the correction but has its own reason to keep the conclusion. The second listener needs no update.'
+};
+function validate(d) {
+  if (d.minds.length!==3 || d.steps.length!==7 || !d.facts.length) throw Error();
+  for (const [i,s] of d.steps.entries()) {
+    if (!terms[s.kind] || !s.detail || !s.title || !mind(s.mind) || !s.change) throw Error();
+    for (const m of d.minds) {
+      const snapshot=state(i+1,m.id);
+      for (const f of [...list(snapshot.held),...list(snapshot.local)]) if (!text(f)) throw Error();
+    }
+  }
+  for (const id of Object.keys(policies)) {
+    for (const metric of Object.keys(metrics)) if (!Number.isInteger(d.results.scores[id][metric])) throw Error();
+  }
+}
+function timeline(){
+  $('steps').replaceChildren();
+  data.steps.forEach((s,i)=>{
+    const n=i+1;
+    const b=el('button');
+    const scope=s.kind==='teach'||s.kind==='correct'?' '+outputs[s.mind].label.toLowerCase().split(' ').at(-1):'';
+    b.append(el('span',String(n).padStart(2,'0'),'mono'),terms[s.kind]+scope);
+    b.setAttribute('aria-label','Step '+n+'. '+s.title);
+    b.onclick=()=>jump(n);
+    $('steps').append(b);
+  });
+}
+function status(id,f) {
+  const s=step(position);
+  if (id===s.mind) {
+    if (list(s.change.drop).includes(f)) return 'minus';
+    if (list(s.change.add).includes(f)) return 'plus';
+    if (list(s.change.preserved).includes(f)) return 'kept';
+  }
+  return 'held';
+}
+function latest(from,to,n,fact) {
+  for (let k=n;k>=1;k--) {
+    const s=step(k);
+    if (s.mind!==from) continue;
+    const patch=list(s.change.out).find(p=>p.to===to && (!fact || list(p.add).includes(fact)));
+    if (patch) return {k,patch};
+  }
+}
+function messageLog() {
+  const log=$('transcript');
+  log.replaceChildren();
+  for (let n=1;n<=position;n++) {
+    const {mind:id,change}=step(n);
+    for (const p of list(change.out)) {
+      const row=el('div');
+      row.append(el('span','Step '+n+' · v'+p.version,'mono muted'),el('strong',mind(id).name+' → '+mind(p.to).name));
+      const lines=el('div');
+      for (const f of list(p.drop)) lines.append(el('div','− '+text(f),'minus'));
+      for (const f of list(p.add)) lines.append(el('div','+ '+text(f),'plus'));
+      row.append(lines);
+      log.append(row);
+    }
+  }
+  if (!log.childElementCount) log.append(el('p','No report sent yet.'));
+}
+function lane(m,next) {
+  const s=step(position), view=state(position,m.id), active=s.mind===m.id;
+  const column=el('section',undefined,'mind'+(active?' active':''));
+  column.setAttribute('aria-label',m.name+' on '+m.device);
+  const head=el('div',undefined,'head');
+  head.append(el('i',undefined,'pin'),el('h3',m.name),el('small',m.device));
+  if (next) {
+    const sent=latest(m.id,next.id,position);
+    const link=el('span',undefined,'link '+(!sent?'waiting':sent.k===position?'sending':''));
+    if (sent) {
+      const action=sent.patch.version>1?'Correction':'Report';
+      link.append(el('b',sent.k===position?action:'Delivered'));
+    }
+    head.append(link);
+  }
+  const {label,values}=outputs[m.id];
+  const summary=el('div',undefined,'output');
+  const ids=list(view.held).filter(f=>values[f]);
+  const old=active && list(s.change.drop).find(f=>values[f]);
+  const value=el('div');
+  if (old) value.append(el('del',values[old]),' → ');
+  value.append(el('strong',ids.map(f=>values[f]).join(' / ')||'Pending',old?'hot':''));
+  summary.append(el('span',label,'muted'),value);
+  column.append(head,summary);
+  const held=list(view.held);
+  const facts=[...new Set([...(active?list(s.change.drop):[]),...held])];
+  const order=['minus','plus','kept','held'];
+  facts.sort((a,b)=>order.indexOf(status(m.id,a))-order.indexOf(status(m.id,b)) || a-b);
+  for (const f of facts) {
+    const tag=status(m.id,f);
+    const b=el('button',undefined,'belief '+tag);
+    b.dataset.mind=m.id;
+    b.dataset.fact=f;
+    const marker=el('span',({minus:'−',plus:'+',kept:'✓',held:'•'})[tag],'marker');
+    marker.setAttribute('aria-hidden','true');
+    b.append(marker,el('span',text(f)));
+    const reason=({minus:'Withdrawn',plus:'Added',kept:'Rechecked and kept',held:'Unchanged'})[tag];
+    b.setAttribute('aria-label',m.name+'. '+reason+'. '+text(f)+'. Trace this belief.');
+    b.onclick=()=>{
+      pause();
+      explain(m.id,f);
+      const target=$('explore');
+      if (target.getBoundingClientRect().top>innerHeight-170) target.scrollIntoView({block:'start'});
+    };
+    column.append(b);
+  }
+  if (active) {
+    for (const p of list(s.change.out)) {
+      const dest=mind(p.to).name;
+      const message=p.version>1?'Correction for '+dest:'First report for '+dest;
+      column.append(el('p',message,'sent'),el('p',factList(p.add)||'Earlier report withdrawn.'));
+    }
+  }
+  return column;
+}
+// Reconstruct one grounded explanation. Testimony refers to the sender’s
+// state at transmission, even while a newer correction is waiting to arrive.
+function proof(n,id,f,seen=new Set()) {
+  const key=[n,id,f].join('/');
+  const view=state(n,id);
+  if (seen.has(key) || !list(view.held).includes(f)) return null;
+  const node={id,f,n};
+  if (list(view.local).includes(f)) return [{...node,reason:'Local premise'}];
+  const path=new Set(seen).add(key);
+  for (const source of list(view.imports)) {
+    if (!list(source.facts).includes(f)) continue;
+    const msg=latest(source.from,id,n,f);
+    if (!msg) continue;
+    const basis=proof(msg.k,source.from,f,path);
+    if (!basis) continue;
+    basis.at(-1).reason+=' · sent to '+mind(id).name+' at step '+msg.k;
+    return basis;
+  }
+  for (const rule of list(mind(id).rules)) {
+    if (rule.then!==f) continue;
+    const bases=rule.if.map(x=>proof(n,id,x,path));
+    if (bases.every(Boolean)) return [...bases.flat(),{...node,reason:'Inferred'}];
+  }
+  return null;
+}
+function explain(id,f,previous=false) {
+  for (const b of document.querySelectorAll('.belief')) {
+    b.setAttribute('aria-pressed',String(+b.dataset.fact===f && +b.dataset.mind===id));
+  }
+  const tag=status(id,f);
+  const time=tag==='minus' || previous?position-1:position;
+  const trail=proof(time,id,f);
+  const name=mind(id).name;
+  const note={
+    plus:name+' added this belief in step '+position+'. Follow its supporting evidence in order.',
+    minus:name+' withdrew this belief in step '+position+'. This was the earlier reasoning.',
+    kept:previous?'Before the correction, the key delivery also justified this stop.':
+      step(position).kind==='teach'?'The parcel already justified this stop. The key gives Elora a second reason to keep it.':
+      name+' kept this conclusion because it still has independent support.',
+    held:name+' still holds this belief. Earlier reports reflect what the sender knew at the time.'
+  }[tag];
+  $('proof-title').textContent=text(f);
+  $('proof-note').textContent=note;
+  $('switch').hidden=tag!=='kept'||step(position).kind!=='correct';
+  $('switch').textContent=previous?'Show surviving evidence →':'Show earlier evidence →';
+  $('switch').onclick=()=>explain(id,f,!previous);
+  $('proof').replaceChildren();
+  if (!trail) {
+    $('proof').append(el('li','The recorded state has no traceable origin for this belief.'));
+    return;
+  }
+  for (const [i,row] of trail.entries()) {
+    const item=el('li',undefined,i===trail.length-1?tag:'');
+    const sender=el('div',undefined,'mono');
+    sender.append(el('strong',mind(row.id).name));
+    const claim=el('div',text(row.f));
+    claim.append(el('small',row.reason));
+    item.append(sender,claim);
+    $('proof').append(item);
+  }
+}
+function stopAudio() {
+  $('audio-status').textContent='';
+  if (!clip) return;
+  const old=clip;
+  clip=null;
+  old.abort.abort();
+  old.player?.pause();
+  if (old.url) URL.revokeObjectURL(old.url);
+  $('listen').setAttribute('aria-pressed','false');
+  $('listen').textContent='Play narration';
+}
+async function listen() {
+  if (clip) return stopAudio();
+  const active={abort:new AbortController()};
+  clip=active;
+  $('listen').setAttribute('aria-pressed','true');
+  $('listen').textContent='Stop audio';
+  $('audio-status').textContent='Loading…';
+  function failed() {
+    if (active!==clip) return;
+    stopAudio();
+    $('audio-status').textContent='Audio unavailable. Try again.';
+  }
+  try {
+    const response=await fetch('/audio/'+position+'.wav',{mode:'same-origin',redirect:'error',signal:active.abort.signal});
+    if (!response.ok) throw Error();
+    const blob=await response.blob();
+    if (active!==clip) return;
+    active.url=URL.createObjectURL(blob);
+    const player=active.player=new Audio(active.url);
+    player.onended=()=>{ if (active===clip) stopAudio(); };
+    player.onerror=failed;
+    $('audio-status').textContent='';
+    await player.play();
+  } catch { failed(); }
+}
+function score(){
+  const key=$('metric').value;
+  const {design,scores}=data.results;
+  const maximum=key==='exact_worlds'?design.worlds:Math.max(1,...Object.values(scores).map(s=>s[key]));
+  $('meaning').textContent=metrics[key];
+  $('scores').replaceChildren();
+  for (const [id,[label]] of Object.entries(policies)) {
+    const row=el('li',undefined,id==='revision'?'hot':'');
+    const value=scores[id][key];
+    const bar=el('span',undefined,'track');
+    const fill=el('i');
+    fill.style.width=value/maximum*100+'%';
+    bar.append(fill);
+    row.append(el('span',label),bar,el('b',num(value),'mono'));
+    $('scores').append(row);
+  }
+}
+function condition(){
+  const key=$('scenario').value;
+  const tally=data.results.by_condition[key];
+  $('explanation').textContent=conditions[key];
+  $('pathways').replaceChildren();
+  for (const [metric,label] of [['worlds','Worlds'],['first_hop','To listener 1'],['second_hop','To listener 2'],['observer_corrections','To observer']]) {
+    const row=el('li');
+    row.append(el('b',num(tally[metric]),metric!=='worlds' && tally[metric]?'hot':''),el('span',label));
+    $('pathways').append(row);
+  }
+}
+function benchmark(){
+  const {design,evidence}=data.results;
+  $('worlds').textContent=num(design.worlds)+' simulated worlds · '+num(design.seeds)+' seeds';
+  $('trials').textContent='Each stage used '+design.depths.join(', ').replace(/, (?=\d+$)/,' or ')+' reasoning steps. The revision engine issued '+num(evidence.corrections)+' corrections. It sent '+num(evidence.observer_corrections)+' to an observer who had only heard unrelated claims.';
+  $('policies').replaceChildren();
+  for (const [name,detail] of Object.values(policies)) {
+    $('policies').append(el('dt',name),el('dd',detail));
+  }
+  score();
+  condition();
+}
+function show(n,link=false) {
+  stopAudio();
+  position=n;
+  const s=step(n);
+  $('position').textContent='Step '+n+' / '+data.steps.length;
+  $('prev').disabled=n===1;
+  $('next').disabled=n===data.steps.length;
+  [...$('steps').children].forEach((b,i)=>{
+    if (i===n-1) b.setAttribute('aria-current','step');
+    else b.removeAttribute('aria-current');
+    b.classList.toggle('done',i<n-1);
+  });
+  $('title').textContent=s.title;
+  $('narrative').textContent=s.detail;
+  $('listen').hidden=!s.audio;
+  $('chain').replaceChildren(...data.minds.map((m,i)=>lane(m,data.minds[i+1])));
+  messageLog();
+  // The verified update, the supported red stop, and the resulting label
+  // make the causal chain visible without stepping through every claim.
+  const focus=list(s.change.add).find(f=>outputs[s.mind].values[f] && s.kind==='teach') ?? list(s.change.preserved)[0] ?? list(s.change.add).at(-1) ??
+    list(s.change.drop)[0] ?? list(state(n,s.mind).held).at(-1);
+  explain(s.mind,focus);
+  if (link) history.replaceState(null,'','#step-'+n);
+}
+function pause(){
+  clearInterval(timer);
+  timer=null;
+  $('run').textContent='Play from start';
+}
+function jump(n){
+  pause();
+  show(n,true);
+}
+function autoplay(){
+  if (timer) return pause();
+  show(1,true);
+  $('run').textContent='Pause replay';
+  timer=setInterval(()=>{
+    show(position+1,true);
+    if (position===data.steps.length) pause();
+  },4500);
+}
+function linked(){
+  const match=/^#step-([1-7])$/.exec(location.hash);
+  return match && Number(match[1]);
+}
+async function load(){
+  $('retry').hidden=true;
+  $('message').textContent='Loading the signed exchanges…';
+  try {
+    const response=await fetch('/replay',{mode:'same-origin',cache:'no-store',redirect:'error'});
+    if (!response.ok) throw Error();
+    data=await response.json();
+    validate(data);
+    if (data.source) {
+      $('source').textContent='The original estimate came from case '+data.source.trust_case+' of the trust lab. Two independent witnesses named Mae, and the learner assigned '+(100*data.source.confidence).toFixed(1)+'% probability to that answer. The synthetic record identified Ivy.';
+    }
+    timeline();
+    benchmark();
+    show(linked()||5);
+    $('lab').hidden=false;
+    $('loading').hidden=true;
+  } catch {
+    $('message').textContent='Could not load the full replay. Check the local lab server and try again.';
+    $('retry').hidden=false;
+  }
+}
+$('prev').onclick=()=>jump(position-1);
+$('next').onclick=()=>jump(position+1);
+$('run').onclick=autoplay;
+$('retry').onclick=load;
+$('listen').onclick=()=>{pause();listen();};
+$('metric').onchange=score;
+$('scenario').onchange=condition;
+window.addEventListener('hashchange',()=>{
+  pause();
+  if (position && linked()) show(linked());
+});
+function stop(){pause();stopAudio();}
+document.addEventListener('visibilitychange',()=>{if (document.hidden) stop();});
+window.addEventListener('pagehide',stop);
+load();
+</script>
+</body>
+</html>

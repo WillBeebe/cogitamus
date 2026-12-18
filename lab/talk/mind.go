@@ -450,6 +450,15 @@ func parse(line []byte) words {
 func main() {
 	if len(os.Args) == 2 {
 		switch os.Args[1] {
+		case "--revision-peer":
+			runRevision()
+			return
+		case "--revision-audit":
+			if err := auditCollective(os.Stdin, revisionBundle()); err != nil {
+				os.Stderr.WriteString(err.Error() + "\n")
+				os.Exit(1)
+			}
+			return
 		case "--trust-learner", "--trust-witness":
 			runTrust(os.Args[1] == "--trust-learner")
 			return

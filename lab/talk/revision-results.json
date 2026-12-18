@@ -1,0 +1,106 @@
+{
+  "by_condition": {
+    "listener_backup": {
+      "worlds": 512,
+      "corrections": 512,
+      "first_hop": 512,
+      "second_hop": 0,
+      "observer_corrections": 0,
+      "preserved": 10296,
+      "dropped": 7288,
+      "added": 0,
+      "unsupported_cycles": 512
+    },
+    "replace": {
+      "worlds": 512,
+      "corrections": 1024,
+      "first_hop": 512,
+      "second_hop": 512,
+      "observer_corrections": 0,
+      "preserved": 7287,
+      "dropped": 19035,
+      "added": 13056,
+      "unsupported_cycles": 1536
+    },
+    "sender_backup": {
+      "worlds": 512,
+      "corrections": 0,
+      "first_hop": 0,
+      "second_hop": 0,
+      "observer_corrections": 0,
+      "preserved": 2252,
+      "dropped": 6520,
+      "added": 0,
+      "unsupported_cycles": 512
+    },
+    "withdraw": {
+      "worlds": 512,
+      "corrections": 1024,
+      "first_hop": 512,
+      "second_hop": 512,
+      "observer_corrections": 0,
+      "preserved": 4437,
+      "dropped": 21885,
+      "added": 0,
+      "unsupported_cycles": 1536
+    }
+  },
+  "design": {
+    "conditions": [
+      "withdraw",
+      "replace",
+      "listener_backup",
+      "sender_backup"
+    ],
+    "controls": "local_only revises A, one_hop revises A and B, overdelete erases all descendants of withdrawals and forwards scope differences.",
+    "counts": "Exact requires all four belief sets. Errors are counts per mind and proposition. Lost counts supported old beliefs removed, missed_new counts absent newly grounded beliefs.",
+    "depths": [
+      2,
+      4,
+      8,
+      16
+    ],
+    "first_seed": 40001,
+    "reference": "Rebuild every mind from current premises and declared scopes by repeatedly scanning all Horn rules.",
+    "seeds": 128,
+    "topology": "A to B to C plus observer D hearing a different subset from A. Each depth is per reasoning stage.",
+    "worlds": 2048
+  },
+  "evidence": {
+    "worlds": 2048,
+    "corrections": 2560,
+    "first_hop": 1536,
+    "second_hop": 1024,
+    "observer_corrections": 0,
+    "preserved": 24272,
+    "dropped": 54728,
+    "added": 13056,
+    "unsupported_cycles": 4096
+  },
+  "scores": {
+    "local_only": {
+      "exact_worlds": 1024,
+      "stale_beliefs": 27298,
+      "lost_beliefs": 0,
+      "missed_new": 8704
+    },
+    "one_hop": {
+      "exact_worlds": 1024,
+      "stale_beliefs": 13601,
+      "lost_beliefs": 0,
+      "missed_new": 4352
+    },
+    "overdelete": {
+      "exact_worlds": 0,
+      "stale_beliefs": 0,
+      "lost_beliefs": 51786,
+      "missed_new": 0
+    },
+    "revision": {
+      "exact_worlds": 2048,
+      "stale_beliefs": 0,
+      "lost_beliefs": 0,
+      "missed_new": 0
+    }
+  }
+}

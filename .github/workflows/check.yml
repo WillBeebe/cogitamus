@@ -50,11 +50,20 @@ jobs:
           ./lab/talk/run.sh adaptive-audit adaptive-evidence/selective/trace.json
           ./lab/talk/run.sh trust-bench | diff - lab/talk/trust-results.json
           ./lab/talk/run.sh trust-check
+          ./lab/talk/run.sh revision-bench | diff - lab/talk/revision-results.json
+          ./lab/talk/run.sh revision-check
+      - name: Check the tracked lab pages and their scripts
+        run: |
           node <<'JS'
-          for (const page of ['device', 'curiosity', 'adaptive', 'trust']) {
-            const html = require('fs').readFileSync('lab/talk/' + page + '.html', 'utf8')
+          const fs = require('fs')
+          const tracked = require('child_process').execFileSync('git', ['ls-files', '-z', 'lab/*.html'], {encoding:'utf8'}).split('\0').filter(Boolean)
+          const guide = fs.readFileSync('lab/README.md', 'utf8')
+          const pages = [...guide.matchAll(/\]\(((?:human|talk)\/[^)]+\.html)\)/g)].map(m => 'lab/' + m[1])
+          require('assert').deepStrictEqual([...new Set(pages)].sort(), tracked.sort())
+          for (const path of tracked) {
+            const html = fs.readFileSync(path, 'utf8')
             for (const [, code] of html.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/g)) {
-              new (require('vm').Script)(code)
+              new (require('vm').Script)(code, { filename: path })
             }
           }
           JS

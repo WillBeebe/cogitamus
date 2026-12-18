@@ -1,0 +1,35 @@
+{
+  "case":111,
+  "topic":2,
+  "candidates":[2,1,19],
+  "facts":[
+    {"id":1,"text":"Grace’s cousin is Mae"},
+    {"id":2,"text":"Grace’s cousin is Ivy"},
+    {"id":3,"text":"Grace’s cousin gets the spare key"},
+    {"id":4,"text":"The key is for Mae"},
+    {"id":5,"text":"The key is for Ivy"},
+    {"id":6,"text":"Mae uses the red locker"},
+    {"id":7,"text":"Ivy uses the blue locker"},
+    {"id":8,"text":"The key goes in the red locker"},
+    {"id":9,"text":"The key goes in the blue locker"},
+    {"id":10,"text":"Keep the red locker stop"},
+    {"id":11,"text":"A parcel awaits pickup at the red locker"},
+    {"id":12,"text":"The van leaves at noon"},
+    {"id":13,"text":"Send the key on the red route"},
+    {"id":14,"text":"Send the key on the blue route"},
+    {"id":15,"text":"Print a red label for the key"},
+    {"id":16,"text":"Print a blue label for the key"},
+    {"id":17,"text":"Schedule a red route stop"},
+    {"id":18,"text":"The dispatch desk is staffed"},
+    {"id":19,"text":"Grace’s cousin is Ella"},
+    {"id":20,"text":"The key is for Ella"}
+  ],
+  "minds":[
+    {"id":1,"name":"Atlas","device":"Mac","local":[3],"scope":[4,5,20],
+     "rules":[{"if":[1,3],"then":4},{"if":[2,3],"then":5},{"if":[19,3],"then":20}]},
+    {"id":2,"name":"Elora","device":"Linux","local":[6,7,11,12],"scope":[8,9,10],
+     "rules":[{"if":[4,6],"then":8},{"if":[5,7],"then":9},{"if":[8],"then":10},{"if":[11],"then":10}]},
+    {"id":3,"name":"Piper","device":"Mac","local":[18],"scope":[],
+     "rules":[{"if":[8],"then":13},{"if":[9],"then":14},{"if":[13,18],"then":15},{"if":[14,18],"then":16},{"if":[10],"then":17}]}
+  ]
+}
