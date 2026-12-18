@@ -16,6 +16,12 @@
   <a href="LICENSE">Apache 2.0</a>
 </p>
 
+## Who asks first?
+
+Tell Elora that Ben plans to give a book to his brother. Elora asks who his brother is. Tell the Mac that it’s Sam. Elora picks up the conversation on its own and asks whether Ben has given him the book yet.
+
+[Listen to the two-device exchange](lab/talk/initiative-evidence/conversation.wav) · [Try conversational initiative](lab/talk/INITIATIVE.md) · [See the controls](lab/talk/initiative-results.json)
+
 ## Ask the same question twice
 
 [Listen to a 34-second conversation](lab/talk/demo/conversation.wav) · [Try it on your computer](lab/talk/README.md) · [Inspect the signed exchange](lab/talk/demo/trace.json)

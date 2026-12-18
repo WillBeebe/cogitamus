@@ -29,6 +29,13 @@ h2 { font-size:18px; font-weight:600; letter-spacing:-.02em }
 #guide-step { white-space:nowrap }
 #guide-button { color:var(--accent); background:transparent; border-color:var(--accent) }
 #guide-button:enabled:hover { color:var(--ink); background:#273b36 }
+#plans { margin-top:18px; border-top:1px solid var(--line); padding-top:14px }
+#plans h3 { font-size:15px; font-weight:600; margin:0 }
+#plan-list { margin:0; padding:0; list-style:none }
+#plan-list li { font-size:15px; margin-top:8px; overflow-wrap:anywhere }
+#plan-list small { color:var(--muted); display:block; margin-top:2px }
+#plan-list .state { color:var(--warm) }
+#plan-list .completed { color:var(--accent) }
 #composer { grid-area:composer; display:grid; gap:14px }
 #latest { grid-area:latest; align-self:stretch; border-top:1px solid var(--line); padding-top:14px }
 #previous { grid-area:history; border-top:1px solid var(--line); padding-top:10px }
@@ -75,6 +82,12 @@ summary:hover { color:var(--accent) }
 .message li strong { font-weight:600; color:var(--accent) }
 .message li em { color:var(--warm) }
 .message code { color:var(--muted); font-size:12px; display:block; padding:6px 0 }
+.followup { border-left:3px solid var(--warm); margin-top:22px; padding-left:16px }
+.followup header { color:var(--warm) }
+.followup .reply { font-size:clamp(21px,2.3vw,27px) }
+.message .replay { margin-top:14px }
+.message .playing { color:var(--ink) }
+.message .playing::before { content:"Speaking · "; color:var(--accent) }
 audio { display:block; margin-top:16px; height:38px; width:100% }
 #history article { padding:16px 0; border-bottom:1px solid var(--line) }
 #history .reply { font-size:20px }
@@ -98,10 +111,15 @@ footer { border-top:1px solid var(--line); font-size:13px; padding-top:18px; mar
 <p id="intro" class="intro">Tell the Mac that your keys are in the blue bag. Tell Elora that the blue bag is in the car. Ask Elora where your keys are, with sharing enabled. The two minds exchange signed Fari facts, then you can stop the Mac mind and ask Elora again.</p>
 <div class="workspace">
   <section id="guide" hidden aria-label="Guided conversation">
-    <div class="row"><h2>The camera handoff</h2><small id="guide-step"></small></div>
+    <div class="row"><h2 id="guide-title">The camera handoff</h2><small id="guide-step"></small></div>
     <p id="guide-quote"></p>
     <button id="guide-button" type="button" disabled></button>
     <small id="guide-note">Each step sends the line above as text with Fari sharing on. The selected mind speaks its reply.</small>
+    <section id="plans" hidden aria-labelledby="plan-title">
+      <h3 id="plan-title">Plans in memory</h3>
+      <ul id="plan-list" aria-live="polite"></ul>
+      <small id="no-plans" class="muted">No plans recorded yet.</small>
+    </section>
   </section>
   <section id="latest" aria-label="Latest reply" aria-live="polite">
     <div id="empty"><h2>Conversation</h2><p class="intro">Choose a mind and speak to hear its reply.</p></div>
@@ -167,7 +185,7 @@ registerProcessor('capture',Capture);
 const $ = id => document.getElementById(id);
 const record = $('record');
 const selected = () => document.querySelector('input[name="device"]:checked').value;
-const guide = [
+const eventGuide = [
   ['Mac', "Maya is Leo's sister."],
   ['Mac', 'Leo has the camera.'],
   ['Elora', 'Leo plans to give the camera to his sister tomorrow.'],
@@ -178,14 +196,25 @@ const guide = [
   ['Elora', 'Did Leo follow through?'],
   ['Elora', 'How do you know?']
 ];
+const initiativeGuide = [
+  ['Elora', 'Ben plans to give the book to his brother.'],
+  ['Mac', 'Sam has the camera.'],
+  ['Mac', "Sam is Ben's brother."],
+  ['Mac', 'I think Ben gave the book to Sam.'],
+  ['Mac', 'Ben gave the book to Sam.'],
+  ['Elora', 'How do you know?']
+];
 let busy = false, job = null, audio = null, worklet = null;
 let events = false, step = 0;
+let guide = eventGuide;
+let playback = null;
 const online = {};
 
 function say(text) {
   $('status').textContent = text;
 }
 function pauseReplies() {
+  playback = null;
   for (const player of document.querySelectorAll('audio')) {
     if (!player.paused) player.pause();
   }
@@ -205,7 +234,8 @@ function drawGuide() {
   const [mind, line] = guide[step];
   $('guide-button').textContent = (line.endsWith('?') ? 'Ask ' : 'Tell ')+mind;
   $('guide-note').textContent = online.Mac && online.Elora
-    ? 'Each step sends the line above as text with sharing on. '+mind+' speaks its reply.'
+    ? 'Each step sends the line above as text with sharing on. Listen for '+mind+'’s reply'+
+      (guide === initiativeGuide ? ' and any follow-up.' : '.')
     : 'The guide needs both minds. Restart them in Memory and device controls.';
 }
 function controls() {
@@ -222,6 +252,7 @@ function controls() {
   $('send-text').disabled = disabled || !connected;
   $('text').disabled = disabled || !connected;
   $('guide-button').disabled = disabled || (step < guide.length && !paired);
+  for (const button of document.querySelectorAll('.replay')) button.disabled = disabled;
   for (const button of document.querySelectorAll('[data-stop]')) {
     button.disabled = disabled || !online[button.dataset.stop];
   }
@@ -238,16 +269,24 @@ async function request(path, payload) {
 }
 function configure(data) {
   events = !!data.events;
+  guide = data.initiative ? initiativeGuide : eventGuide;
   $('text-form').hidden = !data.open_names;
   $('guide').hidden = !events;
   $('review-label').hidden = !events;
+  $('plans').hidden = !data.initiative;
+  if (Array.isArray(data.intentions)) showIntentions(data.intentions);
   if (data.open_names) $('share-caption').textContent = 'Ask the other mind for more information';
   if (events) {
-    document.title = 'The camera handoff · Cogitamus';
-    $('intro').textContent = 'Follow a camera from a plan to a handoff. The two minds use family ties and events to work out who has it.';
+    const title = data.initiative ? 'Ben’s book' : 'The camera handoff';
+    document.title = title+' · Cogitamus';
+    $('guide-title').textContent = title;
+    $('intro').textContent = data.initiative
+      ? 'Tell Elora about a plan, then talk to the Mac. Listen for Elora to pick up the thread when the Mac learns something relevant.'
+      : 'Follow a camera from a plan to a handoff. The two minds use family ties and events to work out who has it.';
+    if (data.initiative) $('share-caption').textContent = 'Share reports and follow up across minds';
     $('composer-heading').textContent = 'Ask your own question';
     $('text-label').textContent = 'Type a statement or question';
-    $('text').placeholder = 'Who has the camera?';
+    $('text').placeholder = data.initiative ? 'What’s still open?' : 'Who has the camera?';
     $('text-help').hidden = true;
     $('empty').querySelector('p').textContent = 'Start with the guided example or speak to either mind. Replies and their sources appear here.';
   }
@@ -276,6 +315,30 @@ function node(tag, text, cls) {
   if (text) element.textContent = text;
   if (cls) element.className = cls;
   return element;
+}
+function planState(state) {
+  const labels = {
+    'missing-role':'Recipient unknown', waiting:'Awaiting handoff', possible:'Uncertain',
+    matched:'Handoff confirmed', ambiguous:'Needs clarification', conflict:'Conflicting reports',
+    'check-identity':'Check identity', different:'Different recipient',
+    'different-time':'Different date', cancelled:'Cancelled', tentative:'Tentative plan',
+    'prior-report':'Earlier report'
+  };
+  return labels[state] || state.replaceAll('-', ' ');
+}
+function showIntentions(plans) {
+  const list = $('plan-list');
+  list.replaceChildren();
+  $('no-plans').hidden = plans.length > 0;
+  const titleCase = name => name.replace(/(^|[ -])[a-z]/g, c => c.toUpperCase());
+  for (const plan of plans) {
+    const line = node('li', plan.mind+' · '+titleCase(plan.actor)+'’s plan for the '+plan.item);
+    const summary = node('small');
+    if (plan.person) summary.append('Recipient '+titleCase(plan.person)+' · ');
+    summary.append(node('span', planState(plan.state), plan.state === 'matched' ? 'state completed' : 'state'));
+    line.append(summary);
+    list.append(line);
+  }
 }
 function showEvidence(box, row) {
   const evidence = row.evidence || row.answer?.evidence || [];
@@ -308,8 +371,55 @@ function showEvidence(box, row) {
     box.append(details);
   }
 }
+// Each clip has native controls. Only the active sequence may start the next
+// clip, so switching turns or manually playing an older reply cancels the queue.
+function playSeries(players) {
+  pauseReplies();
+  for (const player of players) player.currentTime = 0;
+  playback = {players, index:0};
+  playNext();
+}
+function playNext() {
+  const sequence = playback;
+  const player = sequence.players[sequence.index];
+  if (!player) {
+    playback = null;
+    return;
+  }
+  player.play().catch(() => {
+    if (playback !== sequence) return;
+    playback = null;
+    say('Audio ready. Press play to listen.');
+  });
+}
+function appendVoice(box, row, players, label) {
+  if (!row.voice) return;
+  const player = node('audio');
+  const speaker = box.querySelector('header span');
+  player.controls = true;
+  player.src = 'data:audio/wav;base64,'+row.voice;
+  player.setAttribute('aria-label', 'Play '+row.mind+'’s '+label);
+  player.onplay = () => {
+    if (player.paused) return;
+    if (playback && playback.players[playback.index] !== player) playback = null;
+    for (const other of document.querySelectorAll('audio')) {
+      if (player !== other && !other.paused) other.pause();
+    }
+    speaker.classList.add('playing');
+  };
+  player.onpause = () => speaker.classList.remove('playing');
+  player.onended = () => {
+    speaker.classList.remove('playing');
+    if (!playback || playback.players[playback.index] !== player) return;
+    playback.index++;
+    playNext();
+  };
+  players.push(player);
+  box.append(player);
+}
 function show(row) {
   pauseReplies();
+  if (Array.isArray(row.intentions)) showIntentions(row.intentions);
   // Choices belong to the last unresolved prompt on the corresponding device.
   for (const prior of document.querySelectorAll('[data-choice]')) {
     if (prior.dataset.device === row.mind) prior.remove();
@@ -335,17 +445,23 @@ function show(row) {
     box.append(node('p', 'Before sharing, '+row.mind+' said “'+row.before.reply+'”', 'before'));
   }
   showEvidence(box, row);
-  const player = node('audio');
-  if (row.voice) {
-    player.controls = true;
-    player.src = 'data:audio/wav;base64,'+row.voice;
-    player.setAttribute('aria-label', 'Play '+row.mind+'’s reply');
-    player.onplay = () => {
-      for (const other of document.querySelectorAll('audio')) {
-        if (player !== other && !other.paused) other.pause();
-      }
-    };
-    box.append(player);
+  const players = [];
+  appendVoice(box, row, players, 'reply');
+  for (const update of row.followups || []) {
+    const followup = node('section', null, 'followup');
+    followup.setAttribute('aria-label', 'Follow-up from '+update.mind);
+    const head = node('header', null, 'row');
+    head.append(node('span',update.mind+' · Follow-up'),node('span',planState(update.state),'state'));
+    followup.append(head,node('p',update.reply,'reply'));
+    showEvidence(followup,update);
+    appendVoice(followup,update,players,'follow-up');
+    box.append(followup);
+  }
+  if (players.length > 1) {
+    const replay = node('button','Replay this turn','replay');
+    replay.type = 'button';
+    replay.onclick = () => playSeries(players);
+    box.append(replay);
   }
   if ($('answer').firstElementChild) {
     $('history').prepend($('answer').firstElementChild);
@@ -355,7 +471,7 @@ function show(row) {
   }
   $('empty').hidden = true;
   $('answer').append(box);
-  if (row.voice) player.play().catch(() => say('Answer ready. Press play to listen.'));
+  if (players.length) playSeries(players);
 }
 async function submitTurn(device, input, share, onSuccess) {
   if (busy || job || !online[device]) return;
@@ -516,10 +632,13 @@ async function action(path,device) {
     const row = await request(path,{device});
     if (path === '/restart') {
       step = 0;
+      showIntentions([]);
       $('answer').replaceChildren();
       $('history').replaceChildren();
       $('previous').hidden = true;
       $('empty').hidden = false;
+    } else if (Array.isArray(row.intentions)) {
+      showIntentions(row.intentions);
     }
     for (const prior of document.querySelectorAll('[data-choice]')) {
       if (prior.dataset.device === device) prior.remove();

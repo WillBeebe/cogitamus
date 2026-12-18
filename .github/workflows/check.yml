@@ -34,3 +34,7 @@ jobs:
           ./lab/talk/run.sh events-audit
           ./lab/talk/run.sh events-audit event-evidence/first/trace.json
           ./lab/talk/run.sh events-audit event-evidence/clarified/trace.json
+          ./lab/talk/run.sh initiative-check | diff - lab/talk/initiative-results.json
+          ./lab/talk/run.sh initiative-audit
+          ./lab/talk/run.sh initiative-audit initiative-evidence/first/trace.json
+          (cd lab/talk/initiative-evidence && sha256sum -c SHA256SUMS)

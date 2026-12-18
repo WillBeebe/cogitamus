@@ -33,7 +33,7 @@ class ConsoleHandler(Handler):
         if self.path == '/devices':
             a,b = self.server.circuit.a,self.server.circuit.b
             return self.respond({'open_names':self.server.args.language or self.server.args.events,
-                                 'events':self.server.args.events,'devices':[
+                                 'events':self.server.args.events,'initiative':self.server.args.initiative,'devices':[
                 dict(name=d.name, host=d.info['host'], system=d.info['system'],
                      arch=d.info['arch'], online=d.process.poll() is None)
                 for d in (a,b)]})
@@ -60,7 +60,10 @@ class ConsoleHandler(Handler):
                 raise ValueError('That mind has stopped. Restart the console for a fresh pair.')
             if self.path == '/forget':
                 device.command('forget-peer')
-                return self.respond({'status':'Imported facts cleared.'})
+                result = {'status':'Imported facts cleared.'}
+                if self.server.args.initiative:
+                    result['intentions'] = device.inspect('intentions')['intentions']
+                return self.respond(result)
             if self.path == '/stop':
                 device.close()
                 return self.respond({'status':f'{device.name} mind stopped.'})

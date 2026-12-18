@@ -59,11 +59,15 @@ def send_json(obj):
     print(json.dumps(obj, ensure_ascii=True), flush=True)
 
 
-def worker(name, language=False, events=False):
+def worker(name, language=False, events=False, initiative=False):
     """Speech and cognition execute on the machine that owns the signing key."""
     from speech import Speech
 
-    if events:
+    if initiative:
+        from initiative import InitiativePeer
+        peer_type = InitiativePeer
+        events = True
+    elif events:
         from event_dialogue import EventPeer
         peer_type = EventPeer
     elif language:
@@ -79,7 +83,7 @@ def worker(name, language=False, events=False):
                        system=platform.system(), arch=platform.machine(),
                        mind_pid=peer.process.pid,
                        reader_sha256=None if language or events else sha((ROOT/'pointer.json').read_bytes()),
-                       protocol='events' if events else ('open-name' if language else 'fixed-name')))
+                       protocol='initiative' if initiative else 'events' if events else ('open-name' if language else 'fixed-name')))
         while line := sys.stdin.readline(MAX_LINE + 1):
             if len(line) > MAX_LINE:
                 return
@@ -129,6 +133,11 @@ def worker(name, language=False, events=False):
                                   timing_ms=dict(recognition=current_input[1],
                                                  cognition=round(cognition_ms, 2),
                                                  synthesis=round((time.monotonic()-reasoned)*1000, 2)))
+                elif initiative and op in ('scan','advance','offline','intentions'):
+                    result = peer.inspect(op)
+                    for change in result['followups']:
+                        reply = speech.say(change['reply'], 'af_heart' if name == 'Elora' else 'am_adam')
+                        change.update(voice=encode(reply), voice_sha256=sha(reply))
                 elif op == 'fixture':
                     text = message['text']
                     if not isinstance(text, str) or not 0 < len(text) <= 150:
@@ -178,6 +187,9 @@ class Device:
             raise RuntimeError(f'{self.name}: {result.get("error", "unexpected response")}')
         return result
 
+    def inspect(self, operation):
+        return self.command(operation)
+
     def close(self):
         if self.process.stdin.closed:
             return
@@ -210,7 +222,8 @@ def remote_command(args):
              '&& export COGITAMUS_VOICE_DIR="$PWD/models" '
              '&& exec ./lab/talk/run.sh device-peer Elora'
              + (' --language' if getattr(args,'language',False) else '')
-             + (' --events' if getattr(args, 'events', False) else ''))
+             + (' --initiative' if getattr(args, 'initiative', False) else
+                ' --events' if getattr(args, 'events', False) else ''))
     return ssh + ['--', args.target, setup]
 
 
@@ -221,7 +234,9 @@ class Circuit:
             local=[sys.executable, '-B', str(ROOT/'device.py'), 'peer', 'Mac']
             if getattr(args,'language',False):
                 local.append('--language')
-            if getattr(args,'events',False):
+            if getattr(args,'initiative',False):
+                local.append('--initiative')
+            elif getattr(args,'events',False):
                 local.append('--events')
             self.a = self.stack.enter_context(Device('Mac',local))
             self.b = self.stack.enter_context(Device('Elora', remote_command(args)))
@@ -254,6 +269,16 @@ class Circuit:
         if target not in ('Mac', 'Elora'):
             raise ValueError('Choose Mac or Elora.')
         device, other = (self.a, self.b) if target == 'Mac' else (self.b, self.a)
+        if device.info.get('protocol') == 'initiative':
+            from event_dialogue import complete_turn
+            from initiative import settle
+            row = device.command(operation, defer_voice=share, **payload)
+            if row.get('review'):
+                return row
+            if share:
+                row = complete_turn(device, other, row, lambda: device.command('resume', defer_voice=True))
+            row['input'] = operation
+            return settle(row, device, other if share else None)
         if share and device.info.get('protocol') == 'events':
             from event_dialogue import complete_turn
             first = device.command(operation, defer_voice=True, **payload)
@@ -364,6 +389,7 @@ def main():
     modes_peer = peer.add_mutually_exclusive_group()
     modes_peer.add_argument('--language', action='store_true')
     modes_peer.add_argument('--events', action='store_true')
+    modes_peer.add_argument('--initiative', action='store_true')
     for mode in ('demo','serve'):
         command = modes.add_parser(mode)
         command.add_argument('--target', required=True, help='SSH user and host')
@@ -377,13 +403,15 @@ def main():
             console_mode = command.add_mutually_exclusive_group()
             console_mode.add_argument('--language', action='store_true')
             console_mode.add_argument('--events', action='store_true')
+            console_mode.add_argument('--initiative', action='store_true')
     args = parser.parse_args()
     if args.mode == 'peer':
-        worker(args.name,args.language,args.events)
+        worker(args.name,args.language,args.events,args.initiative)
     elif args.mode == 'demo':
         demo(args)
     else:
         from device_server import serve
+        args.events = args.events or args.initiative
         serve(args)
 
 
