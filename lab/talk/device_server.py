@@ -25,10 +25,14 @@ class ConsoleHandler(Handler):
         if not self.allowed():
             return self.respond({},403)
         if self.path == '/':
-            return self.respond((ROOT/'device.html').read_bytes())
+            page=(ROOT/'device.html').read_text()
+            if self.server.args.language:
+                page=page.replace('Tell the Mac that your keys are in the blue bag. Tell Elora that the blue bag is in the car. Ask Elora where your keys are, with sharing enabled. The two minds exchange signed Fari facts, then you can stop the Mac mind and ask Elora again.',
+                    'Tell the Mac “I think the brass compass is in the velvet pouch.” Tell Elora “The velvet pouch is in the garden shed.” Ask Elora where the brass compass is. Ask “Are you sure?” Then give a conflicting location and see how Elora asks you to clarify.')
+            return self.respond(page.encode())
         if self.path == '/devices':
             a,b = self.server.circuit.a,self.server.circuit.b
-            return self.respond({'devices':[
+            return self.respond({'open_names':self.server.args.language,'devices':[
                 dict(name=d.name, host=d.info['host'], system=d.info['system'],
                      arch=d.info['arch'], online=d.process.poll() is None)
                 for d in (a,b)]})
@@ -59,12 +63,19 @@ class ConsoleHandler(Handler):
             if self.path == '/stop':
                 device.close()
                 return self.respond({'status':f'{device.name} mind stopped.'})
-            raw = decode(payload['pcm'])
-            if len(raw) % 2 or not 3200 <= len(raw) <= 320000 or type(payload.get('share')) is not bool:
-                raise ValueError('Record one sentence under ten seconds.')
+            if type(payload.get('share')) is not bool:
+                raise ValueError('Choose whether to ask the other mind.')
             other = self.server.circuit.b if device is self.server.circuit.a else self.server.circuit.a
             share = payload['share'] and other.process.poll() is None
-            row = self.server.circuit.turn(device.name, wave_pcm(raw), share=share)
+            if 'text' in payload:
+                if not self.server.args.language or 'pcm' in payload:
+                    raise ValueError('Send only one recording or text message.')
+                row=self.server.circuit.text_turn(device.name,payload['text'],share=share)
+            else:
+                raw = decode(payload['pcm'])
+                if len(raw) % 2 or not 3200 <= len(raw) <= 320000:
+                    raise ValueError('Record one sentence under ten seconds.')
+                row = self.server.circuit.turn(device.name, wave_pcm(raw), share=share)
             return self.respond(row)
         except (ValueError, KeyError, TypeError, json.JSONDecodeError) as error:
             return self.respond({'error':str(error)[:240]},400)

@@ -1,0 +1,1424 @@
+{
+  "devices": [
+    {
+      "author": "3c22201b6083b3eb1f9e1a6e93822111b532b5b3d2c3b4f1e67f51fabcf10b40",
+      "public": {
+        "signing_key": "fZwc4K+YyouERX+OaKve+fRTTMafev475MtuuXRH7lc=",
+        "encryption_key": "iOjtjaJkxM4hM7eXJvym+Jsx3j7PGbZ0pmazKPSP8FE="
+      },
+      "host": "edge-mac.local",
+      "system": "Darwin",
+      "arch": "arm64",
+      "mind_pid": 21835,
+      "reader_sha256": null,
+      "protocol": "open-name"
+    },
+    {
+      "author": "96ccd620051b8bead4b25a9310916964fe865835ba3435ab1ec2fa98861cf83f",
+      "public": {
+        "signing_key": "abKPY/qDBNax6csvWuwqwCMyjpeMsnXCwo3dp+YHqBs=",
+        "encryption_key": "bNC6a+5puFBAn/VsB7GS7rBDZq/5Iu1xTZ1/O4k0chc="
+      },
+      "host": "elora",
+      "system": "Linux",
+      "arch": "x86_64",
+      "mind_pid": 1618544,
+      "reader_sha256": null,
+      "protocol": "open-name"
+    }
+  ],
+  "circuit": {
+    "call": "8fa0125ae33f4b2ead594a3b7c66fe0d",
+    "pins": [
+      {
+        "signing_key": "fZwc4K+YyouERX+OaKve+fRTTMafev475MtuuXRH7lc=",
+        "encryption_key": "iOjtjaJkxM4hM7eXJvym+Jsx3j7PGbZ0pmazKPSP8FE="
+      },
+      {
+        "signing_key": "abKPY/qDBNax6csvWuwqwCMyjpeMsnXCwo3dp+YHqBs=",
+        "encryption_key": "bNC6a+5puFBAn/VsB7GS7rBDZq/5Iu1xTZ1/O4k0chc="
+      }
+    ]
+  },
+  "transfers": [
+    {
+      "request": {
+        "id": "62d00d525d5aaf1a61451e715c895d7193a96780996f829d8d44c9aba1b93b57",
+        "sender": "96ccd620051b8bead4b25a9310916964fe865835ba3435ab1ec2fa98861cf83f",
+        "kind": "say",
+        "tokens": [
+          321,
+          13,
+          98,
+          114,
+          97,
+          115,
+          115,
+          32,
+          99,
+          111,
+          109,
+          112,
+          97,
+          115,
+          115
+        ],
+        "seq": 1,
+        "root": "93bba2bfbeca784ba00316174738d04744f0735fb50e8f1b5767890399ad3a00"
+      },
+      "response": {
+        "id": "29d139c2340ec82b677e63affec67ec978a0140e724bba62d7ad930a1e04426d",
+        "sender": "3c22201b6083b3eb1f9e1a6e93822111b532b5b3d2c3b4f1e67f51fabcf10b40",
+        "kind": "refer",
+        "tokens": [
+          322,
+          1,
+          13,
+          98,
+          114,
+          97,
+          115,
+          115,
+          32,
+          99,
+          111,
+          109,
+          112,
+          97,
+          115,
+          115,
+          12,
+          118,
+          101,
+          108,
+          118,
+          101,
+          116,
+          32,
+          112,
+          111,
+          117,
+          99,
+          104
+        ],
+        "reply_to": "62d00d525d5aaf1a61451e715c895d7193a96780996f829d8d44c9aba1b93b57",
+        "seq": 2,
+        "root": "79e7732f4472595d1ee6eb474096b6fa27621cc28dc392ba626bbbdb5f4567cb"
+      },
+      "request_envelope": "eyJmcm9tIjoiYiIsInRva2VucyI6WzMyMSwxMyw5OCwxMTQsOTcsMTE1LDExNSwzMiw5OSwxMTEsMTA5LDExMiw5NywxMTUsMTE1XSwia2luZCI6InNheSIsInNhbHQiOiIyNGNjOGVjNzg0MjM0MGNiYmJjNWY1NzI1MmFjOWI4MiIsInNlcSI6MSwic2lnIjoiZTc2eE5pZmIyZXlpS0JSOWxlV0czYkJSR1kzWXBCSEF4U0pPbGVuZW9hdk5hVEZwRWxuOWptOGZtTUZ3dlZrbGFTUGtzNXRGazVQTVA4RElGbVZTQVE9PSJ9",
+      "response_envelope": "eyJmcm9tIjoiYSIsInRva2VucyI6WzMyMiwxLDEzLDk4LDExNCw5NywxMTUsMTE1LDMyLDk5LDExMSwxMDksMTEyLDk3LDExNSwxMTUsMTIsMTE4LDEwMSwxMDgsMTE4LDEwMSwxMTYsMzIsMTEyLDExMSwxMTcsOTksMTA0XSwia2luZCI6InJlZmVyIiwicmVwbHlfdG8iOiI2MmQwMGQ1MjVkNWFhZjFhNjE0NTFlNzE1Yzg5NWQ3MTkzYTk2NzgwOTk2ZjgyOWQ4ZDQ0YzlhYmExYjkzYjU3Iiwic2FsdCI6IjQyZjY3YjE2MDBjNTZhNTlmMjU4NzQyNGExNDg0YmVjIiwic2VxIjoyLCJzaWciOiJzdDA2RURXbmVuNXBTRHQ2NCtJc0hreGhINkRzQko2c1FXdXV6YkczWVV5Y3J4bmJQNHl4UEJWdEllNEgwRiszVEcycjlWSkp5K3B5QWdyMXMzZHZBUT09In0=",
+      "matching_root": "79e7732f4472595d1ee6eb474096b6fa27621cc28dc392ba626bbbdb5f4567cb",
+      "rejected_modified_and_replayed": true
+    },
+    {
+      "request": {
+        "id": "9fe60a0fd8069849fbfa593f24e2687dcbbb64d0ce70fdfe37cd5bfed52c3ec3",
+        "sender": "96ccd620051b8bead4b25a9310916964fe865835ba3435ab1ec2fa98861cf83f",
+        "kind": "say",
+        "tokens": [
+          321,
+          13,
+          98,
+          114,
+          97,
+          115,
+          115,
+          32,
+          99,
+          111,
+          109,
+          112,
+          97,
+          115,
+          115
+        ],
+        "seq": 3,
+        "root": "3a5a2c75735e000dccc3dfc17f5ad67b51af6cfbc14d35e76f10c8f4e2d7e90c"
+      },
+      "response": {
+        "id": "391289179bb6297c907a43509bd31742d2e8045149d3234f2bcf88688b04152e",
+        "sender": "3c22201b6083b3eb1f9e1a6e93822111b532b5b3d2c3b4f1e67f51fabcf10b40",
+        "kind": "refer",
+        "tokens": [
+          322,
+          2,
+          13,
+          98,
+          114,
+          97,
+          115,
+          115,
+          32,
+          99,
+          111,
+          109,
+          112,
+          97,
+          115,
+          115,
+          16,
+          107,
+          105,
+          116,
+          99,
+          104,
+          101,
+          110,
+          32,
+          99,
+          117,
+          112,
+          98,
+          111,
+          97,
+          114,
+          100
+        ],
+        "reply_to": "9fe60a0fd8069849fbfa593f24e2687dcbbb64d0ce70fdfe37cd5bfed52c3ec3",
+        "seq": 4,
+        "root": "fda7bc5296544b1d5bd768f930f0ad0205b8402bb3848d48eee3885e4d7a254e"
+      },
+      "request_envelope": "eyJmcm9tIjoiYiIsInRva2VucyI6WzMyMSwxMyw5OCwxMTQsOTcsMTE1LDExNSwzMiw5OSwxMTEsMTA5LDExMiw5NywxMTUsMTE1XSwia2luZCI6InNheSIsInNhbHQiOiJhMGI4MGNjMTIzNWM3NmE1YTJkMjg0YWEzODE3NTE3NiIsInNlcSI6Mywic2lnIjoiVGxuUHQzV2xqR3dZcTQ2dGllZWJkZllFL0ZDNXp6YjBKT3dqME9OV1NKZXFmTVlUVFloMEgxTmJTaXRyNExQd05nTHdFRW03cHBiWWxuTEhWQzkvQ1E9PSJ9",
+      "response_envelope": "eyJmcm9tIjoiYSIsInRva2VucyI6WzMyMiwyLDEzLDk4LDExNCw5NywxMTUsMTE1LDMyLDk5LDExMSwxMDksMTEyLDk3LDExNSwxMTUsMTYsMTA3LDEwNSwxMTYsOTksMTA0LDEwMSwxMTAsMzIsOTksMTE3LDExMiw5OCwxMTEsOTcsMTE0LDEwMF0sImtpbmQiOiJyZWZlciIsInJlcGx5X3RvIjoiOWZlNjBhMGZkODA2OTg0OWZiZmE1OTNmMjRlMjY4N2RjYmJiNjRkMGNlNzBmZGZlMzdjZDViZmVkNTJjM2VjMyIsInNhbHQiOiJhMGE4YjFlMjYwNWVlMjIxNWNhYTAyNWM5ZTE5YmYxYSIsInNlcSI6NCwic2lnIjoiNWtCbDRSbWRyai9aTlJnNldid0s5UzNZbU1pZUJmV0hXSUFKbnV4MmlOeTY3ejNOZjhrUEcwRDNubzFIS2cwV2VMMGJqOFlWRjVoQWt4dTFyZTNSQ2c9PSJ9",
+      "matching_root": "fda7bc5296544b1d5bd768f930f0ad0205b8402bb3848d48eee3885e4d7a254e",
+      "rejected_modified_and_replayed": false
+    }
+  ],
+  "teacher_stopped": true,
+  "question_sha256": "61f849fa8c876ea4029551eb78fa9077112ebe95745e57774cde7d9e10a7add7",
+  "turns": [
+    {
+      "mind": "Mac",
+      "heard": "i think the brass compass is in the velvet pouch",
+      "tokens": [
+        301,
+        1,
+        13,
+        98,
+        114,
+        97,
+        115,
+        115,
+        32,
+        99,
+        111,
+        109,
+        112,
+        97,
+        115,
+        115,
+        12,
+        118,
+        101,
+        108,
+        118,
+        101,
+        116,
+        32,
+        112,
+        111,
+        117,
+        99,
+        104
+      ],
+      "answer": {
+        "state": "recorded",
+        "subject": "brass compass",
+        "path": [
+          "brass compass",
+          "velvet pouch"
+        ],
+        "evidence": [
+          {
+            "item": "brass compass",
+            "place": "velvet pouch",
+            "status": 1,
+            "source": {
+              "author": "3c22201b6083b3eb1f9e1a6e93822111b532b5b3d2c3b4f1e67f51fabcf10b40"
+            }
+          }
+        ],
+        "requestable": false
+      },
+      "evidence": [
+        {
+          "item": "brass compass",
+          "place": "velvet pouch",
+          "status": 1,
+          "source": {
+            "author": "3c22201b6083b3eb1f9e1a6e93822111b532b5b3d2c3b4f1e67f51fabcf10b40"
+          }
+        }
+      ],
+      "requestable": false,
+      "reply": "I\u2019ll remember that the brass compass may be in the velvet pouch.",
+      "input_sha256": "a3db771e02c177d4d5efc87c331cb88d4ab2d2557e1fe36079c88924e1359682",
+      "voice_sha256": "c22ae66e93a3b7a5cd620019b0f91144c099b86ccbd7189bc3afff216d62f30c",
+      "host": "edge-mac.local",
+      "timing_ms": {
+        "recognition": 93.58,
+        "cognition": 1.37,
+        "synthesis": 868.07
+      },
+      "intended": "I think the brass compass is in the velvet pouch."
+    },
+    {
+      "mind": "Elora",
+      "heard": "the velvet pouch is in the garden shed",
+      "tokens": [
+        301,
+        2,
+        12,
+        118,
+        101,
+        108,
+        118,
+        101,
+        116,
+        32,
+        112,
+        111,
+        117,
+        99,
+        104,
+        11,
+        103,
+        97,
+        114,
+        100,
+        101,
+        110,
+        32,
+        115,
+        104,
+        101,
+        100
+      ],
+      "answer": {
+        "state": "recorded",
+        "subject": "velvet pouch",
+        "path": [
+          "velvet pouch",
+          "garden shed"
+        ],
+        "evidence": [
+          {
+            "item": "velvet pouch",
+            "place": "garden shed",
+            "status": 2,
+            "source": {
+              "author": "96ccd620051b8bead4b25a9310916964fe865835ba3435ab1ec2fa98861cf83f"
+            }
+          }
+        ],
+        "requestable": false
+      },
+      "evidence": [
+        {
+          "item": "velvet pouch",
+          "place": "garden shed",
+          "status": 2,
+          "source": {
+            "author": "96ccd620051b8bead4b25a9310916964fe865835ba3435ab1ec2fa98861cf83f"
+          }
+        }
+      ],
+      "requestable": false,
+      "reply": "I\u2019ll remember that the velvet pouch is in the garden shed.",
+      "input_sha256": "dd36a6596650c8e1ba5ba3eaa9e90ff7cac45ea33f336b5462a49e4bb68dfb15",
+      "voice_sha256": "e970fffa4dfb04197263c44ba8ab2e7e886a8512ae6a4ff5efd3be867c918891",
+      "host": "elora",
+      "timing_ms": {
+        "recognition": 116.71,
+        "cognition": 2.07,
+        "synthesis": 876.04
+      },
+      "intended": "The velvet pouch is in the garden shed."
+    },
+    {
+      "mind": "Elora",
+      "heard": "where is the brass compass",
+      "tokens": [
+        303,
+        13,
+        98,
+        114,
+        97,
+        115,
+        115,
+        32,
+        99,
+        111,
+        109,
+        112,
+        97,
+        115,
+        115
+      ],
+      "answer": {
+        "state": "unknown",
+        "subject": "brass compass",
+        "path": [
+          "brass compass"
+        ],
+        "requestable": true
+      },
+      "evidence": [],
+      "requestable": true,
+      "reply": "I don\u2019t know where the brass compass is yet. Do you have a clue?",
+      "input_sha256": "61f849fa8c876ea4029551eb78fa9077112ebe95745e57774cde7d9e10a7add7",
+      "voice_sha256": "7a29b18b3aaec761f634fe5b3b0b56752481daafabb5e5df2914520ab35b827f",
+      "host": "elora",
+      "timing_ms": {
+        "recognition": 77.51,
+        "cognition": 0.47,
+        "synthesis": 847.88
+      },
+      "intended": "Where is the brass compass?"
+    },
+    {
+      "mind": "Elora",
+      "heard": "where is the brass compass",
+      "tokens": [
+        303,
+        13,
+        98,
+        114,
+        97,
+        115,
+        115,
+        32,
+        99,
+        111,
+        109,
+        112,
+        97,
+        115,
+        115
+      ],
+      "answer": {
+        "state": "possible",
+        "subject": "brass compass",
+        "path": [
+          "brass compass",
+          "velvet pouch",
+          "garden shed"
+        ],
+        "evidence": [
+          {
+            "item": "brass compass",
+            "place": "velvet pouch",
+            "status": 1,
+            "source": {
+              "author": "3c22201b6083b3eb1f9e1a6e93822111b532b5b3d2c3b4f1e67f51fabcf10b40",
+              "frame": "29d139c2340ec82b677e63affec67ec978a0140e724bba62d7ad930a1e04426d"
+            }
+          },
+          {
+            "item": "velvet pouch",
+            "place": "garden shed",
+            "status": 2,
+            "source": {
+              "author": "96ccd620051b8bead4b25a9310916964fe865835ba3435ab1ec2fa98861cf83f"
+            }
+          }
+        ],
+        "requestable": true
+      },
+      "evidence": [
+        {
+          "item": "brass compass",
+          "place": "velvet pouch",
+          "status": 1,
+          "source": {
+            "author": "3c22201b6083b3eb1f9e1a6e93822111b532b5b3d2c3b4f1e67f51fabcf10b40",
+            "frame": "29d139c2340ec82b677e63affec67ec978a0140e724bba62d7ad930a1e04426d"
+          }
+        },
+        {
+          "item": "velvet pouch",
+          "place": "garden shed",
+          "status": 2,
+          "source": {
+            "author": "96ccd620051b8bead4b25a9310916964fe865835ba3435ab1ec2fa98861cf83f"
+          }
+        }
+      ],
+      "requestable": true,
+      "reply": "The brass compass may be in the velvet pouch, in the garden shed.",
+      "input_sha256": "61f849fa8c876ea4029551eb78fa9077112ebe95745e57774cde7d9e10a7add7",
+      "voice_sha256": "5532c81a3e79061b771a491e4452faf2256801a3567751fb3cf07b4b45c29e36",
+      "host": "elora",
+      "timing_ms": {
+        "recognition": 77.48,
+        "cognition": 0.22,
+        "synthesis": 940.57
+      },
+      "intended": "Where is the brass compass?"
+    },
+    {
+      "mind": "Elora",
+      "heard": "are you sure",
+      "tokens": [
+        305
+      ],
+      "answer": {
+        "state": "possible",
+        "subject": "brass compass",
+        "path": [
+          "brass compass",
+          "velvet pouch",
+          "garden shed"
+        ],
+        "evidence": [
+          {
+            "item": "brass compass",
+            "place": "velvet pouch",
+            "status": 1,
+            "source": {
+              "author": "3c22201b6083b3eb1f9e1a6e93822111b532b5b3d2c3b4f1e67f51fabcf10b40",
+              "frame": "29d139c2340ec82b677e63affec67ec978a0140e724bba62d7ad930a1e04426d"
+            }
+          },
+          {
+            "item": "velvet pouch",
+            "place": "garden shed",
+            "status": 2,
+            "source": {
+              "author": "96ccd620051b8bead4b25a9310916964fe865835ba3435ab1ec2fa98861cf83f"
+            }
+          }
+        ],
+        "kind": "why",
+        "requestable": false
+      },
+      "evidence": [
+        {
+          "item": "brass compass",
+          "place": "velvet pouch",
+          "status": 1,
+          "source": {
+            "author": "3c22201b6083b3eb1f9e1a6e93822111b532b5b3d2c3b4f1e67f51fabcf10b40",
+            "frame": "29d139c2340ec82b677e63affec67ec978a0140e724bba62d7ad930a1e04426d"
+          }
+        },
+        {
+          "item": "velvet pouch",
+          "place": "garden shed",
+          "status": 2,
+          "source": {
+            "author": "96ccd620051b8bead4b25a9310916964fe865835ba3435ab1ec2fa98861cf83f"
+          }
+        }
+      ],
+      "requestable": false,
+      "reply": "Mac suggested that the brass compass is in the velvet pouch. You told me that the velvet pouch is in the garden shed. At least one link is uncertain, so I cannot be sure.",
+      "input_sha256": "69127fac1905caf5985122df4692db4f4a28b4a96e7b2b4b86a84b1d660a2f44",
+      "voice_sha256": "8be98712f66a7af68d8238c48362e6fea7e1cdf76a41c74fcac8f8641c1c6aa1",
+      "host": "elora",
+      "timing_ms": {
+        "recognition": 58.45,
+        "cognition": 0.18,
+        "synthesis": 3010.14
+      },
+      "intended": "Are you sure?"
+    },
+    {
+      "mind": "Elora",
+      "heard": "the brass compass is in the kitchen cupboard",
+      "tokens": [
+        301,
+        2,
+        13,
+        98,
+        114,
+        97,
+        115,
+        115,
+        32,
+        99,
+        111,
+        109,
+        112,
+        97,
+        115,
+        115,
+        16,
+        107,
+        105,
+        116,
+        99,
+        104,
+        101,
+        110,
+        32,
+        99,
+        117,
+        112,
+        98,
+        111,
+        97,
+        114,
+        100
+      ],
+      "answer": {
+        "state": "conflict",
+        "subject": "brass compass",
+        "path": [
+          "brass compass"
+        ],
+        "evidence": [
+          {
+            "item": "brass compass",
+            "place": "kitchen cupboard",
+            "status": 2,
+            "source": {
+              "author": "96ccd620051b8bead4b25a9310916964fe865835ba3435ab1ec2fa98861cf83f"
+            }
+          },
+          {
+            "item": "brass compass",
+            "place": "velvet pouch",
+            "status": 1,
+            "source": {
+              "author": "3c22201b6083b3eb1f9e1a6e93822111b532b5b3d2c3b4f1e67f51fabcf10b40",
+              "frame": "29d139c2340ec82b677e63affec67ec978a0140e724bba62d7ad930a1e04426d"
+            }
+          }
+        ],
+        "options": [
+          "kitchen cupboard",
+          "velvet pouch"
+        ],
+        "at": "brass compass",
+        "requestable": false
+      },
+      "evidence": [
+        {
+          "item": "brass compass",
+          "place": "kitchen cupboard",
+          "status": 2,
+          "source": {
+            "author": "96ccd620051b8bead4b25a9310916964fe865835ba3435ab1ec2fa98861cf83f"
+          }
+        },
+        {
+          "item": "brass compass",
+          "place": "velvet pouch",
+          "status": 1,
+          "source": {
+            "author": "3c22201b6083b3eb1f9e1a6e93822111b532b5b3d2c3b4f1e67f51fabcf10b40",
+            "frame": "29d139c2340ec82b677e63affec67ec978a0140e724bba62d7ad930a1e04426d"
+          }
+        }
+      ],
+      "requestable": false,
+      "reply": "I have conflicting reports about the brass compass. It may be in the kitchen cupboard or the velvet pouch. Which is correct?",
+      "input_sha256": "087a1fc039555291ef828c127ddc61d460565ac3997848e6b5c4eb86f8eb5435",
+      "voice_sha256": "3c8c8e2be30f346b1737647febeb19a59a462b7e2fdf05461818af5d55252a89",
+      "host": "elora",
+      "timing_ms": {
+        "recognition": 107.85,
+        "cognition": 0.24,
+        "synthesis": 2148.86
+      },
+      "intended": "The brass compass is in the kitchen cupboard."
+    },
+    {
+      "mind": "Elora",
+      "heard": "how do you know",
+      "tokens": [
+        305
+      ],
+      "answer": {
+        "state": "conflict",
+        "subject": "brass compass",
+        "path": [
+          "brass compass"
+        ],
+        "evidence": [
+          {
+            "item": "brass compass",
+            "place": "kitchen cupboard",
+            "status": 2,
+            "source": {
+              "author": "96ccd620051b8bead4b25a9310916964fe865835ba3435ab1ec2fa98861cf83f"
+            }
+          },
+          {
+            "item": "brass compass",
+            "place": "velvet pouch",
+            "status": 1,
+            "source": {
+              "author": "3c22201b6083b3eb1f9e1a6e93822111b532b5b3d2c3b4f1e67f51fabcf10b40",
+              "frame": "29d139c2340ec82b677e63affec67ec978a0140e724bba62d7ad930a1e04426d"
+            }
+          }
+        ],
+        "options": [
+          "kitchen cupboard",
+          "velvet pouch"
+        ],
+        "at": "brass compass",
+        "kind": "why",
+        "requestable": false
+      },
+      "evidence": [
+        {
+          "item": "brass compass",
+          "place": "kitchen cupboard",
+          "status": 2,
+          "source": {
+            "author": "96ccd620051b8bead4b25a9310916964fe865835ba3435ab1ec2fa98861cf83f"
+          }
+        },
+        {
+          "item": "brass compass",
+          "place": "velvet pouch",
+          "status": 1,
+          "source": {
+            "author": "3c22201b6083b3eb1f9e1a6e93822111b532b5b3d2c3b4f1e67f51fabcf10b40",
+            "frame": "29d139c2340ec82b677e63affec67ec978a0140e724bba62d7ad930a1e04426d"
+          }
+        }
+      ],
+      "requestable": false,
+      "reply": "You told me that the brass compass is in the kitchen cupboard. Mac suggested that the brass compass is in the velvet pouch. The reports disagree, so I need clarification.",
+      "input_sha256": "337c85f2958a07aaf6fc2a665503efc56e9e9e2b858715dd55abe3ac573d4087",
+      "voice_sha256": "9ea61eb3753217932ded45e8a0a8e3363477dbd13393bf64767ed4107ac37274",
+      "host": "elora",
+      "timing_ms": {
+        "recognition": 57.82,
+        "cognition": 0.29,
+        "synthesis": 3041.12
+      },
+      "intended": "How do you know?"
+    },
+    {
+      "mind": "Elora",
+      "heard": "the velvet pouch",
+      "tokens": [
+        306,
+        12,
+        118,
+        101,
+        108,
+        118,
+        101,
+        116,
+        32,
+        112,
+        111,
+        117,
+        99,
+        104
+      ],
+      "answer": {
+        "state": "reported",
+        "subject": "brass compass",
+        "path": [
+          "brass compass",
+          "velvet pouch",
+          "garden shed"
+        ],
+        "evidence": [
+          {
+            "item": "brass compass",
+            "place": "velvet pouch",
+            "status": 2,
+            "source": {
+              "author": "96ccd620051b8bead4b25a9310916964fe865835ba3435ab1ec2fa98861cf83f"
+            }
+          },
+          {
+            "item": "brass compass",
+            "place": "velvet pouch",
+            "status": 1,
+            "source": {
+              "author": "3c22201b6083b3eb1f9e1a6e93822111b532b5b3d2c3b4f1e67f51fabcf10b40",
+              "frame": "29d139c2340ec82b677e63affec67ec978a0140e724bba62d7ad930a1e04426d"
+            }
+          },
+          {
+            "item": "velvet pouch",
+            "place": "garden shed",
+            "status": 2,
+            "source": {
+              "author": "96ccd620051b8bead4b25a9310916964fe865835ba3435ab1ec2fa98861cf83f"
+            }
+          }
+        ],
+        "requestable": true
+      },
+      "evidence": [
+        {
+          "item": "brass compass",
+          "place": "velvet pouch",
+          "status": 2,
+          "source": {
+            "author": "96ccd620051b8bead4b25a9310916964fe865835ba3435ab1ec2fa98861cf83f"
+          }
+        },
+        {
+          "item": "brass compass",
+          "place": "velvet pouch",
+          "status": 1,
+          "source": {
+            "author": "3c22201b6083b3eb1f9e1a6e93822111b532b5b3d2c3b4f1e67f51fabcf10b40",
+            "frame": "29d139c2340ec82b677e63affec67ec978a0140e724bba62d7ad930a1e04426d"
+          }
+        },
+        {
+          "item": "velvet pouch",
+          "place": "garden shed",
+          "status": 2,
+          "source": {
+            "author": "96ccd620051b8bead4b25a9310916964fe865835ba3435ab1ec2fa98861cf83f"
+          }
+        }
+      ],
+      "requestable": true,
+      "reply": "The brass compass is in the velvet pouch, in the garden shed.",
+      "input_sha256": "9c2fcb9c3dbc52d2e5b6e75bc71acc3494db06f4b3b8e4dab1a46cf04bac4738",
+      "voice_sha256": "23e80dec3a9a816bf67a1410f5136a930d887adffde16b2349c4a8eb8662ca2f",
+      "host": "elora",
+      "timing_ms": {
+        "recognition": 68.16,
+        "cognition": 0.19,
+        "synthesis": 887.14
+      },
+      "intended": "The velvet pouch."
+    },
+    {
+      "mind": "Mac",
+      "heard": "actually the brass compass is in the kitchen cupboard",
+      "tokens": [
+        302,
+        2,
+        13,
+        98,
+        114,
+        97,
+        115,
+        115,
+        32,
+        99,
+        111,
+        109,
+        112,
+        97,
+        115,
+        115,
+        16,
+        107,
+        105,
+        116,
+        99,
+        104,
+        101,
+        110,
+        32,
+        99,
+        117,
+        112,
+        98,
+        111,
+        97,
+        114,
+        100
+      ],
+      "answer": {
+        "state": "recorded",
+        "subject": "brass compass",
+        "path": [
+          "brass compass",
+          "kitchen cupboard"
+        ],
+        "evidence": [
+          {
+            "item": "brass compass",
+            "place": "kitchen cupboard",
+            "status": 2,
+            "source": {
+              "author": "3c22201b6083b3eb1f9e1a6e93822111b532b5b3d2c3b4f1e67f51fabcf10b40"
+            }
+          }
+        ],
+        "requestable": false
+      },
+      "evidence": [
+        {
+          "item": "brass compass",
+          "place": "kitchen cupboard",
+          "status": 2,
+          "source": {
+            "author": "3c22201b6083b3eb1f9e1a6e93822111b532b5b3d2c3b4f1e67f51fabcf10b40"
+          }
+        }
+      ],
+      "requestable": false,
+      "reply": "I\u2019ll remember that the brass compass is in the kitchen cupboard.",
+      "input_sha256": "9ed9eb95ac77adff6fea7f2d78021dfae880c5489b86eeba36293919ff8f9101",
+      "voice_sha256": "69fbe9193fe7d680e20e94601f0d30c381efb217f589033fbd3747bb23e2ea5b",
+      "host": "edge-mac.local",
+      "timing_ms": {
+        "recognition": 91.58,
+        "cognition": 0.27,
+        "synthesis": 835.22
+      },
+      "intended": "Actually the brass compass is in the kitchen cupboard."
+    },
+    {
+      "mind": "Elora",
+      "heard": "asked the other mind about the brass compass",
+      "tokens": [
+        304,
+        13,
+        98,
+        114,
+        97,
+        115,
+        115,
+        32,
+        99,
+        111,
+        109,
+        112,
+        97,
+        115,
+        115
+      ],
+      "answer": {
+        "state": "reported",
+        "subject": "brass compass",
+        "path": [
+          "brass compass",
+          "velvet pouch",
+          "garden shed"
+        ],
+        "evidence": [
+          {
+            "item": "brass compass",
+            "place": "velvet pouch",
+            "status": 2,
+            "source": {
+              "author": "96ccd620051b8bead4b25a9310916964fe865835ba3435ab1ec2fa98861cf83f"
+            }
+          },
+          {
+            "item": "brass compass",
+            "place": "velvet pouch",
+            "status": 1,
+            "source": {
+              "author": "3c22201b6083b3eb1f9e1a6e93822111b532b5b3d2c3b4f1e67f51fabcf10b40",
+              "frame": "29d139c2340ec82b677e63affec67ec978a0140e724bba62d7ad930a1e04426d"
+            }
+          },
+          {
+            "item": "velvet pouch",
+            "place": "garden shed",
+            "status": 2,
+            "source": {
+              "author": "96ccd620051b8bead4b25a9310916964fe865835ba3435ab1ec2fa98861cf83f"
+            }
+          }
+        ],
+        "requestable": true
+      },
+      "evidence": [
+        {
+          "item": "brass compass",
+          "place": "velvet pouch",
+          "status": 2,
+          "source": {
+            "author": "96ccd620051b8bead4b25a9310916964fe865835ba3435ab1ec2fa98861cf83f"
+          }
+        },
+        {
+          "item": "brass compass",
+          "place": "velvet pouch",
+          "status": 1,
+          "source": {
+            "author": "3c22201b6083b3eb1f9e1a6e93822111b532b5b3d2c3b4f1e67f51fabcf10b40",
+            "frame": "29d139c2340ec82b677e63affec67ec978a0140e724bba62d7ad930a1e04426d"
+          }
+        },
+        {
+          "item": "velvet pouch",
+          "place": "garden shed",
+          "status": 2,
+          "source": {
+            "author": "96ccd620051b8bead4b25a9310916964fe865835ba3435ab1ec2fa98861cf83f"
+          }
+        }
+      ],
+      "requestable": true,
+      "reply": "The brass compass is in the velvet pouch, in the garden shed.",
+      "input_sha256": "a31d069284970356db375921f39b7ed91cb379d78cb94fb38e52e0a6b05aec7a",
+      "voice_sha256": "c03843614d62e67570beb93c8e8db904fae7df4de383ccb1d0bf264751855069",
+      "host": "elora",
+      "timing_ms": {
+        "recognition": 122.07,
+        "cognition": 0.36,
+        "synthesis": 906.2
+      },
+      "intended": "Ask the other mind about the brass compass."
+    },
+    {
+      "mind": "Elora",
+      "heard": "asked the other mind about the brass compass",
+      "tokens": [
+        304,
+        13,
+        98,
+        114,
+        97,
+        115,
+        115,
+        32,
+        99,
+        111,
+        109,
+        112,
+        97,
+        115,
+        115
+      ],
+      "answer": {
+        "state": "conflict",
+        "subject": "brass compass",
+        "path": [
+          "brass compass"
+        ],
+        "evidence": [
+          {
+            "item": "brass compass",
+            "place": "velvet pouch",
+            "status": 2,
+            "source": {
+              "author": "96ccd620051b8bead4b25a9310916964fe865835ba3435ab1ec2fa98861cf83f"
+            }
+          },
+          {
+            "item": "brass compass",
+            "place": "kitchen cupboard",
+            "status": 2,
+            "source": {
+              "author": "3c22201b6083b3eb1f9e1a6e93822111b532b5b3d2c3b4f1e67f51fabcf10b40",
+              "frame": "391289179bb6297c907a43509bd31742d2e8045149d3234f2bcf88688b04152e"
+            }
+          }
+        ],
+        "options": [
+          "kitchen cupboard",
+          "velvet pouch"
+        ],
+        "at": "brass compass",
+        "requestable": true
+      },
+      "evidence": [
+        {
+          "item": "brass compass",
+          "place": "velvet pouch",
+          "status": 2,
+          "source": {
+            "author": "96ccd620051b8bead4b25a9310916964fe865835ba3435ab1ec2fa98861cf83f"
+          }
+        },
+        {
+          "item": "brass compass",
+          "place": "kitchen cupboard",
+          "status": 2,
+          "source": {
+            "author": "3c22201b6083b3eb1f9e1a6e93822111b532b5b3d2c3b4f1e67f51fabcf10b40",
+            "frame": "391289179bb6297c907a43509bd31742d2e8045149d3234f2bcf88688b04152e"
+          }
+        }
+      ],
+      "requestable": true,
+      "reply": "I have conflicting reports about the brass compass. It may be in the kitchen cupboard or the velvet pouch. Which is correct?",
+      "input_sha256": "723553708b63df25d246ad955dc28b72e2091f7b83d8c11dcaed1e0497480e68",
+      "voice_sha256": "07ffc411e92b2d61cab9a63a7c1979d54fd3e89412eb729b2602ca5dde8b9b5a",
+      "host": "elora",
+      "timing_ms": {
+        "recognition": 110.08,
+        "cognition": 0.21,
+        "synthesis": 1850.91
+      },
+      "intended": "Ask the other mind about the brass compass."
+    },
+    {
+      "mind": "Elora",
+      "heard": "the kitchen cupboard",
+      "tokens": [
+        306,
+        16,
+        107,
+        105,
+        116,
+        99,
+        104,
+        101,
+        110,
+        32,
+        99,
+        117,
+        112,
+        98,
+        111,
+        97,
+        114,
+        100
+      ],
+      "answer": {
+        "state": "reported",
+        "subject": "brass compass",
+        "path": [
+          "brass compass",
+          "kitchen cupboard"
+        ],
+        "evidence": [
+          {
+            "item": "brass compass",
+            "place": "kitchen cupboard",
+            "status": 2,
+            "source": {
+              "author": "96ccd620051b8bead4b25a9310916964fe865835ba3435ab1ec2fa98861cf83f"
+            }
+          },
+          {
+            "item": "brass compass",
+            "place": "kitchen cupboard",
+            "status": 2,
+            "source": {
+              "author": "3c22201b6083b3eb1f9e1a6e93822111b532b5b3d2c3b4f1e67f51fabcf10b40",
+              "frame": "391289179bb6297c907a43509bd31742d2e8045149d3234f2bcf88688b04152e"
+            }
+          }
+        ],
+        "requestable": true
+      },
+      "evidence": [
+        {
+          "item": "brass compass",
+          "place": "kitchen cupboard",
+          "status": 2,
+          "source": {
+            "author": "96ccd620051b8bead4b25a9310916964fe865835ba3435ab1ec2fa98861cf83f"
+          }
+        },
+        {
+          "item": "brass compass",
+          "place": "kitchen cupboard",
+          "status": 2,
+          "source": {
+            "author": "3c22201b6083b3eb1f9e1a6e93822111b532b5b3d2c3b4f1e67f51fabcf10b40",
+            "frame": "391289179bb6297c907a43509bd31742d2e8045149d3234f2bcf88688b04152e"
+          }
+        }
+      ],
+      "requestable": true,
+      "reply": "The brass compass is in the kitchen cupboard.",
+      "input_sha256": "64778da6300b442b2b3693979a38ba5bc476b19026f309ff850aa3f36b6bb548",
+      "voice_sha256": "ae3a0785c19d859ab7f18f964a889d54321aa80f95e8b75847a1ac69605aa295",
+      "host": "elora",
+      "timing_ms": {
+        "recognition": 70.66,
+        "cognition": 0.19,
+        "synthesis": 648.03
+      },
+      "intended": "The kitchen cupboard."
+    },
+    {
+      "mind": "Elora",
+      "heard": "where is it",
+      "tokens": [
+        303,
+        0
+      ],
+      "answer": {
+        "state": "reported",
+        "subject": "brass compass",
+        "path": [
+          "brass compass",
+          "kitchen cupboard"
+        ],
+        "evidence": [
+          {
+            "item": "brass compass",
+            "place": "kitchen cupboard",
+            "status": 2,
+            "source": {
+              "author": "96ccd620051b8bead4b25a9310916964fe865835ba3435ab1ec2fa98861cf83f"
+            }
+          },
+          {
+            "item": "brass compass",
+            "place": "kitchen cupboard",
+            "status": 2,
+            "source": {
+              "author": "3c22201b6083b3eb1f9e1a6e93822111b532b5b3d2c3b4f1e67f51fabcf10b40",
+              "frame": "391289179bb6297c907a43509bd31742d2e8045149d3234f2bcf88688b04152e"
+            }
+          }
+        ],
+        "requestable": true
+      },
+      "evidence": [
+        {
+          "item": "brass compass",
+          "place": "kitchen cupboard",
+          "status": 2,
+          "source": {
+            "author": "96ccd620051b8bead4b25a9310916964fe865835ba3435ab1ec2fa98861cf83f"
+          }
+        },
+        {
+          "item": "brass compass",
+          "place": "kitchen cupboard",
+          "status": 2,
+          "source": {
+            "author": "3c22201b6083b3eb1f9e1a6e93822111b532b5b3d2c3b4f1e67f51fabcf10b40",
+            "frame": "391289179bb6297c907a43509bd31742d2e8045149d3234f2bcf88688b04152e"
+          }
+        }
+      ],
+      "requestable": true,
+      "reply": "The brass compass is in the kitchen cupboard.",
+      "input_sha256": "7ae789b0fd297c032e4f5c7b28ba9644846384b8d02f62ceeabb3e43027f7b10",
+      "voice_sha256": "b46d468056fa911eddc8cbcd598186b17b7fa01aa83bb9b885d10b0f6be35f18",
+      "host": "elora",
+      "timing_ms": {
+        "recognition": 60.93,
+        "cognition": 0.19,
+        "synthesis": 637.99
+      },
+      "intended": "Where is it?"
+    },
+    {
+      "mind": "Elora",
+      "heard": "is it really in the kitchen cupboard",
+      "tokens": [
+        313,
+        0,
+        16,
+        107,
+        105,
+        116,
+        99,
+        104,
+        101,
+        110,
+        32,
+        99,
+        117,
+        112,
+        98,
+        111,
+        97,
+        114,
+        100
+      ],
+      "answer": {
+        "state": "reported",
+        "subject": "brass compass",
+        "path": [
+          "brass compass",
+          "kitchen cupboard"
+        ],
+        "evidence": [
+          {
+            "item": "brass compass",
+            "place": "kitchen cupboard",
+            "status": 2,
+            "source": {
+              "author": "96ccd620051b8bead4b25a9310916964fe865835ba3435ab1ec2fa98861cf83f"
+            }
+          },
+          {
+            "item": "brass compass",
+            "place": "kitchen cupboard",
+            "status": 2,
+            "source": {
+              "author": "3c22201b6083b3eb1f9e1a6e93822111b532b5b3d2c3b4f1e67f51fabcf10b40",
+              "frame": "391289179bb6297c907a43509bd31742d2e8045149d3234f2bcf88688b04152e"
+            }
+          }
+        ],
+        "query_place": "kitchen cupboard",
+        "requestable": true
+      },
+      "evidence": [
+        {
+          "item": "brass compass",
+          "place": "kitchen cupboard",
+          "status": 2,
+          "source": {
+            "author": "96ccd620051b8bead4b25a9310916964fe865835ba3435ab1ec2fa98861cf83f"
+          }
+        },
+        {
+          "item": "brass compass",
+          "place": "kitchen cupboard",
+          "status": 2,
+          "source": {
+            "author": "3c22201b6083b3eb1f9e1a6e93822111b532b5b3d2c3b4f1e67f51fabcf10b40",
+            "frame": "391289179bb6297c907a43509bd31742d2e8045149d3234f2bcf88688b04152e"
+          }
+        }
+      ],
+      "requestable": true,
+      "reply": "According to the reports, yes. The brass compass is in the kitchen cupboard.",
+      "input_sha256": "28727e14aebe82c61a86223c0ee1cad59d4195ec54276ee95a6805aac1add020",
+      "voice_sha256": "414c41b456469d2749b143ce895061ce96cfd72beee6e2cd887fa4b6a03f17a2",
+      "host": "elora",
+      "timing_ms": {
+        "recognition": 90.07,
+        "cognition": 0.24,
+        "synthesis": 1127.07
+      },
+      "intended": "Is it really in the kitchen cupboard?"
+    },
+    {
+      "mind": "Elora",
+      "heard": "how do you know",
+      "tokens": [
+        305
+      ],
+      "answer": {
+        "state": "reported",
+        "subject": "brass compass",
+        "path": [
+          "brass compass",
+          "kitchen cupboard"
+        ],
+        "evidence": [
+          {
+            "item": "brass compass",
+            "place": "kitchen cupboard",
+            "status": 2,
+            "source": {
+              "author": "96ccd620051b8bead4b25a9310916964fe865835ba3435ab1ec2fa98861cf83f"
+            }
+          },
+          {
+            "item": "brass compass",
+            "place": "kitchen cupboard",
+            "status": 2,
+            "source": {
+              "author": "3c22201b6083b3eb1f9e1a6e93822111b532b5b3d2c3b4f1e67f51fabcf10b40",
+              "frame": "391289179bb6297c907a43509bd31742d2e8045149d3234f2bcf88688b04152e"
+            }
+          }
+        ],
+        "kind": "why",
+        "query_place": "kitchen cupboard",
+        "requestable": false
+      },
+      "evidence": [
+        {
+          "item": "brass compass",
+          "place": "kitchen cupboard",
+          "status": 2,
+          "source": {
+            "author": "96ccd620051b8bead4b25a9310916964fe865835ba3435ab1ec2fa98861cf83f"
+          }
+        },
+        {
+          "item": "brass compass",
+          "place": "kitchen cupboard",
+          "status": 2,
+          "source": {
+            "author": "3c22201b6083b3eb1f9e1a6e93822111b532b5b3d2c3b4f1e67f51fabcf10b40",
+            "frame": "391289179bb6297c907a43509bd31742d2e8045149d3234f2bcf88688b04152e"
+          }
+        }
+      ],
+      "requestable": false,
+      "reply": "You told me that the brass compass is in the kitchen cupboard. Mac told me that the brass compass is in the kitchen cupboard.",
+      "input_sha256": "0f8d340c8b1ff824bc2318a01b619ee6f45675cee27c67711c7920ade741d0ee",
+      "voice_sha256": "6c4b0f260f5f2faeef049e6afde5a345097068b2a88a142b896d01ec7c4fd111",
+      "host": "elora",
+      "timing_ms": {
+        "recognition": 58.39,
+        "cognition": 0.18,
+        "synthesis": 1828.84
+      },
+      "intended": "How do you know?"
+    }
+  ],
+  "lexical_panel": [
+    {
+      "name": "juniper keepsake",
+      "heard": "where is the juniper keepsake",
+      "exact_symbols": true,
+      "state": "unknown"
+    },
+    {
+      "name": "cerulean notebook",
+      "heard": "where is the cerulean notebook",
+      "exact_symbols": true,
+      "state": "unknown"
+    },
+    {
+      "name": "obsidian talisman",
+      "heard": "where is the obsidian talisman",
+      "exact_symbols": true,
+      "state": "unknown"
+    },
+    {
+      "name": "brass sextant",
+      "heard": "where is the brass sextant",
+      "exact_symbols": true,
+      "state": "unknown"
+    },
+    {
+      "name": "opal inkwell",
+      "heard": "where is the opal and quell",
+      "exact_symbols": false,
+      "state": "retry"
+    },
+    {
+      "name": "saffron spool",
+      "heard": "where is the saffron spool",
+      "exact_symbols": true,
+      "state": "unknown"
+    },
+    {
+      "name": "glimlock",
+      "heard": "where is the glimlock",
+      "exact_symbols": true,
+      "state": "unknown"
+    },
+    {
+      "name": "zorvex",
+      "heard": "where is the zorves",
+      "exact_symbols": false,
+      "state": "unknown"
+    },
+    {
+      "name": "quindle",
+      "heard": "where is the quindo",
+      "exact_symbols": false,
+      "state": "unknown"
+    },
+    {
+      "name": "nuvarek",
+      "heard": "where is the new verk",
+      "exact_symbols": false,
+      "state": "unknown"
+    },
+    {
+      "name": "flarnix",
+      "heard": "where is the flornox",
+      "exact_symbols": false,
+      "state": "unknown"
+    },
+    {
+      "name": "tessavon",
+      "heard": "where is the tess even",
+      "exact_symbols": false,
+      "state": "unknown"
+    }
+  ]
+}

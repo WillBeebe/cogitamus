@@ -1,0 +1,200 @@
+{
+  "devices": [
+    {
+      "author": "6c4636eff65d0a7dbda0c7e845bd76668241892d6830c8e5b43969ca1a8c4129",
+      "public": {
+        "signing_key": "7Vc+/+uMV1cZgJ6XstSPJ5y0YOVdcDpPf+Woxm/WbBQ=",
+        "encryption_key": "haKtqpWLhi11KXBPxvE7OGw4NlZ+BQLZ2nOUWf7caiA="
+      },
+      "host": "edge-mac.local",
+      "system": "Darwin",
+      "arch": "arm64",
+      "mind_pid": 22657,
+      "reader_sha256": null,
+      "protocol": "open-name"
+    },
+    {
+      "author": "3e887e22e4e92999b93547cbd0323bf68c79d01a548c4e52ae7aa30c7e6564a1",
+      "public": {
+        "signing_key": "gm2GkXMgGcJdeoGmQQNfs5WPi4JuxdncqIl+h6Qfoqk=",
+        "encryption_key": "U4moljFxHQcamvV3v35czp7drmHcbR+w7wpQQdOoKXo="
+      },
+      "host": "elora",
+      "system": "Linux",
+      "arch": "x86_64",
+      "mind_pid": 1623024,
+      "reader_sha256": null,
+      "protocol": "open-name"
+    }
+  ],
+  "circuit": {
+    "call": "e1cd5cdd38c6490e8ac770aec961b927",
+    "pins": [
+      {
+        "signing_key": "7Vc+/+uMV1cZgJ6XstSPJ5y0YOVdcDpPf+Woxm/WbBQ=",
+        "encryption_key": "haKtqpWLhi11KXBPxvE7OGw4NlZ+BQLZ2nOUWf7caiA="
+      },
+      {
+        "signing_key": "gm2GkXMgGcJdeoGmQQNfs5WPi4JuxdncqIl+h6Qfoqk=",
+        "encryption_key": "U4moljFxHQcamvV3v35czp7drmHcbR+w7wpQQdOoKXo="
+      }
+    ]
+  },
+  "transfers": [],
+  "turns": [
+    {
+      "mind": "Mac",
+      "heard": "the thing spelled zulu oscar romeo victor ecco x ray is in the blue satchel",
+      "tokens": [
+        312
+      ],
+      "answer": {
+        "state": "retry",
+        "requestable": false
+      },
+      "evidence": [],
+      "requestable": false,
+      "reply": "I didn\u2019t understand that. Could you say it another way?",
+      "input_sha256": "c266d22aa876f558d2942314e6b38ee27ab312ee3f711e03b1c194c44de3503e",
+      "voice_sha256": "11095484b6573078ee5d688f42e77662ffde3e2a21a005f668cd5d43d1ee4317",
+      "host": "edge-mac.local",
+      "timing_ms": {
+        "recognition": 147.85,
+        "cognition": 1.46,
+        "synthesis": 783.55
+      },
+      "intended": "the thing spelled zulu oscar romeo victor echo x-ray is in the blue satchel."
+    },
+    {
+      "mind": "Elora",
+      "heard": "the blue satchel is in the office",
+      "tokens": [
+        301,
+        2,
+        12,
+        98,
+        108,
+        117,
+        101,
+        32,
+        115,
+        97,
+        116,
+        99,
+        104,
+        101,
+        108,
+        6,
+        111,
+        102,
+        102,
+        105,
+        99,
+        101
+      ],
+      "answer": {
+        "state": "recorded",
+        "subject": "blue satchel",
+        "path": [
+          "blue satchel",
+          "office"
+        ],
+        "evidence": [
+          {
+            "item": "blue satchel",
+            "place": "office",
+            "status": 2,
+            "source": {
+              "author": "3e887e22e4e92999b93547cbd0323bf68c79d01a548c4e52ae7aa30c7e6564a1"
+            }
+          }
+        ],
+        "requestable": false
+      },
+      "evidence": [
+        {
+          "item": "blue satchel",
+          "place": "office",
+          "status": 2,
+          "source": {
+            "author": "3e887e22e4e92999b93547cbd0323bf68c79d01a548c4e52ae7aa30c7e6564a1"
+          }
+        }
+      ],
+      "requestable": false,
+      "reply": "I\u2019ll remember that the blue satchel is in the office.",
+      "input_sha256": "3b2feef48a61b5877fb15d01926bb134183e6c86c0010bd97bc19a13dbaa87ab",
+      "voice_sha256": "0d9abc6271444318544d2eea41d07fd7627df7aff726cb808d92b793c5409a8f",
+      "host": "elora",
+      "timing_ms": {
+        "recognition": 112.43,
+        "cognition": 1.02,
+        "synthesis": 861.7
+      },
+      "intended": "The blue satchel is in the office."
+    },
+    {
+      "mind": "Elora",
+      "heard": "where is the thing spelled zulu oscar romeo victor ecco x ray",
+      "tokens": [
+        312
+      ],
+      "answer": {
+        "state": "retry",
+        "requestable": false
+      },
+      "evidence": [],
+      "requestable": false,
+      "reply": "I didn\u2019t understand that. Could you say it another way?",
+      "input_sha256": "8e093a731960b02a7d9c5b3740d7eba88a1a0b3eb10d85f8d203ee2667d9fe39",
+      "voice_sha256": "422668eb35a7f3bfe3de0d5a105026eb4d769bc7e860efd31b96edbee2374bd1",
+      "host": "elora",
+      "timing_ms": {
+        "recognition": 162.49,
+        "cognition": 0.18,
+        "synthesis": 787.3
+      },
+      "intended": "Where is the thing spelled zulu oscar romeo victor echo x-ray?"
+    }
+  ],
+  "spelling_panel": [
+    {
+      "name": "glimlock",
+      "heard": "where is the thing spelled golf lima india mike lima oscar charlie kiloh",
+      "exact_symbols": false,
+      "state": "retry"
+    },
+    {
+      "name": "zorvex",
+      "heard": "where is the thing spelled zulu oscar romeo victor ecco x ray",
+      "exact_symbols": false,
+      "state": "retry"
+    },
+    {
+      "name": "quindle",
+      "heard": "where is the thing spelled quebec uniform india november delt a lima echo",
+      "exact_symbols": false,
+      "state": "retry"
+    },
+    {
+      "name": "nuvarek",
+      "heard": "where is the thing spelled november uniform victor alpher romeo echo keilo",
+      "exact_symbols": false,
+      "state": "retry"
+    },
+    {
+      "name": "flarnix",
+      "heard": "where is the thing spelled fox drop lima alpha romeo november india x ray",
+      "exact_symbols": false,
+      "state": "retry"
+    },
+    {
+      "name": "tessavon",
+      "heard": "where is the thing spelled tangle echo sierra sierra alpha victor oscar november",
+      "exact_symbols": false,
+      "state": "retry"
+    }
+  ],
+  "target": "zorvex",
+  "grounded_and_shared": false
+}

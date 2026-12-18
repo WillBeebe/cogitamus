@@ -59,17 +59,23 @@ def send_json(obj):
     print(json.dumps(obj, ensure_ascii=True), flush=True)
 
 
-def worker(name):
+def worker(name, language=False):
     """Speech and cognition execute on the machine that owns the signing key."""
     from speech import Speech
 
-    with Peer(name) as peer:
+    if language:
+        from language import LanguagePeer
+        peer_type=LanguagePeer
+    else:
+        peer_type=Peer
+    with peer_type(name) as peer:
         speech = Speech()
         names = {peer.author: name}
         send_json(dict(author=peer.author, public=peer.public, host=socket.gethostname(),
                        system=platform.system(), arch=platform.machine(),
                        mind_pid=peer.process.pid,
-                       reader_sha256=sha((ROOT/'pointer.json').read_bytes())))
+                       reader_sha256=None if language else sha((ROOT/'pointer.json').read_bytes()),
+                       protocol='open-name' if language else 'fixed-name'))
         while line := sys.stdin.readline(MAX_LINE + 1):
             if len(line) > MAX_LINE:
                 return
@@ -77,17 +83,26 @@ def worker(name):
                 message = json.loads(line)
                 op = message.pop('op')
                 expect_error = message.pop('expect_error', False)
-                if op == 'utterance':
-                    recording = decode(message['wav'])
+                if op in ('utterance','text'):
                     begin = time.monotonic()
-                    text = speech.listen(read_recording(recording))
+                    if op=='utterance':
+                        recording = decode(message['wav'])
+                        text = speech.listen(read_recording(recording))
+                    else:
+                        text = message['text']
+                        if not language or not isinstance(text,str) or not 0<len(text.strip())<=180:
+                            raise ValueError('Enter one short sentence in the open-name lab.')
+                        recording=text.encode('utf-8')
                     recognized = time.monotonic()
                     if not text:
                         raise ValueError('I could not hear a sentence.')
-                    row = peer.talk(text, names)
+                    if language:
+                        row = peer.talk(text,names,speech.pronunciation if op=='utterance' else None)
+                    else:
+                        row = peer.talk(text,names)
                     reasoned = time.monotonic()
                     reply = speech.say(row['reply'], 'af_heart' if name == 'Elora' else 'am_adam')
-                    result = dict(row, input_sha256=sha(recording), voice=encode(reply),
+                    result = dict(row, input_sha256=sha(recording), voice=encode(reply), input=op,
                                   voice_sha256=sha(reply), host=socket.gethostname(),
                                   timing_ms=dict(recognition=round((recognized-begin)*1000, 2),
                                                  cognition=round((reasoned-recognized)*1000, 2),
@@ -167,7 +182,8 @@ def remote_command(args):
     remote = shlex.quote(args.remote_root)
     setup = ('cd '+remote+' && export PATH="$HOME/.local/bin:$HOME/.cargo/bin:$PATH" '
              '&& export COGITAMUS_VOICE_DIR="$PWD/models" '
-             '&& exec ./lab/talk/run.sh device-peer Elora')
+             '&& exec ./lab/talk/run.sh device-peer Elora'
+             + (' --language' if getattr(args,'language',False) else ''))
     return ssh + ['--', args.target, setup]
 
 
@@ -175,12 +191,15 @@ class Circuit:
     def __init__(self, args):
         self.stack = ExitStack()
         try:
-            self.a = self.stack.enter_context(Device('Mac', [
-                sys.executable, '-B', str(ROOT/'device.py'), 'peer', 'Mac']))
+            local=[sys.executable, '-B', str(ROOT/'device.py'), 'peer', 'Mac']
+            if getattr(args,'language',False):
+                local.append('--language')
+            self.a = self.stack.enter_context(Device('Mac',local))
             self.b = self.stack.enter_context(Device('Elora', remote_command(args)))
             if (self.a.info['host'] == self.b.info['host'] or self.a.author == self.b.author
-                    or self.a.info['reader_sha256'] != self.b.info['reader_sha256']):
-                raise RuntimeError('Expected two distinct hosts and identities with the same reader weights.')
+                    or self.a.info['reader_sha256'] != self.b.info['reader_sha256']
+                    or self.a.info.get('protocol') != self.b.info.get('protocol')):
+                raise RuntimeError('Expected two distinct hosts and identities with matching protocols and reader weights.')
             self.pins = [self.a.public, self.b.public]
             self.call = uuid.uuid4().hex
             self.names = {self.a.author:self.a.name, self.b.author:self.b.name}
@@ -197,13 +216,27 @@ class Circuit:
         self.stack.close()
 
     def turn(self, target, recording, share=False):
+        return self.exchange(target,'utterance',dict(wav=encode(recording)),share)
+
+    def text_turn(self,target,text,share=False):
+        return self.exchange(target,'text',dict(text=text),share)
+
+    def exchange(self,target,operation,payload,share):
         if target not in ('Mac', 'Elora'):
             raise ValueError('Choose Mac or Elora.')
         device, other = (self.a, self.b) if target == 'Mac' else (self.b, self.a)
-        before = device.command('utterance', wav=encode(recording))
-        if share and before['answer'][0] in (102, 104) and before['tokens'][0] == 2:
+        before = device.command(operation,**payload)
+        answer=before['answer']
+        requestable=before.get('requestable',False) if isinstance(answer,dict) else (
+            answer[0] in (102,104) and before['tokens'][0]==2)
+        if share and requestable:
             transfer = learn(device, other)
-            after = device.command('utterance', wav=encode(recording))
+            if before.get('confirmed_text'):
+                # A spoken "yes" confirmed the prior spelling. Re-run that
+                # same semantic question rather than recognizing "yes" again.
+                after = device.command('text',text=before['confirmed_text'])
+            else:
+                after = device.command(operation,**payload)
             after['transfer'] = transfer
             after['before'] = {k:v for k,v in before.items() if k != 'voice'}
             return after
@@ -289,6 +322,7 @@ def main():
     modes = parser.add_subparsers(dest='mode', required=True)
     peer = modes.add_parser('peer')
     peer.add_argument('name', choices=['Mac','Elora'])
+    peer.add_argument('--language', action='store_true')
     for mode in ('demo','serve'):
         command = modes.add_parser(mode)
         command.add_argument('--target', required=True, help='SSH user and host')
@@ -299,9 +333,10 @@ def main():
             command.add_argument('--human-question', type=Path)
         else:
             command.add_argument('--port', type=int, default=8175)
+            command.add_argument('--language', action='store_true')
     args = parser.parse_args()
     if args.mode == 'peer':
-        worker(args.name)
+        worker(args.name,args.language)
     elif args.mode == 'demo':
         demo(args)
     else:

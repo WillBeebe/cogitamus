@@ -32,6 +32,8 @@ Two independent Cogitamus processes each learn one location. A signed Fari reque
 
 The [two-device voice lab](lab/talk/DEVICES.md) repeats this experiment across a Mac and a separate Linux computer with local speech processing on each. It includes a microphone console, a synthesized conversation and a proof using a public human question recording.
 
+The [open-name dialogue lab](lab/talk/LANGUAGE.md) explores unfamiliar names and uncertainty. Two minds can communicate a new name without a fixed entity dictionary, retain tentative and conflicting reports, ask for clarification and attribute their answers to the originating report.
+
 ## What changes when a model gets a lesson?
 
 **Cogitamus** means *we think*. Two independently trained teachers each see one input of a routing problem vary. Each sends two examples through a signed [Fari](https://fari.fyi/) conversation. Only then do we generate the questions. The listener has 2,459 parameters, and we keep every one of them fixed.

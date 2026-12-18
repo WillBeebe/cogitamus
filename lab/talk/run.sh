@@ -16,6 +16,9 @@ case "${1:-}" in
   collective) python3 -B collective.py; exit ;;
   collective-check) python3 -B collective.py check; exit ;;
   collective-audit) "$TALK_MIND" --collective-audit < "${2:-collective-demo/trace.json}"; exit ;;
+  language-check) python3 -B language.py check; exit ;;
+  language-audit) "$TALK_MIND" --language-audit < "${2:-language-evidence/device/trace.json}"; exit ;;
+  language-text) python3 -B language.py interactive; exit ;;
 esac
 
 voice() {
@@ -39,6 +42,8 @@ case "${1:-}" in
   device-peer) shift; voice device.py peer "$@" ;;
   device-demo) shift; voice device.py demo "$@" ;;
   device-serve) shift; voice device.py serve "$@" ;;
+  language-demo) shift; voice language.py demo "$@" ;;
+  language-spell-demo) shift; voice language.py spell "$@" ;;
   evaluate) voice evaluate.py ;;
   *) voice server.py "$@" ;;
 esac

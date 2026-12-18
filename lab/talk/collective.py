@@ -15,12 +15,13 @@ VOCABULARY = json.loads((ROOT / 'collective-vocabulary.json').read_text())
 
 
 class Peer:
-    def __init__(self, name):
+    def __init__(self, name, mode='--collective-peer'):
         self.name = name
-        self.language = English()
-        for label in VOCABULARY:
-            self.language.intern(label)
-        self.process = subprocess.Popen([os.environ['TALK_MIND'], '--collective-peer'],
+        if mode=='--collective-peer':
+            self.language = English()
+            for label in VOCABULARY:
+                self.language.intern(label)
+        self.process = subprocess.Popen([os.environ['TALK_MIND'], mode],
                                         text=True, stdin=subprocess.PIPE, stdout=subprocess.PIPE)
         hello = self.read()
         self.author = hello['author']
