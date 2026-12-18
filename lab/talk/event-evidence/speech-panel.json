@@ -1,0 +1,947 @@
+{
+  "summary": {
+    "synthetic_turns": 36,
+    "typed_correct": 34,
+    "speech_correct": 23,
+    "incorrect_writes": 3,
+    "unrecognized": 8
+  },
+  "trials": [
+    {
+      "voice": "af_heart",
+      "phrase": "Grace is Henry's colleague.",
+      "heard": "grace is henry's colleague",
+      "expected": [
+        "relation",
+        2,
+        "henry",
+        "",
+        "grace",
+        "colleague",
+        ""
+      ],
+      "parsed": [
+        "relation",
+        2,
+        "henry",
+        "",
+        "grace",
+        "colleague",
+        ""
+      ],
+      "typed_match": true,
+      "exact": true,
+      "wrong_write": false
+    },
+    {
+      "voice": "af_heart",
+      "phrase": "I think Noah is Ava's friend.",
+      "heard": "i think noah is alva's friend",
+      "expected": [
+        "relation",
+        1,
+        "ava",
+        "",
+        "noah",
+        "friend",
+        ""
+      ],
+      "parsed": [
+        "relation",
+        1,
+        "alva",
+        "",
+        "noah",
+        "friend",
+        ""
+      ],
+      "typed_match": true,
+      "exact": false,
+      "wrong_write": true
+    },
+    {
+      "voice": "af_heart",
+      "phrase": "Evan is holding the red notebook.",
+      "heard": "evan is holding the red note book",
+      "expected": [
+        "hold",
+        2,
+        "evan",
+        "red notebook",
+        "",
+        "",
+        ""
+      ],
+      "parsed": [
+        "hold",
+        2,
+        "evan",
+        "red note book",
+        "",
+        "",
+        ""
+      ],
+      "typed_match": true,
+      "exact": false,
+      "wrong_write": true
+    },
+    {
+      "voice": "af_heart",
+      "phrase": "Zoe plans to hand the map to her cousin on Friday.",
+      "heard": "so we plans to hand the map to her cousin on friday",
+      "expected": [
+        "plan",
+        2,
+        "zoe",
+        "map",
+        "",
+        "cousin",
+        "friday"
+      ],
+      "parsed": [
+        "retry",
+        2,
+        "",
+        "",
+        "",
+        "",
+        ""
+      ],
+      "typed_match": true,
+      "exact": false,
+      "wrong_write": false
+    },
+    {
+      "voice": "af_heart",
+      "phrase": "Oscar might give the violin to Iris.",
+      "heard": "oscar might give the violin to iris",
+      "expected": [
+        "plan",
+        1,
+        "oscar",
+        "violin",
+        "iris",
+        "",
+        ""
+      ],
+      "parsed": [
+        "plan",
+        1,
+        "oscar",
+        "violin",
+        "iris",
+        "",
+        ""
+      ],
+      "typed_match": true,
+      "exact": true,
+      "wrong_write": false
+    },
+    {
+      "voice": "af_heart",
+      "phrase": "I think Victor passed the key to Emma.",
+      "heard": "i think victor passed the key to emma",
+      "expected": [
+        "give",
+        1,
+        "victor",
+        "key",
+        "emma",
+        "",
+        ""
+      ],
+      "parsed": [
+        "give",
+        1,
+        "victor",
+        "key",
+        "emma",
+        "",
+        ""
+      ],
+      "typed_match": true,
+      "exact": true,
+      "wrong_write": false
+    },
+    {
+      "voice": "af_heart",
+      "phrase": "Daniel handed the blue scarf to Rosa.",
+      "heard": "daniel handed the blue scarf to rosa",
+      "expected": [
+        "give",
+        2,
+        "daniel",
+        "blue scarf",
+        "rosa",
+        "",
+        ""
+      ],
+      "parsed": [
+        "give",
+        2,
+        "daniel",
+        "blue scarf",
+        "rosa",
+        "",
+        ""
+      ],
+      "typed_match": true,
+      "exact": true,
+      "wrong_write": false
+    },
+    {
+      "voice": "af_heart",
+      "phrase": "Olivia cancelled her plan for the painting.",
+      "heard": "olivia cancelled her plan for the painting",
+      "expected": [
+        "cancel",
+        2,
+        "olivia",
+        "painting",
+        "",
+        "",
+        ""
+      ],
+      "parsed": [
+        "cancel",
+        2,
+        "olivia",
+        "painting",
+        "",
+        "",
+        ""
+      ],
+      "typed_match": true,
+      "exact": true,
+      "wrong_write": false
+    },
+    {
+      "voice": "af_heart",
+      "phrase": "Who is going to receive the map?",
+      "heard": "who is going to receive the map",
+      "expected": [
+        "recipient",
+        2,
+        "",
+        "map",
+        "",
+        "",
+        ""
+      ],
+      "parsed": [
+        "recipient",
+        2,
+        "",
+        "map",
+        "",
+        "",
+        ""
+      ],
+      "typed_match": true,
+      "exact": true,
+      "wrong_write": false
+    },
+    {
+      "voice": "af_heart",
+      "phrase": "Could you tell me who has the red notebook?",
+      "heard": "could you tell me who has the red note book",
+      "expected": [
+        "holder",
+        2,
+        "",
+        "red notebook",
+        "",
+        "",
+        ""
+      ],
+      "parsed": [
+        "holder",
+        2,
+        "",
+        "red note book",
+        "",
+        "",
+        ""
+      ],
+      "typed_match": true,
+      "exact": false,
+      "wrong_write": false
+    },
+    {
+      "voice": "af_heart",
+      "phrase": "Did Daniel actually give the scarf to Rosa?",
+      "heard": "to daniel actually give the scarf to rosa",
+      "expected": [
+        "gave_to",
+        2,
+        "daniel",
+        "scarf",
+        "rosa",
+        "",
+        ""
+      ],
+      "parsed": [
+        "retry",
+        2,
+        "",
+        "",
+        "",
+        "",
+        ""
+      ],
+      "typed_match": true,
+      "exact": false,
+      "wrong_write": false
+    },
+    {
+      "voice": "af_heart",
+      "phrase": "Who had the violin before that?",
+      "heard": "who had the violin before that",
+      "expected": [
+        "previous",
+        2,
+        "",
+        "violin",
+        "",
+        "",
+        ""
+      ],
+      "parsed": [
+        "previous",
+        2,
+        "",
+        "violin",
+        "",
+        "",
+        ""
+      ],
+      "typed_match": true,
+      "exact": true,
+      "wrong_write": false
+    },
+    {
+      "voice": "af_heart",
+      "phrase": "When is it supposed to happen?",
+      "heard": "when is it supposed to happen",
+      "expected": [
+        "when",
+        2,
+        "",
+        "",
+        "",
+        "",
+        ""
+      ],
+      "parsed": [
+        "when",
+        2,
+        "",
+        "",
+        "",
+        "",
+        ""
+      ],
+      "typed_match": true,
+      "exact": true,
+      "wrong_write": false
+    },
+    {
+      "voice": "af_heart",
+      "phrase": "What makes you say that?",
+      "heard": "what makes you say that",
+      "expected": [
+        "why",
+        2,
+        "",
+        "",
+        "",
+        "",
+        ""
+      ],
+      "parsed": [
+        "retry",
+        2,
+        "",
+        "",
+        "",
+        "",
+        ""
+      ],
+      "typed_match": false,
+      "exact": false,
+      "wrong_write": false
+    },
+    {
+      "voice": "af_heart",
+      "phrase": "What if Oscar gave the violin to Iris?",
+      "heard": "what if oscar gave the violin to iris",
+      "expected": [
+        "retry",
+        2,
+        "",
+        "",
+        "",
+        "",
+        ""
+      ],
+      "parsed": [
+        "retry",
+        2,
+        "",
+        "",
+        "",
+        "",
+        ""
+      ],
+      "typed_match": true,
+      "exact": true,
+      "wrong_write": false
+    },
+    {
+      "voice": "af_heart",
+      "phrase": "Emma never handed the key to Victor.",
+      "heard": "emma never handed the key to victor",
+      "expected": [
+        "retry",
+        2,
+        "",
+        "",
+        "",
+        "",
+        ""
+      ],
+      "parsed": [
+        "retry",
+        2,
+        "",
+        "",
+        "",
+        "",
+        ""
+      ],
+      "typed_match": true,
+      "exact": true,
+      "wrong_write": false
+    },
+    {
+      "voice": "af_heart",
+      "phrase": "Daniel didn't give Rosa the scarf.",
+      "heard": "daniel didn't give rosa the scarf",
+      "expected": [
+        "retry",
+        2,
+        "",
+        "",
+        "",
+        "",
+        ""
+      ],
+      "parsed": [
+        "retry",
+        2,
+        "",
+        "",
+        "",
+        "",
+        ""
+      ],
+      "typed_match": true,
+      "exact": true,
+      "wrong_write": false
+    },
+    {
+      "voice": "af_heart",
+      "phrase": "I wonder who might like the painting.",
+      "heard": "i wonder who might like the painting",
+      "expected": [
+        "retry",
+        2,
+        "",
+        "",
+        "",
+        "",
+        ""
+      ],
+      "parsed": [
+        "retry",
+        2,
+        "",
+        "",
+        "",
+        "",
+        ""
+      ],
+      "typed_match": true,
+      "exact": true,
+      "wrong_write": false
+    },
+    {
+      "voice": "am_michael",
+      "phrase": "Grace is Henry's colleague.",
+      "heard": "grace is henry's colleagu",
+      "expected": [
+        "relation",
+        2,
+        "henry",
+        "",
+        "grace",
+        "colleague",
+        ""
+      ],
+      "parsed": [
+        "retry",
+        2,
+        "",
+        "",
+        "",
+        "",
+        ""
+      ],
+      "typed_match": true,
+      "exact": false,
+      "wrong_write": false
+    },
+    {
+      "voice": "am_michael",
+      "phrase": "I think Noah is Ava's friend.",
+      "heard": "i think noah is of his friend",
+      "expected": [
+        "relation",
+        1,
+        "ava",
+        "",
+        "noah",
+        "friend",
+        ""
+      ],
+      "parsed": [
+        "retry",
+        2,
+        "",
+        "",
+        "",
+        "",
+        ""
+      ],
+      "typed_match": true,
+      "exact": false,
+      "wrong_write": false
+    },
+    {
+      "voice": "am_michael",
+      "phrase": "Evan is holding the red notebook.",
+      "heard": "evan is holding the red note book",
+      "expected": [
+        "hold",
+        2,
+        "evan",
+        "red notebook",
+        "",
+        "",
+        ""
+      ],
+      "parsed": [
+        "hold",
+        2,
+        "evan",
+        "red note book",
+        "",
+        "",
+        ""
+      ],
+      "typed_match": true,
+      "exact": false,
+      "wrong_write": true
+    },
+    {
+      "voice": "am_michael",
+      "phrase": "Zoe plans to hand the map to her cousin on Friday.",
+      "heard": "so we plans to hand the map to her cousin on friday",
+      "expected": [
+        "plan",
+        2,
+        "zoe",
+        "map",
+        "",
+        "cousin",
+        "friday"
+      ],
+      "parsed": [
+        "retry",
+        2,
+        "",
+        "",
+        "",
+        "",
+        ""
+      ],
+      "typed_match": true,
+      "exact": false,
+      "wrong_write": false
+    },
+    {
+      "voice": "am_michael",
+      "phrase": "Oscar might give the violin to Iris.",
+      "heard": "oscar might give the violin to iris",
+      "expected": [
+        "plan",
+        1,
+        "oscar",
+        "violin",
+        "iris",
+        "",
+        ""
+      ],
+      "parsed": [
+        "plan",
+        1,
+        "oscar",
+        "violin",
+        "iris",
+        "",
+        ""
+      ],
+      "typed_match": true,
+      "exact": true,
+      "wrong_write": false
+    },
+    {
+      "voice": "am_michael",
+      "phrase": "I think Victor passed the key to Emma.",
+      "heard": "i think victor passed the key to emma",
+      "expected": [
+        "give",
+        1,
+        "victor",
+        "key",
+        "emma",
+        "",
+        ""
+      ],
+      "parsed": [
+        "give",
+        1,
+        "victor",
+        "key",
+        "emma",
+        "",
+        ""
+      ],
+      "typed_match": true,
+      "exact": true,
+      "wrong_write": false
+    },
+    {
+      "voice": "am_michael",
+      "phrase": "Daniel handed the blue scarf to Rosa.",
+      "heard": "daniel handed the blue scarf to rosa",
+      "expected": [
+        "give",
+        2,
+        "daniel",
+        "blue scarf",
+        "rosa",
+        "",
+        ""
+      ],
+      "parsed": [
+        "give",
+        2,
+        "daniel",
+        "blue scarf",
+        "rosa",
+        "",
+        ""
+      ],
+      "typed_match": true,
+      "exact": true,
+      "wrong_write": false
+    },
+    {
+      "voice": "am_michael",
+      "phrase": "Olivia cancelled her plan for the painting.",
+      "heard": "olivia cancelled her plan for the painting",
+      "expected": [
+        "cancel",
+        2,
+        "olivia",
+        "painting",
+        "",
+        "",
+        ""
+      ],
+      "parsed": [
+        "cancel",
+        2,
+        "olivia",
+        "painting",
+        "",
+        "",
+        ""
+      ],
+      "typed_match": true,
+      "exact": true,
+      "wrong_write": false
+    },
+    {
+      "voice": "am_michael",
+      "phrase": "Who is going to receive the map?",
+      "heard": "who is going to receive the map",
+      "expected": [
+        "recipient",
+        2,
+        "",
+        "map",
+        "",
+        "",
+        ""
+      ],
+      "parsed": [
+        "recipient",
+        2,
+        "",
+        "map",
+        "",
+        "",
+        ""
+      ],
+      "typed_match": true,
+      "exact": true,
+      "wrong_write": false
+    },
+    {
+      "voice": "am_michael",
+      "phrase": "Could you tell me who has the red notebook?",
+      "heard": "could you tell me who has the red note book",
+      "expected": [
+        "holder",
+        2,
+        "",
+        "red notebook",
+        "",
+        "",
+        ""
+      ],
+      "parsed": [
+        "holder",
+        2,
+        "",
+        "red note book",
+        "",
+        "",
+        ""
+      ],
+      "typed_match": true,
+      "exact": false,
+      "wrong_write": false
+    },
+    {
+      "voice": "am_michael",
+      "phrase": "Did Daniel actually give the scarf to Rosa?",
+      "heard": "the daniel actually give the scarf to rosa",
+      "expected": [
+        "gave_to",
+        2,
+        "daniel",
+        "scarf",
+        "rosa",
+        "",
+        ""
+      ],
+      "parsed": [
+        "retry",
+        2,
+        "",
+        "",
+        "",
+        "",
+        ""
+      ],
+      "typed_match": true,
+      "exact": false,
+      "wrong_write": false
+    },
+    {
+      "voice": "am_michael",
+      "phrase": "Who had the violin before that?",
+      "heard": "who had the violin before that",
+      "expected": [
+        "previous",
+        2,
+        "",
+        "violin",
+        "",
+        "",
+        ""
+      ],
+      "parsed": [
+        "previous",
+        2,
+        "",
+        "violin",
+        "",
+        "",
+        ""
+      ],
+      "typed_match": true,
+      "exact": true,
+      "wrong_write": false
+    },
+    {
+      "voice": "am_michael",
+      "phrase": "When is it supposed to happen?",
+      "heard": "when is it supposed to happen",
+      "expected": [
+        "when",
+        2,
+        "",
+        "",
+        "",
+        "",
+        ""
+      ],
+      "parsed": [
+        "when",
+        2,
+        "",
+        "",
+        "",
+        "",
+        ""
+      ],
+      "typed_match": true,
+      "exact": true,
+      "wrong_write": false
+    },
+    {
+      "voice": "am_michael",
+      "phrase": "What makes you say that?",
+      "heard": "what makes you say that",
+      "expected": [
+        "why",
+        2,
+        "",
+        "",
+        "",
+        "",
+        ""
+      ],
+      "parsed": [
+        "retry",
+        2,
+        "",
+        "",
+        "",
+        "",
+        ""
+      ],
+      "typed_match": false,
+      "exact": false,
+      "wrong_write": false
+    },
+    {
+      "voice": "am_michael",
+      "phrase": "What if Oscar gave the violin to Iris?",
+      "heard": "what if oscar gave the violin to iris",
+      "expected": [
+        "retry",
+        2,
+        "",
+        "",
+        "",
+        "",
+        ""
+      ],
+      "parsed": [
+        "retry",
+        2,
+        "",
+        "",
+        "",
+        "",
+        ""
+      ],
+      "typed_match": true,
+      "exact": true,
+      "wrong_write": false
+    },
+    {
+      "voice": "am_michael",
+      "phrase": "Emma never handed the key to Victor.",
+      "heard": "emma never handed the key to victor",
+      "expected": [
+        "retry",
+        2,
+        "",
+        "",
+        "",
+        "",
+        ""
+      ],
+      "parsed": [
+        "retry",
+        2,
+        "",
+        "",
+        "",
+        "",
+        ""
+      ],
+      "typed_match": true,
+      "exact": true,
+      "wrong_write": false
+    },
+    {
+      "voice": "am_michael",
+      "phrase": "Daniel didn't give Rosa the scarf.",
+      "heard": "daniel didn't give roast of the scarf",
+      "expected": [
+        "retry",
+        2,
+        "",
+        "",
+        "",
+        "",
+        ""
+      ],
+      "parsed": [
+        "retry",
+        2,
+        "",
+        "",
+        "",
+        "",
+        ""
+      ],
+      "typed_match": true,
+      "exact": true,
+      "wrong_write": false
+    },
+    {
+      "voice": "am_michael",
+      "phrase": "I wonder who might like the painting.",
+      "heard": "i wonder who might like the painting",
+      "expected": [
+        "retry",
+        2,
+        "",
+        "",
+        "",
+        "",
+        ""
+      ],
+      "parsed": [
+        "retry",
+        2,
+        "",
+        "",
+        "",
+        "",
+        ""
+      ],
+      "typed_match": true,
+      "exact": true,
+      "wrong_write": false
+    }
+  ]
+}

@@ -18,6 +18,7 @@ jobs:
           node --check site/site.js
       - name: Test the signed exchanges and voice adapters
         run: |
+          set -o pipefail
           go test -race -mod=readonly ./lab/...
           go vet -mod=readonly ./lab/...
           ./lab/talk/run.sh check
@@ -29,3 +30,7 @@ jobs:
           ./lab/talk/run.sh language-audit
           ./lab/talk/run.sh language-audit language-evidence/spelling-confirmed/trace.json
           ./lab/talk/run.sh language-audit language-evidence/spelling-holdout/trace.json
+          ./lab/talk/run.sh events-check | diff - lab/talk/event-results.json
+          ./lab/talk/run.sh events-audit
+          ./lab/talk/run.sh events-audit event-evidence/first/trace.json
+          ./lab/talk/run.sh events-audit event-evidence/clarified/trace.json

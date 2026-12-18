@@ -93,6 +93,10 @@ func collectiveBundle() string {
 }
 
 func (p *collectivePeer) join(c collectiveCommand) error {
+	return p.joinBundle(c, collectiveBundle())
+}
+
+func (p *collectivePeer) joinBundle(c collectiveCommand, bundle string) error {
 	if p.stream != nil || c.Peers[0].ID() == c.Peers[1].ID() {
 		return errors.New("expected a new two-peer call")
 	}
@@ -104,7 +108,7 @@ func (p *collectivePeer) join(c collectiveCommand) error {
 	default:
 		return errors.New("local identity is not pinned")
 	}
-	s, err := stream.NewV1(c.Call, collectiveBundle(), c.Peers[0], c.Peers[1])
+	s, err := stream.NewV1(c.Call, bundle, c.Peers[0], c.Peers[1])
 	p.stream = s
 	return err
 }

@@ -12,6 +12,7 @@ The [interactive replay](https://cogitamus.fyi/) shows what happened when two te
 | [Tell one mind, ask another](talk/COLLECTIVE.md) | Split two facts between independent minds, exchange them through signed Fari, stop the teacher and ask the listener. | [Listen](talk/collective-demo/conversation.wav) · [20 worlds](talk/collective-results.json) |
 | [Two physical minds](talk/DEVICES.md) | Route synthetic and recorded human speech on two machines while sharing verified facts over SSH. | [Synthetic conversation](talk/device-evidence/synthetic/conversation.wav) · [Human question trace](talk/device-evidence/human/trace.json) |
 | [Unfamiliar names and uncertainty](talk/LANGUAGE.md) | Exchange literal new names and qualified claims, identify conflicts, clarify and retract reports. | [Listen](talk/language-evidence/device/conversation.wav) · [40 worlds](talk/language-results.json) |
+| [Events, intentions and relationships](talk/EVENTS.md) | Resolve a relative, distinguish a plan from a handoff and explain the change of possession. | [Listen](talk/event-evidence/conversation.wav) · [24 worlds](talk/event-results.json) · [Speech errors](talk/event-evidence/speech-panel.json) |
 
 The voice experiments have independent launchers and tests. Run `./lab/talk/run.sh text` from the repository root for a terminal conversation using only Python 3 and Go. The browser microphone and speech models are optional.
 

@@ -448,6 +448,17 @@ func parse(line []byte) words {
 }
 
 func main() {
+	if len(os.Args) == 2 && os.Args[1] == "--event-peer" {
+		runEventPeer()
+		return
+	}
+	if len(os.Args) == 2 && os.Args[1] == "--event-audit" {
+		if err := auditCollective(os.Stdin, eventBundle()); err != nil {
+			os.Stderr.WriteString(err.Error() + "\n")
+			os.Exit(1)
+		}
+		return
+	}
 	if len(os.Args) == 2 && os.Args[1] == "--collective-peer" {
 		runCollectivePeer()
 		return

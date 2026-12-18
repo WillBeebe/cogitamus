@@ -32,7 +32,8 @@ class ConsoleHandler(Handler):
             return self.respond(page.encode())
         if self.path == '/devices':
             a,b = self.server.circuit.a,self.server.circuit.b
-            return self.respond({'open_names':self.server.args.language,'devices':[
+            return self.respond({'open_names':self.server.args.language or self.server.args.events,
+                                 'events':self.server.args.events,'devices':[
                 dict(name=d.name, host=d.info['host'], system=d.info['system'],
                      arch=d.info['arch'], online=d.process.poll() is None)
                 for d in (a,b)]})
@@ -68,14 +69,15 @@ class ConsoleHandler(Handler):
             other = self.server.circuit.b if device is self.server.circuit.a else self.server.circuit.a
             share = payload['share'] and other.process.poll() is None
             if 'text' in payload:
-                if not self.server.args.language or 'pcm' in payload:
+                if not (self.server.args.language or self.server.args.events) or 'pcm' in payload:
                     raise ValueError('Send only one recording or text message.')
                 row=self.server.circuit.text_turn(device.name,payload['text'],share=share)
             else:
                 raw = decode(payload['pcm'])
                 if len(raw) % 2 or not 3200 <= len(raw) <= 320000:
                     raise ValueError('Record one sentence under ten seconds.')
-                row = self.server.circuit.turn(device.name, wave_pcm(raw), share=share)
+                review = self.server.args.events and payload.get('review', True) is not False
+                row = self.server.circuit.turn(device.name, wave_pcm(raw), share=share, review=review)
             return self.respond(row)
         except (ValueError, KeyError, TypeError, json.JSONDecodeError) as error:
             return self.respond({'error':str(error)[:240]},400)

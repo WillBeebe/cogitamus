@@ -1,0 +1,1988 @@
+{
+  "devices": [
+    {
+      "author": "813aea3cf1ce3258dbac85269ec9cf8c70224e6cb77b679a50a29580ca9c6f2b",
+      "public": {
+        "signing_key": "/SYDrRCGHoZJ1sePrY5rVWJjm7IBabdiR1ViYRh62bM=",
+        "encryption_key": "wSOLm8AT4/tcT01Bhf/Cbvc4r+oupkCAQjZ2bzEOmBs="
+      },
+      "host": "edge-mac.local",
+      "system": "Darwin",
+      "arch": "arm64",
+      "mind_pid": 34107,
+      "reader_sha256": null,
+      "protocol": "events"
+    },
+    {
+      "author": "12eec870c8fe8a8934f387965be13494b6704bbd14d57266fa854acb86d62e49",
+      "public": {
+        "signing_key": "RxTuNtUM9zPO4oiBzLUSDPuRwyJvu9WVzbTOKkw+A90=",
+        "encryption_key": "46vUH848SwVKkllyLuzC6VPaDJLr6u2roC6IEHEiEUs="
+      },
+      "host": "elora",
+      "system": "Linux",
+      "arch": "x86_64",
+      "mind_pid": 1653975,
+      "reader_sha256": null,
+      "protocol": "events"
+    }
+  ],
+  "circuit": {
+    "call": "88fb5a594d32468b93bdadb725cc75da",
+    "pins": [
+      {
+        "signing_key": "/SYDrRCGHoZJ1sePrY5rVWJjm7IBabdiR1ViYRh62bM=",
+        "encryption_key": "wSOLm8AT4/tcT01Bhf/Cbvc4r+oupkCAQjZ2bzEOmBs="
+      },
+      {
+        "signing_key": "RxTuNtUM9zPO4oiBzLUSDPuRwyJvu9WVzbTOKkw+A90=",
+        "encryption_key": "46vUH848SwVKkllyLuzC6VPaDJLr6u2roC6IEHEiEUs="
+      }
+    ]
+  },
+  "transfers": [
+    {
+      "request": {
+        "id": "4aa928235b7139d77d8f0a5df37182a6c0c5beff7e6b1f16dae0fcb01dca0f8a",
+        "sender": "12eec870c8fe8a8934f387965be13494b6704bbd14d57266fa854acb86d62e49",
+        "kind": "say",
+        "tokens": [
+          431,
+          6,
+          99,
+          97,
+          109,
+          101,
+          114,
+          97,
+          0,
+          0
+        ],
+        "seq": 1,
+        "root": "9a92022cecdcd2ad59edb671045c38de19b78bde97b331a1ed3644fb480e5fc9"
+      },
+      "response": {
+        "id": "dfac10cbd470108166925ed387b10600f9e563c316bbb3acaa837cfcb59d1b64",
+        "sender": "813aea3cf1ce3258dbac85269ec9cf8c70224e6cb77b679a50a29580ca9c6f2b",
+        "kind": "refer",
+        "tokens": [
+          432,
+          6,
+          99,
+          97,
+          109,
+          101,
+          114,
+          97,
+          0,
+          0,
+          1,
+          402,
+          2,
+          3,
+          108,
+          101,
+          111,
+          6,
+          99,
+          97,
+          109,
+          101,
+          114,
+          97,
+          0,
+          0,
+          0
+        ],
+        "reply_to": "4aa928235b7139d77d8f0a5df37182a6c0c5beff7e6b1f16dae0fcb01dca0f8a",
+        "seq": 2,
+        "root": "35e05eaabe62a3c1923a7d14040297d82797f3893b90b9a986083ca7f0b9a28a"
+      },
+      "request_envelope": "eyJmcm9tIjoiYiIsInRva2VucyI6WzQzMSw2LDk5LDk3LDEwOSwxMDEsMTE0LDk3LDAsMF0sImtpbmQiOiJzYXkiLCJzYWx0IjoiNzRlMzNmNjEwMzRkYTY0MWYzYzIwMDFmNmIxMDk2NzMiLCJzZXEiOjEsInNpZyI6IlB2cGZURHVVNGx0VHBVbUNSV3JNLzNRRUVXY3A4OHpJaG02SVkvdVhqK01QTnU0VXNBaEZMcUFTb2VMTmlsb0dGcDR6UUw5SzVHaVIvZG05OXVUcENnPT0ifQ==",
+      "response_envelope": "eyJmcm9tIjoiYSIsInRva2VucyI6WzQzMiw2LDk5LDk3LDEwOSwxMDEsMTE0LDk3LDAsMCwxLDQwMiwyLDMsMTA4LDEwMSwxMTEsNiw5OSw5NywxMDksMTAxLDExNCw5NywwLDAsMF0sImtpbmQiOiJyZWZlciIsInJlcGx5X3RvIjoiNGFhOTI4MjM1YjcxMzlkNzdkOGYwYTVkZjM3MTgyYTZjMGM1YmVmZjdlNmIxZjE2ZGFlMGZjYjAxZGNhMGY4YSIsInNhbHQiOiIxZDA5YzhmMGU3M2VkNTQwZDNjNWUwOTUzMjFjOTg5YSIsInNlcSI6Miwic2lnIjoiVDJuTFA3b3ZiK2h3bkpvRGp1bHhzbHlRYjFlcmZUYnZMZGxBalhpSy9sSHJCZTBwYjB0bUVLVU1QYUZGY2gvelF0N2tLeW5nci8yK01WdjZpZnQ5Qmc9PSJ9",
+      "matching_root": "35e05eaabe62a3c1923a7d14040297d82797f3893b90b9a986083ca7f0b9a28a",
+      "rejected_modified_and_replayed": false
+    },
+    {
+      "request": {
+        "id": "e0e5353ef2be7ad38dc8d17612dccd6a5979d4acf85eca720c9a3609f5c9c5ea",
+        "sender": "12eec870c8fe8a8934f387965be13494b6704bbd14d57266fa854acb86d62e49",
+        "kind": "say",
+        "tokens": [
+          431,
+          0,
+          3,
+          108,
+          101,
+          111,
+          6,
+          115,
+          105,
+          115,
+          116,
+          101,
+          114
+        ],
+        "seq": 3,
+        "root": "03c2f6d57e40dbd05e3b31e2859439c300fce7233ff75d19e7ff9b2f004d10a4"
+      },
+      "response": {
+        "id": "e179b7fa2ea62910141ebb8e8c8d4c0da84a5033fa8030cdc39632068d1b8918",
+        "sender": "813aea3cf1ce3258dbac85269ec9cf8c70224e6cb77b679a50a29580ca9c6f2b",
+        "kind": "refer",
+        "tokens": [
+          432,
+          0,
+          3,
+          108,
+          101,
+          111,
+          6,
+          115,
+          105,
+          115,
+          116,
+          101,
+          114,
+          1,
+          401,
+          2,
+          3,
+          108,
+          101,
+          111,
+          0,
+          4,
+          109,
+          121,
+          101,
+          114,
+          6,
+          115,
+          105,
+          115,
+          116,
+          101,
+          114,
+          0
+        ],
+        "reply_to": "e0e5353ef2be7ad38dc8d17612dccd6a5979d4acf85eca720c9a3609f5c9c5ea",
+        "seq": 4,
+        "root": "b6b2816b085dc3cbfdd272ba2795a3aed5dee961ef04a985b7246a6fadc4e60c"
+      },
+      "request_envelope": "eyJmcm9tIjoiYiIsInRva2VucyI6WzQzMSwwLDMsMTA4LDEwMSwxMTEsNiwxMTUsMTA1LDExNSwxMTYsMTAxLDExNF0sImtpbmQiOiJzYXkiLCJzYWx0IjoiMjVlNDE2OWU3OTQyOTg4YWYwNmQ3NzY0ZTI2ZTM1NGUiLCJzZXEiOjMsInNpZyI6IklhaS94cGRZQkpyazFKb0E1YjVTSXI5R1NqZmxTYmN2SVVxa3pwWXkwemhtOUZzR29XQ2xtNnV3em5FcUd3bmVKZ2xxeTFtRnR6WjJlTU1GdnZBRURRPT0ifQ==",
+      "response_envelope": "eyJmcm9tIjoiYSIsInRva2VucyI6WzQzMiwwLDMsMTA4LDEwMSwxMTEsNiwxMTUsMTA1LDExNSwxMTYsMTAxLDExNCwxLDQwMSwyLDMsMTA4LDEwMSwxMTEsMCw0LDEwOSwxMjEsMTAxLDExNCw2LDExNSwxMDUsMTE1LDExNiwxMDEsMTE0LDBdLCJraW5kIjoicmVmZXIiLCJyZXBseV90byI6ImUwZTUzNTNlZjJiZTdhZDM4ZGM4ZDE3NjEyZGNjZDZhNTk3OWQ0YWNmODVlY2E3MjBjOWEzNjA5ZjVjOWM1ZWEiLCJzYWx0IjoiNTNmYmYwYzQ2ZDc2MzUwMjdiNTc3ODEzYjE0MTlhNjYiLCJzZXEiOjQsInNpZyI6IlN2RnRldVZxZG04bEppdGdJQjVUMGlRK2kwcnczcW9BeHIxNzAwYTFOSU0rdmpSOVpCeWJPdVROUHo0ckppeTBpc3V3NVg1UmRDNFlhbjZ5ZFZwWUNRPT0ifQ==",
+      "matching_root": "b6b2816b085dc3cbfdd272ba2795a3aed5dee961ef04a985b7246a6fadc4e60c",
+      "rejected_modified_and_replayed": false
+    },
+    {
+      "request": {
+        "id": "fd659a4540027c6758bec70c97f76064d281995f05973e892b114035a0d24c27",
+        "sender": "12eec870c8fe8a8934f387965be13494b6704bbd14d57266fa854acb86d62e49",
+        "kind": "say",
+        "tokens": [
+          431,
+          6,
+          99,
+          97,
+          109,
+          101,
+          114,
+          97,
+          0,
+          0
+        ],
+        "seq": 5,
+        "root": "875fc7f71a59cdf416d1cfa611a325fd9b3d9bb15b5c769927198f1366bd0d48"
+      },
+      "response": {
+        "id": "35940cf1451497310248a7b2a6477a3427e54a4587ff513d81ef0eb3869db914",
+        "sender": "813aea3cf1ce3258dbac85269ec9cf8c70224e6cb77b679a50a29580ca9c6f2b",
+        "kind": "refer",
+        "tokens": [
+          432,
+          6,
+          99,
+          97,
+          109,
+          101,
+          114,
+          97,
+          0,
+          0,
+          1,
+          402,
+          2,
+          3,
+          108,
+          101,
+          111,
+          6,
+          99,
+          97,
+          109,
+          101,
+          114,
+          97,
+          0,
+          0,
+          0
+        ],
+        "reply_to": "fd659a4540027c6758bec70c97f76064d281995f05973e892b114035a0d24c27",
+        "seq": 6,
+        "root": "91f100cffa1f5eaf4d4cae29298428d3efdc812b9340871500c0dffd9fab2652"
+      },
+      "request_envelope": "eyJmcm9tIjoiYiIsInRva2VucyI6WzQzMSw2LDk5LDk3LDEwOSwxMDEsMTE0LDk3LDAsMF0sImtpbmQiOiJzYXkiLCJzYWx0IjoiZTFlNmI2MjNjMjBkYmI2ZWQ4MDE2MGZlNjRjODZhZDQiLCJzZXEiOjUsInNpZyI6Im1PMzZ6NStQejNOcHJMb3Zxa3UzcUJPT0ZNQ3pXZnRyYmc3MGRZTS9sNUdkRzJuSnJyTkdrVnJuQmhnMUtjMW50VThBRnFwRkMwaXRHcnBQcm54N0RRPT0ifQ==",
+      "response_envelope": "eyJmcm9tIjoiYSIsInRva2VucyI6WzQzMiw2LDk5LDk3LDEwOSwxMDEsMTE0LDk3LDAsMCwxLDQwMiwyLDMsMTA4LDEwMSwxMTEsNiw5OSw5NywxMDksMTAxLDExNCw5NywwLDAsMF0sImtpbmQiOiJyZWZlciIsInJlcGx5X3RvIjoiZmQ2NTlhNDU0MDAyN2M2NzU4YmVjNzBjOTdmNzYwNjRkMjgxOTk1ZjA1OTczZTg5MmIxMTQwMzVhMGQyNGMyNyIsInNhbHQiOiI3OTJiYTJlYmNhNmQ4Y2E1YjQyOGEwZTM0NWJiMDNjMiIsInNlcSI6Niwic2lnIjoiTG5MYnltR0hPY2w4VGlMUVZJVFdOTmpvbjVlU3RsTEhsMWFUbjVSRWQ3VmRVYkNzb1lXNUlRMi9OUUNPbWhHZ01lMTV6YzdFN0oxZkJwVDJrc2UzREE9PSJ9",
+      "matching_root": "91f100cffa1f5eaf4d4cae29298428d3efdc812b9340871500c0dffd9fab2652",
+      "rejected_modified_and_replayed": false
+    },
+    {
+      "request": {
+        "id": "932afc1643704072eedb1d4eaedb10ceff7637803a329a7fd771c33d8d9ed82b",
+        "sender": "12eec870c8fe8a8934f387965be13494b6704bbd14d57266fa854acb86d62e49",
+        "kind": "say",
+        "tokens": [
+          431,
+          6,
+          99,
+          97,
+          109,
+          101,
+          114,
+          97,
+          0,
+          0
+        ],
+        "seq": 7,
+        "root": "0969ffb3dac38012de0a601a5c439942c79f67542c8f0aacc8b14d9d0ba09ade"
+      },
+      "response": {
+        "id": "b24e9ba8a0661e481641ff86ec4de091f5b437668fbf4863ecf485e09a97bcce",
+        "sender": "813aea3cf1ce3258dbac85269ec9cf8c70224e6cb77b679a50a29580ca9c6f2b",
+        "kind": "refer",
+        "tokens": [
+          432,
+          6,
+          99,
+          97,
+          109,
+          101,
+          114,
+          97,
+          0,
+          0,
+          1,
+          402,
+          2,
+          3,
+          108,
+          101,
+          111,
+          6,
+          99,
+          97,
+          109,
+          101,
+          114,
+          97,
+          0,
+          0,
+          0
+        ],
+        "reply_to": "932afc1643704072eedb1d4eaedb10ceff7637803a329a7fd771c33d8d9ed82b",
+        "seq": 8,
+        "root": "0ec081c0c0ef1d7fce08134256dbad9e202c2c9e769a471a7935e67dc9c2799f"
+      },
+      "request_envelope": "eyJmcm9tIjoiYiIsInRva2VucyI6WzQzMSw2LDk5LDk3LDEwOSwxMDEsMTE0LDk3LDAsMF0sImtpbmQiOiJzYXkiLCJzYWx0IjoiOGJhMjcyZmRjNzMxMzA3MzUzYTMxM2E4MDU0MzFmOWEiLCJzZXEiOjcsInNpZyI6IjVTeDRaWlVhUk1IZnVDZ0NnYWk5RndFRjFoRXlqRkljcHhRdW1Ud0RvcE5NQTBJcHFBTVF5d3NreHlBQTBGam9LVHNuWmRtS09STDNDQXd5T0hIeEJnPT0ifQ==",
+      "response_envelope": "eyJmcm9tIjoiYSIsInRva2VucyI6WzQzMiw2LDk5LDk3LDEwOSwxMDEsMTE0LDk3LDAsMCwxLDQwMiwyLDMsMTA4LDEwMSwxMTEsNiw5OSw5NywxMDksMTAxLDExNCw5NywwLDAsMF0sImtpbmQiOiJyZWZlciIsInJlcGx5X3RvIjoiOTMyYWZjMTY0MzcwNDA3MmVlZGIxZDRlYWVkYjEwY2VmZjc2Mzc4MDNhMzI5YTdmZDc3MWMzM2Q4ZDllZDgyYiIsInNhbHQiOiJkMTljZGZiNzViM2EzODZmZmZiMTk1NDgzNGY5YTRiZiIsInNlcSI6OCwic2lnIjoiZFY4S0ZCMk9XOStoRkh2ZHdXVm9hbVlrcm1rYjlTWHJhVi9LNWwxc3I5VHJscW9NRmFVOVFQNEEweTNuOGMweERGOVRRdVFPYXNGVG83OEV6bW5qQUE9PSJ9",
+      "matching_root": "0ec081c0c0ef1d7fce08134256dbad9e202c2c9e769a471a7935e67dc9c2799f",
+      "rejected_modified_and_replayed": false
+    },
+    {
+      "request": {
+        "id": "3256edd091f84cfa168587bbdd53e220f72b83427894cd2c4a9057e4c299d60b",
+        "sender": "12eec870c8fe8a8934f387965be13494b6704bbd14d57266fa854acb86d62e49",
+        "kind": "say",
+        "tokens": [
+          431,
+          6,
+          99,
+          97,
+          109,
+          101,
+          114,
+          97,
+          0,
+          0
+        ],
+        "seq": 9,
+        "root": "4b66d16c0dd7140b1454b884665cf88ab7962421b25790e10fba7573345fad8c"
+      },
+      "response": {
+        "id": "c654ff4b8b92efacfcbe3d6e998918d4a6e64fde2475fed93af610680eed6874",
+        "sender": "813aea3cf1ce3258dbac85269ec9cf8c70224e6cb77b679a50a29580ca9c6f2b",
+        "kind": "refer",
+        "tokens": [
+          432,
+          6,
+          99,
+          97,
+          109,
+          101,
+          114,
+          97,
+          0,
+          0,
+          1,
+          402,
+          2,
+          3,
+          108,
+          101,
+          111,
+          6,
+          99,
+          97,
+          109,
+          101,
+          114,
+          97,
+          0,
+          0,
+          0
+        ],
+        "reply_to": "3256edd091f84cfa168587bbdd53e220f72b83427894cd2c4a9057e4c299d60b",
+        "seq": 10,
+        "root": "0028b3479c09b9eac9b2894003a41b9242c5f10b28e6f08a7528895276177958"
+      },
+      "request_envelope": "eyJmcm9tIjoiYiIsInRva2VucyI6WzQzMSw2LDk5LDk3LDEwOSwxMDEsMTE0LDk3LDAsMF0sImtpbmQiOiJzYXkiLCJzYWx0IjoiMzg4ZWUyZTI4ZGRhY2U1YjY0MDlmNzkzM2ZmNmRjYmQiLCJzZXEiOjksInNpZyI6IjJraDVyRXVMQjNvMkIvZmFiQ0VFMEF1c1cvYTJ6dlIxdHBLcHNROUJIY3h6K0c2Yk1zd2hnNGNlWHI1THlyUEF3MklMYWNrQWRKamxRa0dFU0V4Z0F3PT0ifQ==",
+      "response_envelope": "eyJmcm9tIjoiYSIsInRva2VucyI6WzQzMiw2LDk5LDk3LDEwOSwxMDEsMTE0LDk3LDAsMCwxLDQwMiwyLDMsMTA4LDEwMSwxMTEsNiw5OSw5NywxMDksMTAxLDExNCw5NywwLDAsMF0sImtpbmQiOiJyZWZlciIsInJlcGx5X3RvIjoiMzI1NmVkZDA5MWY4NGNmYTE2ODU4N2JiZGQ1M2UyMjBmNzJiODM0Mjc4OTRjZDJjNGE5MDU3ZTRjMjk5ZDYwYiIsInNhbHQiOiJkNTVlYmU1YjY0ZTM1MTYwNmFhNzNjN2E4NGY2NjQ0YSIsInNlcSI6MTAsInNpZyI6InQ0TUZwbWNGU2lKa3YrcWdOUkhldlJPbnVQRWpKOXR1cnYvNEJLTUtqV2FjUGt6WnRTeXNvRXRlbjBHb1MrY3l0MVlLS1poM2tlUER5T25ZMXBkUUJRPT0ifQ==",
+      "matching_root": "0028b3479c09b9eac9b2894003a41b9242c5f10b28e6f08a7528895276177958",
+      "rejected_modified_and_replayed": false
+    },
+    {
+      "request": {
+        "id": "3149305da505937ec3167a2f6a4d3a20c0c14c47ed1b94acb2bc1a2240cfe672",
+        "sender": "12eec870c8fe8a8934f387965be13494b6704bbd14d57266fa854acb86d62e49",
+        "kind": "say",
+        "tokens": [
+          431,
+          6,
+          99,
+          97,
+          109,
+          101,
+          114,
+          97,
+          0,
+          0
+        ],
+        "seq": 11,
+        "root": "6e5035dd9026468dfe29f0e10d3b8103dded1193623aa822b3972bd57cf96fa0"
+      },
+      "response": {
+        "id": "e52ec4f884109bcc2c03445e9cc40a19db6e288cf6c674a28a45729821645924",
+        "sender": "813aea3cf1ce3258dbac85269ec9cf8c70224e6cb77b679a50a29580ca9c6f2b",
+        "kind": "refer",
+        "tokens": [
+          432,
+          6,
+          99,
+          97,
+          109,
+          101,
+          114,
+          97,
+          0,
+          0,
+          2,
+          402,
+          2,
+          3,
+          108,
+          101,
+          111,
+          6,
+          99,
+          97,
+          109,
+          101,
+          114,
+          97,
+          0,
+          0,
+          0,
+          405,
+          2,
+          3,
+          108,
+          101,
+          111,
+          6,
+          99,
+          97,
+          109,
+          101,
+          114,
+          97,
+          4,
+          109,
+          97,
+          105,
+          97,
+          0,
+          0
+        ],
+        "reply_to": "3149305da505937ec3167a2f6a4d3a20c0c14c47ed1b94acb2bc1a2240cfe672",
+        "seq": 12,
+        "root": "4ba718b2b24f9431b957436c3a95c6755d6a1ee88cd4507b2b74bfa10515affc"
+      },
+      "request_envelope": "eyJmcm9tIjoiYiIsInRva2VucyI6WzQzMSw2LDk5LDk3LDEwOSwxMDEsMTE0LDk3LDAsMF0sImtpbmQiOiJzYXkiLCJzYWx0IjoiNDZiOTgzNmU0Mjg0ZmFhMzkxMGUxZTE5ZGJlZWE3ZDkiLCJzZXEiOjExLCJzaWciOiI2bXNtRXdWVDlEQ2dSNVc0bUw1Qmp0NmNKa2U3TGFUVktEYVpVNWg2VUVHaWlxR0hwUW1LZnd1Vjh4aGVQN05uUkVRKzhEUnI1clUxWUNoR0hyd0dCZz09In0=",
+      "response_envelope": "eyJmcm9tIjoiYSIsInRva2VucyI6WzQzMiw2LDk5LDk3LDEwOSwxMDEsMTE0LDk3LDAsMCwyLDQwMiwyLDMsMTA4LDEwMSwxMTEsNiw5OSw5NywxMDksMTAxLDExNCw5NywwLDAsMCw0MDUsMiwzLDEwOCwxMDEsMTExLDYsOTksOTcsMTA5LDEwMSwxMTQsOTcsNCwxMDksOTcsMTA1LDk3LDAsMF0sImtpbmQiOiJyZWZlciIsInJlcGx5X3RvIjoiMzE0OTMwNWRhNTA1OTM3ZWMzMTY3YTJmNmE0ZDNhMjBjMGMxNGM0N2VkMWI5NGFjYjJiYzFhMjI0MGNmZTY3MiIsInNhbHQiOiJiMGU0MmVkN2Q0NTI4ZGU0ZDRkN2Y2ZmQyNTI4MmQ1YiIsInNlcSI6MTIsInNpZyI6ImE5bmVUQXlEUHJBRnM2SklRRjZRRkM1dVJqYnc1akF2em9KR1M5VkloRVhkL2dzbE9mNUEySXh0ZjVlMEQ0VjRldFlhWmM5OXpsVm9ZdnpibGpVYUJnPT0ifQ==",
+      "matching_root": "4ba718b2b24f9431b957436c3a95c6755d6a1ee88cd4507b2b74bfa10515affc",
+      "rejected_modified_and_replayed": false
+    },
+    {
+      "request": {
+        "id": "08aee4c49a4eda991fa589335b15376d1b083a07ccefcf23ae470a2c1428cf30",
+        "sender": "12eec870c8fe8a8934f387965be13494b6704bbd14d57266fa854acb86d62e49",
+        "kind": "say",
+        "tokens": [
+          431,
+          6,
+          99,
+          97,
+          109,
+          101,
+          114,
+          97,
+          0,
+          0
+        ],
+        "seq": 13,
+        "root": "87ab55a6737c57485d2b161626ba58faef1416a3cb7ecdb85b196097a7569163"
+      },
+      "response": {
+        "id": "ae299c218fde259e4f96420caf5f6bdb6e9a733dd61ed90186d02387fd4493b8",
+        "sender": "813aea3cf1ce3258dbac85269ec9cf8c70224e6cb77b679a50a29580ca9c6f2b",
+        "kind": "refer",
+        "tokens": [
+          432,
+          6,
+          99,
+          97,
+          109,
+          101,
+          114,
+          97,
+          0,
+          0,
+          2,
+          402,
+          2,
+          3,
+          108,
+          101,
+          111,
+          6,
+          99,
+          97,
+          109,
+          101,
+          114,
+          97,
+          0,
+          0,
+          0,
+          405,
+          2,
+          3,
+          108,
+          101,
+          111,
+          6,
+          99,
+          97,
+          109,
+          101,
+          114,
+          97,
+          4,
+          109,
+          97,
+          105,
+          97,
+          0,
+          0
+        ],
+        "reply_to": "08aee4c49a4eda991fa589335b15376d1b083a07ccefcf23ae470a2c1428cf30",
+        "seq": 14,
+        "root": "97a0bfbecf6adf3c21cef58d49fa9576fc821574694d66749a231424c89c1c9b"
+      },
+      "request_envelope": "eyJmcm9tIjoiYiIsInRva2VucyI6WzQzMSw2LDk5LDk3LDEwOSwxMDEsMTE0LDk3LDAsMF0sImtpbmQiOiJzYXkiLCJzYWx0IjoiN2E5MTA3MjhjZTVlOWQ3YTI2MjUyNTRmYzRjYjlmODQiLCJzZXEiOjEzLCJzaWciOiJBeFVQVEQ2SURJUE5xNDNVSUF3Qm1QenhHcHRWTk4zam45djltcjlQbXE4bHpiNCtGaGpLTm5Wd3lBaFBPd3daemJYekJCNUhtaG5tcy9MRUIxbjVCUT09In0=",
+      "response_envelope": "eyJmcm9tIjoiYSIsInRva2VucyI6WzQzMiw2LDk5LDk3LDEwOSwxMDEsMTE0LDk3LDAsMCwyLDQwMiwyLDMsMTA4LDEwMSwxMTEsNiw5OSw5NywxMDksMTAxLDExNCw5NywwLDAsMCw0MDUsMiwzLDEwOCwxMDEsMTExLDYsOTksOTcsMTA5LDEwMSwxMTQsOTcsNCwxMDksOTcsMTA1LDk3LDAsMF0sImtpbmQiOiJyZWZlciIsInJlcGx5X3RvIjoiMDhhZWU0YzQ5YTRlZGE5OTFmYTU4OTMzNWIxNTM3NmQxYjA4M2EwN2NjZWZjZjIzYWU0NzBhMmMxNDI4Y2YzMCIsInNhbHQiOiJiZTlhN2EyNTg0NTQwMWI3YmYyNDIwZmNkMDc2MmEwMyIsInNlcSI6MTQsInNpZyI6Iit4YmNZNzg3d1NlMm5SVUM3NDljUnl2RnI5UzFPUnIwNCtxZ0wvL1UyVFAzbmlZRk9zeXZEVmd3OVM5U05XNFdGVEVHMUd5bnpZclBoUWg3SHJPRUR3PT0ifQ==",
+      "matching_root": "97a0bfbecf6adf3c21cef58d49fa9576fc821574694d66749a231424c89c1c9b",
+      "rejected_modified_and_replayed": false
+    },
+    {
+      "request": {
+        "id": "1ab4673f04afe0710672339120c0222cc25e22428c1fb0c89a486068c5b326f3",
+        "sender": "12eec870c8fe8a8934f387965be13494b6704bbd14d57266fa854acb86d62e49",
+        "kind": "say",
+        "tokens": [
+          431,
+          0,
+          3,
+          108,
+          101,
+          111,
+          6,
+          115,
+          105,
+          115,
+          116,
+          101,
+          114
+        ],
+        "seq": 15,
+        "root": "07cd6fa58e0be9c46ac3b5c916e2a5d4b1bf88e5df16ba1e85a1ef09cf54ae75"
+      },
+      "response": {
+        "id": "2aad569b0ffec501f7d553ceb3a5f325504339af3208d20cd90b1a458d65adda",
+        "sender": "813aea3cf1ce3258dbac85269ec9cf8c70224e6cb77b679a50a29580ca9c6f2b",
+        "kind": "refer",
+        "tokens": [
+          432,
+          0,
+          3,
+          108,
+          101,
+          111,
+          6,
+          115,
+          105,
+          115,
+          116,
+          101,
+          114,
+          1,
+          401,
+          2,
+          3,
+          108,
+          101,
+          111,
+          0,
+          4,
+          109,
+          121,
+          101,
+          114,
+          6,
+          115,
+          105,
+          115,
+          116,
+          101,
+          114,
+          0
+        ],
+        "reply_to": "1ab4673f04afe0710672339120c0222cc25e22428c1fb0c89a486068c5b326f3",
+        "seq": 16,
+        "root": "8c4359dcd52046fd4639a18fd55c527b67dcfe0d620cc070ee45d4935275a24d"
+      },
+      "request_envelope": "eyJmcm9tIjoiYiIsInRva2VucyI6WzQzMSwwLDMsMTA4LDEwMSwxMTEsNiwxMTUsMTA1LDExNSwxMTYsMTAxLDExNF0sImtpbmQiOiJzYXkiLCJzYWx0IjoiZGVlMTU5NTdlNmE5MzhiM2MxY2M3YWE5ODBhZWUwMjciLCJzZXEiOjE1LCJzaWciOiJPYVJlaHJhczJTRmNTTGtDbEpHalNrNkhyR3Y5YlFwNE9HMWFWcldrbVo3bXpYY0RtemhTMjBNejRxN1E0ZGZUTjNpeDB0YVFVZjJzT3dhbGdYaHhEQT09In0=",
+      "response_envelope": "eyJmcm9tIjoiYSIsInRva2VucyI6WzQzMiwwLDMsMTA4LDEwMSwxMTEsNiwxMTUsMTA1LDExNSwxMTYsMTAxLDExNCwxLDQwMSwyLDMsMTA4LDEwMSwxMTEsMCw0LDEwOSwxMjEsMTAxLDExNCw2LDExNSwxMDUsMTE1LDExNiwxMDEsMTE0LDBdLCJraW5kIjoicmVmZXIiLCJyZXBseV90byI6IjFhYjQ2NzNmMDRhZmUwNzEwNjcyMzM5MTIwYzAyMjJjYzI1ZTIyNDI4YzFmYjBjODlhNDg2MDY4YzViMzI2ZjMiLCJzYWx0IjoiNDFlMjJjYTc2ZmZkZTkxYzNjYjFlYjc2ZWI4ZTA4MjIiLCJzZXEiOjE2LCJzaWciOiJWOUxGUGZHTHlaR2JjdThPV3lxWHNnZ0tQdEZWSDhpZWYwdHpiRC9pczFYRExqSDZ4ZDExcy9aZnVlQlNPQUhwM3pybU1uVEU0azkzVk9BakhidGtBQT09In0=",
+      "matching_root": "8c4359dcd52046fd4639a18fd55c527b67dcfe0d620cc070ee45d4935275a24d",
+      "rejected_modified_and_replayed": false
+    }
+  ],
+  "turns": [
+    {
+      "mind": "Mac",
+      "heard": "myer is leo's sister",
+      "tokens": [
+        401,
+        2,
+        3,
+        108,
+        101,
+        111,
+        0,
+        4,
+        109,
+        121,
+        101,
+        114,
+        6,
+        115,
+        105,
+        115,
+        116,
+        101,
+        114,
+        0
+      ],
+      "answer": {
+        "state": "recorded",
+        "question": {
+          "op": 401,
+          "status": 2,
+          "actor": "leo",
+          "target": "myer",
+          "role": "sister"
+        },
+        "evidence": [
+          {
+            "op": 401,
+            "status": 2,
+            "actor": "leo",
+            "target": "myer",
+            "role": "sister",
+            "source": {
+              "author": "813aea3cf1ce3258dbac85269ec9cf8c70224e6cb77b679a50a29580ca9c6f2b"
+            }
+          }
+        ],
+        "requestable": false
+      },
+      "evidence": [
+        {
+          "op": 401,
+          "status": 2,
+          "actor": "leo",
+          "target": "myer",
+          "role": "sister",
+          "source": {
+            "author": "813aea3cf1ce3258dbac85269ec9cf8c70224e6cb77b679a50a29580ca9c6f2b"
+          },
+          "description": "Myer is Leo\u2019s sister"
+        }
+      ],
+      "requestable": false,
+      "reply": "Got it. Myer is Leo\u2019s sister.",
+      "input_sha256": "2e0b4e3ddf01238f7c309363193bba7602f05aac101e88bc9c618382e024dc10",
+      "input": "utterance",
+      "voice_sha256": "dcecbc5e84c9e837a2e3b342b4f1734c75a2a3cd6829842feff305fa2b949cf1",
+      "host": "edge-mac.local",
+      "timing_ms": {
+        "recognition": 68.45,
+        "cognition": 2.11,
+        "synthesis": 728.21
+      },
+      "intended": "Maya is Leo's sister.",
+      "same_input_symbols": false
+    },
+    {
+      "mind": "Mac",
+      "heard": "leo has the camera",
+      "tokens": [
+        402,
+        2,
+        3,
+        108,
+        101,
+        111,
+        6,
+        99,
+        97,
+        109,
+        101,
+        114,
+        97,
+        0,
+        0,
+        0
+      ],
+      "answer": {
+        "state": "recorded",
+        "question": {
+          "op": 402,
+          "status": 2,
+          "actor": "leo",
+          "item": "camera"
+        },
+        "evidence": [
+          {
+            "op": 402,
+            "status": 2,
+            "actor": "leo",
+            "item": "camera",
+            "source": {
+              "author": "813aea3cf1ce3258dbac85269ec9cf8c70224e6cb77b679a50a29580ca9c6f2b"
+            }
+          }
+        ],
+        "requestable": false
+      },
+      "evidence": [
+        {
+          "op": 402,
+          "status": 2,
+          "actor": "leo",
+          "item": "camera",
+          "source": {
+            "author": "813aea3cf1ce3258dbac85269ec9cf8c70224e6cb77b679a50a29580ca9c6f2b"
+          },
+          "description": "Leo has the camera"
+        }
+      ],
+      "requestable": false,
+      "reply": "Got it. Leo has the camera.",
+      "input_sha256": "e45cc5a08beca8d7f01c92159a25b5ed77c2445fdd8f65e85cd3c77612700a23",
+      "input": "utterance",
+      "voice_sha256": "0a3c9db6b50200eefd71c3ade971c462908b3479972c91c1a59d61078df6ae99",
+      "host": "edge-mac.local",
+      "timing_ms": {
+        "recognition": 58.78,
+        "cognition": 0.62,
+        "synthesis": 734.72
+      },
+      "intended": "Leo has the camera.",
+      "same_input_symbols": true
+    },
+    {
+      "mind": "Elora",
+      "heard": "leo plans to give the camera to his sister to morrow",
+      "tokens": [
+        403,
+        2,
+        3,
+        108,
+        101,
+        111,
+        6,
+        99,
+        97,
+        109,
+        101,
+        114,
+        97,
+        0,
+        6,
+        115,
+        105,
+        115,
+        116,
+        101,
+        114,
+        8,
+        116,
+        111,
+        109,
+        111,
+        114,
+        114,
+        111,
+        119
+      ],
+      "answer": {
+        "state": "planned",
+        "question": {
+          "op": 403,
+          "status": 2,
+          "actor": "leo",
+          "item": "camera",
+          "role": "sister",
+          "when": "tomorrow"
+        },
+        "evidence": [
+          {
+            "op": 403,
+            "status": 2,
+            "actor": "leo",
+            "item": "camera",
+            "role": "sister",
+            "when": "tomorrow",
+            "source": {
+              "author": "12eec870c8fe8a8934f387965be13494b6704bbd14d57266fa854acb86d62e49"
+            }
+          }
+        ],
+        "requestable": false
+      },
+      "evidence": [
+        {
+          "op": 403,
+          "status": 2,
+          "actor": "leo",
+          "item": "camera",
+          "role": "sister",
+          "when": "tomorrow",
+          "source": {
+            "author": "12eec870c8fe8a8934f387965be13494b6704bbd14d57266fa854acb86d62e49"
+          },
+          "description": "Leo plans to give the camera to their sister tomorrow"
+        }
+      ],
+      "requestable": false,
+      "reply": "Got it. Leo plans to give the camera to their sister tomorrow.",
+      "input_sha256": "b486c476cd3b33b58188396be6825c57ca259443459fe0806f5a183e919fa27c",
+      "input": "utterance",
+      "voice_sha256": "247fe1852f6303107a2c5d992d84cb4d5c024a0ffbf315087c83509d2fcd2a97",
+      "host": "elora",
+      "timing_ms": {
+        "recognition": 135.39,
+        "cognition": 3.86,
+        "synthesis": 999.09
+      },
+      "intended": "Leo plans to give the camera to his sister tomorrow.",
+      "same_input_symbols": true
+    },
+    {
+      "mind": "Elora",
+      "heard": "who is going to get the camera",
+      "tokens": [
+        406,
+        2,
+        0,
+        6,
+        99,
+        97,
+        109,
+        101,
+        114,
+        97,
+        0,
+        0,
+        0
+      ],
+      "answer": {
+        "state": "planned",
+        "question": {
+          "op": 406,
+          "status": 2,
+          "item": "camera"
+        },
+        "evidence": [
+          {
+            "op": 403,
+            "status": 2,
+            "actor": "leo",
+            "item": "camera",
+            "role": "sister",
+            "when": "tomorrow",
+            "source": {
+              "author": "12eec870c8fe8a8934f387965be13494b6704bbd14d57266fa854acb86d62e49"
+            }
+          },
+          {
+            "op": 401,
+            "status": 2,
+            "actor": "leo",
+            "target": "myer",
+            "role": "sister",
+            "source": {
+              "author": "813aea3cf1ce3258dbac85269ec9cf8c70224e6cb77b679a50a29580ca9c6f2b",
+              "frame": "e179b7fa2ea62910141ebb8e8c8d4c0da84a5033fa8030cdc39632068d1b8918"
+            }
+          }
+        ],
+        "person": "myer",
+        "time": "tomorrow",
+        "requestable": false
+      },
+      "evidence": [
+        {
+          "op": 403,
+          "status": 2,
+          "actor": "leo",
+          "item": "camera",
+          "role": "sister",
+          "when": "tomorrow",
+          "source": {
+            "author": "12eec870c8fe8a8934f387965be13494b6704bbd14d57266fa854acb86d62e49"
+          },
+          "description": "Leo plans to give the camera to their sister tomorrow"
+        },
+        {
+          "op": 401,
+          "status": 2,
+          "actor": "leo",
+          "target": "myer",
+          "role": "sister",
+          "source": {
+            "author": "813aea3cf1ce3258dbac85269ec9cf8c70224e6cb77b679a50a29580ca9c6f2b",
+            "frame": "e179b7fa2ea62910141ebb8e8c8d4c0da84a5033fa8030cdc39632068d1b8918"
+          },
+          "description": "Myer is Leo\u2019s sister"
+        }
+      ],
+      "requestable": false,
+      "reply": "Myer is supposed to get the camera tomorrow.",
+      "input_sha256": "96e9c99bbe6b92ec1768402e4e9000a74ab6b03e62dcd7b07ce5fce5c5828391",
+      "input": "utterance",
+      "voice_sha256": "5e0e5cb09aaafa34f8b0c9c5654de6229dd13fb71ad4d1a641e68b7d6bb6e6c1",
+      "host": "elora",
+      "timing_ms": {
+        "recognition": 0.0,
+        "cognition": 0.09,
+        "synthesis": 901.78
+      },
+      "before": {
+        "mind": "Elora",
+        "heard": "who is going to get the camera",
+        "tokens": [
+          406,
+          2,
+          0,
+          6,
+          99,
+          97,
+          109,
+          101,
+          114,
+          97,
+          0,
+          0,
+          0
+        ],
+        "answer": {
+          "state": "unknown",
+          "question": {
+            "op": 406,
+            "status": 2,
+            "item": "camera"
+          },
+          "evidence": [
+            {
+              "op": 403,
+              "status": 2,
+              "actor": "leo",
+              "item": "camera",
+              "role": "sister",
+              "when": "tomorrow",
+              "source": {
+                "author": "12eec870c8fe8a8934f387965be13494b6704bbd14d57266fa854acb86d62e49"
+              }
+            }
+          ],
+          "time": "tomorrow",
+          "reason": "missing-role",
+          "requestable": true
+        },
+        "evidence": [
+          {
+            "op": 403,
+            "status": 2,
+            "actor": "leo",
+            "item": "camera",
+            "role": "sister",
+            "when": "tomorrow",
+            "source": {
+              "author": "12eec870c8fe8a8934f387965be13494b6704bbd14d57266fa854acb86d62e49"
+            },
+            "description": "Leo plans to give the camera to their sister tomorrow"
+          }
+        ],
+        "requestable": true,
+        "reply": "Who is Leo\u2019s sister?",
+        "input_sha256": "96e9c99bbe6b92ec1768402e4e9000a74ab6b03e62dcd7b07ce5fce5c5828391",
+        "input": "utterance",
+        "host": "elora"
+      },
+      "intended": "Who is going to get the camera?",
+      "same_input_symbols": true
+    },
+    {
+      "mind": "Elora",
+      "heard": "when is that supposed to happen",
+      "tokens": [
+        412,
+        2,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "answer": {
+        "state": "planned",
+        "question": {
+          "op": 412,
+          "status": 2,
+          "item": "camera"
+        },
+        "evidence": [
+          {
+            "op": 403,
+            "status": 2,
+            "actor": "leo",
+            "item": "camera",
+            "role": "sister",
+            "when": "tomorrow",
+            "source": {
+              "author": "12eec870c8fe8a8934f387965be13494b6704bbd14d57266fa854acb86d62e49"
+            }
+          }
+        ],
+        "time": "tomorrow",
+        "requestable": false
+      },
+      "evidence": [
+        {
+          "op": 403,
+          "status": 2,
+          "actor": "leo",
+          "item": "camera",
+          "role": "sister",
+          "when": "tomorrow",
+          "source": {
+            "author": "12eec870c8fe8a8934f387965be13494b6704bbd14d57266fa854acb86d62e49"
+          },
+          "description": "Leo plans to give the camera to their sister tomorrow"
+        }
+      ],
+      "requestable": false,
+      "reply": "It was planned for tomorrow.",
+      "input_sha256": "fad4d5387b6033087c8a101130ab6c44a2d7ac8ce177b9d0609fcb5d6ae78c50",
+      "input": "utterance",
+      "voice_sha256": "cf99be3728d316138af5dde21215637837956f6ec6b245f61746a43ee8807f5b",
+      "host": "elora",
+      "timing_ms": {
+        "recognition": 0.0,
+        "cognition": 0.06,
+        "synthesis": 647.24
+      },
+      "before": {
+        "mind": "Elora",
+        "heard": "when is that supposed to happen",
+        "tokens": [
+          412,
+          2,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "answer": {
+          "state": "planned",
+          "question": {
+            "op": 412,
+            "status": 2,
+            "item": "camera"
+          },
+          "evidence": [
+            {
+              "op": 403,
+              "status": 2,
+              "actor": "leo",
+              "item": "camera",
+              "role": "sister",
+              "when": "tomorrow",
+              "source": {
+                "author": "12eec870c8fe8a8934f387965be13494b6704bbd14d57266fa854acb86d62e49"
+              }
+            }
+          ],
+          "time": "tomorrow",
+          "requestable": true
+        },
+        "evidence": [
+          {
+            "op": 403,
+            "status": 2,
+            "actor": "leo",
+            "item": "camera",
+            "role": "sister",
+            "when": "tomorrow",
+            "source": {
+              "author": "12eec870c8fe8a8934f387965be13494b6704bbd14d57266fa854acb86d62e49"
+            },
+            "description": "Leo plans to give the camera to their sister tomorrow"
+          }
+        ],
+        "requestable": true,
+        "reply": "It was planned for tomorrow.",
+        "input_sha256": "fad4d5387b6033087c8a101130ab6c44a2d7ac8ce177b9d0609fcb5d6ae78c50",
+        "input": "utterance",
+        "host": "elora"
+      },
+      "intended": "When is that supposed to happen?",
+      "same_input_symbols": true
+    },
+    {
+      "mind": "Elora",
+      "heard": "does maia have it yet",
+      "tokens": [
+        408,
+        2,
+        4,
+        109,
+        97,
+        105,
+        97,
+        0,
+        0,
+        0,
+        0
+      ],
+      "answer": {
+        "state": "reported",
+        "question": {
+          "op": 408,
+          "status": 2,
+          "actor": "maia",
+          "item": "camera"
+        },
+        "evidence": [
+          {
+            "op": 402,
+            "status": 2,
+            "actor": "leo",
+            "item": "camera",
+            "source": {
+              "author": "813aea3cf1ce3258dbac85269ec9cf8c70224e6cb77b679a50a29580ca9c6f2b",
+              "frame": "b24e9ba8a0661e481641ff86ec4de091f5b437668fbf4863ecf485e09a97bcce"
+            }
+          }
+        ],
+        "person": "leo",
+        "requestable": false
+      },
+      "evidence": [
+        {
+          "op": 402,
+          "status": 2,
+          "actor": "leo",
+          "item": "camera",
+          "source": {
+            "author": "813aea3cf1ce3258dbac85269ec9cf8c70224e6cb77b679a50a29580ca9c6f2b",
+            "frame": "b24e9ba8a0661e481641ff86ec4de091f5b437668fbf4863ecf485e09a97bcce"
+          },
+          "description": "Leo has the camera"
+        }
+      ],
+      "requestable": false,
+      "reply": "As far as I know, no. Leo has the camera.",
+      "input_sha256": "f3a7aeea8bb78c80c149b81b5f52fae744b5e97e763ab68a5bcf7770a45a33ff",
+      "input": "utterance",
+      "voice_sha256": "ee80d20aad9c5c2b16fe885e5a62315e525cc4e3b4aa4a520ba72076e3372521",
+      "host": "elora",
+      "timing_ms": {
+        "recognition": 0.0,
+        "cognition": 0.13,
+        "synthesis": 914.74
+      },
+      "before": {
+        "mind": "Elora",
+        "heard": "does maia have it yet",
+        "tokens": [
+          408,
+          2,
+          4,
+          109,
+          97,
+          105,
+          97,
+          0,
+          0,
+          0,
+          0
+        ],
+        "answer": {
+          "state": "reported",
+          "question": {
+            "op": 408,
+            "status": 2,
+            "actor": "maia",
+            "item": "camera"
+          },
+          "evidence": [
+            {
+              "op": 402,
+              "status": 2,
+              "actor": "leo",
+              "item": "camera",
+              "source": {
+                "author": "813aea3cf1ce3258dbac85269ec9cf8c70224e6cb77b679a50a29580ca9c6f2b",
+                "frame": "35940cf1451497310248a7b2a6477a3427e54a4587ff513d81ef0eb3869db914"
+              }
+            }
+          ],
+          "person": "leo",
+          "requestable": true
+        },
+        "evidence": [
+          {
+            "op": 402,
+            "status": 2,
+            "actor": "leo",
+            "item": "camera",
+            "source": {
+              "author": "813aea3cf1ce3258dbac85269ec9cf8c70224e6cb77b679a50a29580ca9c6f2b",
+              "frame": "35940cf1451497310248a7b2a6477a3427e54a4587ff513d81ef0eb3869db914"
+            },
+            "description": "Leo has the camera"
+          }
+        ],
+        "requestable": true,
+        "reply": "As far as I know, no. Leo has the camera.",
+        "input_sha256": "f3a7aeea8bb78c80c149b81b5f52fae744b5e97e763ab68a5bcf7770a45a33ff",
+        "input": "utterance",
+        "host": "elora"
+      },
+      "intended": "Does Maya have it yet?",
+      "same_input_symbols": false
+    },
+    {
+      "mind": "Elora",
+      "heard": "who has it now",
+      "tokens": [
+        407,
+        2,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "answer": {
+        "state": "reported",
+        "question": {
+          "op": 407,
+          "status": 2,
+          "item": "camera"
+        },
+        "evidence": [
+          {
+            "op": 402,
+            "status": 2,
+            "actor": "leo",
+            "item": "camera",
+            "source": {
+              "author": "813aea3cf1ce3258dbac85269ec9cf8c70224e6cb77b679a50a29580ca9c6f2b",
+              "frame": "c654ff4b8b92efacfcbe3d6e998918d4a6e64fde2475fed93af610680eed6874"
+            }
+          }
+        ],
+        "person": "leo",
+        "requestable": false
+      },
+      "evidence": [
+        {
+          "op": 402,
+          "status": 2,
+          "actor": "leo",
+          "item": "camera",
+          "source": {
+            "author": "813aea3cf1ce3258dbac85269ec9cf8c70224e6cb77b679a50a29580ca9c6f2b",
+            "frame": "c654ff4b8b92efacfcbe3d6e998918d4a6e64fde2475fed93af610680eed6874"
+          },
+          "description": "Leo has the camera"
+        }
+      ],
+      "requestable": false,
+      "reply": "Leo has the camera.",
+      "input_sha256": "ab61c67c9c0255b7989d1fdec9ae69977c5ba6e7ea322515c8435675f36fd9b7",
+      "input": "utterance",
+      "voice_sha256": "153bd7ddc4553e26d6ce04c4162ba38396a12c7062da6c0d5cd1be0359934195",
+      "host": "elora",
+      "timing_ms": {
+        "recognition": 0.0,
+        "cognition": 0.08,
+        "synthesis": 553.99
+      },
+      "before": {
+        "mind": "Elora",
+        "heard": "who has it now",
+        "tokens": [
+          407,
+          2,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "answer": {
+          "state": "reported",
+          "question": {
+            "op": 407,
+            "status": 2,
+            "item": "camera"
+          },
+          "evidence": [
+            {
+              "op": 402,
+              "status": 2,
+              "actor": "leo",
+              "item": "camera",
+              "source": {
+                "author": "813aea3cf1ce3258dbac85269ec9cf8c70224e6cb77b679a50a29580ca9c6f2b",
+                "frame": "b24e9ba8a0661e481641ff86ec4de091f5b437668fbf4863ecf485e09a97bcce"
+              }
+            }
+          ],
+          "person": "leo",
+          "requestable": true
+        },
+        "evidence": [
+          {
+            "op": 402,
+            "status": 2,
+            "actor": "leo",
+            "item": "camera",
+            "source": {
+              "author": "813aea3cf1ce3258dbac85269ec9cf8c70224e6cb77b679a50a29580ca9c6f2b",
+              "frame": "b24e9ba8a0661e481641ff86ec4de091f5b437668fbf4863ecf485e09a97bcce"
+            },
+            "description": "Leo has the camera"
+          }
+        ],
+        "requestable": true,
+        "reply": "Leo has the camera.",
+        "input_sha256": "ab61c67c9c0255b7989d1fdec9ae69977c5ba6e7ea322515c8435675f36fd9b7",
+        "input": "utterance",
+        "host": "elora"
+      },
+      "intended": "Who has it now?",
+      "same_input_symbols": true
+    },
+    {
+      "mind": "Mac",
+      "heard": "leo gave the camera to maia",
+      "tokens": [
+        405,
+        2,
+        3,
+        108,
+        101,
+        111,
+        6,
+        99,
+        97,
+        109,
+        101,
+        114,
+        97,
+        4,
+        109,
+        97,
+        105,
+        97,
+        0,
+        0
+      ],
+      "answer": {
+        "state": "recorded",
+        "question": {
+          "op": 405,
+          "status": 2,
+          "actor": "leo",
+          "item": "camera",
+          "target": "maia"
+        },
+        "evidence": [
+          {
+            "op": 405,
+            "status": 2,
+            "actor": "leo",
+            "item": "camera",
+            "target": "maia",
+            "source": {
+              "author": "813aea3cf1ce3258dbac85269ec9cf8c70224e6cb77b679a50a29580ca9c6f2b"
+            }
+          }
+        ],
+        "requestable": false
+      },
+      "evidence": [
+        {
+          "op": 405,
+          "status": 2,
+          "actor": "leo",
+          "item": "camera",
+          "target": "maia",
+          "source": {
+            "author": "813aea3cf1ce3258dbac85269ec9cf8c70224e6cb77b679a50a29580ca9c6f2b"
+          },
+          "description": "Leo gave the camera to Maia"
+        }
+      ],
+      "requestable": false,
+      "reply": "Got it. Leo gave the camera to Maia.",
+      "input_sha256": "433fdea83dd9c4dd3e768b6ab7c39fa143eacc5a1f860884f62adbe561e3da3f",
+      "input": "utterance",
+      "voice_sha256": "15c30206ef26227f608fadeb3270ea872c21ddf054a8a09045e19aaf146f772b",
+      "host": "edge-mac.local",
+      "timing_ms": {
+        "recognition": 206.76,
+        "cognition": 1.68,
+        "synthesis": 1754.77
+      },
+      "intended": "Leo gave the camera to Maya.",
+      "same_input_symbols": false
+    },
+    {
+      "mind": "Elora",
+      "heard": "who has it now",
+      "tokens": [
+        407,
+        2,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "answer": {
+        "state": "reported",
+        "question": {
+          "op": 407,
+          "status": 2,
+          "item": "camera"
+        },
+        "evidence": [
+          {
+            "op": 402,
+            "status": 2,
+            "actor": "leo",
+            "item": "camera",
+            "source": {
+              "author": "813aea3cf1ce3258dbac85269ec9cf8c70224e6cb77b679a50a29580ca9c6f2b",
+              "frame": "e52ec4f884109bcc2c03445e9cc40a19db6e288cf6c674a28a45729821645924"
+            }
+          },
+          {
+            "op": 405,
+            "status": 2,
+            "actor": "leo",
+            "item": "camera",
+            "target": "maia",
+            "source": {
+              "author": "813aea3cf1ce3258dbac85269ec9cf8c70224e6cb77b679a50a29580ca9c6f2b",
+              "frame": "e52ec4f884109bcc2c03445e9cc40a19db6e288cf6c674a28a45729821645924"
+            }
+          }
+        ],
+        "person": "maia",
+        "requestable": false
+      },
+      "evidence": [
+        {
+          "op": 402,
+          "status": 2,
+          "actor": "leo",
+          "item": "camera",
+          "source": {
+            "author": "813aea3cf1ce3258dbac85269ec9cf8c70224e6cb77b679a50a29580ca9c6f2b",
+            "frame": "e52ec4f884109bcc2c03445e9cc40a19db6e288cf6c674a28a45729821645924"
+          },
+          "description": "Leo has the camera"
+        },
+        {
+          "op": 405,
+          "status": 2,
+          "actor": "leo",
+          "item": "camera",
+          "target": "maia",
+          "source": {
+            "author": "813aea3cf1ce3258dbac85269ec9cf8c70224e6cb77b679a50a29580ca9c6f2b",
+            "frame": "e52ec4f884109bcc2c03445e9cc40a19db6e288cf6c674a28a45729821645924"
+          },
+          "description": "Leo gave the camera to Maia"
+        }
+      ],
+      "requestable": false,
+      "reply": "Maia has the camera.",
+      "input_sha256": "ab61c67c9c0255b7989d1fdec9ae69977c5ba6e7ea322515c8435675f36fd9b7",
+      "input": "utterance",
+      "voice_sha256": "fe222b5aef7fe92edccd0ccc31ceeca18f9785980de8b419d2827057220235ad",
+      "host": "elora",
+      "timing_ms": {
+        "recognition": 0.0,
+        "cognition": 0.08,
+        "synthesis": 476.4
+      },
+      "before": {
+        "mind": "Elora",
+        "heard": "who has it now",
+        "tokens": [
+          407,
+          2,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "answer": {
+          "state": "reported",
+          "question": {
+            "op": 407,
+            "status": 2,
+            "item": "camera"
+          },
+          "evidence": [
+            {
+              "op": 402,
+              "status": 2,
+              "actor": "leo",
+              "item": "camera",
+              "source": {
+                "author": "813aea3cf1ce3258dbac85269ec9cf8c70224e6cb77b679a50a29580ca9c6f2b",
+                "frame": "c654ff4b8b92efacfcbe3d6e998918d4a6e64fde2475fed93af610680eed6874"
+              }
+            }
+          ],
+          "person": "leo",
+          "requestable": true
+        },
+        "evidence": [
+          {
+            "op": 402,
+            "status": 2,
+            "actor": "leo",
+            "item": "camera",
+            "source": {
+              "author": "813aea3cf1ce3258dbac85269ec9cf8c70224e6cb77b679a50a29580ca9c6f2b",
+              "frame": "c654ff4b8b92efacfcbe3d6e998918d4a6e64fde2475fed93af610680eed6874"
+            },
+            "description": "Leo has the camera"
+          }
+        ],
+        "requestable": true,
+        "reply": "Leo has the camera.",
+        "input_sha256": "ab61c67c9c0255b7989d1fdec9ae69977c5ba6e7ea322515c8435675f36fd9b7",
+        "input": "utterance",
+        "host": "elora"
+      },
+      "intended": "Who has it now?",
+      "same_input_symbols": true
+    },
+    {
+      "mind": "Elora",
+      "heard": "did leo follow through",
+      "tokens": [
+        409,
+        2,
+        3,
+        108,
+        101,
+        111,
+        0,
+        0,
+        0,
+        0
+      ],
+      "answer": {
+        "state": "different",
+        "question": {
+          "op": 409,
+          "status": 2,
+          "actor": "leo",
+          "item": "camera"
+        },
+        "evidence": [
+          {
+            "op": 403,
+            "status": 2,
+            "actor": "leo",
+            "item": "camera",
+            "role": "sister",
+            "when": "tomorrow",
+            "source": {
+              "author": "12eec870c8fe8a8934f387965be13494b6704bbd14d57266fa854acb86d62e49"
+            }
+          },
+          {
+            "op": 401,
+            "status": 2,
+            "actor": "leo",
+            "target": "myer",
+            "role": "sister",
+            "source": {
+              "author": "813aea3cf1ce3258dbac85269ec9cf8c70224e6cb77b679a50a29580ca9c6f2b",
+              "frame": "2aad569b0ffec501f7d553ceb3a5f325504339af3208d20cd90b1a458d65adda"
+            }
+          },
+          {
+            "op": 405,
+            "status": 2,
+            "actor": "leo",
+            "item": "camera",
+            "target": "maia",
+            "source": {
+              "author": "813aea3cf1ce3258dbac85269ec9cf8c70224e6cb77b679a50a29580ca9c6f2b",
+              "frame": "ae299c218fde259e4f96420caf5f6bdb6e9a733dd61ed90186d02387fd4493b8"
+            }
+          }
+        ],
+        "person": "maia",
+        "time": "tomorrow",
+        "reason": "different",
+        "requestable": false
+      },
+      "evidence": [
+        {
+          "op": 403,
+          "status": 2,
+          "actor": "leo",
+          "item": "camera",
+          "role": "sister",
+          "when": "tomorrow",
+          "source": {
+            "author": "12eec870c8fe8a8934f387965be13494b6704bbd14d57266fa854acb86d62e49"
+          },
+          "description": "Leo plans to give the camera to their sister tomorrow"
+        },
+        {
+          "op": 401,
+          "status": 2,
+          "actor": "leo",
+          "target": "myer",
+          "role": "sister",
+          "source": {
+            "author": "813aea3cf1ce3258dbac85269ec9cf8c70224e6cb77b679a50a29580ca9c6f2b",
+            "frame": "2aad569b0ffec501f7d553ceb3a5f325504339af3208d20cd90b1a458d65adda"
+          },
+          "description": "Myer is Leo\u2019s sister"
+        },
+        {
+          "op": 405,
+          "status": 2,
+          "actor": "leo",
+          "item": "camera",
+          "target": "maia",
+          "source": {
+            "author": "813aea3cf1ce3258dbac85269ec9cf8c70224e6cb77b679a50a29580ca9c6f2b",
+            "frame": "ae299c218fde259e4f96420caf5f6bdb6e9a733dd61ed90186d02387fd4493b8"
+          },
+          "description": "Leo gave the camera to Maia"
+        }
+      ],
+      "requestable": false,
+      "reply": "The reported handoff was to Maia instead.",
+      "input_sha256": "e535e9b90a03cbaf373f47ed84fefb3885dbca0243540f018c0b098524477214",
+      "input": "utterance",
+      "voice_sha256": "e04436f965f7b0b7225daa652efe552093c55d816f5cafdc8a1c676e948dc21b",
+      "host": "elora",
+      "timing_ms": {
+        "recognition": 0.0,
+        "cognition": 0.08,
+        "synthesis": 775.17
+      },
+      "before": {
+        "mind": "Elora",
+        "heard": "did leo follow through",
+        "tokens": [
+          409,
+          2,
+          3,
+          108,
+          101,
+          111,
+          0,
+          0,
+          0,
+          0
+        ],
+        "answer": {
+          "state": "different",
+          "question": {
+            "op": 409,
+            "status": 2,
+            "actor": "leo",
+            "item": "camera"
+          },
+          "evidence": [
+            {
+              "op": 403,
+              "status": 2,
+              "actor": "leo",
+              "item": "camera",
+              "role": "sister",
+              "when": "tomorrow",
+              "source": {
+                "author": "12eec870c8fe8a8934f387965be13494b6704bbd14d57266fa854acb86d62e49"
+              }
+            },
+            {
+              "op": 401,
+              "status": 2,
+              "actor": "leo",
+              "target": "myer",
+              "role": "sister",
+              "source": {
+                "author": "813aea3cf1ce3258dbac85269ec9cf8c70224e6cb77b679a50a29580ca9c6f2b",
+                "frame": "e179b7fa2ea62910141ebb8e8c8d4c0da84a5033fa8030cdc39632068d1b8918"
+              }
+            },
+            {
+              "op": 405,
+              "status": 2,
+              "actor": "leo",
+              "item": "camera",
+              "target": "maia",
+              "source": {
+                "author": "813aea3cf1ce3258dbac85269ec9cf8c70224e6cb77b679a50a29580ca9c6f2b",
+                "frame": "e52ec4f884109bcc2c03445e9cc40a19db6e288cf6c674a28a45729821645924"
+              }
+            }
+          ],
+          "person": "maia",
+          "time": "tomorrow",
+          "reason": "different",
+          "requestable": true
+        },
+        "evidence": [
+          {
+            "op": 403,
+            "status": 2,
+            "actor": "leo",
+            "item": "camera",
+            "role": "sister",
+            "when": "tomorrow",
+            "source": {
+              "author": "12eec870c8fe8a8934f387965be13494b6704bbd14d57266fa854acb86d62e49"
+            },
+            "description": "Leo plans to give the camera to their sister tomorrow"
+          },
+          {
+            "op": 401,
+            "status": 2,
+            "actor": "leo",
+            "target": "myer",
+            "role": "sister",
+            "source": {
+              "author": "813aea3cf1ce3258dbac85269ec9cf8c70224e6cb77b679a50a29580ca9c6f2b",
+              "frame": "e179b7fa2ea62910141ebb8e8c8d4c0da84a5033fa8030cdc39632068d1b8918"
+            },
+            "description": "Myer is Leo\u2019s sister"
+          },
+          {
+            "op": 405,
+            "status": 2,
+            "actor": "leo",
+            "item": "camera",
+            "target": "maia",
+            "source": {
+              "author": "813aea3cf1ce3258dbac85269ec9cf8c70224e6cb77b679a50a29580ca9c6f2b",
+              "frame": "e52ec4f884109bcc2c03445e9cc40a19db6e288cf6c674a28a45729821645924"
+            },
+            "description": "Leo gave the camera to Maia"
+          }
+        ],
+        "requestable": true,
+        "reply": "The reported handoff was to Maia instead.",
+        "input_sha256": "e535e9b90a03cbaf373f47ed84fefb3885dbca0243540f018c0b098524477214",
+        "input": "utterance",
+        "host": "elora"
+      },
+      "intended": "Did Leo follow through?",
+      "same_input_symbols": true
+    },
+    {
+      "mind": "Elora",
+      "heard": "how do you know",
+      "tokens": [
+        413,
+        2,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "answer": {
+        "state": "different",
+        "question": {
+          "op": 409,
+          "status": 2,
+          "actor": "leo",
+          "item": "camera"
+        },
+        "evidence": [
+          {
+            "op": 403,
+            "status": 2,
+            "actor": "leo",
+            "item": "camera",
+            "role": "sister",
+            "when": "tomorrow",
+            "source": {
+              "author": "12eec870c8fe8a8934f387965be13494b6704bbd14d57266fa854acb86d62e49"
+            }
+          },
+          {
+            "op": 401,
+            "status": 2,
+            "actor": "leo",
+            "target": "myer",
+            "role": "sister",
+            "source": {
+              "author": "813aea3cf1ce3258dbac85269ec9cf8c70224e6cb77b679a50a29580ca9c6f2b",
+              "frame": "2aad569b0ffec501f7d553ceb3a5f325504339af3208d20cd90b1a458d65adda"
+            }
+          },
+          {
+            "op": 405,
+            "status": 2,
+            "actor": "leo",
+            "item": "camera",
+            "target": "maia",
+            "source": {
+              "author": "813aea3cf1ce3258dbac85269ec9cf8c70224e6cb77b679a50a29580ca9c6f2b",
+              "frame": "ae299c218fde259e4f96420caf5f6bdb6e9a733dd61ed90186d02387fd4493b8"
+            }
+          }
+        ],
+        "person": "maia",
+        "time": "tomorrow",
+        "reason": "different",
+        "explain": true,
+        "requestable": false
+      },
+      "evidence": [
+        {
+          "op": 403,
+          "status": 2,
+          "actor": "leo",
+          "item": "camera",
+          "role": "sister",
+          "when": "tomorrow",
+          "source": {
+            "author": "12eec870c8fe8a8934f387965be13494b6704bbd14d57266fa854acb86d62e49"
+          },
+          "description": "Leo plans to give the camera to their sister tomorrow"
+        },
+        {
+          "op": 401,
+          "status": 2,
+          "actor": "leo",
+          "target": "myer",
+          "role": "sister",
+          "source": {
+            "author": "813aea3cf1ce3258dbac85269ec9cf8c70224e6cb77b679a50a29580ca9c6f2b",
+            "frame": "2aad569b0ffec501f7d553ceb3a5f325504339af3208d20cd90b1a458d65adda"
+          },
+          "description": "Myer is Leo\u2019s sister"
+        },
+        {
+          "op": 405,
+          "status": 2,
+          "actor": "leo",
+          "item": "camera",
+          "target": "maia",
+          "source": {
+            "author": "813aea3cf1ce3258dbac85269ec9cf8c70224e6cb77b679a50a29580ca9c6f2b",
+            "frame": "ae299c218fde259e4f96420caf5f6bdb6e9a733dd61ed90186d02387fd4493b8"
+          },
+          "description": "Leo gave the camera to Maia"
+        }
+      ],
+      "requestable": false,
+      "reply": "You told me that Leo plans to give the camera to their sister tomorrow. Mac told me that Myer is Leo\u2019s sister. Mac told me that Leo gave the camera to Maia.",
+      "input_sha256": "12cb3bb01ec0a1fb630aaa9b0d599295f8c2999331682c76d01b39608a74e1c2",
+      "input": "utterance",
+      "voice_sha256": "2f7eee5ae6861ad86e63dab05343dd027bac5fcd26e19374d3fc03b546c74a64",
+      "host": "elora",
+      "timing_ms": {
+        "recognition": 61.65,
+        "cognition": 0.2,
+        "synthesis": 2837.36
+      },
+      "intended": "How do you know?",
+      "same_input_symbols": true
+    },
+    {
+      "mind": "Elora",
+      "heard": "who has it now",
+      "tokens": [
+        407,
+        2,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "answer": {
+        "state": "reported",
+        "question": {
+          "op": 407,
+          "status": 2,
+          "item": "camera"
+        },
+        "evidence": [
+          {
+            "op": 402,
+            "status": 2,
+            "actor": "leo",
+            "item": "camera",
+            "source": {
+              "author": "813aea3cf1ce3258dbac85269ec9cf8c70224e6cb77b679a50a29580ca9c6f2b",
+              "frame": "ae299c218fde259e4f96420caf5f6bdb6e9a733dd61ed90186d02387fd4493b8"
+            }
+          },
+          {
+            "op": 405,
+            "status": 2,
+            "actor": "leo",
+            "item": "camera",
+            "target": "maia",
+            "source": {
+              "author": "813aea3cf1ce3258dbac85269ec9cf8c70224e6cb77b679a50a29580ca9c6f2b",
+              "frame": "ae299c218fde259e4f96420caf5f6bdb6e9a733dd61ed90186d02387fd4493b8"
+            }
+          }
+        ],
+        "person": "maia",
+        "requestable": true
+      },
+      "evidence": [
+        {
+          "op": 402,
+          "status": 2,
+          "actor": "leo",
+          "item": "camera",
+          "source": {
+            "author": "813aea3cf1ce3258dbac85269ec9cf8c70224e6cb77b679a50a29580ca9c6f2b",
+            "frame": "ae299c218fde259e4f96420caf5f6bdb6e9a733dd61ed90186d02387fd4493b8"
+          },
+          "description": "Leo has the camera"
+        },
+        {
+          "op": 405,
+          "status": 2,
+          "actor": "leo",
+          "item": "camera",
+          "target": "maia",
+          "source": {
+            "author": "813aea3cf1ce3258dbac85269ec9cf8c70224e6cb77b679a50a29580ca9c6f2b",
+            "frame": "ae299c218fde259e4f96420caf5f6bdb6e9a733dd61ed90186d02387fd4493b8"
+          },
+          "description": "Leo gave the camera to Maia"
+        }
+      ],
+      "requestable": true,
+      "reply": "Maia has the camera.",
+      "input_sha256": "ab61c67c9c0255b7989d1fdec9ae69977c5ba6e7ea322515c8435675f36fd9b7",
+      "input": "utterance",
+      "voice_sha256": "2c45dbfe25b765d62a75cb94b143f8d4f8f618cf90766a79e3b4e589985e91dc",
+      "host": "elora",
+      "timing_ms": {
+        "recognition": 67.85,
+        "cognition": 0.19,
+        "synthesis": 434.04
+      },
+      "intended": "Who has it now?",
+      "same_input_symbols": true
+    }
+  ],
+  "checks": {
+    "resolved_relationship": false,
+    "remembered_time": true,
+    "plan_kept_holder": true,
+    "handoff_changed_holder": false,
+    "matched_plan": false,
+    "attributed_after_disconnect": true,
+    "retained_after_disconnect": false,
+    "same_question_waveform": true
+  },
+  "input": "synthetic English",
+  "teacher_stopped_before_turn": 11
+}
