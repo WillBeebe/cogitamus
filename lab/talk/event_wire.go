@@ -53,7 +53,9 @@ func readStatement(t words) (statement, words, error) {
 
 type eventReply struct {
 	collectiveReply
-	Answer *eventAnswer `json:"answer,omitempty"`
+	Answer     *eventAnswer      `json:"answer,omitempty"`
+	Initiative *initiativeResult `json:"initiative,omitempty"`
+	Changed    bool              `json:"changed,omitempty"`
 }
 
 type eventPeer struct {
@@ -61,6 +63,7 @@ type eventPeer struct {
 	events    eventMind
 	pending   *stream.Frame
 	requested topic
+	agenda    *agenda
 }
 
 func (p *eventPeer) receiveEvent(packet []byte, out *eventReply) error {
@@ -126,6 +129,11 @@ func (p *eventPeer) receiveEvent(packet []byte, out *eventReply) error {
 		p.events.imported[key] = claims
 	}
 	p.pending = nil
+	if p.agenda != nil && p.agenda.refreshing {
+		p.agenda.asked[key] = true
+		p.agenda.next = topic{}
+		return nil
+	}
 	p.events.asked[key] = true
 	p.events.next = topic{}
 	p.events.last = nil
@@ -141,14 +149,28 @@ func (p *eventPeer) executeEvent(c collectiveCommand) (out eventReply) {
 		var s statement
 		var rest words
 		s, rest, err = readStatement(c.Tokens)
-		if err != nil || len(rest) > 0 || p.pending != nil {
+		if err != nil || len(rest) > 0 || p.pending != nil || (p.agenda != nil && p.agenda.refreshing) {
 			err = errEvent
+			break
+		}
+		if p.agenda != nil {
+			a, changed := p.agenda.local(&p.events, s, p.public.ID())
+			out.Answer, out.Changed = &a, changed
 			break
 		}
 		a := p.events.local(s, p.public.ID())
 		out.Answer = &a
+	case "scan", "advance", "offline", "intentions":
+		if p.agenda == nil || p.pending != nil {
+			err = errEvent
+			break
+		}
+		out.Initiative, err = p.agenda.run(&p.events, c.Op)
 	case "request":
 		key := p.events.next
+		if p.agenda != nil && p.agenda.refreshing {
+			key = p.agenda.next
+		}
 		if key == (topic{}) || p.stream == nil || p.pending != nil || len(c.Tokens) > 0 {
 			err = errEvent
 			break
@@ -168,11 +190,14 @@ func (p *eventPeer) executeEvent(c collectiveCommand) (out eventReply) {
 		}
 		err = p.receiveEvent(c.Packet, &out)
 	case "resume":
-		if p.pending != nil || p.events.query.Op == 0 {
+		if p.pending != nil || p.events.query.Op == 0 || (p.agenda != nil && p.agenda.refreshing) {
 			err = errEvent
 			break
 		}
 		a := p.events.resolve()
+		if p.agenda != nil && a.Question.Op == evDone && a.State == "matched" {
+			p.agenda.qualify(&p.events, &a)
+		}
 		out.Answer = &a
 	case "forget-peer":
 		if p.pending != nil {
@@ -181,6 +206,9 @@ func (p *eventPeer) executeEvent(c collectiveCommand) (out eventReply) {
 		}
 		clear(p.events.imported)
 		p.events.clearContext()
+		if p.agenda != nil {
+			p.agenda.forget(&p.events)
+		}
 	default:
 		err = errEvent
 	}
@@ -193,7 +221,7 @@ func (p *eventPeer) executeEvent(c collectiveCommand) (out eventReply) {
 	return out
 }
 
-func runEventPeer() {
+func runEventPeer(initiative bool) {
 	out := json.NewEncoder(os.Stdout)
 	core, err := newCollectivePeer()
 	if err != nil {
@@ -201,6 +229,9 @@ func runEventPeer() {
 		return
 	}
 	p := eventPeer{collectivePeer: core, events: newEventMind()}
+	if initiative {
+		p.agenda = &agenda{}
+	}
 	if out.Encode(collectiveReply{Public: &p.public, Author: p.public.ID()}) != nil {
 		return
 	}

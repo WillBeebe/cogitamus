@@ -292,6 +292,13 @@ func (a *eventAnswer) conclude(state string) {
 	a.State = state
 	for _, claim := range a.Evidence {
 		if claim.Status == possible {
+			// A definite second report can corroborate this exact claim.
+			// Do not upgrade a tentative premise about another participant.
+			firm := claim.statement
+			firm.Status = reported
+			if slices.ContainsFunc(a.Evidence, func(other observation) bool { return other.statement == firm }) {
+				continue
+			}
 			a.State = "possible"
 			return
 		}

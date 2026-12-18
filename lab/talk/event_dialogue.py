@@ -5,7 +5,7 @@ from language import name_tokens
 
 OPS = """relation hold plan cancel give recipient holder has done happened kin when
          why choose reset help thanks hello retry correct_relation correct_give gave_to
-         same_person different_people previous supply_name unsure""".split()
+         same_person different_people previous supply_name unsure confirm_handoff not_yet pending""".split()
 CODE = {name: number for number, name in enumerate(OPS, 401)}
 LABEL = {code: name for name, code in CODE.items()}
 
@@ -71,6 +71,7 @@ def render_event(answer, evidence, names, author):
         'help': 'Tell me who has something, who plans to give it away, or who actually received it.',
         'thanks': 'You’re welcome.',
         'open': 'That’s okay. I’ll leave that open.',
+        'intentions': 'I have no open plans.',
         'cleared': 'I’ve cleared my memory.',
         'full': 'I’m out of room for new reports.',
         'retry': 'Could you rephrase that? Try naming the person and the item.',
@@ -89,6 +90,8 @@ def render_event(answer, evidence, names, author):
         choices = [name.title() for name in answer['options']]
         return 'Which person do you mean, ' + ', '.join(choices[:-1]) + ' or ' + choices[-1] + '?'
     if state == 'unknown':
+        if reason == 'prior-report':
+            return 'I already knew of that handoff when I heard the plan. I can’t tell whether it was the same event.'
         if reason == 'different-time':
             return 'The handoff I heard about has a different date. Was that the one you meant?'
         if reason == 'missing-role':
@@ -141,8 +144,8 @@ def render_event(answer, evidence, names, author):
 
 
 class EventPeer(Peer):
-    def __init__(self, name):
-        super().__init__(name, '--event-peer')
+    def __init__(self, name, mode='--event-peer'):
+        super().__init__(name, mode)
         self.options = []
         self.missing_role = False
         self.turn = None

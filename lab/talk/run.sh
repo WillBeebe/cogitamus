@@ -21,6 +21,9 @@ case "${1:-}" in
   language-text) python3 -B language.py interactive; exit ;;
   events-check) python3 -B event_trials.py check; exit ;;
   events-text) python3 -B event_trials.py interactive; exit ;;
+  initiative-text) python3 -B initiative.py; exit ;;
+  initiative-check) python3 -B initiative_trials.py; exit ;;
+  initiative-audit) "$TALK_MIND" --event-audit < "${2:-initiative-evidence/trace.json}"; exit ;;
   events-audit) "$TALK_MIND" --event-audit < "${2:-event-evidence/trace.json}"; exit ;;
 esac
 
@@ -48,6 +51,7 @@ case "${1:-}" in
   language-demo) shift; voice language.py demo "$@" ;;
   language-spell-demo) shift; voice language.py spell "$@" ;;
   events-demo) shift; voice event_audio.py "$@" ;;
+  initiative-demo) shift; voice initiative_audio.py "$@" ;;
   events-panel) voice event_panel.py ;;
   evaluate) voice evaluate.py ;;
   *) voice server.py "$@" ;;

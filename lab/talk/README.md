@@ -12,6 +12,8 @@ The [collective conversation experiment](COLLECTIVE.md) extends this lab to two 
 
 [Events, intentions and relationships](EVENTS.md) follows a plan through a handoff. Ask who will receive something, who has it now and how the listener knows.
 
+[Conversational initiative](INITIATIVE.md) lets a mind ask its own questions, remember open plans and follow up across devices.
+
 ## Try a conversation
 
 Choose **Try a conversation** to run six spoken turns with two synthetic voices. The recognizer receives a recording on every turn. The third and fifth prompts are identical WAV files. Try continuing the conversation yourself.

@@ -1,0 +1,1718 @@
+{
+  "devices": [
+    {
+      "author": "691705fa9255f0361915808e7c8ec2551066809dbf2830be243db23de2259feb",
+      "public": {
+        "signing_key": "sSax3xQcOsZFQTrmYktbcZJiF7dMItAMCuSVGBpiz38=",
+        "encryption_key": "KiAQir6+zxdzC4/zYwdHUjSCh6FIwyPX6cTWfw3j1Co="
+      },
+      "host": "edge-mac.local",
+      "system": "Darwin",
+      "arch": "arm64",
+      "mind_pid": 56612,
+      "reader_sha256": null,
+      "protocol": "initiative"
+    },
+    {
+      "author": "8ba2aec5b8bc83a2e2175d371fd89e1d05c7b9392a9f27934a1a612c10d24af6",
+      "public": {
+        "signing_key": "jRhh/lypEvyJ12B8NIYidiq15eFYyZ+GnquiztpClzc=",
+        "encryption_key": "MKT8rt9CQU51dCuQ3anJUz1xz7uMl3BEHMvdclpYt2I="
+      },
+      "host": "elora",
+      "system": "Linux",
+      "arch": "x86_64",
+      "mind_pid": 1707742,
+      "reader_sha256": null,
+      "protocol": "initiative"
+    }
+  ],
+  "circuit": {
+    "call": "2ca82e2a368a4eb28f8626c886aa3c9a",
+    "pins": [
+      {
+        "signing_key": "sSax3xQcOsZFQTrmYktbcZJiF7dMItAMCuSVGBpiz38=",
+        "encryption_key": "KiAQir6+zxdzC4/zYwdHUjSCh6FIwyPX6cTWfw3j1Co="
+      },
+      {
+        "signing_key": "jRhh/lypEvyJ12B8NIYidiq15eFYyZ+GnquiztpClzc=",
+        "encryption_key": "MKT8rt9CQU51dCuQ3anJUz1xz7uMl3BEHMvdclpYt2I="
+      }
+    ]
+  },
+  "input": "synthetic English",
+  "turns": [
+    {
+      "mind": "Elora",
+      "heard": "ben plans to give the book to his brother",
+      "tokens": [
+        403,
+        2,
+        3,
+        98,
+        101,
+        110,
+        4,
+        98,
+        111,
+        111,
+        107,
+        0,
+        7,
+        98,
+        114,
+        111,
+        116,
+        104,
+        101,
+        114,
+        0
+      ],
+      "answer": {
+        "state": "planned",
+        "question": {
+          "op": 403,
+          "status": 2,
+          "actor": "ben",
+          "item": "book",
+          "role": "brother"
+        },
+        "evidence": [
+          {
+            "op": 403,
+            "status": 2,
+            "actor": "ben",
+            "item": "book",
+            "role": "brother",
+            "source": {
+              "author": "8ba2aec5b8bc83a2e2175d371fd89e1d05c7b9392a9f27934a1a612c10d24af6"
+            }
+          }
+        ],
+        "requestable": false
+      },
+      "evidence": [
+        {
+          "op": 403,
+          "status": 2,
+          "actor": "ben",
+          "item": "book",
+          "role": "brother",
+          "source": {
+            "author": "8ba2aec5b8bc83a2e2175d371fd89e1d05c7b9392a9f27934a1a612c10d24af6"
+          },
+          "description": "Ben plans to give the book to their brother"
+        }
+      ],
+      "requestable": false,
+      "reply": "Got it. Ben plans to give the book to their brother.",
+      "changed": true,
+      "input_sha256": "12c4064a311acba927c3c5a32d79df14dc1f3f070c3108e7884741a8ea0c1cbc",
+      "input": "utterance",
+      "voice_sha256": "99c2fce9419418e35101b23d8a8c5eb6e1ec8084a024861c94027ca6521b4506",
+      "host": "elora",
+      "timing_ms": {
+        "recognition": 113.12,
+        "cognition": 3.91,
+        "synthesis": 825.14
+      },
+      "followups": [
+        {
+          "actor": "ben",
+          "item": "book",
+          "state": "missing-role",
+          "role": "brother",
+          "answer": {
+            "state": "unknown",
+            "question": {
+              "op": 409,
+              "status": 2,
+              "actor": "ben",
+              "item": "book",
+              "role": "brother"
+            },
+            "evidence": [
+              {
+                "op": 403,
+                "status": 2,
+                "actor": "ben",
+                "item": "book",
+                "role": "brother",
+                "source": {
+                  "author": "8ba2aec5b8bc83a2e2175d371fd89e1d05c7b9392a9f27934a1a612c10d24af6"
+                }
+              }
+            ],
+            "reason": "missing-role",
+            "requestable": false
+          },
+          "reply": "Who is Ben\u2019s brother?",
+          "mind": "Elora",
+          "evidence": [
+            {
+              "op": 403,
+              "status": 2,
+              "actor": "ben",
+              "item": "book",
+              "role": "brother",
+              "source": {
+                "author": "8ba2aec5b8bc83a2e2175d371fd89e1d05c7b9392a9f27934a1a612c10d24af6"
+              },
+              "description": "Ben plans to give the book to their brother"
+            }
+          ],
+          "voice_sha256": "f3d1a5d6c98478746fa8b06d0fc910e5b239790790489545aa14b910995a5b18"
+        }
+      ],
+      "intentions": [
+        {
+          "actor": "ben",
+          "item": "book",
+          "state": "missing-role",
+          "role": "brother",
+          "mind": "Elora"
+        }
+      ],
+      "intended": "Ben plans to give the book to his brother.",
+      "same_input_symbols": true,
+      "same_input_waveform": true,
+      "verified_audio": true
+    },
+    {
+      "mind": "Mac",
+      "heard": "sam has the camera",
+      "tokens": [
+        402,
+        2,
+        3,
+        115,
+        97,
+        109,
+        6,
+        99,
+        97,
+        109,
+        101,
+        114,
+        97,
+        0,
+        0,
+        0
+      ],
+      "answer": {
+        "state": "recorded",
+        "question": {
+          "op": 402,
+          "status": 2,
+          "actor": "sam",
+          "item": "camera"
+        },
+        "evidence": [
+          {
+            "op": 402,
+            "status": 2,
+            "actor": "sam",
+            "item": "camera",
+            "source": {
+              "author": "691705fa9255f0361915808e7c8ec2551066809dbf2830be243db23de2259feb"
+            }
+          }
+        ],
+        "requestable": false
+      },
+      "evidence": [
+        {
+          "op": 402,
+          "status": 2,
+          "actor": "sam",
+          "item": "camera",
+          "source": {
+            "author": "691705fa9255f0361915808e7c8ec2551066809dbf2830be243db23de2259feb"
+          },
+          "description": "Sam has the camera"
+        }
+      ],
+      "requestable": false,
+      "reply": "Got it. Sam has the camera.",
+      "changed": true,
+      "input_sha256": "cdc5a2f9d3904d2af9c175e3704f340a112f6b87ebeb2e8bf2531d6aba516cf7",
+      "input": "utterance",
+      "voice_sha256": "8f05fbfb94436972ae4bb1af9192f64e38140c3c059cc44e400b6d224718669c",
+      "host": "edge-mac.local",
+      "timing_ms": {
+        "recognition": 49.89,
+        "cognition": 2.31,
+        "synthesis": 543.38
+      },
+      "followups": [],
+      "intentions": [
+        {
+          "actor": "ben",
+          "item": "book",
+          "state": "missing-role",
+          "role": "brother",
+          "mind": "Elora"
+        }
+      ],
+      "intended": "Sam has the camera.",
+      "same_input_symbols": true,
+      "same_input_waveform": true,
+      "verified_audio": true
+    },
+    {
+      "mind": "Mac",
+      "heard": "sam is ben's brother",
+      "tokens": [
+        401,
+        2,
+        3,
+        98,
+        101,
+        110,
+        0,
+        3,
+        115,
+        97,
+        109,
+        7,
+        98,
+        114,
+        111,
+        116,
+        104,
+        101,
+        114,
+        0
+      ],
+      "answer": {
+        "state": "recorded",
+        "question": {
+          "op": 401,
+          "status": 2,
+          "actor": "ben",
+          "target": "sam",
+          "role": "brother"
+        },
+        "evidence": [
+          {
+            "op": 401,
+            "status": 2,
+            "actor": "ben",
+            "target": "sam",
+            "role": "brother",
+            "source": {
+              "author": "691705fa9255f0361915808e7c8ec2551066809dbf2830be243db23de2259feb"
+            }
+          }
+        ],
+        "requestable": false
+      },
+      "evidence": [
+        {
+          "op": 401,
+          "status": 2,
+          "actor": "ben",
+          "target": "sam",
+          "role": "brother",
+          "source": {
+            "author": "691705fa9255f0361915808e7c8ec2551066809dbf2830be243db23de2259feb"
+          },
+          "description": "Sam is Ben\u2019s brother"
+        }
+      ],
+      "requestable": false,
+      "reply": "Got it. Sam is Ben\u2019s brother.",
+      "changed": true,
+      "input_sha256": "1302d0adc2d3dcdd291167198b9f3ac43788de9384eb4c7d295685981f3bea15",
+      "input": "utterance",
+      "voice_sha256": "af817be87e2a8ce14055d37322c5ce4f5e3a2267f7a07278dca0b3d3bbae9bd0",
+      "host": "edge-mac.local",
+      "timing_ms": {
+        "recognition": 55.11,
+        "cognition": 0.22,
+        "synthesis": 568.58
+      },
+      "followups": [
+        {
+          "actor": "ben",
+          "item": "book",
+          "state": "waiting",
+          "person": "sam",
+          "role": "brother",
+          "answer": {
+            "state": "unknown",
+            "question": {
+              "op": 409,
+              "status": 2,
+              "actor": "ben",
+              "item": "book"
+            },
+            "evidence": [
+              {
+                "op": 403,
+                "status": 2,
+                "actor": "ben",
+                "item": "book",
+                "role": "brother",
+                "source": {
+                  "author": "8ba2aec5b8bc83a2e2175d371fd89e1d05c7b9392a9f27934a1a612c10d24af6"
+                }
+              },
+              {
+                "op": 401,
+                "status": 2,
+                "actor": "ben",
+                "target": "sam",
+                "role": "brother",
+                "source": {
+                  "author": "691705fa9255f0361915808e7c8ec2551066809dbf2830be243db23de2259feb",
+                  "frame": "d726b87702250e371ff81e00210bfca1d13491015804f20a4ce6ed592175e0d2"
+                }
+              }
+            ],
+            "person": "sam",
+            "reason": "no-handoff",
+            "requestable": false
+          },
+          "confirmable": true,
+          "reply": "Has Ben given the book to Sam yet?",
+          "mind": "Elora",
+          "evidence": [
+            {
+              "op": 403,
+              "status": 2,
+              "actor": "ben",
+              "item": "book",
+              "role": "brother",
+              "source": {
+                "author": "8ba2aec5b8bc83a2e2175d371fd89e1d05c7b9392a9f27934a1a612c10d24af6"
+              },
+              "description": "Ben plans to give the book to their brother"
+            },
+            {
+              "op": 401,
+              "status": 2,
+              "actor": "ben",
+              "target": "sam",
+              "role": "brother",
+              "source": {
+                "author": "691705fa9255f0361915808e7c8ec2551066809dbf2830be243db23de2259feb",
+                "frame": "d726b87702250e371ff81e00210bfca1d13491015804f20a4ce6ed592175e0d2"
+              },
+              "description": "Sam is Ben\u2019s brother"
+            }
+          ],
+          "voice_sha256": "c3ebf2d60046499f7146eea7b7a3fae823bd63a66dd2bf08a00786b8553fa8e3"
+        }
+      ],
+      "intentions": [
+        {
+          "actor": "ben",
+          "item": "book",
+          "state": "waiting",
+          "person": "sam",
+          "role": "brother",
+          "mind": "Elora"
+        }
+      ],
+      "intended": "Sam is Ben's brother.",
+      "same_input_symbols": true,
+      "same_input_waveform": true,
+      "verified_audio": true
+    },
+    {
+      "mind": "Mac",
+      "heard": "i think ben gave the book to sam",
+      "tokens": [
+        405,
+        1,
+        3,
+        98,
+        101,
+        110,
+        4,
+        98,
+        111,
+        111,
+        107,
+        3,
+        115,
+        97,
+        109,
+        0,
+        0
+      ],
+      "answer": {
+        "state": "recorded",
+        "question": {
+          "op": 405,
+          "status": 1,
+          "actor": "ben",
+          "item": "book",
+          "target": "sam"
+        },
+        "evidence": [
+          {
+            "op": 405,
+            "status": 1,
+            "actor": "ben",
+            "item": "book",
+            "target": "sam",
+            "source": {
+              "author": "691705fa9255f0361915808e7c8ec2551066809dbf2830be243db23de2259feb"
+            }
+          }
+        ],
+        "requestable": false
+      },
+      "evidence": [
+        {
+          "op": 405,
+          "status": 1,
+          "actor": "ben",
+          "item": "book",
+          "target": "sam",
+          "source": {
+            "author": "691705fa9255f0361915808e7c8ec2551066809dbf2830be243db23de2259feb"
+          },
+          "description": "Ben gave the book to Sam"
+        }
+      ],
+      "requestable": false,
+      "reply": "You think Ben gave the book to Sam. I\u2019ll keep that tentative.",
+      "changed": true,
+      "input_sha256": "db079c3a2358f51e5584a90875ecb7a3ce0921ad9827ca6ed2f7f6ffb57e339d",
+      "input": "utterance",
+      "voice_sha256": "18339e28f82822a58b9cadf872162ce8c868ad0bc4639e19ad0258300bbb8212",
+      "host": "edge-mac.local",
+      "timing_ms": {
+        "recognition": 64.11,
+        "cognition": 0.52,
+        "synthesis": 900.68
+      },
+      "followups": [
+        {
+          "actor": "ben",
+          "item": "book",
+          "state": "possible",
+          "person": "sam",
+          "role": "brother",
+          "answer": {
+            "state": "possible",
+            "question": {
+              "op": 409,
+              "status": 2,
+              "actor": "ben",
+              "item": "book"
+            },
+            "evidence": [
+              {
+                "op": 403,
+                "status": 2,
+                "actor": "ben",
+                "item": "book",
+                "role": "brother",
+                "source": {
+                  "author": "8ba2aec5b8bc83a2e2175d371fd89e1d05c7b9392a9f27934a1a612c10d24af6"
+                }
+              },
+              {
+                "op": 401,
+                "status": 2,
+                "actor": "ben",
+                "target": "sam",
+                "role": "brother",
+                "source": {
+                  "author": "691705fa9255f0361915808e7c8ec2551066809dbf2830be243db23de2259feb",
+                  "frame": "69dc6f057205b7b98970383f49a7cb8a37b0d9715b161bb24dfcf086a73167ff"
+                }
+              },
+              {
+                "op": 405,
+                "status": 1,
+                "actor": "ben",
+                "item": "book",
+                "target": "sam",
+                "source": {
+                  "author": "691705fa9255f0361915808e7c8ec2551066809dbf2830be243db23de2259feb",
+                  "frame": "6adf2fcf6117a5f4e6129ac5bbaaa0d2cc03307c02a86f51ea66d9b47a39e375"
+                }
+              }
+            ],
+            "person": "sam",
+            "reason": "match",
+            "requestable": false
+          },
+          "confirmable": true,
+          "reply": "I heard Sam may have received the book. Can you confirm that handoff?",
+          "mind": "Elora",
+          "evidence": [
+            {
+              "op": 403,
+              "status": 2,
+              "actor": "ben",
+              "item": "book",
+              "role": "brother",
+              "source": {
+                "author": "8ba2aec5b8bc83a2e2175d371fd89e1d05c7b9392a9f27934a1a612c10d24af6"
+              },
+              "description": "Ben plans to give the book to their brother"
+            },
+            {
+              "op": 401,
+              "status": 2,
+              "actor": "ben",
+              "target": "sam",
+              "role": "brother",
+              "source": {
+                "author": "691705fa9255f0361915808e7c8ec2551066809dbf2830be243db23de2259feb",
+                "frame": "69dc6f057205b7b98970383f49a7cb8a37b0d9715b161bb24dfcf086a73167ff"
+              },
+              "description": "Sam is Ben\u2019s brother"
+            },
+            {
+              "op": 405,
+              "status": 1,
+              "actor": "ben",
+              "item": "book",
+              "target": "sam",
+              "source": {
+                "author": "691705fa9255f0361915808e7c8ec2551066809dbf2830be243db23de2259feb",
+                "frame": "6adf2fcf6117a5f4e6129ac5bbaaa0d2cc03307c02a86f51ea66d9b47a39e375"
+              },
+              "description": "Ben gave the book to Sam"
+            }
+          ],
+          "voice_sha256": "5cdaaf109fce6d5f84934e0413a545c2ac6fbe673849e834e0af2f51547a9164"
+        }
+      ],
+      "intentions": [
+        {
+          "actor": "ben",
+          "item": "book",
+          "state": "possible",
+          "person": "sam",
+          "role": "brother",
+          "mind": "Elora"
+        }
+      ],
+      "intended": "I think Ben gave the book to Sam.",
+      "same_input_symbols": true,
+      "same_input_waveform": true,
+      "verified_audio": true
+    },
+    {
+      "mind": "Mac",
+      "heard": "ben gave the book to sam",
+      "tokens": [
+        405,
+        2,
+        3,
+        98,
+        101,
+        110,
+        4,
+        98,
+        111,
+        111,
+        107,
+        3,
+        115,
+        97,
+        109,
+        0,
+        0
+      ],
+      "answer": {
+        "state": "recorded",
+        "question": {
+          "op": 405,
+          "status": 2,
+          "actor": "ben",
+          "item": "book",
+          "target": "sam"
+        },
+        "evidence": [
+          {
+            "op": 405,
+            "status": 2,
+            "actor": "ben",
+            "item": "book",
+            "target": "sam",
+            "source": {
+              "author": "691705fa9255f0361915808e7c8ec2551066809dbf2830be243db23de2259feb"
+            }
+          }
+        ],
+        "requestable": false
+      },
+      "evidence": [
+        {
+          "op": 405,
+          "status": 2,
+          "actor": "ben",
+          "item": "book",
+          "target": "sam",
+          "source": {
+            "author": "691705fa9255f0361915808e7c8ec2551066809dbf2830be243db23de2259feb"
+          },
+          "description": "Ben gave the book to Sam"
+        }
+      ],
+      "requestable": false,
+      "reply": "Got it. Ben gave the book to Sam.",
+      "changed": true,
+      "input_sha256": "f666494b3d70047096129aa644864b7732eb30393d88227c88f3662cb539b917",
+      "input": "utterance",
+      "voice_sha256": "4627fa5a12d1ef19a9e48586d0223319ec364d1329d68d21a008f3af10a61254",
+      "host": "edge-mac.local",
+      "timing_ms": {
+        "recognition": 55.7,
+        "cognition": 0.19,
+        "synthesis": 633.65
+      },
+      "followups": [
+        {
+          "actor": "ben",
+          "item": "book",
+          "state": "matched",
+          "person": "sam",
+          "role": "brother",
+          "answer": {
+            "state": "matched",
+            "question": {
+              "op": 409,
+              "status": 2,
+              "actor": "ben",
+              "item": "book"
+            },
+            "evidence": [
+              {
+                "op": 403,
+                "status": 2,
+                "actor": "ben",
+                "item": "book",
+                "role": "brother",
+                "source": {
+                  "author": "8ba2aec5b8bc83a2e2175d371fd89e1d05c7b9392a9f27934a1a612c10d24af6"
+                }
+              },
+              {
+                "op": 401,
+                "status": 2,
+                "actor": "ben",
+                "target": "sam",
+                "role": "brother",
+                "source": {
+                  "author": "691705fa9255f0361915808e7c8ec2551066809dbf2830be243db23de2259feb",
+                  "frame": "087aa6eef16c061d8f017576aa75ae2eb075a8514407afd3450d6b6863752771"
+                }
+              },
+              {
+                "op": 405,
+                "status": 2,
+                "actor": "ben",
+                "item": "book",
+                "target": "sam",
+                "source": {
+                  "author": "691705fa9255f0361915808e7c8ec2551066809dbf2830be243db23de2259feb",
+                  "frame": "eb02723aac5a6a2325ee5ac6cc3e07831d38be8dee903969e4c226b1d73f6711"
+                }
+              }
+            ],
+            "person": "sam",
+            "reason": "match",
+            "requestable": false
+          },
+          "reply": "That matches Ben\u2019s plan. Sam received the book.",
+          "mind": "Elora",
+          "evidence": [
+            {
+              "op": 403,
+              "status": 2,
+              "actor": "ben",
+              "item": "book",
+              "role": "brother",
+              "source": {
+                "author": "8ba2aec5b8bc83a2e2175d371fd89e1d05c7b9392a9f27934a1a612c10d24af6"
+              },
+              "description": "Ben plans to give the book to their brother"
+            },
+            {
+              "op": 401,
+              "status": 2,
+              "actor": "ben",
+              "target": "sam",
+              "role": "brother",
+              "source": {
+                "author": "691705fa9255f0361915808e7c8ec2551066809dbf2830be243db23de2259feb",
+                "frame": "087aa6eef16c061d8f017576aa75ae2eb075a8514407afd3450d6b6863752771"
+              },
+              "description": "Sam is Ben\u2019s brother"
+            },
+            {
+              "op": 405,
+              "status": 2,
+              "actor": "ben",
+              "item": "book",
+              "target": "sam",
+              "source": {
+                "author": "691705fa9255f0361915808e7c8ec2551066809dbf2830be243db23de2259feb",
+                "frame": "eb02723aac5a6a2325ee5ac6cc3e07831d38be8dee903969e4c226b1d73f6711"
+              },
+              "description": "Ben gave the book to Sam"
+            }
+          ],
+          "voice_sha256": "b6ff90e0b0676e3afe571f1f8476d15ce413811db831b50e2d167c2bd915b10d"
+        }
+      ],
+      "intentions": [
+        {
+          "actor": "ben",
+          "item": "book",
+          "state": "matched",
+          "person": "sam",
+          "role": "brother",
+          "mind": "Elora"
+        }
+      ],
+      "intended": "Ben gave the book to Sam.",
+      "same_input_symbols": true,
+      "same_input_waveform": true,
+      "verified_audio": true
+    },
+    {
+      "mind": "Mac",
+      "heard": "ben gave the book to sam",
+      "tokens": [
+        405,
+        2,
+        3,
+        98,
+        101,
+        110,
+        4,
+        98,
+        111,
+        111,
+        107,
+        3,
+        115,
+        97,
+        109,
+        0,
+        0
+      ],
+      "answer": {
+        "state": "recorded",
+        "question": {
+          "op": 405,
+          "status": 2,
+          "actor": "ben",
+          "item": "book",
+          "target": "sam"
+        },
+        "evidence": [
+          {
+            "op": 405,
+            "status": 2,
+            "actor": "ben",
+            "item": "book",
+            "target": "sam",
+            "source": {
+              "author": "691705fa9255f0361915808e7c8ec2551066809dbf2830be243db23de2259feb"
+            }
+          }
+        ],
+        "requestable": false
+      },
+      "evidence": [
+        {
+          "op": 405,
+          "status": 2,
+          "actor": "ben",
+          "item": "book",
+          "target": "sam",
+          "source": {
+            "author": "691705fa9255f0361915808e7c8ec2551066809dbf2830be243db23de2259feb"
+          },
+          "description": "Ben gave the book to Sam"
+        }
+      ],
+      "requestable": false,
+      "reply": "Got it. Ben gave the book to Sam.",
+      "changed": true,
+      "input_sha256": "f666494b3d70047096129aa644864b7732eb30393d88227c88f3662cb539b917",
+      "input": "utterance",
+      "voice_sha256": "0f81c2031de7334b69687be51c6473a7f2d4b832fc7c7861545c2b4a31f2b852",
+      "host": "edge-mac.local",
+      "timing_ms": {
+        "recognition": 81.41,
+        "cognition": 0.19,
+        "synthesis": 637.29
+      },
+      "followups": [],
+      "intentions": [
+        {
+          "actor": "ben",
+          "item": "book",
+          "state": "matched",
+          "person": "sam",
+          "role": "brother",
+          "mind": "Elora"
+        }
+      ],
+      "intended": "Ben gave the book to Sam.",
+      "same_input_symbols": true,
+      "same_input_waveform": true,
+      "verified_audio": true
+    },
+    {
+      "mind": "Elora",
+      "heard": "how do you know",
+      "tokens": [
+        413,
+        2,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "answer": {
+        "state": "matched",
+        "question": {
+          "op": 409,
+          "status": 2,
+          "actor": "ben",
+          "item": "book"
+        },
+        "evidence": [
+          {
+            "op": 403,
+            "status": 2,
+            "actor": "ben",
+            "item": "book",
+            "role": "brother",
+            "source": {
+              "author": "8ba2aec5b8bc83a2e2175d371fd89e1d05c7b9392a9f27934a1a612c10d24af6"
+            }
+          },
+          {
+            "op": 401,
+            "status": 2,
+            "actor": "ben",
+            "target": "sam",
+            "role": "brother",
+            "source": {
+              "author": "691705fa9255f0361915808e7c8ec2551066809dbf2830be243db23de2259feb",
+              "frame": "087aa6eef16c061d8f017576aa75ae2eb075a8514407afd3450d6b6863752771"
+            }
+          },
+          {
+            "op": 405,
+            "status": 2,
+            "actor": "ben",
+            "item": "book",
+            "target": "sam",
+            "source": {
+              "author": "691705fa9255f0361915808e7c8ec2551066809dbf2830be243db23de2259feb",
+              "frame": "eb02723aac5a6a2325ee5ac6cc3e07831d38be8dee903969e4c226b1d73f6711"
+            }
+          }
+        ],
+        "person": "sam",
+        "reason": "match",
+        "explain": true,
+        "requestable": false
+      },
+      "evidence": [
+        {
+          "op": 403,
+          "status": 2,
+          "actor": "ben",
+          "item": "book",
+          "role": "brother",
+          "source": {
+            "author": "8ba2aec5b8bc83a2e2175d371fd89e1d05c7b9392a9f27934a1a612c10d24af6"
+          },
+          "description": "Ben plans to give the book to their brother"
+        },
+        {
+          "op": 401,
+          "status": 2,
+          "actor": "ben",
+          "target": "sam",
+          "role": "brother",
+          "source": {
+            "author": "691705fa9255f0361915808e7c8ec2551066809dbf2830be243db23de2259feb",
+            "frame": "087aa6eef16c061d8f017576aa75ae2eb075a8514407afd3450d6b6863752771"
+          },
+          "description": "Sam is Ben\u2019s brother"
+        },
+        {
+          "op": 405,
+          "status": 2,
+          "actor": "ben",
+          "item": "book",
+          "target": "sam",
+          "source": {
+            "author": "691705fa9255f0361915808e7c8ec2551066809dbf2830be243db23de2259feb",
+            "frame": "eb02723aac5a6a2325ee5ac6cc3e07831d38be8dee903969e4c226b1d73f6711"
+          },
+          "description": "Ben gave the book to Sam"
+        }
+      ],
+      "requestable": false,
+      "reply": "You told me that Ben plans to give the book to their brother. Mac told me that Sam is Ben\u2019s brother. Mac told me that Ben gave the book to Sam. The giver, item and recipient match the plan.",
+      "changed": false,
+      "input_sha256": "01fb3114026ddc27e9d5b8a92cef94caf98d4004cd0ec2a840e41572835165ae",
+      "input": "utterance",
+      "voice_sha256": "ea925d6a6e2fdc75c2dfafeeee70e443e1813789156b19ff6e2eddf34acf974f",
+      "host": "elora",
+      "timing_ms": {
+        "recognition": 70.81,
+        "cognition": 0.22,
+        "synthesis": 3531.09
+      },
+      "followups": [],
+      "intentions": [
+        {
+          "actor": "ben",
+          "item": "book",
+          "state": "matched",
+          "person": "sam",
+          "role": "brother",
+          "mind": "Elora"
+        }
+      ],
+      "intended": "How do you know?",
+      "same_input_symbols": true,
+      "same_input_waveform": true,
+      "verified_audio": true
+    }
+  ],
+  "transfers": [
+    {
+      "request": {
+        "id": "e66918eb4606dc5c67fa9338ed4874f1f33cfc32402e55714be1429c889b7a24",
+        "sender": "8ba2aec5b8bc83a2e2175d371fd89e1d05c7b9392a9f27934a1a612c10d24af6",
+        "kind": "say",
+        "tokens": [
+          431,
+          4,
+          98,
+          111,
+          111,
+          107,
+          0,
+          0
+        ],
+        "seq": 1,
+        "root": "f2c3cf7770f02b2050981a443fbaa0e0ec929012fd9ee4f54c4eebafb0c7f9a8"
+      },
+      "response": {
+        "id": "c1d08f032775348b28baabfc7f27709d12833d92809b6b1dfd1785286c87dfb4",
+        "sender": "691705fa9255f0361915808e7c8ec2551066809dbf2830be243db23de2259feb",
+        "kind": "refer",
+        "tokens": [
+          432,
+          4,
+          98,
+          111,
+          111,
+          107,
+          0,
+          0,
+          0
+        ],
+        "reply_to": "e66918eb4606dc5c67fa9338ed4874f1f33cfc32402e55714be1429c889b7a24",
+        "seq": 2,
+        "root": "f3dae8bfb4bb02e4824678f6c3680ee9843845afce1d28e7ab128ec9d63d2e15"
+      },
+      "request_envelope": "eyJmcm9tIjoiYiIsInRva2VucyI6WzQzMSw0LDk4LDExMSwxMTEsMTA3LDAsMF0sImtpbmQiOiJzYXkiLCJzYWx0IjoiYjI5ZDg3NDVlODVkNjAxNzRhY2JjMjlhNmYxM2JmMDciLCJzZXEiOjEsInNpZyI6IlhISE95b1lrZ29xaGlFanQrNVVQT3hZa240c2x2Tnk4cVZING5wUDNEMGwyYTBZdzF6VTdDMkhRa1RvTEhmMkJTUWVxWXUzWkFtVC9mVjB6WENXY0R3PT0ifQ==",
+      "response_envelope": "eyJmcm9tIjoiYSIsInRva2VucyI6WzQzMiw0LDk4LDExMSwxMTEsMTA3LDAsMCwwXSwia2luZCI6InJlZmVyIiwicmVwbHlfdG8iOiJlNjY5MThlYjQ2MDZkYzVjNjdmYTkzMzhlZDQ4NzRmMWYzM2NmYzMyNDAyZTU1NzE0YmUxNDI5Yzg4OWI3YTI0Iiwic2FsdCI6ImU5OWZkZDZhZjZkZGRhMzczOWY4YmFhNWVlNGUxOWI3Iiwic2VxIjoyLCJzaWciOiJ2UmNHOExGcWRXelV4Q2JKTEVBK3h4Z1FFNDJwYU9UZXhkcm5WMVdhQVBndkx4NnFPK3dEdDh2SThuMHk4ME93aWlvT0xVUUJHMWREQU54eG1kSFhEdz09In0=",
+      "matching_root": "f3dae8bfb4bb02e4824678f6c3680ee9843845afce1d28e7ab128ec9d63d2e15",
+      "rejected_modified_and_replayed": false
+    },
+    {
+      "request": {
+        "id": "142ab4289aac0a66d0dcc13b834b69930a749fbf20e4d094076aae2c5100309d",
+        "sender": "8ba2aec5b8bc83a2e2175d371fd89e1d05c7b9392a9f27934a1a612c10d24af6",
+        "kind": "say",
+        "tokens": [
+          431,
+          0,
+          3,
+          98,
+          101,
+          110,
+          7,
+          98,
+          114,
+          111,
+          116,
+          104,
+          101,
+          114
+        ],
+        "seq": 3,
+        "root": "50f0da379ba2b2cfef31337faf3f51b53943941144cd82b33bb08f1a30f9c347"
+      },
+      "response": {
+        "id": "39f68318c8e0018a2219543647db92798d4de6c93a1bf913dd7bca39957b992f",
+        "sender": "691705fa9255f0361915808e7c8ec2551066809dbf2830be243db23de2259feb",
+        "kind": "refer",
+        "tokens": [
+          432,
+          0,
+          3,
+          98,
+          101,
+          110,
+          7,
+          98,
+          114,
+          111,
+          116,
+          104,
+          101,
+          114,
+          0
+        ],
+        "reply_to": "142ab4289aac0a66d0dcc13b834b69930a749fbf20e4d094076aae2c5100309d",
+        "seq": 4,
+        "root": "9c9b9b5ec92f6988fcda278cc049e9a97e4a86b97b41053ae4ed4de37d72e650"
+      },
+      "request_envelope": "eyJmcm9tIjoiYiIsInRva2VucyI6WzQzMSwwLDMsOTgsMTAxLDExMCw3LDk4LDExNCwxMTEsMTE2LDEwNCwxMDEsMTE0XSwia2luZCI6InNheSIsInNhbHQiOiIwYjdkNWIwNjM4ZDQ0ODYyM2ZkNjRjNjc2MDFkYWI1YyIsInNlcSI6Mywic2lnIjoiaEpabVdvV0p6WjNqM1JzbGg2QUZuMmpMS2x1NUdkNFRyQi9oZkJVcnJ0a2puMGVsVXNxOGVYY0hybTFOWlRqRklXTEJxcEswN3lsdU5YT1pWcWdwRGc9PSJ9",
+      "response_envelope": "eyJmcm9tIjoiYSIsInRva2VucyI6WzQzMiwwLDMsOTgsMTAxLDExMCw3LDk4LDExNCwxMTEsMTE2LDEwNCwxMDEsMTE0LDBdLCJraW5kIjoicmVmZXIiLCJyZXBseV90byI6IjE0MmFiNDI4OWFhYzBhNjZkMGRjYzEzYjgzNGI2OTkzMGE3NDlmYmYyMGU0ZDA5NDA3NmFhZTJjNTEwMDMwOWQiLCJzYWx0IjoiY2RiNjdhOGEzODA5ZGZlZjMzNTRkODNkMDlhMGVjZjYiLCJzZXEiOjQsInNpZyI6IjRsYVpENmJyTndXSFY1b1NQallDZElUS1ZTd0E5WkxISlZKS3hLdmtnV3MzNFAySzB6Y1dQQzI0U3NsSk1lSUpuWU8xNlJPVGJmZ1RVSUN3VEFiZURnPT0ifQ==",
+      "matching_root": "9c9b9b5ec92f6988fcda278cc049e9a97e4a86b97b41053ae4ed4de37d72e650",
+      "rejected_modified_and_replayed": false
+    },
+    {
+      "request": {
+        "id": "daa0e63ba6a49ae274b11fabb0c7c012e1dca52083d8ac906b628ecb6b8e7e70",
+        "sender": "8ba2aec5b8bc83a2e2175d371fd89e1d05c7b9392a9f27934a1a612c10d24af6",
+        "kind": "say",
+        "tokens": [
+          431,
+          4,
+          98,
+          111,
+          111,
+          107,
+          0,
+          0
+        ],
+        "seq": 5,
+        "root": "5346dd57d707722f8d849395a438f3fe49bbd4da6c0e8e5452346de65d7de52f"
+      },
+      "response": {
+        "id": "4bd6c3df1d2dab6d7062744bcb713129dee8e8c2b483d06316a0d971968799a4",
+        "sender": "691705fa9255f0361915808e7c8ec2551066809dbf2830be243db23de2259feb",
+        "kind": "refer",
+        "tokens": [
+          432,
+          4,
+          98,
+          111,
+          111,
+          107,
+          0,
+          0,
+          0
+        ],
+        "reply_to": "daa0e63ba6a49ae274b11fabb0c7c012e1dca52083d8ac906b628ecb6b8e7e70",
+        "seq": 6,
+        "root": "f92f5860770b56e1712aac80a78c2cb902c94a4cf673bbdc9e8cbf5659c54f9e"
+      },
+      "request_envelope": "eyJmcm9tIjoiYiIsInRva2VucyI6WzQzMSw0LDk4LDExMSwxMTEsMTA3LDAsMF0sImtpbmQiOiJzYXkiLCJzYWx0IjoiOGNkNmZiZDMxZmM3MjE1MDU2MTE3NTBhMWQ4NWZmNjUiLCJzZXEiOjUsInNpZyI6InhBR1dyMzBZZFhDaFNnbFdCZGQxSU8vWGlLRkR5Mlo0L0c0WEdGNnIyeThRMlUwNWZyaDBvRkNhaXlNV1F3LzBEanRTU1IzNjBxbW5ib2JjNTQ3SEN3PT0ifQ==",
+      "response_envelope": "eyJmcm9tIjoiYSIsInRva2VucyI6WzQzMiw0LDk4LDExMSwxMTEsMTA3LDAsMCwwXSwia2luZCI6InJlZmVyIiwicmVwbHlfdG8iOiJkYWEwZTYzYmE2YTQ5YWUyNzRiMTFmYWJiMGM3YzAxMmUxZGNhNTIwODNkOGFjOTA2YjYyOGVjYjZiOGU3ZTcwIiwic2FsdCI6IjYwNmE0MjUyZmY0MTExYjQ4N2JhN2E0NDlhZGY2ODVmIiwic2VxIjo2LCJzaWciOiI5QkN4bWxHT0RyU0FOTXl6SVNvTEpERXdxdzhGeEN0Z0lKQ1UxTk9lUTZoS2VDNHdvTmxKTU1CUzNTTzdObjNrUDNmM0NnaXFXd01sOXlocDEwM1lBZz09In0=",
+      "matching_root": "f92f5860770b56e1712aac80a78c2cb902c94a4cf673bbdc9e8cbf5659c54f9e",
+      "rejected_modified_and_replayed": false
+    },
+    {
+      "request": {
+        "id": "667e4c1891d53cc586b4c77e55f12dbbae91e1acc615eac4c102b9345413ae64",
+        "sender": "8ba2aec5b8bc83a2e2175d371fd89e1d05c7b9392a9f27934a1a612c10d24af6",
+        "kind": "say",
+        "tokens": [
+          431,
+          0,
+          3,
+          98,
+          101,
+          110,
+          7,
+          98,
+          114,
+          111,
+          116,
+          104,
+          101,
+          114
+        ],
+        "seq": 7,
+        "root": "469e301ac801f5be7bd340141d2971100ea39d8497019abf502d84751bdfafb7"
+      },
+      "response": {
+        "id": "66d1fcda1ba8cf21989e799e13b7aa5fa9df5d550e216795e9bf6365d0eb129b",
+        "sender": "691705fa9255f0361915808e7c8ec2551066809dbf2830be243db23de2259feb",
+        "kind": "refer",
+        "tokens": [
+          432,
+          0,
+          3,
+          98,
+          101,
+          110,
+          7,
+          98,
+          114,
+          111,
+          116,
+          104,
+          101,
+          114,
+          0
+        ],
+        "reply_to": "667e4c1891d53cc586b4c77e55f12dbbae91e1acc615eac4c102b9345413ae64",
+        "seq": 8,
+        "root": "8e08fbb1022766ce685bb847ae7c319a2abbb30d78e77aef43405d874958e6aa"
+      },
+      "request_envelope": "eyJmcm9tIjoiYiIsInRva2VucyI6WzQzMSwwLDMsOTgsMTAxLDExMCw3LDk4LDExNCwxMTEsMTE2LDEwNCwxMDEsMTE0XSwia2luZCI6InNheSIsInNhbHQiOiIyZTZiNjk2ZmIxYTUwYzIzMjI0OWIyMjEyNTZjNDE2OCIsInNlcSI6Nywic2lnIjoia1hnTERWSTB6MFlZL0xZbjBwQWFRczkxcHloQWFiMm81U0xlM1pNWXpSYVlKbWpxUmdHRFhtY3VGUlQ3ZWVuR1p3OE83S1RKb0Zycmc0c0ZtM1huQVE9PSJ9",
+      "response_envelope": "eyJmcm9tIjoiYSIsInRva2VucyI6WzQzMiwwLDMsOTgsMTAxLDExMCw3LDk4LDExNCwxMTEsMTE2LDEwNCwxMDEsMTE0LDBdLCJraW5kIjoicmVmZXIiLCJyZXBseV90byI6IjY2N2U0YzE4OTFkNTNjYzU4NmI0Yzc3ZTU1ZjEyZGJiYWU5MWUxYWNjNjE1ZWFjNGMxMDJiOTM0NTQxM2FlNjQiLCJzYWx0IjoiNDIzNTI1M2IzYmJiMDFhYmU5ZmI4NDI1ZjBlZGRiODgiLCJzZXEiOjgsInNpZyI6IlJzQkh1M09PUHduVzdxTVcyUWVmWnMweWM2KzV2NDMvUkFwMW5scFl0TWZpRHlmMnBNRmQrOXplOFdpb3FQc29oVkFJK1g2ZTlQSHZzK2ZpVmdQQ0FnPT0ifQ==",
+      "matching_root": "8e08fbb1022766ce685bb847ae7c319a2abbb30d78e77aef43405d874958e6aa",
+      "rejected_modified_and_replayed": false
+    },
+    {
+      "request": {
+        "id": "a01abd2853e100b2a3c701abeb12c34d77a2088683fcf75bce7420fcd4452dbd",
+        "sender": "8ba2aec5b8bc83a2e2175d371fd89e1d05c7b9392a9f27934a1a612c10d24af6",
+        "kind": "say",
+        "tokens": [
+          431,
+          4,
+          98,
+          111,
+          111,
+          107,
+          0,
+          0
+        ],
+        "seq": 9,
+        "root": "8982a68bacb05688b3594b82e593e6f192726ae64a7f8ffe8d1c252358fbadcf"
+      },
+      "response": {
+        "id": "fbeb059b9126c073e6b45b9d16a1b2aa81dcc2214cda9d615434ce1801ab884a",
+        "sender": "691705fa9255f0361915808e7c8ec2551066809dbf2830be243db23de2259feb",
+        "kind": "refer",
+        "tokens": [
+          432,
+          4,
+          98,
+          111,
+          111,
+          107,
+          0,
+          0,
+          0
+        ],
+        "reply_to": "a01abd2853e100b2a3c701abeb12c34d77a2088683fcf75bce7420fcd4452dbd",
+        "seq": 10,
+        "root": "38954d502f995ba6609c0340e8b61fb597e6c3f9b89c1e6136b3458b4b465e52"
+      },
+      "request_envelope": "eyJmcm9tIjoiYiIsInRva2VucyI6WzQzMSw0LDk4LDExMSwxMTEsMTA3LDAsMF0sImtpbmQiOiJzYXkiLCJzYWx0IjoiY2MzMDA5YWNlMjQ5OWY5MjMyNjQ5NTJjN2RkODRhZDgiLCJzZXEiOjksInNpZyI6IjlVdjdqeVV5NjVRYlBYK29wNzhSbW1QYkxoTWNPT3dWK2NjbWRnSko1MkJQS0tzRW54VlV3UElYNkl3cWdFVzZPTml5MlVyNW51elZpL0lWZENVQkFRPT0ifQ==",
+      "response_envelope": "eyJmcm9tIjoiYSIsInRva2VucyI6WzQzMiw0LDk4LDExMSwxMTEsMTA3LDAsMCwwXSwia2luZCI6InJlZmVyIiwicmVwbHlfdG8iOiJhMDFhYmQyODUzZTEwMGIyYTNjNzAxYWJlYjEyYzM0ZDc3YTIwODg2ODNmY2Y3NWJjZTc0MjBmY2Q0NDUyZGJkIiwic2FsdCI6ImE3YzAzNmVmYzYzNmY1ODE2MTc3YzA4Y2MwZDE4MGNmIiwic2VxIjoxMCwic2lnIjoiazc5S210V2VsQnlGNWl6SDdFd2QrOElhcEhYQ3hZOEJyanhuUE1KaC9SN2tuK2RQM2hZSm15QUduREJDalp4eVRuVHlOMEltUW00ZXE5TUk3a1BEQ1E9PSJ9",
+      "matching_root": "38954d502f995ba6609c0340e8b61fb597e6c3f9b89c1e6136b3458b4b465e52",
+      "rejected_modified_and_replayed": false
+    },
+    {
+      "request": {
+        "id": "69d94eb923a8660937716557557e7122a60e27d74575cc4b623dd9da58e846f0",
+        "sender": "8ba2aec5b8bc83a2e2175d371fd89e1d05c7b9392a9f27934a1a612c10d24af6",
+        "kind": "say",
+        "tokens": [
+          431,
+          0,
+          3,
+          98,
+          101,
+          110,
+          7,
+          98,
+          114,
+          111,
+          116,
+          104,
+          101,
+          114
+        ],
+        "seq": 11,
+        "root": "d226a317e4163a36fc6927e6bd5a723bafb3d5195c3dc7a65c4567efdd870101"
+      },
+      "response": {
+        "id": "d726b87702250e371ff81e00210bfca1d13491015804f20a4ce6ed592175e0d2",
+        "sender": "691705fa9255f0361915808e7c8ec2551066809dbf2830be243db23de2259feb",
+        "kind": "refer",
+        "tokens": [
+          432,
+          0,
+          3,
+          98,
+          101,
+          110,
+          7,
+          98,
+          114,
+          111,
+          116,
+          104,
+          101,
+          114,
+          1,
+          401,
+          2,
+          3,
+          98,
+          101,
+          110,
+          0,
+          3,
+          115,
+          97,
+          109,
+          7,
+          98,
+          114,
+          111,
+          116,
+          104,
+          101,
+          114,
+          0
+        ],
+        "reply_to": "69d94eb923a8660937716557557e7122a60e27d74575cc4b623dd9da58e846f0",
+        "seq": 12,
+        "root": "70a04e6f062394c4f14cb0bec5f1d3b22d704584bef493e452372e7d91eec82d"
+      },
+      "request_envelope": "eyJmcm9tIjoiYiIsInRva2VucyI6WzQzMSwwLDMsOTgsMTAxLDExMCw3LDk4LDExNCwxMTEsMTE2LDEwNCwxMDEsMTE0XSwia2luZCI6InNheSIsInNhbHQiOiJmNmY3MDFiZGE1Mjg2OTkzNmY3ZjA4NDE0NTUyZmE3MiIsInNlcSI6MTEsInNpZyI6InN4U0JPQWhiekZhaEh2Q0JwT1cwMWhqcW9xWXBBdmVHRlJqdFNKTTlUZHJTbWhuVmtjcW9CQmFFdDU5U2wwQ0NEeGNYOHFBMG1LdG0yRnV1OG1MK0RRPT0ifQ==",
+      "response_envelope": "eyJmcm9tIjoiYSIsInRva2VucyI6WzQzMiwwLDMsOTgsMTAxLDExMCw3LDk4LDExNCwxMTEsMTE2LDEwNCwxMDEsMTE0LDEsNDAxLDIsMyw5OCwxMDEsMTEwLDAsMywxMTUsOTcsMTA5LDcsOTgsMTE0LDExMSwxMTYsMTA0LDEwMSwxMTQsMF0sImtpbmQiOiJyZWZlciIsInJlcGx5X3RvIjoiNjlkOTRlYjkyM2E4NjYwOTM3NzE2NTU3NTU3ZTcxMjJhNjBlMjdkNzQ1NzVjYzRiNjIzZGQ5ZGE1OGU4NDZmMCIsInNhbHQiOiJmYTU3MjNiN2M0ZTI2YzIyMmZjMGQxZjUzZjY2NmE0ZiIsInNlcSI6MTIsInNpZyI6IktZbXFJTUlVMVR0dzE1TWt4bXRoWWlWUG95eUU5VHQ5SmlIblVkVkt1aTFkOTMvclVDYkVIdkRMV2pRVWR5THk3MGhLT0RWY0FreENLM2pZNGlUb0R3PT0ifQ==",
+      "matching_root": "70a04e6f062394c4f14cb0bec5f1d3b22d704584bef493e452372e7d91eec82d",
+      "rejected_modified_and_replayed": false
+    },
+    {
+      "request": {
+        "id": "0f12d7ae4a9f7fb00e334a108f4f8b55af9e0692845474704a12dbe97d9d4ea7",
+        "sender": "8ba2aec5b8bc83a2e2175d371fd89e1d05c7b9392a9f27934a1a612c10d24af6",
+        "kind": "say",
+        "tokens": [
+          431,
+          4,
+          98,
+          111,
+          111,
+          107,
+          0,
+          0
+        ],
+        "seq": 13,
+        "root": "0ac5dc89ccc516051e68e9282c5cd72e75f45b597c42aa685526659414628032"
+      },
+      "response": {
+        "id": "6adf2fcf6117a5f4e6129ac5bbaaa0d2cc03307c02a86f51ea66d9b47a39e375",
+        "sender": "691705fa9255f0361915808e7c8ec2551066809dbf2830be243db23de2259feb",
+        "kind": "refer",
+        "tokens": [
+          432,
+          4,
+          98,
+          111,
+          111,
+          107,
+          0,
+          0,
+          1,
+          405,
+          1,
+          3,
+          98,
+          101,
+          110,
+          4,
+          98,
+          111,
+          111,
+          107,
+          3,
+          115,
+          97,
+          109,
+          0,
+          0
+        ],
+        "reply_to": "0f12d7ae4a9f7fb00e334a108f4f8b55af9e0692845474704a12dbe97d9d4ea7",
+        "seq": 14,
+        "root": "d228b0cab1fc35d3964385399f8bf3d52dc86d09ee1d7b133e5d381e09aab231"
+      },
+      "request_envelope": "eyJmcm9tIjoiYiIsInRva2VucyI6WzQzMSw0LDk4LDExMSwxMTEsMTA3LDAsMF0sImtpbmQiOiJzYXkiLCJzYWx0IjoiMzZjODFmODNlZTg1MjkyNzg1ZGVjZTBiMTBiMGVhZTgiLCJzZXEiOjEzLCJzaWciOiJMNGtDVGk1b0dtbEQ4dU5GelZBa2RtL21pYmp0S1RVMzIrTGhraCtDQTRNU09WNWFscG9JNGI3amZvNkZzM2tSZHpEbi9mMGtRbWorTktVa0lZZEtDZz09In0=",
+      "response_envelope": "eyJmcm9tIjoiYSIsInRva2VucyI6WzQzMiw0LDk4LDExMSwxMTEsMTA3LDAsMCwxLDQwNSwxLDMsOTgsMTAxLDExMCw0LDk4LDExMSwxMTEsMTA3LDMsMTE1LDk3LDEwOSwwLDBdLCJraW5kIjoicmVmZXIiLCJyZXBseV90byI6IjBmMTJkN2FlNGE5ZjdmYjAwZTMzNGExMDhmNGY4YjU1YWY5ZTA2OTI4NDU0NzQ3MDRhMTJkYmU5N2Q5ZDRlYTciLCJzYWx0IjoiMGI1YTFkZGJjODliOGE1YjcwOGE1OWNkNDA2NzE1NWIiLCJzZXEiOjE0LCJzaWciOiJidHVwRkZuNEhuaDRSZWpnQlBjdmJyQTdZYitaSzBXT2VKVDhZQ1NDc0JIVDgwNjJueFQ0RWhqS3ROVmJnWUc1M0IxZ3Q4TGxXdUxPSXJzNHFQTHhBUT09In0=",
+      "matching_root": "d228b0cab1fc35d3964385399f8bf3d52dc86d09ee1d7b133e5d381e09aab231",
+      "rejected_modified_and_replayed": false
+    },
+    {
+      "request": {
+        "id": "2134e0e68cc64dacd5aced31f60c82ff342bc7ae6ec8c40a713c45ab990093d3",
+        "sender": "8ba2aec5b8bc83a2e2175d371fd89e1d05c7b9392a9f27934a1a612c10d24af6",
+        "kind": "say",
+        "tokens": [
+          431,
+          0,
+          3,
+          98,
+          101,
+          110,
+          7,
+          98,
+          114,
+          111,
+          116,
+          104,
+          101,
+          114
+        ],
+        "seq": 15,
+        "root": "4a959279747f38c7c98bf66c2f83c8ca6bc1675e64de232a17e14500f4a8eee0"
+      },
+      "response": {
+        "id": "69dc6f057205b7b98970383f49a7cb8a37b0d9715b161bb24dfcf086a73167ff",
+        "sender": "691705fa9255f0361915808e7c8ec2551066809dbf2830be243db23de2259feb",
+        "kind": "refer",
+        "tokens": [
+          432,
+          0,
+          3,
+          98,
+          101,
+          110,
+          7,
+          98,
+          114,
+          111,
+          116,
+          104,
+          101,
+          114,
+          1,
+          401,
+          2,
+          3,
+          98,
+          101,
+          110,
+          0,
+          3,
+          115,
+          97,
+          109,
+          7,
+          98,
+          114,
+          111,
+          116,
+          104,
+          101,
+          114,
+          0
+        ],
+        "reply_to": "2134e0e68cc64dacd5aced31f60c82ff342bc7ae6ec8c40a713c45ab990093d3",
+        "seq": 16,
+        "root": "647143ba65eb139edf17211d76faadba2032c91fd3c662c3e12d489ab80197fc"
+      },
+      "request_envelope": "eyJmcm9tIjoiYiIsInRva2VucyI6WzQzMSwwLDMsOTgsMTAxLDExMCw3LDk4LDExNCwxMTEsMTE2LDEwNCwxMDEsMTE0XSwia2luZCI6InNheSIsInNhbHQiOiJmNTA0ZGE4MzExZjEwYTZjMjNkNTg1N2Y3MzI3OThmZiIsInNlcSI6MTUsInNpZyI6IjhLRkxGeE5CcHVQVzRLQUdxalpUVVhPdkNmbCtpRjBnSDFjdUFVWVYrY0lVRDAvRXlURVpWTkUyVUNTQXhKMi9rWTdtQWFWc2dleUJDcENVM1phRkJBPT0ifQ==",
+      "response_envelope": "eyJmcm9tIjoiYSIsInRva2VucyI6WzQzMiwwLDMsOTgsMTAxLDExMCw3LDk4LDExNCwxMTEsMTE2LDEwNCwxMDEsMTE0LDEsNDAxLDIsMyw5OCwxMDEsMTEwLDAsMywxMTUsOTcsMTA5LDcsOTgsMTE0LDExMSwxMTYsMTA0LDEwMSwxMTQsMF0sImtpbmQiOiJyZWZlciIsInJlcGx5X3RvIjoiMjEzNGUwZTY4Y2M2NGRhY2Q1YWNlZDMxZjYwYzgyZmYzNDJiYzdhZTZlYzhjNDBhNzEzYzQ1YWI5OTAwOTNkMyIsInNhbHQiOiJkNGViNTE2OTExNWQ3MTg3NWQ1YTc4ZDljYWVjYTVjMCIsInNlcSI6MTYsInNpZyI6IlJqRlR2SGlqcG1qc2hnS0UwcEZKWFlSRHUwUkttUUtmNXpabUNCbVdFSFpaUHE3WkVNSE1EbVlBekl6YzgwdFFTSUNodmdocS9tQzhCM1U4ZGVPRkRBPT0ifQ==",
+      "matching_root": "647143ba65eb139edf17211d76faadba2032c91fd3c662c3e12d489ab80197fc",
+      "rejected_modified_and_replayed": false
+    },
+    {
+      "request": {
+        "id": "01b6b0e72e95657bab9385c3ad881cf8d8b6a68c8bd776865d04e64506bb9503",
+        "sender": "8ba2aec5b8bc83a2e2175d371fd89e1d05c7b9392a9f27934a1a612c10d24af6",
+        "kind": "say",
+        "tokens": [
+          431,
+          4,
+          98,
+          111,
+          111,
+          107,
+          0,
+          0
+        ],
+        "seq": 17,
+        "root": "9cd122881d4d4963a9b47712fcf0c809889aeea1290d701ff5a544e11bb1765d"
+      },
+      "response": {
+        "id": "eb02723aac5a6a2325ee5ac6cc3e07831d38be8dee903969e4c226b1d73f6711",
+        "sender": "691705fa9255f0361915808e7c8ec2551066809dbf2830be243db23de2259feb",
+        "kind": "refer",
+        "tokens": [
+          432,
+          4,
+          98,
+          111,
+          111,
+          107,
+          0,
+          0,
+          1,
+          405,
+          2,
+          3,
+          98,
+          101,
+          110,
+          4,
+          98,
+          111,
+          111,
+          107,
+          3,
+          115,
+          97,
+          109,
+          0,
+          0
+        ],
+        "reply_to": "01b6b0e72e95657bab9385c3ad881cf8d8b6a68c8bd776865d04e64506bb9503",
+        "seq": 18,
+        "root": "a790182fe0321a6c7f96311e3d86c30f83fb0d181a1d0cd311c84db6b3cbf7de"
+      },
+      "request_envelope": "eyJmcm9tIjoiYiIsInRva2VucyI6WzQzMSw0LDk4LDExMSwxMTEsMTA3LDAsMF0sImtpbmQiOiJzYXkiLCJzYWx0IjoiYjM3Y2EyNDUzZWVkYmQ0M2JmMTViMmM5YTUzYTc2YzUiLCJzZXEiOjE3LCJzaWciOiJhSlkyQ3VLOFVLTlIzU3pLNEJBVTJWYkpVZWUwOGVaZmN0RDVCalVKMWNGREJOK1Z0RFlSRzEvWE5EYmVhMW1jZmNGdzNJdURtcFhLMWVtdUdNcGdCZz09In0=",
+      "response_envelope": "eyJmcm9tIjoiYSIsInRva2VucyI6WzQzMiw0LDk4LDExMSwxMTEsMTA3LDAsMCwxLDQwNSwyLDMsOTgsMTAxLDExMCw0LDk4LDExMSwxMTEsMTA3LDMsMTE1LDk3LDEwOSwwLDBdLCJraW5kIjoicmVmZXIiLCJyZXBseV90byI6IjAxYjZiMGU3MmU5NTY1N2JhYjkzODVjM2FkODgxY2Y4ZDhiNmE2OGM4YmQ3NzY4NjVkMDRlNjQ1MDZiYjk1MDMiLCJzYWx0IjoiNzIzMDJiZjhhMDMyYjVjY2M2MmRjZDUzNGM5ZmZhMDIiLCJzZXEiOjE4LCJzaWciOiJrajdWcWswT0YxajJsTC9TdUcvbmVSeTJHclE4R09rSDlubzRJbEJxOFY5WTJvNDBHZzFHZG9qRFNhYnBTOE9qSDlxcXFTb24zS3JzNVBXVURINFVBQT09In0=",
+      "matching_root": "a790182fe0321a6c7f96311e3d86c30f83fb0d181a1d0cd311c84db6b3cbf7de",
+      "rejected_modified_and_replayed": false
+    },
+    {
+      "request": {
+        "id": "5892e3cbd6122aba9e9d0fb5006557f958451f78c15b065e5aba931a172ae6cc",
+        "sender": "8ba2aec5b8bc83a2e2175d371fd89e1d05c7b9392a9f27934a1a612c10d24af6",
+        "kind": "say",
+        "tokens": [
+          431,
+          0,
+          3,
+          98,
+          101,
+          110,
+          7,
+          98,
+          114,
+          111,
+          116,
+          104,
+          101,
+          114
+        ],
+        "seq": 19,
+        "root": "ebd0074f1db368b3a5e6e0b6e16a94aeac1fa1b0d9f0323e818fb8671c3b2931"
+      },
+      "response": {
+        "id": "087aa6eef16c061d8f017576aa75ae2eb075a8514407afd3450d6b6863752771",
+        "sender": "691705fa9255f0361915808e7c8ec2551066809dbf2830be243db23de2259feb",
+        "kind": "refer",
+        "tokens": [
+          432,
+          0,
+          3,
+          98,
+          101,
+          110,
+          7,
+          98,
+          114,
+          111,
+          116,
+          104,
+          101,
+          114,
+          1,
+          401,
+          2,
+          3,
+          98,
+          101,
+          110,
+          0,
+          3,
+          115,
+          97,
+          109,
+          7,
+          98,
+          114,
+          111,
+          116,
+          104,
+          101,
+          114,
+          0
+        ],
+        "reply_to": "5892e3cbd6122aba9e9d0fb5006557f958451f78c15b065e5aba931a172ae6cc",
+        "seq": 20,
+        "root": "fbf5b10af38c48d36b7027badd254eb8c0291f70dd915d8aa3ba79a27ecdd656"
+      },
+      "request_envelope": "eyJmcm9tIjoiYiIsInRva2VucyI6WzQzMSwwLDMsOTgsMTAxLDExMCw3LDk4LDExNCwxMTEsMTE2LDEwNCwxMDEsMTE0XSwia2luZCI6InNheSIsInNhbHQiOiJiM2U2ZDQ5ZTg2YTMxM2RjNzI5ODM3OWU0ODJkZmY1MSIsInNlcSI6MTksInNpZyI6IkVhbGUvRzhqcjN1Ny94N2tLcFpwcmE0MlRiYXorckFMc2hlU2cxWlpwYnBRZ095eURJQTBTZGxwUWRRcjZjVHU4N1VOOXdHbFI2Z2NUakNZWS8wRkRnPT0ifQ==",
+      "response_envelope": "eyJmcm9tIjoiYSIsInRva2VucyI6WzQzMiwwLDMsOTgsMTAxLDExMCw3LDk4LDExNCwxMTEsMTE2LDEwNCwxMDEsMTE0LDEsNDAxLDIsMyw5OCwxMDEsMTEwLDAsMywxMTUsOTcsMTA5LDcsOTgsMTE0LDExMSwxMTYsMTA0LDEwMSwxMTQsMF0sImtpbmQiOiJyZWZlciIsInJlcGx5X3RvIjoiNTg5MmUzY2JkNjEyMmFiYTllOWQwZmI1MDA2NTU3Zjk1ODQ1MWY3OGMxNWIwNjVlNWFiYTkzMWExNzJhZTZjYyIsInNhbHQiOiIyOGM0ZTc4NmJhYWRhN2JlOTI4Y2JmMzMzNzhiNjRjYSIsInNlcSI6MjAsInNpZyI6InZtRFZCTmltTGxSUHhHNHMzWE5RaThDRGp0dVhyL3NaN3BpUW1QVWJLbU1YSXZSam5OS1hPM0RkaU9VM0FkU2V2dC95MFd6d0pMZ1RoZ2Z1YWg0SkRRPT0ifQ==",
+      "matching_root": "fbf5b10af38c48d36b7027badd254eb8c0291f70dd915d8aa3ba79a27ecdd656",
+      "rejected_modified_and_replayed": false
+    },
+    {
+      "request": {
+        "id": "236f0291e8ca26a28d30d9ae6a23e38803c2c56e55ed55316a163ee0e4c2efd1",
+        "sender": "8ba2aec5b8bc83a2e2175d371fd89e1d05c7b9392a9f27934a1a612c10d24af6",
+        "kind": "say",
+        "tokens": [
+          431,
+          4,
+          98,
+          111,
+          111,
+          107,
+          0,
+          0
+        ],
+        "seq": 21,
+        "root": "3d4a3c3c55e2ac472e51dfb95ea7a9a8de0043e663696813bbb869dde330e7e9"
+      },
+      "response": {
+        "id": "871703419481469d47ddd353d2a1d80525530262933b693f2b7fda6770ae115f",
+        "sender": "691705fa9255f0361915808e7c8ec2551066809dbf2830be243db23de2259feb",
+        "kind": "refer",
+        "tokens": [
+          432,
+          4,
+          98,
+          111,
+          111,
+          107,
+          0,
+          0,
+          1,
+          405,
+          2,
+          3,
+          98,
+          101,
+          110,
+          4,
+          98,
+          111,
+          111,
+          107,
+          3,
+          115,
+          97,
+          109,
+          0,
+          0
+        ],
+        "reply_to": "236f0291e8ca26a28d30d9ae6a23e38803c2c56e55ed55316a163ee0e4c2efd1",
+        "seq": 22,
+        "root": "287fb094c7f8f68c083dda096602aeac6d14f27c16002316f44e734b8a8134e2"
+      },
+      "request_envelope": "eyJmcm9tIjoiYiIsInRva2VucyI6WzQzMSw0LDk4LDExMSwxMTEsMTA3LDAsMF0sImtpbmQiOiJzYXkiLCJzYWx0IjoiYTk4NjMyMDRkYTQyZDAxYzIyNDAxNWRiNGU3YmVjYTIiLCJzZXEiOjIxLCJzaWciOiJTVXErL1ltSjlGb1VmdzNvY0VnS2tRdDBDZmx0N0xkQU9mWnEwbGxDcEZQSGpVckZFeTZ0d2ZhRkhjOVhobm1oU1h6S08xS3VaSy9yUkxIQjBoSjFDZz09In0=",
+      "response_envelope": "eyJmcm9tIjoiYSIsInRva2VucyI6WzQzMiw0LDk4LDExMSwxMTEsMTA3LDAsMCwxLDQwNSwyLDMsOTgsMTAxLDExMCw0LDk4LDExMSwxMTEsMTA3LDMsMTE1LDk3LDEwOSwwLDBdLCJraW5kIjoicmVmZXIiLCJyZXBseV90byI6IjIzNmYwMjkxZThjYTI2YTI4ZDMwZDlhZTZhMjNlMzg4MDNjMmM1NmU1NWVkNTUzMTZhMTYzZWUwZTRjMmVmZDEiLCJzYWx0IjoiNGNlMWExZjRhZWE4Yjk1YjVhNjA2ZGNhYThmNWIxYTQiLCJzZXEiOjIyLCJzaWciOiIzYkFpNjI4aFJYejBxdyt1alVmUnEvTXVnSnNrYTVYWkZxK2NKdFdXdzRIY1JuZldqRmQ3QVU3blR5UlprWEpRQjR3b2krVTVkSjhCQjdRZEk0RUdEdz09In0=",
+      "matching_root": "287fb094c7f8f68c083dda096602aeac6d14f27c16002316f44e734b8a8134e2",
+      "rejected_modified_and_replayed": false
+    },
+    {
+      "request": {
+        "id": "81c396196daf970ad993c94d73afb9d85a7b9f3d3473f327fc4ccac38382896a",
+        "sender": "8ba2aec5b8bc83a2e2175d371fd89e1d05c7b9392a9f27934a1a612c10d24af6",
+        "kind": "say",
+        "tokens": [
+          431,
+          0,
+          3,
+          98,
+          101,
+          110,
+          7,
+          98,
+          114,
+          111,
+          116,
+          104,
+          101,
+          114
+        ],
+        "seq": 23,
+        "root": "4ecff387f679ad983b79f92097dd54066b5564dbfe8c73de9507dcc7da4a045d"
+      },
+      "response": {
+        "id": "4c6a05d77f0378358b98a48c8deccaffdd4739479964110fd751f35fe14a192f",
+        "sender": "691705fa9255f0361915808e7c8ec2551066809dbf2830be243db23de2259feb",
+        "kind": "refer",
+        "tokens": [
+          432,
+          0,
+          3,
+          98,
+          101,
+          110,
+          7,
+          98,
+          114,
+          111,
+          116,
+          104,
+          101,
+          114,
+          1,
+          401,
+          2,
+          3,
+          98,
+          101,
+          110,
+          0,
+          3,
+          115,
+          97,
+          109,
+          7,
+          98,
+          114,
+          111,
+          116,
+          104,
+          101,
+          114,
+          0
+        ],
+        "reply_to": "81c396196daf970ad993c94d73afb9d85a7b9f3d3473f327fc4ccac38382896a",
+        "seq": 24,
+        "root": "02014cae008797ca946a902da80ffaab5725c392ed324cbc8c197560a49f5d3f"
+      },
+      "request_envelope": "eyJmcm9tIjoiYiIsInRva2VucyI6WzQzMSwwLDMsOTgsMTAxLDExMCw3LDk4LDExNCwxMTEsMTE2LDEwNCwxMDEsMTE0XSwia2luZCI6InNheSIsInNhbHQiOiI5ZjQwNzJiZDZkNmQ4MzkyZGU0Y2EwNzA0ZjIyN2RiMyIsInNlcSI6MjMsInNpZyI6InJFeWJacHJWd3hlTWc5Nzhqd2xOamJBTkVtSVRrTVI0aTNQQkg0NWN6a1FyQXlpazNjdU5ZK3VIdUtoZTRqVlFHMDlhVlNSV0FMYXBuU2F4V2JlbENBPT0ifQ==",
+      "response_envelope": "eyJmcm9tIjoiYSIsInRva2VucyI6WzQzMiwwLDMsOTgsMTAxLDExMCw3LDk4LDExNCwxMTEsMTE2LDEwNCwxMDEsMTE0LDEsNDAxLDIsMyw5OCwxMDEsMTEwLDAsMywxMTUsOTcsMTA5LDcsOTgsMTE0LDExMSwxMTYsMTA0LDEwMSwxMTQsMF0sImtpbmQiOiJyZWZlciIsInJlcGx5X3RvIjoiODFjMzk2MTk2ZGFmOTcwYWQ5OTNjOTRkNzNhZmI5ZDg1YTdiOWYzZDM0NzNmMzI3ZmM0Y2NhYzM4MzgyODk2YSIsInNhbHQiOiJjOWY2OGUzOGUzMjVjMzQyNDc1ODFlYjA3YjA5NWJkOSIsInNlcSI6MjQsInNpZyI6Im9BZTB1MTZLeHBoODRJMW5PcjYrR2JEcmxaUVFZSi9tdjhrV2dJdk9QcmxaakRSTnhJOEZBbkNqNUxHcVdVWUpCVy9aWGNmU0xxQkpUV0dacDl5UEN3PT0ifQ==",
+      "matching_root": "02014cae008797ca946a902da80ffaab5725c392ed324cbc8c197560a49f5d3f",
+      "rejected_modified_and_replayed": false
+    }
+  ],
+  "checks": {
+    "all_input_symbols": true,
+    "all_input_waveforms": true,
+    "all_output_waveforms": true,
+    "elicited_missing_relationship": true,
+    "unrelated_item_quiet": true,
+    "resolved_recipient": true,
+    "tentative_handoff": true,
+    "confirmed_handoff": true,
+    "identical_handoff_waveform": true,
+    "duplicate_quiet": true,
+    "offline_explanation": true
+  },
+  "teacher_stopped_before_turn": 7
+}

@@ -1,0 +1,39 @@
+{
+  "worlds": 6,
+  "fresh_pairs": 72,
+  "planning_mind": {
+    "B": 36,
+    "A": 36
+  },
+  "scenarios": {
+    "sequence": 12,
+    "swapped": 12,
+    "cancelled": 12,
+    "early": 12,
+    "interrupted": 12,
+    "two_objects": 12
+  },
+  "totals": {
+    "statements": 312,
+    "signed_exchanges": 504,
+    "rejected_packets": 1512,
+    "missing-role": 72,
+    "quiet_statements": 120,
+    "waiting": 60,
+    "possible": 12,
+    "matched": 60,
+    "offline_explanations": 12
+  },
+  "identical_input_controls": {
+    "passive": [],
+    "isolated": [
+      "missing-role"
+    ],
+    "connected": [
+      "missing-role",
+      "waiting",
+      "possible",
+      "matched"
+    ]
+  }
+}
