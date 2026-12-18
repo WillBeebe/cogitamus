@@ -23,3 +23,5 @@ jobs:
           ./lab/talk/run.sh check
           ./lab/talk/run.sh collective-check | diff - lab/talk/collective-results.json
           ./lab/talk/run.sh collective-audit
+          ./lab/talk/run.sh collective-audit device-evidence/synthetic/trace.json
+          ./lab/talk/run.sh collective-audit device-evidence/human/trace.json

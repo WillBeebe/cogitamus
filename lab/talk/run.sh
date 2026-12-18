@@ -15,7 +15,7 @@ case "${1:-}" in
   check) python3 -B -m unittest -v test_talk.Conversations; exit ;;
   collective) python3 -B collective.py; exit ;;
   collective-check) python3 -B collective.py check; exit ;;
-  collective-audit) "$TALK_MIND" --collective-audit < collective-demo/trace.json; exit ;;
+  collective-audit) "$TALK_MIND" --collective-audit < "${2:-collective-demo/trace.json}"; exit ;;
 esac
 
 voice() {
@@ -36,6 +36,9 @@ case "${1:-}" in
   test) voice -m unittest -v test_talk ;;
   demo) voice demo.py ;;
   collective-demo) voice collective.py demo ;;
+  device-peer) shift; voice device.py peer "$@" ;;
+  device-demo) shift; voice device.py demo "$@" ;;
+  device-serve) shift; voice device.py serve "$@" ;;
   evaluate) voice evaluate.py ;;
   *) voice server.py "$@" ;;
 esac
