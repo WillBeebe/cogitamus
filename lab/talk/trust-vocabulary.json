@@ -1,0 +1,7 @@
+{
+  "sources":["Alder","Birch","Cedar","Elm","Pine"],
+  "topics":["brother","cousin","teammate","colleague"],
+  "actors":["Ben","Leo","Grace","Kate","Alex","Emma","James","Ada","Rose","Daniel","Zoe","Victor"],
+  "names":[["Sam","Finn","Jack"],["Ivy","Mae","Ella"],["Kim","Paul","Ava"],["Tara","Ian","Ruth"]],
+  "scope":"Use absolute case number minus one modulo actor count, then topic for candidate list. Indices on wire start at one. Cases are independent."
+}

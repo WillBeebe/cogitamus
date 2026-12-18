@@ -18,6 +18,8 @@ The [collective conversation experiment](COLLECTIVE.md) extends this lab to two 
 
 [Adaptive curiosity](ADAPTIVE.md) follows Elora as it detects changing answer patterns, revises old beliefs and spends questions testing new ones.
 
+[Epistemic trust](TRUST.md) gives Elora five fallible witnesses. Learn how it checks a contradiction, handles repeated information and decides when to set aside old rankings.
+
 ## Try a conversation
 
 Choose **Try a conversation** to run six spoken turns with two synthetic voices. The recognizer receives a recording on every turn. The third and fifth prompts are identical WAV files. Try continuing the conversation yourself.

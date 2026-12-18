@@ -16,6 +16,7 @@ The [interactive replay](https://cogitamus.fyi/) shows what happened when two te
 | [Conversational initiative](talk/INITIATIVE.md) | Ask for missing information and follow up when another mind learns something relevant. | [Listen](talk/initiative-evidence/conversation.wav) · [72 trials](talk/initiative-results.json) |
 | [Curiosity](talk/CURIOSITY.md) | Learn which question is likely to resolve the most uncertainty under a fixed budget. | [Paired results](talk/curiosity-results.json) · [Signed training replay](talk/curiosity-evidence/signed-training.json) |
 | [Adaptive curiosity](talk/ADAPTIVE.md) | Test whether one paid question per turn can reveal an unexpected change in the witness. | [First study](talk/adaptive-results.json) · [Fresh seeds](talk/selective-results.json) |
+| [Epistemic trust](talk/TRUST.md) | Compare contradictory reports, trace shared origins and learn which witness to ask by topic. | [Signed exchanges](talk/trust-evidence/trace.json) · [Benchmark and follow-up](talk/trust-results.json) |
 
 The voice experiments have independent launchers and tests. Run `./lab/talk/run.sh text` from the repository root for a terminal conversation using only Python 3 and Go. The browser microphone and speech models are optional.
 

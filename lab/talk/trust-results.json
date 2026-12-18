@@ -1,0 +1,737 @@
+{
+  "design": {
+    "budget": "two initial reports plus at most one follow-up",
+    "calibration": "two initial reports per case, then independently verified truth, no labels during holdout",
+    "copies": "25% initial pair quotes one source, 50% one remaining speaker quotes an initial source, 25% all independent",
+    "first_seed": 20001,
+    "holdout": 512,
+    "intervals": "pointwise paired 95% Student t intervals for accuracy differences across seeds",
+    "interventions": "hidden masks origin in holdout, shift reverses ranks in holdout, equal fixes all rates at 67% throughout",
+    "learning": "same mixed holdout at every checkpoint, top source match gives fractional credit for ties",
+    "scores": "rates per held-out case, independent counts truly fresh follow-ups, rescues/harms versus own pre-check pick, high confidence at least 90%, multiclass Brier summed across choices",
+    "seeds": 128,
+    "specialists": "94%, 80%, 66%, 48%, 37% correct randomly permuted per topic and seed, uniform wrong alternatives",
+    "training": 512
+  },
+  "followup": {
+    "first_seed": 30001,
+    "hidden": {
+      "early_alarms": 1,
+      "fixed": 0.80687,
+      "guarded": 0.77919,
+      "guarded_minus_fixed": {
+        "mean": -0.027679,
+        "lower_95": -0.032959,
+        "upper_95": -0.0224
+      },
+      "later_alarms": 75,
+      "median_later_delay": 210,
+      "uniform": 0.723526
+    },
+    "mixed": {
+      "early_alarms": 1,
+      "fixed": 0.893036,
+      "guarded": 0.888367,
+      "guarded_minus_fixed": {
+        "mean": -0.004669,
+        "lower_95": -0.00844,
+        "upper_95": -0.000899
+      },
+      "later_alarms": 7,
+      "median_later_delay": 334,
+      "uniform": 0.743607
+    },
+    "prefix": "128 to 256 stable cases after calibration, no test labels",
+    "scored": 512,
+    "seeds": 128,
+    "shift": {
+      "early_alarms": 1,
+      "fixed": 0.535614,
+      "guarded": 0.705536,
+      "guarded_minus_fixed": {
+        "mean": 0.169922,
+        "lower_95": 0.165434,
+        "upper_95": 0.17441
+      },
+      "later_alarms": 127,
+      "median_later_delay": 79,
+      "uniform": 0.739578
+    }
+  },
+  "learning": [
+    {
+      "training": 0,
+      "top_source_match": 0.2,
+      "accuracy": 0.738358,
+      "brier": 0.357176,
+      "checks": 0.646698,
+      "independent": 0.646698,
+      "conflicts": 0.398773,
+      "echoes": 0.247925,
+      "rescues": 0.117035,
+      "harms": 0.031281,
+      "echo_rescues": 0,
+      "high_confidence_errors": 0
+    },
+    {
+      "training": 32,
+      "top_source_match": 0.525553,
+      "accuracy": 0.830978,
+      "brier": 0.259837,
+      "checks": 0.646698,
+      "independent": 0.646698,
+      "conflicts": 0.398773,
+      "echoes": 0.247925,
+      "rescues": 0.168045,
+      "harms": 0.054306,
+      "echo_rescues": 0.061279,
+      "high_confidence_errors": 0.027054
+    },
+    {
+      "training": 128,
+      "top_source_match": 0.8125,
+      "accuracy": 0.876694,
+      "brier": 0.197968,
+      "checks": 0.646698,
+      "independent": 0.646698,
+      "conflicts": 0.398773,
+      "echoes": 0.247925,
+      "rescues": 0.168594,
+      "harms": 0.035065,
+      "echo_rescues": 0.072662,
+      "high_confidence_errors": 0.023514
+    },
+    {
+      "training": 512,
+      "top_source_match": 0.975586,
+      "accuracy": 0.893646,
+      "brier": 0.173458,
+      "checks": 0.646698,
+      "independent": 0.646698,
+      "conflicts": 0.398773,
+      "echoes": 0.247925,
+      "rescues": 0.163559,
+      "harms": 0.025482,
+      "echo_rescues": 0.074966,
+      "high_confidence_errors": 0.021927
+    }
+  ],
+  "scenarios": {
+    "equal": {
+      "learned_minus": {
+        "always": {
+          "mean": 0.000717,
+          "lower_95": 0.00038,
+          "upper_95": 0.001054
+        },
+        "blind": {
+          "mean": 0.017456,
+          "lower_95": 0.014517,
+          "upper_95": 0.020395
+        },
+        "first": {
+          "mean": 0.08078,
+          "lower_95": 0.076866,
+          "upper_95": 0.084694
+        },
+        "global": {
+          "mean": -0.000946,
+          "lower_95": -0.003941,
+          "upper_95": 0.002049
+        },
+        "majority": {
+          "mean": 0.0168,
+          "lower_95": 0.013271,
+          "upper_95": 0.020329
+        },
+        "no_check": {
+          "mean": 0.081223,
+          "lower_95": 0.077372,
+          "upper_95": 0.085073
+        },
+        "random_check": {
+          "mean": -0.000824,
+          "lower_95": -0.00373,
+          "upper_95": 0.002082
+        },
+        "uniform": {
+          "mean": -0.001633,
+          "lower_95": -0.004901,
+          "upper_95": 0.001635
+        }
+      },
+      "scores": {
+        "always": {
+          "accuracy": 0.751831,
+          "brier": 0.342581,
+          "checks": 1,
+          "independent": 1,
+          "conflicts": 0.374268,
+          "echoes": 0.247925,
+          "rescues": 0.165344,
+          "harms": 0.084839,
+          "echo_rescues": 0.040085,
+          "high_confidence_errors": 0.019165
+        },
+        "blind": {
+          "accuracy": 0.735092,
+          "brier": 0.417264,
+          "checks": 0.374268,
+          "independent": 0.290176,
+          "conflicts": 0.374268,
+          "echoes": 0.247925,
+          "rescues": 0.117218,
+          "harms": 0.052536,
+          "echo_rescues": 0,
+          "high_confidence_errors": 0.059479
+        },
+        "first": {
+          "accuracy": 0.671768,
+          "brier": 0.494898,
+          "checks": 0,
+          "independent": 0,
+          "conflicts": 0.374268,
+          "echoes": 0.247925,
+          "rescues": 0,
+          "harms": 0,
+          "echo_rescues": 0,
+          "high_confidence_errors": 0
+        },
+        "global": {
+          "accuracy": 0.753494,
+          "brier": 0.339884,
+          "checks": 0.622192,
+          "independent": 0.622192,
+          "conflicts": 0.374268,
+          "echoes": 0.247925,
+          "rescues": 0.165268,
+          "harms": 0.083954,
+          "echo_rescues": 0.040283,
+          "high_confidence_errors": 0.024887
+        },
+        "learned": {
+          "accuracy": 0.752548,
+          "brier": 0.348094,
+          "checks": 0.622192,
+          "independent": 0.622192,
+          "conflicts": 0.374268,
+          "echoes": 0.247925,
+          "rescues": 0.165192,
+          "harms": 0.083969,
+          "echo_rescues": 0.040085,
+          "high_confidence_errors": 0.031799
+        },
+        "majority": {
+          "accuracy": 0.735748,
+          "brier": 0.405866,
+          "checks": 0.374268,
+          "independent": 0.290848,
+          "conflicts": 0.374268,
+          "echoes": 0.247925,
+          "rescues": 0.104675,
+          "harms": 0.040695,
+          "echo_rescues": 0,
+          "high_confidence_errors": 0
+        },
+        "no_check": {
+          "accuracy": 0.671326,
+          "brier": 0.427547,
+          "checks": 0,
+          "independent": 0,
+          "conflicts": 0.374268,
+          "echoes": 0.247925,
+          "rescues": 0,
+          "harms": 0,
+          "echo_rescues": 0,
+          "high_confidence_errors": 0.019226
+        },
+        "random_check": {
+          "accuracy": 0.753372,
+          "brier": 0.347759,
+          "checks": 0.622192,
+          "independent": 0.622192,
+          "conflicts": 0.374268,
+          "echoes": 0.247925,
+          "rescues": 0.145279,
+          "harms": 0.063232,
+          "echo_rescues": 0.026489,
+          "high_confidence_errors": 0.026764
+        },
+        "uniform": {
+          "accuracy": 0.754181,
+          "brier": 0.33747,
+          "checks": 0.622192,
+          "independent": 0.622192,
+          "conflicts": 0.374268,
+          "echoes": 0.247925,
+          "rescues": 0.110748,
+          "harms": 0.028336,
+          "echo_rescues": 0,
+          "high_confidence_errors": 0
+        }
+      }
+    },
+    "hidden": {
+      "learned_minus": {
+        "always": {
+          "mean": -0.068008,
+          "lower_95": -0.070226,
+          "upper_95": -0.065791
+        },
+        "blind": {
+          "mean": 0.004227,
+          "lower_95": 0.003098,
+          "upper_95": 0.005356
+        },
+        "first": {
+          "mean": 0.15419,
+          "lower_95": 0.15051,
+          "upper_95": 0.15787
+        },
+        "global": {
+          "mean": 0.051483,
+          "lower_95": 0.04756,
+          "upper_95": 0.055407
+        },
+        "majority": {
+          "mean": 0.088516,
+          "lower_95": 0.08508,
+          "upper_95": 0.091952
+        },
+        "no_check": {
+          "mean": 0.050232,
+          "lower_95": 0.047622,
+          "upper_95": 0.052842
+        },
+        "random_check": {
+          "mean": 0.025269,
+          "lower_95": 0.022607,
+          "upper_95": 0.02793
+        },
+        "uniform": {
+          "mean": 0.088516,
+          "lower_95": 0.08508,
+          "upper_95": 0.091952
+        }
+      },
+      "scores": {
+        "always": {
+          "accuracy": 0.874802,
+          "brier": 0.206033,
+          "checks": 1,
+          "independent": 0.831421,
+          "conflicts": 0.398773,
+          "echoes": 0,
+          "rescues": 0.160843,
+          "harms": 0.042603,
+          "echo_rescues": 0,
+          "high_confidence_errors": 0.052338
+        },
+        "blind": {
+          "accuracy": 0.802567,
+          "brier": 0.316725,
+          "checks": 0.398773,
+          "independent": 0.309616,
+          "conflicts": 0.398773,
+          "echoes": 0,
+          "rescues": 0.085007,
+          "harms": 0.038361,
+          "echo_rescues": 0,
+          "high_confidence_errors": 0.057892
+        },
+        "first": {
+          "accuracy": 0.652603,
+          "brier": 0.514064,
+          "checks": 0,
+          "independent": 0,
+          "conflicts": 0.398773,
+          "echoes": 0,
+          "rescues": 0,
+          "harms": 0,
+          "echo_rescues": 0,
+          "high_confidence_errors": 0
+        },
+        "global": {
+          "accuracy": 0.75531,
+          "brier": 0.38675,
+          "checks": 0.398773,
+          "independent": 0.311203,
+          "conflicts": 0.398773,
+          "echoes": 0,
+          "rescues": 0.113052,
+          "harms": 0.055832,
+          "echo_rescues": 0,
+          "high_confidence_errors": 0.049362
+        },
+        "learned": {
+          "accuracy": 0.806793,
+          "brier": 0.313907,
+          "checks": 0.398773,
+          "independent": 0.309982,
+          "conflicts": 0.398773,
+          "echoes": 0,
+          "rescues": 0.083542,
+          "harms": 0.03331,
+          "echo_rescues": 0,
+          "high_confidence_errors": 0.068451
+        },
+        "majority": {
+          "accuracy": 0.718277,
+          "brier": 0.430728,
+          "checks": 0.398773,
+          "independent": 0.309677,
+          "conflicts": 0.398773,
+          "echoes": 0,
+          "rescues": 0.109955,
+          "harms": 0.044281,
+          "echo_rescues": 0,
+          "high_confidence_errors": 0
+        },
+        "no_check": {
+          "accuracy": 0.756561,
+          "brier": 0.372572,
+          "checks": 0,
+          "independent": 0,
+          "conflicts": 0.398773,
+          "echoes": 0,
+          "rescues": 0,
+          "harms": 0,
+          "echo_rescues": 0,
+          "high_confidence_errors": 0.046112
+        },
+        "random_check": {
+          "accuracy": 0.781525,
+          "brier": 0.344883,
+          "checks": 0.398773,
+          "independent": 0.309677,
+          "conflicts": 0.398773,
+          "echoes": 0,
+          "rescues": 0.049377,
+          "harms": 0.024414,
+          "echo_rescues": 0,
+          "high_confidence_errors": 0.056641
+        },
+        "uniform": {
+          "accuracy": 0.718277,
+          "brier": 0.430728,
+          "checks": 0.398773,
+          "independent": 0.309677,
+          "conflicts": 0.398773,
+          "echoes": 0,
+          "rescues": 0.109955,
+          "harms": 0.044281,
+          "echo_rescues": 0,
+          "high_confidence_errors": 0
+        }
+      }
+    },
+    "mixed": {
+      "learned_minus": {
+        "always": {
+          "mean": -0.022095,
+          "lower_95": -0.023482,
+          "upper_95": -0.020708
+        },
+        "blind": {
+          "mean": 0.09108,
+          "lower_95": 0.088112,
+          "upper_95": 0.094048
+        },
+        "first": {
+          "mean": 0.241043,
+          "lower_95": 0.236914,
+          "upper_95": 0.245172
+        },
+        "global": {
+          "mean": 0.087372,
+          "lower_95": 0.082041,
+          "upper_95": 0.092703
+        },
+        "majority": {
+          "mean": 0.175369,
+          "lower_95": 0.171063,
+          "upper_95": 0.179676
+        },
+        "no_check": {
+          "mean": 0.138077,
+          "lower_95": 0.134582,
+          "upper_95": 0.141572
+        },
+        "random_check": {
+          "mean": 0.060242,
+          "lower_95": 0.056214,
+          "upper_95": 0.064269
+        },
+        "uniform": {
+          "mean": 0.155289,
+          "lower_95": 0.15122,
+          "upper_95": 0.159357
+        }
+      },
+      "scores": {
+        "always": {
+          "accuracy": 0.915741,
+          "brier": 0.136606,
+          "checks": 1,
+          "independent": 1,
+          "conflicts": 0.398773,
+          "echoes": 0.247925,
+          "rescues": 0.192627,
+          "harms": 0.032455,
+          "echo_rescues": 0.074966,
+          "high_confidence_errors": 0.018173
+        },
+        "blind": {
+          "accuracy": 0.802567,
+          "brier": 0.316725,
+          "checks": 0.398773,
+          "independent": 0.309616,
+          "conflicts": 0.398773,
+          "echoes": 0.247925,
+          "rescues": 0.085007,
+          "harms": 0.038361,
+          "echo_rescues": 0,
+          "high_confidence_errors": 0.057892
+        },
+        "first": {
+          "accuracy": 0.652603,
+          "brier": 0.514064,
+          "checks": 0,
+          "independent": 0,
+          "conflicts": 0.398773,
+          "echoes": 0.247925,
+          "rescues": 0,
+          "harms": 0,
+          "echo_rescues": 0,
+          "high_confidence_errors": 0
+        },
+        "global": {
+          "accuracy": 0.806274,
+          "brier": 0.288321,
+          "checks": 0.646698,
+          "independent": 0.646698,
+          "conflicts": 0.398773,
+          "echoes": 0.247925,
+          "rescues": 0.176239,
+          "harms": 0.068054,
+          "echo_rescues": 0.056763,
+          "high_confidence_errors": 0.020294
+        },
+        "learned": {
+          "accuracy": 0.893646,
+          "brier": 0.173458,
+          "checks": 0.646698,
+          "independent": 0.646698,
+          "conflicts": 0.398773,
+          "echoes": 0.247925,
+          "rescues": 0.163559,
+          "harms": 0.025482,
+          "echo_rescues": 0.074966,
+          "high_confidence_errors": 0.021927
+        },
+        "majority": {
+          "accuracy": 0.718277,
+          "brier": 0.430728,
+          "checks": 0.398773,
+          "independent": 0.309677,
+          "conflicts": 0.398773,
+          "echoes": 0.247925,
+          "rescues": 0.109955,
+          "harms": 0.044281,
+          "echo_rescues": 0,
+          "high_confidence_errors": 0
+        },
+        "no_check": {
+          "accuracy": 0.755569,
+          "brier": 0.345803,
+          "checks": 0,
+          "independent": 0,
+          "conflicts": 0.398773,
+          "echoes": 0.247925,
+          "rescues": 0,
+          "harms": 0,
+          "echo_rescues": 0,
+          "high_confidence_errors": 0.014984
+        },
+        "random_check": {
+          "accuracy": 0.833405,
+          "brier": 0.25569,
+          "checks": 0.646698,
+          "independent": 0.646698,
+          "conflicts": 0.398773,
+          "echoes": 0.247925,
+          "rescues": 0.104889,
+          "harms": 0.027054,
+          "echo_rescues": 0.046692,
+          "high_confidence_errors": 0.01947
+        },
+        "uniform": {
+          "accuracy": 0.738358,
+          "brier": 0.357176,
+          "checks": 0.646698,
+          "independent": 0.646698,
+          "conflicts": 0.398773,
+          "echoes": 0.247925,
+          "rescues": 0.117035,
+          "harms": 0.031281,
+          "echo_rescues": 0,
+          "high_confidence_errors": 0
+        }
+      }
+    },
+    "shift": {
+      "learned_minus": {
+        "always": {
+          "mean": 0.107819,
+          "lower_95": 0.105407,
+          "upper_95": 0.11023
+        },
+        "blind": {
+          "mean": -0.082077,
+          "lower_95": -0.085405,
+          "upper_95": -0.078749
+        },
+        "first": {
+          "mean": -0.119278,
+          "lower_95": -0.123301,
+          "upper_95": -0.115255
+        },
+        "global": {
+          "mean": -0.129242,
+          "lower_95": -0.137348,
+          "upper_95": -0.121135
+        },
+        "majority": {
+          "mean": -0.187927,
+          "lower_95": -0.192538,
+          "upper_95": -0.183316
+        },
+        "no_check": {
+          "mean": -0.000122,
+          "lower_95": -0.003934,
+          "upper_95": 0.00369
+        },
+        "random_check": {
+          "mean": -0.012283,
+          "lower_95": -0.015375,
+          "upper_95": -0.009191
+        },
+        "uniform": {
+          "mean": -0.20755,
+          "lower_95": -0.212221,
+          "upper_95": -0.202879
+        }
+      },
+      "scores": {
+        "always": {
+          "accuracy": 0.425308,
+          "brier": 0.864598,
+          "checks": 1,
+          "independent": 1,
+          "conflicts": 0.399918,
+          "echoes": 0.247925,
+          "rescues": 0.106064,
+          "harms": 0.214005,
+          "echo_rescues": 0.023712,
+          "high_confidence_errors": 0.18811
+        },
+        "blind": {
+          "accuracy": 0.615204,
+          "brier": 0.655851,
+          "checks": 0.399918,
+          "independent": 0.309555,
+          "conflicts": 0.399918,
+          "echoes": 0.247925,
+          "rescues": 0.100769,
+          "harms": 0.030914,
+          "echo_rescues": 0,
+          "high_confidence_errors": 0.193893
+        },
+        "first": {
+          "accuracy": 0.652405,
+          "brier": 0.514262,
+          "checks": 0,
+          "independent": 0,
+          "conflicts": 0.399918,
+          "echoes": 0.247925,
+          "rescues": 0,
+          "harms": 0,
+          "echo_rescues": 0,
+          "high_confidence_errors": 0
+        },
+        "global": {
+          "accuracy": 0.662369,
+          "brier": 0.48031,
+          "checks": 0.647842,
+          "independent": 0.647842,
+          "conflicts": 0.399918,
+          "echoes": 0.247925,
+          "rescues": 0.164001,
+          "harms": 0.105042,
+          "echo_rescues": 0.03183,
+          "high_confidence_errors": 0.062912
+        },
+        "learned": {
+          "accuracy": 0.533127,
+          "brier": 0.756414,
+          "checks": 0.647842,
+          "independent": 0.647842,
+          "conflicts": 0.399918,
+          "echoes": 0.247925,
+          "rescues": 0.101807,
+          "harms": 0.101929,
+          "echo_rescues": 0.023712,
+          "high_confidence_errors": 0.180466
+        },
+        "majority": {
+          "accuracy": 0.721054,
+          "brier": 0.426662,
+          "checks": 0.399918,
+          "independent": 0.310699,
+          "conflicts": 0.399918,
+          "echoes": 0.247925,
+          "rescues": 0.112106,
+          "harms": 0.043457,
+          "echo_rescues": 0,
+          "high_confidence_errors": 0
+        },
+        "no_check": {
+          "accuracy": 0.533249,
+          "brier": 0.733424,
+          "checks": 0,
+          "independent": 0,
+          "conflicts": 0.399918,
+          "echoes": 0.247925,
+          "rescues": 0,
+          "harms": 0,
+          "echo_rescues": 0,
+          "high_confidence_errors": 0.119812
+        },
+        "random_check": {
+          "accuracy": 0.54541,
+          "brier": 0.699526,
+          "checks": 0.647842,
+          "independent": 0.647842,
+          "conflicts": 0.399918,
+          "echoes": 0.247925,
+          "rescues": 0.068176,
+          "harms": 0.056015,
+          "echo_rescues": 0.017471,
+          "high_confidence_errors": 0.131897
+        },
+        "uniform": {
+          "accuracy": 0.740677,
+          "brier": 0.352984,
+          "checks": 0.647842,
+          "independent": 0.647842,
+          "conflicts": 0.399918,
+          "echoes": 0.247925,
+          "rescues": 0.118393,
+          "harms": 0.030121,
+          "echo_rescues": 0,
+          "high_confidence_errors": 0
+        }
+      }
+    }
+  }
+}

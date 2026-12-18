@@ -448,6 +448,19 @@ func parse(line []byte) words {
 }
 
 func main() {
+	if len(os.Args) == 2 {
+		switch os.Args[1] {
+		case "--trust-learner", "--trust-witness":
+			runTrust(os.Args[1] == "--trust-learner")
+			return
+		case "--trust-audit":
+			if err := auditTrust(os.Stdin); err != nil {
+				os.Stderr.WriteString(err.Error() + "\n")
+				os.Exit(1)
+			}
+			return
+		}
+	}
 	if len(os.Args) == 2 && os.Args[1] == "--curiosity-peer" {
 		runCuriousPeer()
 		return

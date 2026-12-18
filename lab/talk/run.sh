@@ -31,6 +31,11 @@ case "${1:-}" in
   adaptive-text) shift; python3 -B adaptive.py text "$@"; exit ;;
   adaptive-serve) shift; python3 -B adaptive.py serve "$@"; exit ;;
   adaptive-audit) "$TALK_MIND" --event-audit < "${2:-adaptive-evidence/trace.json}"; exit ;;
+  trust-bench) go run -mod=readonly ../trust/bench; exit ;;
+  trust-audit) "$TALK_MIND" --trust-audit < "${2:-trust-evidence/trace.json}"; exit ;;
+  trust-check) python3 -B trust.py check; exit ;;
+  trust-text) python3 -B trust.py text; exit ;;
+  trust-serve) shift; python3 -B trust.py serve "$@"; exit ;;
   curiosity-text) shift; python3 -B curious.py text "$@"; exit ;;
   curiosity-audit) "$TALK_MIND" --event-audit < "${2:-curiosity-evidence/learned/trace.json}"; exit ;;
   initiative-audit) "$TALK_MIND" --event-audit < "${2:-initiative-evidence/trace.json}"; exit ;;
@@ -64,6 +69,7 @@ case "${1:-}" in
   initiative-demo) shift; voice initiative_audio.py "$@" ;;
   curiosity-demo) shift; voice curious.py demo "$@" ;;
   adaptive-demo) shift; voice adaptive.py demo "$@" ;;
+  trust-demo) shift; voice trust.py demo "$@" ;;
   curiosity-serve) shift; voice curious.py serve "$@" ;;
   events-panel) voice event_panel.py ;;
   evaluate) voice evaluate.py ;;

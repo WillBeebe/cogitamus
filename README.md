@@ -16,6 +16,12 @@
   <a href="LICENSE">Apache 2.0</a>
 </p>
 
+## Who should Elora trust?
+
+Two witnesses said Ian. One was quoting the other. Elora counted one observation, asked an independent source and correctly switched to Tara. Across 65,536 synthetic test cases, choosing the best available source for the topic reached 89.36% accuracy. Asking the first eligible independent source with the same budget reached 83.34%.
+
+[Explore the trust lab](lab/talk/TRUST.md) · [Hear the shared source](lab/talk/trust-evidence/27.wav) · [Hear a confident mistake](lab/talk/trust-evidence/31.wav)
+
 ## When the witness changes
 
 The Mac quietly changes which questions it can answer. Elora gets one question per turn. On turn 37 it revises a belief that used to serve it well. On turn 38 it tests another topic.

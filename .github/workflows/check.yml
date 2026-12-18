@@ -48,8 +48,10 @@ jobs:
           ./lab/talk/run.sh adaptive-check
           ./lab/talk/run.sh adaptive-audit
           ./lab/talk/run.sh adaptive-audit adaptive-evidence/selective/trace.json
+          ./lab/talk/run.sh trust-bench | diff - lab/talk/trust-results.json
+          ./lab/talk/run.sh trust-check
           node <<'JS'
-          for (const page of ['device', 'curiosity', 'adaptive']) {
+          for (const page of ['device', 'curiosity', 'adaptive', 'trust']) {
             const html = require('fs').readFileSync('lab/talk/' + page + '.html', 'utf8')
             for (const [, code] of html.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/g)) {
               new (require('vm').Script)(code)

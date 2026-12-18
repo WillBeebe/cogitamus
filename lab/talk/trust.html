@@ -1,0 +1,647 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Who should Elora trust? · Cogitamus</title>
+<link rel="icon" href="data:,">
+<style>
+:root {
+  color-scheme:light dark;
+  --paper:light-dark(#f4f3ed,#181917);
+  --ink:light-dark(#20211e,#f3f2e9);
+  --muted:light-dark(#555750,#bbbdb5);
+  --rule:light-dark(#b3b5ab,#585951);
+  --quiet:light-dark(#e6e6df,#2c2e29);
+  --accent:light-dark(#b73c12,#ff8e55);
+  --hot:light-dark(#d6450b,#ff905a);
+  --cool:light-dark(#436672,#9cbac5);
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  background:var(--paper);
+  color:var(--ink);
+  font:400 15px/1.45 "Helvetica Neue",Helvetica,Arial,sans-serif;
+  letter-spacing:-.015em;
+}
+* { box-sizing:border-box; min-width:0 }
+body,h1,h2,h3,p,figure,ol,dl,dd { margin:0; padding:0 }
+[hidden] { display:none!important }
+button,select,a { color:inherit; background:transparent; font:inherit; letter-spacing:inherit }
+button,select,summary,a { cursor:pointer; touch-action:manipulation }
+button,select { border:0; padding:0; min-height:42px; font-weight:550 }
+select { background-color:var(--paper); text-overflow:ellipsis; max-width:100% }
+a { text-decoration:none }
+button:enabled:hover,select:hover,a:hover,summary:hover { color:var(--accent) }
+button:disabled { opacity:.38; cursor:default }
+:focus-visible { outline:2px solid var(--accent); outline-offset:4px }
+.skip { position:absolute; top:10px; left:10px; padding:10px; background:var(--paper); z-index:2 }
+.skip:not(:focus) { clip-path:inset(50%) }
+main { width:min(91.2%,1160px); margin:auto }
+p { text-wrap:pretty }
+.muted,small,.note { color:var(--muted) }
+.note { font-size:14px; margin:8px 0 14px; max-width:70ch }
+.hot { color:var(--accent) }
+.line,header,.brand,nav,.eyebrow,footer,.legend,.controls,.group { display:flex; align-items:center }
+header,.line,.controls,footer { justify-content:space-between; gap:16px }
+.line,.controls,.legend { flex-wrap:wrap; row-gap:5px }
+header { min-height:69px; border-bottom:1.5px solid }
+.brand { font-weight:700; font-size:24px; letter-spacing:-.067em; gap:8px }
+nav { gap:26px; font-weight:530; font-size:14px }
+nav a:last-child { color:var(--accent) }
+.mono,small,.eyebrow,.legend,.axis,.figure,.score b,td { font:500 12px/1.4 var(--mono); letter-spacing:0; font-variant-numeric:tabular-nums }
+.eyebrow { text-transform:uppercase; letter-spacing:.11em; gap:9px; color:var(--accent); font-weight:650 }
+.eyebrow::before { content:""; width:9px; height:9px; border-radius:50%; background:currentColor }
+.split { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:6% }
+.hero { padding:clamp(24px,4.5vh,50px) 0; align-items:center }
+h1 { font-size:clamp(44px,5.2vw,64px); line-height:.99; letter-spacing:-.068em; font-weight:600; text-wrap:balance; margin-top:14px }
+h2 { font-size:clamp(24px,2.4vw,30px); letter-spacing:-.05em; line-height:1.15; font-weight:600; text-wrap:balance }
+h3 { font-size:20px; letter-spacing:-.04em; line-height:1.18; font-weight:550 }
+.lead { max-width:48ch; font-size:clamp(16px,1.47vw,19px); line-height:1.42; color:var(--muted) }
+.lead strong { color:var(--ink); font-weight:550 }
+#loading,.section { border-top:1.5px solid; padding:20px 0 }
+#retry,#listen,#next-clip { color:var(--accent); text-decoration:underline; text-underline-offset:4px }
+#listen:hover,#next-clip:hover,#retry:hover { color:var(--ink) }
+#replay { padding-bottom:0 }
+.stat { font-size:14px; color:var(--muted) }
+.stat strong { color:var(--ink) }
+#timeline { display:grid; grid-template-columns:auto 1fr auto; gap:15px; align-items:center; margin:17px 0 10px }
+#timeline > div { display:grid; grid-template-rows:24px 24px; align-items:center }
+#timeline .mono { font-size:14px; text-align:right }
+#plot { position:relative }
+.cells { display:grid; grid-template-columns:repeat(var(--n),1fr); justify-items:center; align-items:center }
+.cells i,.key { display:inline-block; width:min(9px,73%); aspect-ratio:1; background:var(--ink); border-radius:100% }
+i.wrong { background:transparent; border:1.5px solid var(--cool) }
+i.fixed { background:var(--hot) }
+#focus { position:absolute; top:-4px; bottom:-4px; width:max(8px,100% / var(--n) + 4px); border:1.5px solid var(--ink); border-radius:12px; transform:translateX(-50%) }
+#scrub { position:absolute; inset:0; margin:0; width:100%; height:100%; background:transparent; opacity:0; appearance:none; cursor:ew-resize; touch-action:pan-y }
+#scrub::-webkit-slider-thumb { appearance:none; width:1px; height:100% }
+#scrub::-moz-range-thumb { width:1px; height:100%; border:0 }
+#plot:has(input:focus-visible) { outline:2px solid var(--accent); outline-offset:6px }
+.legend { gap:8px 19px; color:var(--muted) }
+.key { width:9px; margin-right:6px }
+.controls { margin-top:13px; padding:7px 0; border-top:1px solid var(--rule); font-size:14px }
+.group { gap:14px }
+#position { font-size:14px; min-width:12ch; text-align:center }
+#prev,#next { font-size:23px; min-width:42px }
+#jump { max-width:235px; padding:0 6px; background-color:var(--quiet); border-radius:5px }
+#case { padding:24px 0 15px }
+#case-title { margin:0 0 15px }
+#state { font-size:14px; font-weight:550 }
+#reports { list-style:none }
+.report,.axis,.odds { display:grid; align-items:center; column-gap:10px }
+.report { grid-template-columns:24px 1fr auto; border-top:1px solid var(--rule); padding:11px 0 }
+.report strong { font-size:17px; font-weight:550; letter-spacing:-.026em }
+.report b { font-size:22px; letter-spacing:-.04em; font-weight:550 }
+.report div span { display:block; color:var(--muted); font-size:14px }
+.report:nth-child(3) { color:var(--accent) }
+#why { margin:8px 0 0; max-width:58ch }
+#outcome { margin:12px 0 5px; font-size:clamp(26px,3.2vw,40px); letter-spacing:-.054em; line-height:1.08; font-weight:550 }
+#outcome span:first-child { color:var(--muted); font-weight:400 }
+#answer { margin:8px 0 16px }
+.axis,.odds { grid-template-columns:minmax(64px,16%) 1fr 52px 52px; text-align:right }
+.axis { color:var(--muted); padding:0 0 6px }
+.axis :first-child,.odds :first-child { text-align:left }
+.odds { min-height:38px; border-top:1px solid var(--rule) }
+.odds .figure { font-size:14px }
+.track { position:relative; height:10px; background:var(--quiet); border-radius:2px }
+.track i { position:absolute; inset:0 auto 0 0; background:var(--rule); border-radius:2px }
+.selected { color:var(--accent); font-weight:600 }
+.selected .track i { background:var(--hot) }
+.odds .track::after { content:""; position:absolute; top:-3px; bottom:-3px; width:2px; background:var(--ink); left:var(--first); transform:translateX(-1px) }
+#device-note { font-size:14px; margin:0 0 18px; max-width:94ch }
+details { border-top:1px solid var(--rule) }
+summary { padding:15px 0; font-size:17px; letter-spacing:-.025em; font-weight:550 }
+details p,dl { color:var(--muted); max-width:78ch; margin-bottom:16px }
+table { width:100%; table-layout:fixed; border-collapse:collapse; margin-bottom:22px; max-width:850px }
+td,th { padding:9px 0; text-align:center; border-bottom:1px solid var(--rule); font-size:14px }
+th { font-weight:550 }
+th:first-child { text-align:left }
+.current { background:var(--quiet) }
+#benchmarks { padding:32px 0 }
+#benchmarks h2 { font-size:clamp(30px,3.3vw,40px); margin:12px 0 20px }
+label { display:flex; flex-direction:column; font-size:13px; color:var(--muted); align-items:start }
+label select { padding-right:7px; color:var(--ink); font-size:16px; border-bottom:1px solid var(--rule); margin-bottom:10px }
+#contrast { font-size:20px; letter-spacing:-.035em; line-height:1.3; margin:12px 0 6px; max-width:42ch }
+#scores { list-style:none; margin-top:12px }
+.score { display:grid; grid-template-columns:minmax(115px,32%) 1fr 60px; gap:10px; align-items:center; min-height:35px }
+.score b { font-size:14px; text-align:right }
+.reference,.reference b { color:var(--cool) }
+.reference .track i { background:var(--cool) }
+#learning { border-top:1px solid var(--rule); padding:24px 0; align-items:center }
+#curve { display:grid; grid-template-columns:72px 1fr 1fr; gap:12px 20px; align-items:center; text-align:right }
+#curve .measure { display:grid; grid-template-columns:1fr 5.5ch; gap:8px; align-items:center }
+#curve .measure .track { height:12px }
+dt { margin-top:10px; font-weight:550; color:var(--ink) }
+footer { border-top:1.5px solid; padding:20px 0 30px; color:var(--muted); font-size:14px }
+@media (max-width:900px) {
+  .cells i { aspect-ratio:auto; height:12px; border-radius:1px }
+  #focus { border-radius:4px; width:calc(100% / var(--n) + 4px) }
+  .split { gap:4% }
+  .group { gap:8px }
+}
+@media (max-width:745px) {
+  .split { grid-template-columns:1fr; gap:20px }
+  .hero { gap:14px }
+  .hero h1 { font-size:clamp(41px,9.5vw,55px) }
+  .lead { max-width:58ch }
+  #case-title { margin-bottom:10px }
+  #case > :last-child { border-top:1px solid var(--rule); padding-top:18px }
+  #timeline { gap:8px; font-size:13px }
+  #timeline .mono { font-size:13px }
+  #jump { max-width:47% }
+  #sound { width:100%; column-gap:20px; flex-wrap:wrap }
+  #sound button { min-height:36px }
+  .report { padding:7px 0 }
+  .stat,.report div span { font-size:13px }
+  #replay small { display:none }
+  .legend { gap:12px }
+  .controls { row-gap:0 }
+  #benchmarks { gap:12px }
+  #curve { gap:10px; grid-template-columns:60px 1fr 1fr }
+  #scores { margin-top:0 }
+  td,th { font-size:12px }
+}
+@media (max-width:540px) {
+  .brand { font-size:21px; gap:5px }
+  .brand svg { width:29px }
+  header { min-height:58px }
+  nav a:first-child { display:none }
+  #timeline { grid-template-columns:auto minmax(0,1fr) auto }
+  .cells i { width:67%; height:13px }
+  .cells i.wrong { border:none; background:var(--cool); height:5px }
+  #focus { border-color:var(--accent); background:color-mix(in srgb,var(--accent) 16%,transparent) }
+  #prev,#next { min-width:34px }
+  .group { gap:4px }
+  #position { min-width:10ch; font-size:12px }
+  .report strong { font-size:16px }
+  td,th { font-size:11px }
+  th { overflow-wrap:anywhere }
+  footer { font-size:13px }
+}
+</style>
+</head>
+<body>
+<a href="#replay" class="skip">Skip to the replay</a>
+<main>
+  <header>
+    <div class="brand">
+      <svg width="35" height="35" viewBox="-18 -18 36 36" fill="none" stroke="currentColor" stroke-width="2.7" aria-hidden="true">
+        <path d="M12 -10a15.5 15.5 0 1 0 0 20 M8 -6a10 10 0 1 0 0 12"/>
+        <circle r="3.9" fill="var(--accent)" stroke="none"/>
+      </svg>cogitamus
+    </div>
+    <nav><a href="#replay">Replay</a><a href="#benchmarks">Benchmarks ↓</a></nav>
+  </header>
+  <section class="hero split">
+    <div>
+      <div class="eyebrow">Epistemic trust</div>
+      <h1>Who should Elora trust?</h1>
+    </div>
+    <p class="lead">Two witnesses each give Elora a name. If they disagree or share a source, Elora can ask <strong>one more witness</strong>. Can it learn whose answers to trust for different kinds of questions?</p>
+  </section>
+  <section id="loading" class="section">
+    <p id="message" role="status">Loading the signed exchanges…</p>
+    <button id="retry" hidden>Retry replay</button>
+    <noscript>Enable JavaScript to inspect the recorded cases.</noscript>
+  </section>
+  <div id="lab" hidden>
+    <section id="replay" class="section" aria-labelledby="replay-title">
+      <div class="line">
+        <h2 id="replay-title">Device replay</h2>
+        <p id="totals" class="stat"></p>
+      </div>
+      <figure>
+        <div id="timeline">
+          <div><span>Initial</span><span>Final</span></div>
+          <div id="plot">
+            <div id="initial" class="cells" aria-hidden="true"></div>
+            <div id="final" class="cells" aria-hidden="true"></div>
+            <i id="focus" aria-hidden="true"></i>
+            <input type="range" id="scrub" min="1" step="1" aria-label="Select a case" aria-describedby="hint">
+          </div>
+          <div class="mono"><span id="initial-total"></span><span id="final-total"></span></div>
+        </div>
+        <figcaption class="line">
+          <div class="legend">
+            <span><i class="key"></i>Correct</span><span><i class="key fixed"></i>Corrected</span><span><i class="key wrong"></i>Missed</span>
+          </div>
+          <small id="hint">Drag across the cases or use the arrow keys.</small>
+        </figcaption>
+      </figure>
+      <div class="controls">
+        <div class="group">
+          <button id="prev" aria-label="Previous case">←</button>
+          <span id="position" class="mono"></span>
+          <button id="next" aria-label="Next case">→</button>
+        </div>
+        <select id="jump" aria-label="Jump to the next matching case"></select>
+        <div id="sound" class="group">
+          <button id="listen" aria-pressed="false">Play voices</button>
+          <button id="next-clip">Next voice clip →</button>
+          <span id="audio-status" role="status" class="muted"></span>
+        </div>
+      </div>
+    </section>
+    <div id="case" class="split section">
+      <section aria-labelledby="question">
+        <div class="line" id="case-title">
+          <h2 id="question"></h2>
+          <span id="state" class="hot"></span>
+        </div>
+        <ol id="reports"></ol>
+        <p id="why"></p>
+      </section>
+      <section aria-labelledby="answer-title">
+        <h3 id="answer-title">Elora’s decision</h3>
+        <div id="decision" aria-live="polite" aria-atomic="true">
+          <p id="outcome"></p>
+          <p id="answer"></p>
+        </div>
+        <div class="axis" aria-hidden="true"><span>Name</span><span></span><span>Initial</span><span>Final</span></div>
+        <div id="odds"></div>
+        <p class="note">Elora’s probability for each name. The tick marks the first estimate and the bar shows the final estimate.</p>
+      </section>
+    </div>
+    <p id="device-note" class="muted"></p>
+    <details>
+      <summary>How much does Elora trust each source?</summary>
+      <p id="rates-note"></p>
+      <table id="rates" aria-label="Estimated accuracy by witness and question type"></table>
+    </details>
+    <section id="benchmarks" class="section split" aria-labelledby="bench-title">
+      <div>
+        <div class="eyebrow" id="seeds"></div>
+        <h2 id="bench-title">Do the checks help?</h2>
+        <div class="line">
+          <label>Witness behavior
+            <select id="scenario">
+              <option value="mixed">Mixed expertise</option>
+              <option value="hidden">Hidden copies</option>
+              <option value="shift">Reversed expertise</option>
+              <option value="equal">Equal expertise</option>
+            </select>
+          </label>
+          <label>Compare learned trust to
+            <select id="baseline"></select>
+          </label>
+        </div>
+        <p id="condition" class="note"></p>
+        <p id="contrast" role="status"></p>
+        <p id="interval" class="note"></p>
+        <p id="learned" class="note"></p>
+      </div>
+      <div>
+        <label>Measure
+          <select id="metric">
+            <option value="accuracy">Accuracy</option>
+            <option value="checks">Cases with a follow-up</option>
+            <option value="high_confidence_errors">Confident errors</option>
+            <option value="brier">Brier score</option>
+          </select>
+        </label>
+        <p class="note" id="meaning"></p>
+        <ol id="scores"></ol>
+      </div>
+    </section>
+    <section class="split" id="learning" aria-labelledby="learning-title">
+      <div>
+        <h3 id="learning-title">Can Elora spot the expert?</h3>
+        <p class="note">After each set of verified training cases, we gave Elora the same test cases with mixed expertise. “Best source” measures how often Elora ranked the most reliable witness first for a subject, with partial credit for ties. “Accuracy” measures how often it picked the right name.</p>
+      </div>
+      <div id="curve" class="mono"></div>
+    </section>
+    <section class="section split" aria-labelledby="watch-title" id="watch">
+      <div>
+        <h3 id="watch-title">When should Elora stop trusting the rankings?</h3>
+        <p class="note">In a separate simulation, Elora watched how often independent witnesses agreed. When their answers repeatedly surprised it, Elora gave everyone equal weight from the next case onward. No new answer keys were available.</p>
+        <p class="note" id="delay"></p>
+      </div>
+      <div>
+        <table>
+          <caption>Accuracy across fresh simulations</caption>
+          <thead><tr><th>Condition</th><th>Keep ranks</th><th>Watch</th><th>Equal trust</th></tr></thead>
+          <tbody id="suspensions"></tbody>
+        </table>
+        <p class="note">Suspending the rankings helped after a reversal. Hidden copies also changed the pattern of agreement, even when the rankings were still useful.</p>
+      </div>
+    </section>
+    <details>
+      <summary>How did the simulation work?</summary>
+      <p id="design"></p>
+      <p>Signatures identify the speaker. A witness can still give a confident wrong answer. Copies count as one observation only when Elora can identify their common origin.</p>
+    </details>
+    <details>
+      <summary>What do the strategies compare?</summary>
+      <dl id="policies"></dl>
+    </details>
+    <footer><span>Cogitamus · Trust lab</span><a href="#replay">Back to the replay ↑</a></footer>
+  </div>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const cap=s=>s[0].toUpperCase()+s.slice(1);
+const pct=(x,digits=1)=>(x*100).toFixed(digits)+'%';
+const correct=t=>t.after.pick===t.truth;
+const initial=t=>t.before.pick===t.truth;
+const corrected=t=>correct(t) && !initial(t);
+const confident=t=>!correct(t) && t.after.confidence>=.90-1e-12;
+const categories={
+  'Contradiction':t=>t.conflict,
+  'Shared source':t=>t.echo,
+  'Independent agreement':t=>!t.conflict && !t.echo,
+  'Corrected answer':corrected,
+  'Lost correct answer':t=>initial(t) && !correct(t),
+  'Final error':t=>!correct(t),
+  'Confident error':confident,
+  'Voice clip':t=>t.audio
+};
+const scenarios={
+  mixed:'Each subject has its own ranking of witnesses. Copies identify their original source.',
+  hidden:'During testing, copies appear to be independent observations. Elora can count the same evidence twice.',
+  shift:'During testing, the best source on each subject becomes the worst and the whole ranking reverses.',
+  equal:'All witnesses answer correctly 67% of the time. Any differences in estimated expertise arise by chance.'
+};
+const strategies={
+  learned:['Learned trust','Weigh each original source by its estimated accuracy on the subject. Ask the highest-rated fresh source if the reports disagree or share an origin.'],
+  no_check:['No follow-up','Use the same learned estimates for the first two reports and stop.'],
+  random_check:['Unranked check','Ask the first available independent source by ID. Keep the learned estimates for deciding.'],
+  always:['Always check','Ask the best available independent source even after independent agreement.'],
+  global:['Across topics','Learn one accuracy estimate per source across all subjects.'],
+  uniform:['Equal trust','Count each origin once and give all sources equal weight. Ask the first fresh source if needed.'],
+  blind:['Ignore origins','Learn by speaker and count each speaker as independent, including known copies.'],
+  majority:['Majority vote','Count every speaker equally. On disagreement ask the first unused speaker.'],
+  first:['First report','Take the first name offered.']
+};
+const metrics={
+  accuracy:'Share of all test cases answered correctly. Higher is better.',
+  checks:'Share of all cases with a third report. Each check costs one question.',
+  high_confidence_errors:'Share of all cases answered incorrectly with at least 90% confidence. Lower is better.',
+  brier:'Mean sum of squared probability errors across the three names. Zero is perfect and two is the worst possible score.'
+};
+function el(tag,text,style) {
+  const obj=document.createElement(tag);
+  if (text!==undefined) obj.textContent=text;
+  if (style) obj.className=style;
+  return obj;
+}
+function option(target,key,label) {
+  const opt=el('option',label);
+  opt.value=key;
+  target.append(opt);
+  return opt;
+}
+function track(prob,first) {
+  const bar=el('div',undefined,'track');
+  const fill=el('i');
+  fill.style.width=100*prob+'%';
+  if (first!==undefined) bar.style.setProperty('--first',100*first+'%');
+  bar.setAttribute('aria-hidden','true');
+  bar.append(fill);
+  return bar;
+}
+let data, turns, position, clip;
+function validate(d) {
+  const row=(v,n,test)=>Array.isArray(v) && v.length===n && v.every(test);
+  const index=(v,n)=>Number.isInteger(v) && v>=0 && v<n;
+  const label=s=>typeof s==='string' && s.length>0;
+  const prob=x=>Number.isFinite(x) && x>=0 && x<=1;
+  const verdict=v=>index(v.pick,3) && prob(v.confidence) && row(v.prob,3,prob);
+  if (!row(d.sources,5,label) || !row(d.topics,4,label) || !Number.isInteger(d.training) ||
+      !Array.isArray(d.turns) || d.turns.length<2) throw Error();
+  for (const [i,t] of d.turns.entries()) {
+    if (!label(t.actor) || t.turn!==i+1 || !index(t.topic,4) || !index(t.truth,3) ||
+        !row(t.names,3,label) || !verdict(t.before) || !verdict(t.after) ||
+        !row(t.rates,4,v=>row(v,5,prob)) || !row(t.origins,5,v=>index(v,5)) ||
+        t.next!==-1 && !index(t.next,5) ||
+        !row(t.reports,t.next===-1?2:3,r=>index(r.speaker,5) && index(r.origin,5) && index(r.value,3)) ||
+        t.conflict!==(t.reports[0].value!==t.reports[1].value) ||
+        t.echo!==(t.reports[0].origin===t.reports[1].origin) ||
+        (t.reports[2]?.speaker??-1)!==t.next) throw Error();
+  }
+  for (const condition of Object.keys(scenarios)) {
+    const test=d.results.scenarios[condition];
+    for (const id of Object.keys(strategies)) {
+      if (!Object.keys(metrics).every(key=>Number.isFinite(test.scores[id][key]))) throw Error();
+      const diff=test.learned_minus[id];
+      if (id!=='learned' && ![diff.mean,diff.lower_95,diff.upper_95].every(Number.isFinite)) throw Error();
+    }
+  }
+}
+function timeline() {
+  const n=turns.length;
+  const count=f=>turns.filter(f).length;
+  $('replay-title').textContent='Device replay · '+n+' cases';
+  $('totals').replaceChildren(el('strong',count(t=>t.conflict)),' contradictions · ',
+    el('strong',count(t=>t.echo)),' shared sources · ',
+    el('strong',count(t=>t.next!==-1)),' follow-ups · ',
+    el('strong',count(corrected)),' corrected · ',
+    el('strong',count(t=>initial(t)&&!correct(t))),' changed to wrong');
+  $('initial-total').textContent=count(initial)+'/'+n;
+  $('final-total').textContent=count(correct)+'/'+n;
+  $('plot').style.setProperty('--n',n);
+  $('scrub').max=n;
+  $('initial').replaceChildren(...turns.map(t=>el('i',undefined,initial(t)?'':'wrong')));
+  $('final').replaceChildren(...turns.map(t=>el('i',undefined,corrected(t)?'fixed':correct(t)?'':'wrong')));
+  $('jump').replaceChildren();
+  option($('jump'),'','Jump to next…').disabled=true;
+  for (const [label,match] of Object.entries(categories)) {
+    const n=count(match);
+    if (n) option($('jump'),label,label+' · '+n);
+  }
+  $('sound').hidden=!turns.some(t=>t.audio);
+  $('device-note').textContent='Elora exchanged signed Fari messages with five witness processes on the Mac. The people and reports are synthetic. Elora learned from '+data.training+' verified cases, then answered these '+n+' without receiving the correct answers. The replay shows the truth for comparison.'+
+    ($('sound').hidden?'':' Selected cases include synthesized voices.');
+}
+function rates(t) {
+  $('rates-note').textContent='Estimated chance that each original source will give the right name. Elora counts each source once per verified case and starts with two correct answers in three as a prior. The highlighted column is this case’s subject.';
+  const header=el('tr');
+  for (const [j,label] of ['Source',...data.topics].entries()) {
+    const cell=el('th',cap(label),j===t.topic+1?'current':'');
+    cell.scope='col';
+    header.append(cell);
+  }
+  $('rates').replaceChildren(header);
+  data.sources.forEach((source,i)=>{
+    const row=el('tr');
+    const name=el('th',source);
+    name.scope='row';
+    row.append(name);
+    t.rates.forEach((values,j)=>row.append(el('td',pct(values[i],0),j===t.topic?'current':'')));
+    $('rates').append(row);
+  });
+}
+function describe(t) {
+  const label=t.conflict?'Contradiction':t.echo?'Shared source':'Agreement';
+  $('state').textContent=label;
+  $('question').textContent='Who is '+cap(t.actor)+'’s '+data.topics[t.topic]+'?';
+  $('reports').replaceChildren();
+  t.reports.forEach(({speaker,origin,value},i)=>{
+    const row=el('li',undefined,'report');
+    const info=el('div');
+    const source=speaker===origin?'Direct report':'Quoting '+data.sources[origin];
+    info.append(el('strong',(i===2?'Follow-up · ':'')+data.sources[speaker]),
+      el('span',source+' · '+pct(t.rates[t.topic][origin],0)+' estimated source accuracy'));
+    row.append(el('span','0'+(i+1),'mono'),info,el('b',cap(t.names[value])));
+    $('reports').append(row);
+  });
+  const issue=t.echo?'Both reports trace back to '+data.sources[t.reports[0].origin]+', so Elora counted them once.':
+    t.conflict?'The first two witnesses gave different names.':'Two independent sources gave the same name.';
+  const relay=t.origins.findIndex((id,i)=>id!==i && !t.reports.some(r=>r.speaker===i));
+  const skipped=relay<0?'':' '+data.sources[relay]+' would repeat '+data.sources[t.origins[relay]]+'’s report.';
+  $('why').textContent=issue+(t.next===-1?' Elora saved its question.':
+    skipped+' Elora asked '+data.sources[t.next]+', the highest-rated independent source left for this subject.');
+  const before=cap(t.names[t.before.pick]), after=cap(t.names[t.after.pick]);
+  $('outcome').replaceChildren(el('span',before+' → '),el('span',after,'hot'));
+  const verdict=corrected(t)?'Corrected':correct(t)?'Correct':confident(t)?'Confident error':'Incorrect';
+  $('answer').replaceChildren(el('strong',verdict),' · '+pct(t.after.confidence)+' confidence · Verified name ',el('strong',cap(t.names[t.truth])));
+  $('odds').replaceChildren();
+  t.names.forEach((name,i)=>{
+    const a=t.before.prob[i], b=t.after.prob[i];
+    const row=el('div',undefined,'odds'+(t.after.pick===i?' selected':''));
+    row.append(el('span',cap(name)),track(b,a),el('span',pct(a),'figure muted'),el('span',pct(b),'figure'));
+    $('odds').append(row);
+  });
+  rates(t);
+  $('scrub').setAttribute('aria-valuetext','Case '+t.turn+' of '+turns.length+'. '+label+'. '+verdict+'.');
+}
+function nextMatching(match) {
+  return turns.find(t=>t.turn>position && match(t)) || turns.find(match);
+}
+function show(t) {
+  stopAudio();
+  position=t.turn;
+  $('position').textContent='Case '+position+' / '+turns.length;
+  $('prev').disabled=position===1;
+  $('next').disabled=position===turns.length;
+  $('jump').value='';
+  $('scrub').value=position;
+  $('focus').style.left=(position-.5)*100/turns.length+'%';
+  $('listen').hidden=!t.audio;
+  const other=nextMatching(t=>t.audio);
+  $('next-clip').hidden=!other || other.turn===position;
+  if (other) $('next-clip').textContent='Voice clip · Case '+other.turn+' →';
+  describe(t);
+}
+function stopAudio() {
+  $('audio-status').textContent='';
+  if (!clip) return;
+  const old=clip;
+  clip=null;
+  old.abort.abort();
+  old.player?.pause();
+  if (old.url) URL.revokeObjectURL(old.url);
+  $('listen').setAttribute('aria-pressed','false');
+  $('listen').textContent='Play voices';
+}
+async function listen() {
+  if (clip) return stopAudio();
+  const active={abort:new AbortController()};
+  clip=active;
+  $('listen').setAttribute('aria-pressed','true');
+  $('listen').textContent='Stop audio';
+  $('audio-status').textContent='Loading…';
+  function failed() {
+    if (active!==clip) return;
+    stopAudio();
+    $('audio-status').textContent='Audio unavailable. Try again.';
+  }
+  try {
+    const response=await fetch('/audio/'+position+'.wav',{mode:'same-origin',redirect:'error',signal:active.abort.signal});
+    if (!response.ok) throw Error();
+    const blob=await response.blob();
+    if (active!==clip) return;
+    active.url=URL.createObjectURL(blob);
+    const player=active.player=new Audio(active.url);
+    player.onended=()=>{ if (active===clip) stopAudio(); };
+    player.onerror=failed;
+    $('audio-status').textContent='';
+    await player.play();
+  } catch { failed(); }
+}
+function benchmark() {
+  const key=$('scenario').value, basis=$('baseline').value, metric=$('metric').value;
+  const {scores,learned_minus}=data.results.scenarios[key];
+  $('condition').textContent=scenarios[key];
+  $('meaning').textContent=metrics[metric];
+  $('scores').replaceChildren();
+  for (const [id,[label]] of Object.entries(strategies)) {
+    const value=scores[id][metric], brier=metric==='brier';
+    const row=el('li',undefined,'score'+(id==='learned'?' selected':id===basis?' reference':''));
+    row.append(el('span',label),track(value/(brier?2:1)),el('b',brier?value.toFixed(3):pct(value)));
+    $('scores').append(row);
+  }
+  const diff=learned_minus[basis];
+  const points=v=>(v*100).toFixed(2);
+  $('contrast').textContent='Learned trust scored '+pct(scores.learned.accuracy)+' accuracy. The “'+strategies[basis][0]+'” strategy scored '+pct(scores[basis].accuracy)+'.';
+  $('interval').textContent='Accuracy difference of '+points(diff.mean)+' percentage points, with a paired 95% interval from '+points(diff.lower_95)+' to '+points(diff.upper_95)+'.';
+  const s=scores.learned;
+  $('learned').textContent='Across all cases, learned trust asked for another report in '+pct(s.checks)+', found a fresh source in '+pct(s.independent)+', corrected an error in '+pct(s.rescues)+' and lost a correct answer in '+pct(s.harms)+'.';
+}
+function study() {
+  const {design,learning}=data.results;
+  const f=data.results.followup;
+  $('delay').textContent='After a reversal, the watch raised an alarm in '+f.shift.later_alarms+' of '+f.seeds+' runs. The median delay was '+f.shift.median_later_delay+' cases. One run raised its alarm early. With stable expertise it raised '+(f.mixed.early_alarms+f.mixed.later_alarms)+' false alarms.';
+  $('suspensions').replaceChildren();
+  for (const [key,label] of [['mixed','Stable'],['shift','Reversed'],['hidden','Copies hidden']]) {
+    const row=el('tr');
+    row.append(el('th',label),el('td',pct(f[key].fixed)),el('td',pct(f[key].guarded),'selected'),el('td',pct(f[key].uniform)));
+    $('suspensions').append(row);
+  }
+  $('seeds').textContent='Simulation · '+design.seeds+' seeds';
+  $('design').textContent='For each of '+design.seeds+' seeds, the strategies saw the same '+design.training+' calibration cases and '+design.holdout+' test cases per condition. The simulator assigned expertise separately for each relationship. Each source could name one of three people. When wrong, it picked one of the two alternatives with equal probability.';
+  $('curve').replaceChildren(el('span','Training cases','muted'),el('span','Best source','muted'),el('span','Accuracy','muted'));
+  for (const point of learning) {
+    $('curve').append(el('span',point.training));
+    for (const key of ['top_source_match','accuracy']) {
+      const measure=el('div',undefined,'measure '+(key==='accuracy'?'reference':'selected'));
+      measure.append(track(point[key]),el('span',pct(point[key])));
+      $('curve').append(measure);
+    }
+  }
+  $('baseline').replaceChildren();
+  $('policies').replaceChildren();
+  for (const [id,[name,description]] of Object.entries(strategies)) {
+    if (id!=='learned') option($('baseline'),id,name);
+    $('policies').append(el('dt',name),el('dd',description));
+  }
+  benchmark();
+}
+function linked() {
+  const match=/^#case-(\d+)$/.exec(location.hash);
+  return match && turns?.[Number(match[1])-1];
+}
+async function load() {
+  $('retry').hidden=true;
+  $('message').textContent='Loading the signed exchanges…';
+  try {
+    const response=await fetch('/replay',{mode:'same-origin',cache:'no-store',redirect:'error'});
+    if (!response.ok) throw Error();
+    data=await response.json();
+    validate(data);
+    turns=data.turns;
+    timeline();
+    show(linked() || turns.find(t=>corrected(t)&&t.audio) || turns.find(corrected) || turns[0]);
+    study();
+    $('loading').hidden=true;
+    $('lab').hidden=false;
+  } catch {
+    $('message').textContent='Could not load a complete replay. Check the local lab server and retry.';
+    $('retry').hidden=false;
+  }
+}
+$('prev').onclick=()=>show(turns[position-2]);
+$('next').onclick=()=>show(turns[position]);
+$('jump').onchange=()=>show(nextMatching(categories[$('jump').value]));
+$('scrub').oninput=()=>show(turns[Number($('scrub').value)-1]);
+$('listen').onclick=listen;
+$('next-clip').onclick=()=>show(nextMatching(t=>t.audio));
+$('retry').onclick=load;
+for (const id of ['scenario','baseline','metric']) $(id).onchange=benchmark;
+window.addEventListener('hashchange',()=>{ if (linked()) show(linked()); });
+document.addEventListener('visibilitychange',()=>{ if (document.hidden) stopAudio(); });
+window.addEventListener('pagehide',stopAudio);
+load();
+</script>
+</body>
+</html>
