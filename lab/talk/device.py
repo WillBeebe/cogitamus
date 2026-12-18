@@ -59,11 +59,15 @@ def send_json(obj):
     print(json.dumps(obj, ensure_ascii=True), flush=True)
 
 
-def worker(name, language=False, events=False, initiative=False):
+def worker(name, language=False, events=False, initiative=False, curiosity=False):
     """Speech and cognition execute on the machine that owns the signing key."""
     from speech import Speech
 
-    if initiative:
+    if curiosity:
+        from event_dialogue import EventPeer
+        events = True
+        peer_type = lambda label: EventPeer(label, '--curiosity-peer')
+    elif initiative:
         from initiative import InitiativePeer
         peer_type = InitiativePeer
         events = True
@@ -83,7 +87,8 @@ def worker(name, language=False, events=False, initiative=False):
                        system=platform.system(), arch=platform.machine(),
                        mind_pid=peer.process.pid,
                        reader_sha256=None if language or events else sha((ROOT/'pointer.json').read_bytes()),
-                       protocol='initiative' if initiative else 'events' if events else ('open-name' if language else 'fixed-name')))
+                       protocol='curiosity' if curiosity else 'initiative' if initiative else
+                       'events' if events else ('open-name' if language else 'fixed-name')))
         while line := sys.stdin.readline(MAX_LINE + 1):
             if len(line) > MAX_LINE:
                 return
@@ -138,11 +143,14 @@ def worker(name, language=False, events=False, initiative=False):
                     for change in result['followups']:
                         reply = speech.say(change['reply'], 'af_heart' if name == 'Elora' else 'am_adam')
                         change.update(voice=encode(reply), voice_sha256=sha(reply))
-                elif op == 'fixture':
+                elif curiosity and op in ('round', 'status', 'local'):
+                    result = peer.command(op, expect_error=expect_error, **message)
+                elif op == 'fixture' or (op == 'speak' and curiosity):
                     text = message['text']
                     if not isinstance(text, str) or not 0 < len(text) <= 150:
                         raise ValueError('Expected one short fixture.')
-                    result = {'wav': encode(speech.say(text, 'am_michael'))}
+                    voice = 'am_michael' if op == 'fixture' else ('af_heart' if name == 'Elora' else 'am_adam')
+                    result = {'wav': encode(speech.say(text, voice))}
                 elif op == 'join':
                     names = message.pop('names')
                     result = peer.command(op, **message)
@@ -222,7 +230,8 @@ def remote_command(args):
              '&& export COGITAMUS_VOICE_DIR="$PWD/models" '
              '&& exec ./lab/talk/run.sh device-peer Elora'
              + (' --language' if getattr(args,'language',False) else '')
-             + (' --initiative' if getattr(args, 'initiative', False) else
+             + (' --curiosity' if getattr(args, 'curiosity', False) else
+                ' --initiative' if getattr(args, 'initiative', False) else
                 ' --events' if getattr(args, 'events', False) else ''))
     return ssh + ['--', args.target, setup]
 
@@ -234,7 +243,9 @@ class Circuit:
             local=[sys.executable, '-B', str(ROOT/'device.py'), 'peer', 'Mac']
             if getattr(args,'language',False):
                 local.append('--language')
-            if getattr(args,'initiative',False):
+            if getattr(args,'curiosity',False):
+                local.append('--curiosity')
+            elif getattr(args,'initiative',False):
                 local.append('--initiative')
             elif getattr(args,'events',False):
                 local.append('--events')
@@ -390,6 +401,7 @@ def main():
     modes_peer.add_argument('--language', action='store_true')
     modes_peer.add_argument('--events', action='store_true')
     modes_peer.add_argument('--initiative', action='store_true')
+    modes_peer.add_argument('--curiosity', action='store_true')
     for mode in ('demo','serve'):
         command = modes.add_parser(mode)
         command.add_argument('--target', required=True, help='SSH user and host')
@@ -406,7 +418,7 @@ def main():
             console_mode.add_argument('--initiative', action='store_true')
     args = parser.parse_args()
     if args.mode == 'peer':
-        worker(args.name,args.language,args.events,args.initiative)
+        worker(args.name,args.language,args.events,args.initiative,args.curiosity)
     elif args.mode == 'demo':
         demo(args)
     else:

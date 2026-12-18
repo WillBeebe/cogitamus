@@ -23,6 +23,10 @@ case "${1:-}" in
   events-text) python3 -B event_trials.py interactive; exit ;;
   initiative-text) python3 -B initiative.py; exit ;;
   initiative-check) python3 -B initiative_trials.py; exit ;;
+  curiosity-bench) go run -mod=readonly ../curiosity/bench; exit ;;
+  curiosity-check) python3 -B curious.py check; exit ;;
+  curiosity-text) shift; python3 -B curious.py text "$@"; exit ;;
+  curiosity-audit) "$TALK_MIND" --event-audit < "${2:-curiosity-evidence/learned/trace.json}"; exit ;;
   initiative-audit) "$TALK_MIND" --event-audit < "${2:-initiative-evidence/trace.json}"; exit ;;
   events-audit) "$TALK_MIND" --event-audit < "${2:-event-evidence/trace.json}"; exit ;;
 esac
@@ -52,6 +56,8 @@ case "${1:-}" in
   language-spell-demo) shift; voice language.py spell "$@" ;;
   events-demo) shift; voice event_audio.py "$@" ;;
   initiative-demo) shift; voice initiative_audio.py "$@" ;;
+  curiosity-demo) shift; voice curious.py demo "$@" ;;
+  curiosity-serve) shift; voice curious.py serve "$@" ;;
   events-panel) voice event_panel.py ;;
   evaluate) voice evaluate.py ;;
   *) voice server.py "$@" ;;

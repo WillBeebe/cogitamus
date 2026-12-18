@@ -8,7 +8,6 @@ from threading import Lock
 from time import monotonic
 
 from dialogue import DEMO, ROOT, Dialogue, input_pcm
-from speech import Speech
 
 
 class Expired(Exception):
@@ -155,6 +154,7 @@ class Handler(BaseHTTPRequestHandler):
 
 
 if __name__ == '__main__':
+    from speech import Speech
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--port',type=int,default=8174)
     args = parser.parse_args()

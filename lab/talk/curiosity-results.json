@@ -1,0 +1,1624 @@
+{
+  "curve": [
+    {
+      "episodes": 0,
+      "budgets": [
+        {
+          "questions": 1,
+          "scores": {
+            "cold": {
+              "accuracy": 0.391029,
+              "bits": 1.505539,
+              "resolved": 0.501846
+            },
+            "learned": {
+              "accuracy": 0.391029,
+              "bits": 1.505539,
+              "resolved": 0.501846
+            },
+            "oracle": {
+              "accuracy": 0.445959,
+              "bits": 2.078213,
+              "resolved": 0.799393
+            },
+            "pooled": {
+              "accuracy": 0.391029,
+              "bits": 1.505539,
+              "resolved": 0.501846
+            },
+            "random": {
+              "accuracy": 0.370943,
+              "bits": 1.020668,
+              "resolved": 0.498291
+            },
+            "rate_only": {
+              "accuracy": 0.371314,
+              "bits": 1.023493,
+              "resolved": 0.500839
+            },
+            "reversed": {
+              "accuracy": 0.391029,
+              "bits": 1.505539,
+              "resolved": 0.501846
+            },
+            "zero": {
+              "accuracy": 0.28125,
+              "bits": 0,
+              "resolved": 0
+            }
+          },
+          "learned_minus": {
+            "cold": {
+              "mean": {
+                "accuracy": 0,
+                "bits": 0,
+                "resolved": 0
+              },
+              "lower_95": {
+                "accuracy": 0,
+                "bits": 0,
+                "resolved": 0
+              },
+              "upper_95": {
+                "accuracy": 0,
+                "bits": 0,
+                "resolved": 0
+              }
+            }
+          }
+        },
+        {
+          "questions": 2,
+          "scores": {
+            "cold": {
+              "accuracy": 0.494973,
+              "bits": 2.795259,
+              "resolved": 1.000778
+            },
+            "learned": {
+              "accuracy": 0.494973,
+              "bits": 2.795259,
+              "resolved": 1.000778
+            },
+            "oracle": {
+              "accuracy": 0.557263,
+              "bits": 3.251448,
+              "resolved": 1.462418
+            },
+            "pooled": {
+              "accuracy": 0.494973,
+              "bits": 2.795259,
+              "resolved": 1.000778
+            },
+            "random": {
+              "accuracy": 0.461003,
+              "bits": 2.045286,
+              "resolved": 0.999435
+            },
+            "rate_only": {
+              "accuracy": 0.461032,
+              "bits": 2.044001,
+              "resolved": 1.000076
+            },
+            "reversed": {
+              "accuracy": 0.494973,
+              "bits": 2.795259,
+              "resolved": 1.000778
+            },
+            "zero": {
+              "accuracy": 0.28125,
+              "bits": 0,
+              "resolved": 0
+            }
+          },
+          "learned_minus": {
+            "cold": {
+              "mean": {
+                "accuracy": 0,
+                "bits": 0,
+                "resolved": 0
+              },
+              "lower_95": {
+                "accuracy": 0,
+                "bits": 0,
+                "resolved": 0
+              },
+              "upper_95": {
+                "accuracy": 0,
+                "bits": 0,
+                "resolved": 0
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "episodes": 32,
+      "budgets": [
+        {
+          "questions": 1,
+          "scores": {
+            "cold": {
+              "accuracy": 0.391029,
+              "bits": 1.505539,
+              "resolved": 0.501846
+            },
+            "learned": {
+              "accuracy": 0.440029,
+              "bits": 2.012319,
+              "resolved": 0.77005
+            },
+            "oracle": {
+              "accuracy": 0.445959,
+              "bits": 2.078213,
+              "resolved": 0.799393
+            },
+            "pooled": {
+              "accuracy": 0.388452,
+              "bits": 1.418689,
+              "resolved": 0.499802
+            },
+            "random": {
+              "accuracy": 0.370943,
+              "bits": 1.020668,
+              "resolved": 0.498291
+            },
+            "rate_only": {
+              "accuracy": 0.438937,
+              "bits": 1.793508,
+              "resolved": 0.876953
+            },
+            "reversed": {
+              "accuracy": 0.329728,
+              "bits": 0.625999,
+              "resolved": 0.23111
+            },
+            "zero": {
+              "accuracy": 0.28125,
+              "bits": 0,
+              "resolved": 0
+            }
+          },
+          "learned_minus": {
+            "cold": {
+              "mean": {
+                "accuracy": 0.049,
+                "bits": 0.50678,
+                "resolved": 0.268204
+              },
+              "lower_95": {
+                "accuracy": 0.045982,
+                "bits": 0.474292,
+                "resolved": 0.245771
+              },
+              "upper_95": {
+                "accuracy": 0.052019,
+                "bits": 0.539268,
+                "resolved": 0.290636
+              }
+            }
+          }
+        },
+        {
+          "questions": 2,
+          "scores": {
+            "cold": {
+              "accuracy": 0.494973,
+              "bits": 2.795259,
+              "resolved": 1.000778
+            },
+            "learned": {
+              "accuracy": 0.536278,
+              "bits": 3.095759,
+              "resolved": 1.301224
+            },
+            "oracle": {
+              "accuracy": 0.557263,
+              "bits": 3.251448,
+              "resolved": 1.462418
+            },
+            "pooled": {
+              "accuracy": 0.488745,
+              "bits": 2.643519,
+              "resolved": 0.99942
+            },
+            "random": {
+              "accuracy": 0.461003,
+              "bits": 2.045286,
+              "resolved": 0.999435
+            },
+            "rate_only": {
+              "accuracy": 0.551369,
+              "bits": 3.070992,
+              "resolved": 1.503067
+            },
+            "reversed": {
+              "accuracy": 0.426155,
+              "bits": 1.850555,
+              "resolved": 0.701035
+            },
+            "zero": {
+              "accuracy": 0.28125,
+              "bits": 0,
+              "resolved": 0
+            }
+          },
+          "learned_minus": {
+            "cold": {
+              "mean": {
+                "accuracy": 0.041305,
+                "bits": 0.3005,
+                "resolved": 0.300446
+              },
+              "lower_95": {
+                "accuracy": 0.035164,
+                "bits": 0.259199,
+                "resolved": 0.249047
+              },
+              "upper_95": {
+                "accuracy": 0.047447,
+                "bits": 0.341801,
+                "resolved": 0.351844
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "episodes": 128,
+      "budgets": [
+        {
+          "questions": 1,
+          "scores": {
+            "cold": {
+              "accuracy": 0.391029,
+              "bits": 1.505539,
+              "resolved": 0.501846
+            },
+            "learned": {
+              "accuracy": 0.442176,
+              "bits": 2.027104,
+              "resolved": 0.786835
+            },
+            "oracle": {
+              "accuracy": 0.445959,
+              "bits": 2.078213,
+              "resolved": 0.799393
+            },
+            "pooled": {
+              "accuracy": 0.388964,
+              "bits": 1.42642,
+              "resolved": 0.501297
+            },
+            "random": {
+              "accuracy": 0.370943,
+              "bits": 1.020668,
+              "resolved": 0.498291
+            },
+            "rate_only": {
+              "accuracy": 0.443012,
+              "bits": 1.83983,
+              "resolved": 0.899734
+            },
+            "reversed": {
+              "accuracy": 0.325513,
+              "bits": 0.568128,
+              "resolved": 0.212311
+            },
+            "zero": {
+              "accuracy": 0.28125,
+              "bits": 0,
+              "resolved": 0
+            }
+          },
+          "learned_minus": {
+            "cold": {
+              "mean": {
+                "accuracy": 0.051147,
+                "bits": 0.521565,
+                "resolved": 0.284988
+              },
+              "lower_95": {
+                "accuracy": 0.048868,
+                "bits": 0.492706,
+                "resolved": 0.268348
+              },
+              "upper_95": {
+                "accuracy": 0.053427,
+                "bits": 0.550425,
+                "resolved": 0.301628
+              }
+            }
+          }
+        },
+        {
+          "questions": 2,
+          "scores": {
+            "cold": {
+              "accuracy": 0.494973,
+              "bits": 2.795259,
+              "resolved": 1.000778
+            },
+            "learned": {
+              "accuracy": 0.547866,
+              "bits": 3.173711,
+              "resolved": 1.397736
+            },
+            "oracle": {
+              "accuracy": 0.557263,
+              "bits": 3.251448,
+              "resolved": 1.462418
+            },
+            "pooled": {
+              "accuracy": 0.491178,
+              "bits": 2.697875,
+              "resolved": 1.001083
+            },
+            "random": {
+              "accuracy": 0.461003,
+              "bits": 2.045286,
+              "resolved": 0.999435
+            },
+            "rate_only": {
+              "accuracy": 0.555672,
+              "bits": 3.120767,
+              "resolved": 1.526474
+            },
+            "reversed": {
+              "accuracy": 0.402581,
+              "bits": 1.512837,
+              "resolved": 0.603592
+            },
+            "zero": {
+              "accuracy": 0.28125,
+              "bits": 0,
+              "resolved": 0
+            }
+          },
+          "learned_minus": {
+            "cold": {
+              "mean": {
+                "accuracy": 0.052893,
+                "bits": 0.378452,
+                "resolved": 0.396957
+              },
+              "lower_95": {
+                "accuracy": 0.048423,
+                "bits": 0.347352,
+                "resolved": 0.354487
+              },
+              "upper_95": {
+                "accuracy": 0.057362,
+                "bits": 0.409552,
+                "resolved": 0.439427
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "episodes": 1024,
+      "budgets": [
+        {
+          "questions": 1,
+          "scores": {
+            "cold": {
+              "accuracy": 0.391029,
+              "bits": 1.505539,
+              "resolved": 0.501846
+            },
+            "learned": {
+              "accuracy": 0.444373,
+              "bits": 2.07207,
+              "resolved": 0.786804
+            },
+            "oracle": {
+              "accuracy": 0.445959,
+              "bits": 2.078213,
+              "resolved": 0.799393
+            },
+            "pooled": {
+              "accuracy": 0.388968,
+              "bits": 1.430248,
+              "resolved": 0.500656
+            },
+            "random": {
+              "accuracy": 0.370943,
+              "bits": 1.020668,
+              "resolved": 0.498291
+            },
+            "rate_only": {
+              "accuracy": 0.443012,
+              "bits": 1.83983,
+              "resolved": 0.899734
+            },
+            "reversed": {
+              "accuracy": 0.325217,
+              "bits": 0.560323,
+              "resolved": 0.211456
+            },
+            "zero": {
+              "accuracy": 0.28125,
+              "bits": 0,
+              "resolved": 0
+            }
+          },
+          "learned_minus": {
+            "cold": {
+              "mean": {
+                "accuracy": 0.053344,
+                "bits": 0.566531,
+                "resolved": 0.284958
+              },
+              "lower_95": {
+                "accuracy": 0.052121,
+                "bits": 0.55521,
+                "resolved": 0.27697
+              },
+              "upper_95": {
+                "accuracy": 0.054568,
+                "bits": 0.577853,
+                "resolved": 0.292945
+              }
+            },
+            "oracle": {
+              "mean": {
+                "accuracy": -0.001586,
+                "bits": -0.006143,
+                "resolved": -0.012589
+              },
+              "lower_95": {
+                "accuracy": -0.002472,
+                "bits": -0.010361,
+                "resolved": -0.019522
+              },
+              "upper_95": {
+                "accuracy": -0.000699,
+                "bits": -0.001925,
+                "resolved": -0.005655
+              }
+            },
+            "pooled": {
+              "mean": {
+                "accuracy": 0.055405,
+                "bits": 0.641823,
+                "resolved": 0.286148
+              },
+              "lower_95": {
+                "accuracy": 0.054043,
+                "bits": 0.628508,
+                "resolved": 0.277648
+              },
+              "upper_95": {
+                "accuracy": 0.056767,
+                "bits": 0.655137,
+                "resolved": 0.294648
+              }
+            },
+            "random": {
+              "mean": {
+                "accuracy": 0.07343,
+                "bits": 1.051403,
+                "resolved": 0.288513
+              },
+              "lower_95": {
+                "accuracy": 0.072258,
+                "bits": 1.040101,
+                "resolved": 0.281335
+              },
+              "upper_95": {
+                "accuracy": 0.074602,
+                "bits": 1.062704,
+                "resolved": 0.295692
+              }
+            },
+            "rate_only": {
+              "mean": {
+                "accuracy": 0.001361,
+                "bits": 0.232241,
+                "resolved": -0.11293
+              },
+              "lower_95": {
+                "accuracy": 0.000105,
+                "bits": 0.221965,
+                "resolved": -0.121526
+              },
+              "upper_95": {
+                "accuracy": 0.002617,
+                "bits": 0.242516,
+                "resolved": -0.104334
+              }
+            },
+            "reversed": {
+              "mean": {
+                "accuracy": 0.119157,
+                "bits": 1.511747,
+                "resolved": 0.575348
+              },
+              "lower_95": {
+                "accuracy": 0.116533,
+                "bits": 1.481703,
+                "resolved": 0.561508
+              },
+              "upper_95": {
+                "accuracy": 0.121781,
+                "bits": 1.541791,
+                "resolved": 0.589188
+              }
+            },
+            "zero": {
+              "mean": {
+                "accuracy": 0.163123,
+                "bits": 2.07207,
+                "resolved": 0.786804
+              },
+              "lower_95": {
+                "accuracy": 0.161906,
+                "bits": 2.062513,
+                "resolved": 0.778517
+              },
+              "upper_95": {
+                "accuracy": 0.164341,
+                "bits": 2.081628,
+                "resolved": 0.795091
+              }
+            }
+          },
+          "learned_minus_cold_bits_by_seed": [
+            0.581988,
+            0.560064,
+            0.547969,
+            0.545725,
+            0.550107,
+            0.549461,
+            0.5489,
+            0.527692,
+            0.588437,
+            0.577063,
+            0.562868,
+            0.593745,
+            0.58097,
+            0.558817,
+            0.600778,
+            0.589921
+          ]
+        },
+        {
+          "questions": 2,
+          "scores": {
+            "cold": {
+              "accuracy": 0.494973,
+              "bits": 2.795259,
+              "resolved": 1.000778
+            },
+            "learned": {
+              "accuracy": 0.554381,
+              "bits": 3.237768,
+              "resolved": 1.435654
+            },
+            "oracle": {
+              "accuracy": 0.557263,
+              "bits": 3.251448,
+              "resolved": 1.462418
+            },
+            "pooled": {
+              "accuracy": 0.49467,
+              "bits": 2.787686,
+              "resolved": 1.0009
+            },
+            "random": {
+              "accuracy": 0.461003,
+              "bits": 2.045286,
+              "resolved": 0.999435
+            },
+            "rate_only": {
+              "accuracy": 0.561905,
+              "bits": 3.191409,
+              "resolved": 1.561188
+            },
+            "reversed": {
+              "accuracy": 0.393728,
+              "bits": 1.38252,
+              "resolved": 0.566925
+            },
+            "zero": {
+              "accuracy": 0.28125,
+              "bits": 0,
+              "resolved": 0
+            }
+          },
+          "learned_minus": {
+            "cold": {
+              "mean": {
+                "accuracy": 0.059408,
+                "bits": 0.442508,
+                "resolved": 0.434875
+              },
+              "lower_95": {
+                "accuracy": 0.057656,
+                "bits": 0.432928,
+                "resolved": 0.412002
+              },
+              "upper_95": {
+                "accuracy": 0.06116,
+                "bits": 0.452089,
+                "resolved": 0.457749
+              }
+            },
+            "oracle": {
+              "mean": {
+                "accuracy": -0.002882,
+                "bits": -0.013681,
+                "resolved": -0.026764
+              },
+              "lower_95": {
+                "accuracy": -0.005102,
+                "bits": -0.021106,
+                "resolved": -0.053019
+              },
+              "upper_95": {
+                "accuracy": -0.000661,
+                "bits": -0.006255,
+                "resolved": -0.000509
+              }
+            },
+            "pooled": {
+              "mean": {
+                "accuracy": 0.059711,
+                "bits": 0.450082,
+                "resolved": 0.434753
+              },
+              "lower_95": {
+                "accuracy": 0.057923,
+                "bits": 0.436983,
+                "resolved": 0.41189
+              },
+              "upper_95": {
+                "accuracy": 0.0615,
+                "bits": 0.46318,
+                "resolved": 0.457617
+              }
+            },
+            "random": {
+              "mean": {
+                "accuracy": 0.093378,
+                "bits": 1.192481,
+                "resolved": 0.436218
+              },
+              "lower_95": {
+                "accuracy": 0.090934,
+                "bits": 1.176846,
+                "resolved": 0.410811
+              },
+              "upper_95": {
+                "accuracy": 0.095822,
+                "bits": 1.208116,
+                "resolved": 0.461626
+              }
+            },
+            "rate_only": {
+              "mean": {
+                "accuracy": -0.007524,
+                "bits": 0.046359,
+                "resolved": -0.125534
+              },
+              "lower_95": {
+                "accuracy": -0.009685,
+                "bits": 0.03694,
+                "resolved": -0.150756
+              },
+              "upper_95": {
+                "accuracy": -0.005364,
+                "bits": 0.055777,
+                "resolved": -0.100312
+              }
+            },
+            "reversed": {
+              "mean": {
+                "accuracy": 0.160653,
+                "bits": 1.855248,
+                "resolved": 0.868729
+              },
+              "lower_95": {
+                "accuracy": 0.152916,
+                "bits": 1.775441,
+                "resolved": 0.82012
+              },
+              "upper_95": {
+                "accuracy": 0.168389,
+                "bits": 1.935054,
+                "resolved": 0.917338
+              }
+            },
+            "zero": {
+              "mean": {
+                "accuracy": 0.273131,
+                "bits": 3.237768,
+                "resolved": 1.435654
+              },
+              "lower_95": {
+                "accuracy": 0.270877,
+                "bits": 3.225454,
+                "resolved": 1.410456
+              },
+              "upper_95": {
+                "accuracy": 0.275385,
+                "bits": 3.250081,
+                "resolved": 1.460851
+              }
+            }
+          },
+          "learned_minus_cold_bits_by_seed": [
+            0.439916,
+            0.444723,
+            0.425714,
+            0.43145,
+            0.41121,
+            0.434136,
+            0.440838,
+            0.453774,
+            0.481675,
+            0.444939,
+            0.440345,
+            0.418201,
+            0.432984,
+            0.451983,
+            0.46541,
+            0.462835
+          ]
+        }
+      ]
+    }
+  ],
+  "design": {
+    "answer_probabilities": {
+      "birch": [
+        0.1,
+        0.34,
+        0.66,
+        0.9
+      ],
+      "cedar": [
+        0.9,
+        0.66,
+        0.34,
+        0.1
+      ]
+    },
+    "exploration": 0.2,
+    "holdout_counts": [
+      2,
+      3,
+      6,
+      8
+    ],
+    "holdout_worlds_per_seed": 4096,
+    "intervals": "two-sided paired 95% Student t intervals over seed means",
+    "model_seed": 1,
+    "no_signal": "all probabilities 0.5 during both training and evaluation",
+    "profile_balance": "one of each per shuffled pair",
+    "reversed_environment": "swap profile probabilities at evaluation only",
+    "roles": [
+      "brother",
+      "cousin",
+      "teammate",
+      "colleague"
+    ],
+    "scores": "mean realized bits, plans resolved and expected identification accuracy with uniform guessing on unresolved plans",
+    "seeds": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16
+    ],
+    "targets": "independent uniform candidates, independent of whether the speaker knows",
+    "training_counts": [
+      2,
+      4,
+      4,
+      8
+    ],
+    "training_questions_per_world": 1
+  },
+  "model": {
+    "counts": {
+      "birch": {
+        "brother": {
+          "hits": 0,
+          "asks": 29
+        },
+        "colleague": {
+          "hits": 298,
+          "asks": 337
+        },
+        "cousin": {
+          "hits": 11,
+          "asks": 34
+        },
+        "teammate": {
+          "hits": 66,
+          "asks": 112
+        }
+      },
+      "cedar": {
+        "brother": {
+          "hits": 234,
+          "asks": 259
+        },
+        "colleague": {
+          "hits": 2,
+          "asks": 27
+        },
+        "cousin": {
+          "hits": 128,
+          "asks": 192
+        },
+        "teammate": {
+          "hits": 11,
+          "asks": 34
+        }
+      }
+    }
+  },
+  "no_signal": {
+    "episodes": 1024,
+    "budgets": [
+      {
+        "questions": 1,
+        "scores": {
+          "cold": {
+            "accuracy": 0.390562,
+            "bits": 1.49913,
+            "resolved": 0.49971
+          },
+          "learned": {
+            "accuracy": 0.390092,
+            "bits": 1.473003,
+            "resolved": 0.501007
+          },
+          "oracle": {
+            "accuracy": 0.390562,
+            "bits": 1.49913,
+            "resolved": 0.49971
+          },
+          "pooled": {
+            "accuracy": 0.390399,
+            "bits": 1.486908,
+            "resolved": 0.500717
+          },
+          "random": {
+            "accuracy": 0.371216,
+            "bits": 1.022854,
+            "resolved": 0.500458
+          },
+          "rate_only": {
+            "accuracy": 0.37117,
+            "bits": 1.022243,
+            "resolved": 0.500458
+          },
+          "reversed": {
+            "accuracy": 0.390025,
+            "bits": 1.4721,
+            "resolved": 0.500702
+          },
+          "zero": {
+            "accuracy": 0.28125,
+            "bits": 0,
+            "resolved": 0
+          }
+        },
+        "learned_minus": {
+          "cold": {
+            "mean": {
+              "accuracy": -0.00047,
+              "bits": -0.026127,
+              "resolved": 0.001297
+            },
+            "lower_95": {
+              "accuracy": -0.00096,
+              "bits": -0.036673,
+              "resolved": -0.0007
+            },
+            "upper_95": {
+              "accuracy": 0.00002,
+              "bits": -0.015581,
+              "resolved": 0.003294
+            }
+          },
+          "oracle": {
+            "mean": {
+              "accuracy": -0.00047,
+              "bits": -0.026127,
+              "resolved": 0.001297
+            },
+            "lower_95": {
+              "accuracy": -0.00096,
+              "bits": -0.036673,
+              "resolved": -0.0007
+            },
+            "upper_95": {
+              "accuracy": 0.00002,
+              "bits": -0.015581,
+              "resolved": 0.003294
+            }
+          },
+          "pooled": {
+            "mean": {
+              "accuracy": -0.000307,
+              "bits": -0.013905,
+              "resolved": 0.00029
+            },
+            "lower_95": {
+              "accuracy": -0.000736,
+              "bits": -0.025283,
+              "resolved": -0.001172
+            },
+            "upper_95": {
+              "accuracy": 0.000121,
+              "bits": -0.002527,
+              "resolved": 0.001752
+            }
+          },
+          "random": {
+            "mean": {
+              "accuracy": 0.018876,
+              "bits": 0.450149,
+              "resolved": 0.000549
+            },
+            "lower_95": {
+              "accuracy": 0.018058,
+              "bits": 0.438748,
+              "resolved": -0.003943
+            },
+            "upper_95": {
+              "accuracy": 0.019694,
+              "bits": 0.46155,
+              "resolved": 0.005041
+            }
+          },
+          "rate_only": {
+            "mean": {
+              "accuracy": 0.018922,
+              "bits": 0.45076,
+              "resolved": 0.000549
+            },
+            "lower_95": {
+              "accuracy": 0.018,
+              "bits": 0.436851,
+              "resolved": -0.00421
+            },
+            "upper_95": {
+              "accuracy": 0.019845,
+              "bits": 0.464668,
+              "resolved": 0.005308
+            }
+          },
+          "reversed": {
+            "mean": {
+              "accuracy": 0.000066,
+              "bits": 0.000903,
+              "resolved": 0.000305
+            },
+            "lower_95": {
+              "accuracy": -0.000362,
+              "bits": -0.004451,
+              "resolved": -0.001754
+            },
+            "upper_95": {
+              "accuracy": 0.000495,
+              "bits": 0.006257,
+              "resolved": 0.002365
+            }
+          },
+          "zero": {
+            "mean": {
+              "accuracy": 0.108842,
+              "bits": 1.473003,
+              "resolved": 0.501007
+            },
+            "lower_95": {
+              "accuracy": 0.108023,
+              "bits": 1.460233,
+              "resolved": 0.497177
+            },
+            "upper_95": {
+              "accuracy": 0.109661,
+              "bits": 1.485773,
+              "resolved": 0.504837
+            }
+          }
+        },
+        "learned_minus_cold_bits_by_seed": [
+          -0.017638,
+          -0.055076,
+          -0.033765,
+          -0.051674,
+          -0.011703,
+          -0.026967,
+          -0.002224,
+          -0.035589,
+          -0.063037,
+          0,
+          -0.005585,
+          -0.012904,
+          -0.040033,
+          -0.018792,
+          -0.006471,
+          -0.036579
+        ]
+      },
+      {
+        "questions": 2,
+        "scores": {
+          "cold": {
+            "accuracy": 0.494817,
+            "bits": 2.792716,
+            "resolved": 1.000137
+          },
+          "learned": {
+            "accuracy": 0.494502,
+            "bits": 2.784762,
+            "resolved": 1.000214
+          },
+          "oracle": {
+            "accuracy": 0.494817,
+            "bits": 2.792716,
+            "resolved": 1.000137
+          },
+          "pooled": {
+            "accuracy": 0.494817,
+            "bits": 2.792716,
+            "resolved": 1.000137
+          },
+          "random": {
+            "accuracy": 0.460647,
+            "bits": 2.039275,
+            "resolved": 0.998383
+          },
+          "rate_only": {
+            "accuracy": 0.460054,
+            "bits": 2.032055,
+            "resolved": 0.995178
+          },
+          "reversed": {
+            "accuracy": 0.494404,
+            "bits": 2.783366,
+            "resolved": 0.999802
+          },
+          "zero": {
+            "accuracy": 0.28125,
+            "bits": 0,
+            "resolved": 0
+          }
+        },
+        "learned_minus": {
+          "cold": {
+            "mean": {
+              "accuracy": -0.000315,
+              "bits": -0.007954,
+              "resolved": 0.000076
+            },
+            "lower_95": {
+              "accuracy": -0.000792,
+              "bits": -0.020279,
+              "resolved": -0.000297
+            },
+            "upper_95": {
+              "accuracy": 0.000161,
+              "bits": 0.00437,
+              "resolved": 0.000449
+            }
+          },
+          "oracle": {
+            "mean": {
+              "accuracy": -0.000315,
+              "bits": -0.007954,
+              "resolved": 0.000076
+            },
+            "lower_95": {
+              "accuracy": -0.000792,
+              "bits": -0.020279,
+              "resolved": -0.000297
+            },
+            "upper_95": {
+              "accuracy": 0.000161,
+              "bits": 0.00437,
+              "resolved": 0.000449
+            }
+          },
+          "pooled": {
+            "mean": {
+              "accuracy": -0.000315,
+              "bits": -0.007954,
+              "resolved": 0.000076
+            },
+            "lower_95": {
+              "accuracy": -0.000792,
+              "bits": -0.020279,
+              "resolved": -0.000297
+            },
+            "upper_95": {
+              "accuracy": 0.000161,
+              "bits": 0.00437,
+              "resolved": 0.000449
+            }
+          },
+          "random": {
+            "mean": {
+              "accuracy": 0.033855,
+              "bits": 0.745486,
+              "resolved": 0.001831
+            },
+            "lower_95": {
+              "accuracy": 0.032935,
+              "bits": 0.731182,
+              "resolved": -0.002612
+            },
+            "upper_95": {
+              "accuracy": 0.034775,
+              "bits": 0.759791,
+              "resolved": 0.006275
+            }
+          },
+          "rate_only": {
+            "mean": {
+              "accuracy": 0.034448,
+              "bits": 0.752707,
+              "resolved": 0.005035
+            },
+            "lower_95": {
+              "accuracy": 0.033254,
+              "bits": 0.735672,
+              "resolved": -0.001802
+            },
+            "upper_95": {
+              "accuracy": 0.035641,
+              "bits": 0.769743,
+              "resolved": 0.011873
+            }
+          },
+          "reversed": {
+            "mean": {
+              "accuracy": 0.000097,
+              "bits": 0.001396,
+              "resolved": 0.000412
+            },
+            "lower_95": {
+              "accuracy": -0.000217,
+              "bits": -0.002489,
+              "resolved": -0.001156
+            },
+            "upper_95": {
+              "accuracy": 0.000412,
+              "bits": 0.005282,
+              "resolved": 0.00198
+            }
+          },
+          "zero": {
+            "mean": {
+              "accuracy": 0.213252,
+              "bits": 2.784762,
+              "resolved": 1.000214
+            },
+            "lower_95": {
+              "accuracy": 0.212353,
+              "bits": 2.770272,
+              "resolved": 0.995857
+            },
+            "upper_95": {
+              "accuracy": 0.214151,
+              "bits": 2.799251,
+              "resolved": 1.004571
+            }
+          }
+        },
+        "learned_minus_cold_bits_by_seed": [
+          0,
+          -0.041974,
+          0,
+          0,
+          -0.085291,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    ]
+  },
+  "reversed_environment": {
+    "episodes": 1024,
+    "budgets": [
+      {
+        "questions": 1,
+        "scores": {
+          "cold": {
+            "accuracy": 0.390451,
+            "bits": 1.49762,
+            "resolved": 0.499207
+          },
+          "learned": {
+            "accuracy": 0.325275,
+            "bits": 0.56268,
+            "resolved": 0.211182
+          },
+          "oracle": {
+            "accuracy": 0.445873,
+            "bits": 2.074804,
+            "resolved": 0.799652
+          },
+          "pooled": {
+            "accuracy": 0.38859,
+            "bits": 1.424407,
+            "resolved": 0.499039
+          },
+          "random": {
+            "accuracy": 0.371116,
+            "bits": 1.021239,
+            "resolved": 0.500351
+          },
+          "rate_only": {
+            "accuracy": 0.298985,
+            "bits": 0.201498,
+            "resolved": 0.098846
+          },
+          "reversed": {
+            "accuracy": 0.444459,
+            "bits": 2.069931,
+            "resolved": 0.788223
+          },
+          "zero": {
+            "accuracy": 0.28125,
+            "bits": 0,
+            "resolved": 0
+          }
+        },
+        "learned_minus": {
+          "cold": {
+            "mean": {
+              "accuracy": -0.065177,
+              "bits": -0.93494,
+              "resolved": -0.288025
+            },
+            "lower_95": {
+              "accuracy": -0.067264,
+              "bits": -0.964861,
+              "resolved": -0.296989
+            },
+            "upper_95": {
+              "accuracy": -0.063089,
+              "bits": -0.905018,
+              "resolved": -0.279061
+            }
+          },
+          "oracle": {
+            "mean": {
+              "accuracy": -0.120599,
+              "bits": -1.512124,
+              "resolved": -0.58847
+            },
+            "lower_95": {
+              "accuracy": -0.122932,
+              "bits": -1.544717,
+              "resolved": -0.598869
+            },
+            "upper_95": {
+              "accuracy": -0.118265,
+              "bits": -1.479531,
+              "resolved": -0.578072
+            }
+          },
+          "pooled": {
+            "mean": {
+              "accuracy": -0.063315,
+              "bits": -0.861727,
+              "resolved": -0.287857
+            },
+            "lower_95": {
+              "accuracy": -0.065205,
+              "bits": -0.889563,
+              "resolved": -0.295825
+            },
+            "upper_95": {
+              "accuracy": -0.061426,
+              "bits": -0.833891,
+              "resolved": -0.279889
+            }
+          },
+          "random": {
+            "mean": {
+              "accuracy": -0.045841,
+              "bits": -0.458559,
+              "resolved": -0.289169
+            },
+            "lower_95": {
+              "accuracy": -0.047878,
+              "bits": -0.486561,
+              "resolved": -0.298708
+            },
+            "upper_95": {
+              "accuracy": -0.043805,
+              "bits": -0.430557,
+              "resolved": -0.279631
+            }
+          },
+          "rate_only": {
+            "mean": {
+              "accuracy": 0.02629,
+              "bits": 0.361182,
+              "resolved": 0.112335
+            },
+            "lower_95": {
+              "accuracy": 0.02433,
+              "bits": 0.333244,
+              "resolved": 0.103799
+            },
+            "upper_95": {
+              "accuracy": 0.02825,
+              "bits": 0.389121,
+              "resolved": 0.120872
+            }
+          },
+          "reversed": {
+            "mean": {
+              "accuracy": -0.119184,
+              "bits": -1.507251,
+              "resolved": -0.577042
+            },
+            "lower_95": {
+              "accuracy": -0.122227,
+              "bits": -1.542833,
+              "resolved": -0.593023
+            },
+            "upper_95": {
+              "accuracy": -0.116141,
+              "bits": -1.471669,
+              "resolved": -0.56106
+            }
+          },
+          "zero": {
+            "mean": {
+              "accuracy": 0.044025,
+              "bits": 0.56268,
+              "resolved": 0.211182
+            },
+            "lower_95": {
+              "accuracy": 0.041982,
+              "bits": 0.533179,
+              "resolved": 0.202524
+            },
+            "upper_95": {
+              "accuracy": 0.046068,
+              "bits": 0.592181,
+              "resolved": 0.219839
+            }
+          }
+        },
+        "learned_minus_cold_bits_by_seed": [
+          -0.954984,
+          -0.936545,
+          -0.931676,
+          -0.960024,
+          -0.971107,
+          -0.9418,
+          -0.966671,
+          -0.818947,
+          -0.942648,
+          -0.897169,
+          -0.80632,
+          -0.996142,
+          -0.926673,
+          -0.912803,
+          -0.987496,
+          -1.008028
+        ]
+      },
+      {
+        "questions": 2,
+        "scores": {
+          "cold": {
+            "accuracy": 0.494717,
+            "bits": 2.791324,
+            "resolved": 0.99968
+          },
+          "learned": {
+            "accuracy": 0.393332,
+            "bits": 1.378794,
+            "resolved": 0.564697
+          },
+          "oracle": {
+            "accuracy": 0.556484,
+            "bits": 3.240835,
+            "resolved": 1.459244
+          },
+          "pooled": {
+            "accuracy": 0.494386,
+            "bits": 2.7835,
+            "resolved": 0.999634
+          },
+          "random": {
+            "accuracy": 0.460287,
+            "bits": 2.035159,
+            "resolved": 0.996719
+          },
+          "rate_only": {
+            "accuracy": 0.360244,
+            "bits": 0.898779,
+            "resolved": 0.439163
+          },
+          "reversed": {
+            "accuracy": 0.553707,
+            "bits": 3.229016,
+            "resolved": 1.43219
+          },
+          "zero": {
+            "accuracy": 0.28125,
+            "bits": 0,
+            "resolved": 0
+          }
+        },
+        "learned_minus": {
+          "cold": {
+            "mean": {
+              "accuracy": -0.101384,
+              "bits": -1.41253,
+              "resolved": -0.434982
+            },
+            "lower_95": {
+              "accuracy": -0.107117,
+              "bits": -1.490649,
+              "resolved": -0.459132
+            },
+            "upper_95": {
+              "accuracy": -0.095651,
+              "bits": -1.33441,
+              "resolved": -0.410833
+            }
+          },
+          "oracle": {
+            "mean": {
+              "accuracy": -0.163151,
+              "bits": -1.862041,
+              "resolved": -0.894547
+            },
+            "lower_95": {
+              "accuracy": -0.1693,
+              "bits": -1.944375,
+              "resolved": -0.921025
+            },
+            "upper_95": {
+              "accuracy": -0.157002,
+              "bits": -1.779708,
+              "resolved": -0.868068
+            }
+          },
+          "pooled": {
+            "mean": {
+              "accuracy": -0.101054,
+              "bits": -1.404706,
+              "resolved": -0.434937
+            },
+            "lower_95": {
+              "accuracy": -0.106801,
+              "bits": -1.483626,
+              "resolved": -0.459097
+            },
+            "upper_95": {
+              "accuracy": -0.095306,
+              "bits": -1.325786,
+              "resolved": -0.410776
+            }
+          },
+          "random": {
+            "mean": {
+              "accuracy": -0.066954,
+              "bits": -0.656365,
+              "resolved": -0.432022
+            },
+            "lower_95": {
+              "accuracy": -0.073156,
+              "bits": -0.738537,
+              "resolved": -0.459439
+            },
+            "upper_95": {
+              "accuracy": -0.060753,
+              "bits": -0.574193,
+              "resolved": -0.404605
+            }
+          },
+          "rate_only": {
+            "mean": {
+              "accuracy": 0.033089,
+              "bits": 0.480015,
+              "resolved": 0.125534
+            },
+            "lower_95": {
+              "accuracy": 0.027167,
+              "bits": 0.399104,
+              "resolved": 0.100727
+            },
+            "upper_95": {
+              "accuracy": 0.039011,
+              "bits": 0.560925,
+              "resolved": 0.150341
+            }
+          },
+          "reversed": {
+            "mean": {
+              "accuracy": -0.160374,
+              "bits": -1.850222,
+              "resolved": -0.867493
+            },
+            "lower_95": {
+              "accuracy": -0.168415,
+              "bits": -1.93285,
+              "resolved": -0.91809
+            },
+            "upper_95": {
+              "accuracy": -0.152334,
+              "bits": -1.767594,
+              "resolved": -0.816895
+            }
+          },
+          "zero": {
+            "mean": {
+              "accuracy": 0.112082,
+              "bits": 1.378794,
+              "resolved": 0.564697
+            },
+            "lower_95": {
+              "accuracy": 0.105788,
+              "bits": 1.29382,
+              "resolved": 0.53771
+            },
+            "upper_95": {
+              "accuracy": 0.118377,
+              "bits": 1.463768,
+              "resolved": 0.591684
+            }
+          }
+        },
+        "learned_minus_cold_bits_by_seed": [
+          -1.451107,
+          -1.227108,
+          -1.398149,
+          -1.472354,
+          -1.552305,
+          -1.463394,
+          -1.471789,
+          -1.312958,
+          -1.449719,
+          -1.257918,
+          -1.172427,
+          -1.784067,
+          -1.400028,
+          -1.270304,
+          -1.486792,
+          -1.430054
+        ]
+      }
+    ]
+  }
+}

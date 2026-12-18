@@ -1,0 +1,7 @@
+{
+  "seed": 1,
+  "fresh_signed_pairs": 1024,
+  "exploration_draws": 204,
+  "training_bits": 1743.0,
+  "same_final_counts": true
+}

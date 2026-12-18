@@ -16,6 +16,12 @@
   <a href="LICENSE">Apache 2.0</a>
 </p>
 
+## Which question is worth asking?
+
+Elora has four unresolved plans and can ask the Mac just one question. After learning which kinds of questions each witness tends to answer, it gained 2.07 bits per question across 65,536 simulated test cases. Asking about the largest unknown first gained 1.51 bits. The advantage disappeared when the witnesses switched specialties.
+
+[Compare the policies](lab/talk/CURIOSITY.md) · [Hear the untrained choice](lab/talk/curiosity-evidence/cold/conversation.wav) · [Hear the learned choice](lab/talk/curiosity-evidence/learned/conversation.wav)
+
 ## Who asks first?
 
 Tell Elora that Ben plans to give a book to his brother. Elora asks who his brother is. Tell the Mac that it’s Sam. Elora picks up the conversation on its own and asks whether Ben has given him the book yet.

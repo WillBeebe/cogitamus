@@ -448,6 +448,10 @@ func parse(line []byte) words {
 }
 
 func main() {
+	if len(os.Args) == 2 && os.Args[1] == "--curiosity-peer" {
+		runCuriousPeer()
+		return
+	}
 	if len(os.Args) == 2 && (os.Args[1] == "--event-peer" || os.Args[1] == "--initiative-peer") {
 		runEventPeer(os.Args[1] == "--initiative-peer")
 		return

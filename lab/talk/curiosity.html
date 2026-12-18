@@ -1,0 +1,612 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#f4f3ed">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#181917">
+<title>Curiosity lab · Cogitamus</title>
+<link rel="icon" href="data:,">
+<style>
+:root {
+  color-scheme:light dark;
+  --paper:light-dark(#f4f3ed,#181917);
+  --ink:light-dark(#20211e,#f3f2e9);
+  --subtle:light-dark(#555750,#bbbdb5);
+  --rule:light-dark(#b3b5ab,#585951);
+  --accent:light-dark(#b73c12,#ff8e55);
+  --hot:light-dark(#d6450b,#ff905a);
+  --cold:light-dark(#c9cbc3,#4c4f48);
+  --quiet:light-dark(#e9e9e1,#262722);
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  background:var(--paper); color:var(--ink);
+  font:400 15px/1.45 "Helvetica Neue",Helvetica,Arial,sans-serif;
+  letter-spacing:-.015em;
+}
+* { box-sizing:border-box; min-width:0 }
+body,p,h1,h2,h3,fieldset,legend,ul,ol,figure { margin:0; padding:0; border:0 }
+[hidden] { display:none!important }
+button,input,a { font:inherit; color:inherit; letter-spacing:inherit }
+button,a,summary,label { touch-action:manipulation; cursor:pointer }
+button { border:0; background:none; padding:0; min-height:42px; font-weight:550 }
+button:hover:enabled,summary:hover,a:hover { color:var(--accent) }
+button:disabled,fieldset:disabled label { cursor:default; opacity:.55 }
+:focus-visible { outline:2px solid var(--accent); outline-offset:4px }
+a { text-decoration:none }
+ol,ul { list-style:none }
+p { text-wrap:pretty }
+main { width:min(91%,1140px); margin:auto }
+header,.brand,.row,.legend,.control,.pick,.metric,.sources,footer { display:flex; align-items:center }
+header { min-height:76px; gap:18px; border-bottom:1.5px solid }
+.brand { gap:8px; font-size:24px; letter-spacing:-.067em; font-weight:700 }
+.product { border-left:1px solid var(--rule); padding-left:18px; font-weight:550 }
+header a { margin-left:auto; font-size:14px }
+header a span { color:var(--accent); padding-left:4px }
+.stage,.result { display:grid; grid-template-columns: minmax(0,.86fr) minmax(0,1.14fr); gap:7%; padding:clamp(32px,5vh,64px) 0 }
+.row,.control,.metric,footer { gap:12px; justify-content:space-between }
+h1 { font-size:clamp(42px,5.3vw,64px); font-weight:600; line-height:1; letter-spacing:-.065em; margin:14px 0 18px; text-wrap:balance }
+h2 { font-size:clamp(23px,2.35vw,30px); line-height:1.13; letter-spacing:-.05em; font-weight:600 }
+h3 { font-size:18px; letter-spacing:-.03em; font-weight:550 }
+.lead { font-size:clamp(16px,1.5vw,19px); line-height:1.4; color:var(--subtle); max-width:43ch }
+.mono,.eyebrow,code,.axis,.score,.legend,.origin,.measure,.choice,footer { font:500 12px/1.45 var(--mono); letter-spacing:0 }
+.eyebrow { display:flex; align-items:center; gap:10px; color:var(--accent); font-weight:650; letter-spacing:.08em; text-transform:uppercase }
+.eyebrow::before { content:""; background:currentColor; width:9px; height:9px; border-radius:50% }
+fieldset { margin:24px 0 0 }
+.control { min-height:58px; border-top:1px solid var(--rule); font-size:14px; font-weight:550 }
+.pick { gap:3px; padding:3px; background:var(--quiet); border-radius:6px }
+.pick label { position:relative; padding:8px 12px; border-radius:4px; text-align:center; color:var(--subtle); min-width:46px }
+.pick label:has(input:checked) { color:var(--paper); background:var(--ink) }
+.pick label:hover { color:var(--accent) }
+.pick label:has(input:focus-visible) { outline:2px solid var(--accent); outline-offset:3px }
+.pick input { position:absolute; inset:0; opacity:0; width:100%; height:100%; margin:0; cursor:inherit }
+.small,#status,#audio-status,.explain { color:var(--subtle); font-size:14px }
+.small { margin-top:8px }
+.run { display:flex; gap:14px; align-items:center; margin-top:18px }
+.primary { display:flex; justify-content:space-between; gap:24px; align-items:center; flex:none;
+  padding:12px 18px; font-size:16px; background:var(--accent); color:var(--paper); min-height:50px; border-radius:6px }
+.primary:hover:enabled { background:var(--ink); color:var(--paper) }
+.primary span:last-child { font-size:21px; line-height:1 }
+#status { max-width:31ch; overflow-wrap:anywhere }
+#status.error { color:var(--accent) }
+#retry { color:var(--accent); text-decoration:underline; text-underline-offset:4px }
+#board { padding:2px 0 }
+.legend { color:var(--subtle); flex-wrap:wrap; gap:16px; margin:12px 0 18px }
+.legend span { display:flex; align-items:center; gap:6px }
+.legend i { display:block; width:16px; height:7px; background:var(--cold) }
+.legend .expected { background:var(--hot) }
+.fields { display:grid; grid-template-columns:minmax(0,1fr) 15% 15% 17%; align-items:center; gap:6px }
+.axis { color:var(--subtle); padding-bottom:8px }
+.axis span:not(:first-child),.score { text-align:right }
+.active { color:var(--accent); font-weight:650 }
+#rankings > li { border-top:1px solid var(--rule); padding:12px 0 14px }
+#rankings > li:last-child { border-bottom:1px solid var(--rule) }
+#rankings li.chosen { border-top:1.5px solid var(--ink) }
+.candidate summary { list-style:none; display:flex; flex-direction:column; gap:2px }
+.candidate summary::-webkit-details-marker { display:none }
+.candidate summary strong { font-size:clamp(16px,1.5vw,19px); line-height:1.2; letter-spacing:-.035em; font-weight:550; overflow-wrap:anywhere }
+.candidate summary small { font-size:13px; color:var(--subtle); overflow-wrap:anywhere }
+.candidate summary small::after { content:" +"; color:var(--accent) }
+.candidate[open] summary small::after { content:" −" }
+.candidate p { font-size:14px; margin:6px 0; overflow-wrap:anywhere }
+.score { font-size:clamp(13px,1.3vw,16px); font-variant-numeric:tabular-nums }
+.lower { display:flex; align-items:center; gap:12px; margin-top:10px }
+.track { flex:1; position:relative; background:var(--quiet); height:9px; border-radius:2px }
+.track span { display:block; height:100%; position:absolute; top:0; left:0; border-radius:2px }
+.potential { background:var(--cold); width:var(--max) }
+.prediction { background:var(--hot); width:var(--gain) }
+.chosen .track::after { content:""; position:absolute; left:var(--score); top:50%; transform:translate(-50%,-50%);
+  border-radius:50%; width:9px; height:9px; background:var(--paper); border:3px solid var(--ink) }
+.choice { flex:none; width:6.65em; text-align:right; color:var(--subtle) }
+.chosen .choice { color:var(--accent); font-weight:650 }
+.explain { margin-top:14px; min-height:2.9em; max-width:67ch }
+.result { border-top:1.5px solid; padding-top:28px }
+.result h2 { margin:9px 0 12px }
+#total { font-size:clamp(44px,5.2vw,64px); line-height:1.15; letter-spacing:-.06em; font-weight:550; font-variant-numeric:tabular-nums }
+#total span { font-size:.48em; letter-spacing:-.04em }
+#outcome { font-size:17px; color:var(--subtle) }
+#comparison { margin:24px 0 12px }
+.metric { margin:12px 0 }
+.metric b { font-weight:500; flex:none; width:9em; font-size:14px }
+.metric .track span { background:var(--cold) }
+.metric.current .track span { background:var(--hot) }
+.metric .measure { flex:none; min-width:7em; text-align:right }
+#compare { color:var(--accent); text-align:left; text-decoration:underline; text-underline-offset:4px }
+#transcript li { border-top:1px solid var(--rule); padding:12px 0 }
+#transcript .row { margin-bottom:4px; min-height:28px }
+#transcript p { display:grid; grid-template-columns:52px 1fr; gap:4px; margin-bottom:10px; font-size:clamp(18px,1.65vw,22px); line-height:1.28; letter-spacing:-.035em; overflow-wrap:anywhere }
+#transcript .speaker { font:500 12px/1.45 var(--mono); color:var(--subtle); letter-spacing:0; margin-top:.28em }
+#transcript .person { font-weight:550 }
+.origin { color:var(--accent) }
+.sources { justify-content:space-between; gap:16px; font-size:13px; color:var(--subtle) }
+.sources summary { padding:7px 0 }
+.sources code { display:block; overflow-wrap:anywhere; max-width:40ch }
+.sources .measure { flex:none; color:var(--ink) }
+.listen { color:var(--accent); font-size:14px }
+.listen::before { content:"▶"; font-size:11px; margin-right:6px }
+.listen[aria-pressed=true]::before { content:"■" }
+#transcript li.playing { border-color:var(--accent) }
+#audio-status { margin-bottom:6px }
+#method { border-top:1.5px solid }
+#method summary { list-style:none; display:flex; align-items:center; justify-content:space-between; padding:20px 0; font-size:19px; letter-spacing:-.035em; font-weight:550 }
+#method summary::-webkit-details-marker { display:none }
+#method summary::after { content:"+"; color:var(--accent) }
+#method[open] summary::after { content:"−" }
+#method p { margin:0 0 18px; color:var(--subtle); max-width:78ch; font-size:16px; line-height:1.56 }
+footer { padding:20px 0 28px; border-top:1px solid var(--rule); color:var(--subtle) }
+@media (prefers-reduced-motion:no-preference) {
+  .track span { transition:width .28s ease-out }
+  .chosen .track::after { transition:left .28s ease-out }
+}
+@media(max-width:980px) {
+  .stage,.result { grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr); gap:4% }
+  .control,.pick label { font-size:13px }
+  .pick label { padding:9px 8px }
+  .run { flex-wrap:wrap }
+  #status { max-width:none }
+  .axis,.legend { font-size:11px }
+  .axis span { overflow-wrap:anywhere }
+}
+@media(max-width:790px) {
+  main { width:min(90%,590px) }
+  header { min-height:62px; gap:12px }
+  .brand { font-size:21px; gap:4px }
+  .brand svg { width:30px }
+  .product { padding-left:12px; font-size:14px }
+  .stage,.result { grid-template-columns:minmax(0,1fr); gap:32px; padding:24px 0 }
+  h1 { font-size:clamp(38px,9vw,54px) }
+  .control,.pick label { font-size:14px }
+  .run { gap:10px 14px }
+  .axis { font-size:11px }
+  #board .legend { gap:10px }
+  .primary { min-width:190px }
+  footer { flex-wrap:wrap; gap:6px 16px }
+}
+@media(max-width:460px) {
+  header a { font-size:13px }
+  header a span { display:none }
+  .product { font-size:12px }
+  .axis,.legend { font-size:10px }
+  .fields { grid-template-columns:minmax(0,1fr) 14% 15% 19%; gap:4px }
+  .pick label,.control { font-size:13px }
+  .pick label { padding-inline:7px; min-width:40px }
+  .candidate summary strong { font-size:16px }
+  .candidate summary small,.choice { font-size:12px }
+  .score { font-size:13px }
+  .metric b { width:8em }
+}
+@media(max-width:360px) {
+  .product { display:none }
+  .axis { font-size:9px }
+  .control { flex-wrap:wrap; padding-block:8px; gap:6px }
+}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="brand">
+      <svg width="35" height="35" viewBox="-18 -18 36 36" fill="none" stroke="currentColor" stroke-width="2.7" aria-hidden="true">
+        <path d="M12 -10a15.5 15.5 0 1 0 0 20 M8 -6a10 10 0 1 0 0 12"/>
+        <circle r="3.9" fill="var(--accent)" stroke="none"/>
+      </svg>cogitamus
+    </div>
+    <div class="product">Curiosity lab</div>
+    <a href="#method" id="method-link">How it works <span aria-hidden="true">↓</span></a>
+  </header>
+  <div class="stage">
+    <section aria-labelledby="title">
+      <div class="eyebrow">Elora asks the Mac</div>
+      <h1 id="title">Which question is worth asking?</h1>
+      <p class="lead">Four people plan to give something away. Elora knows the possible recipients. With only a question or two, how much can it find out?</p>
+      <form id="config" autocomplete="off">
+        <fieldset id="settings" disabled aria-label="Round settings">
+          <div class="control" role="radiogroup" aria-labelledby="profile-label">
+            <span id="profile-label">Witness profile</span>
+            <div class="pick">
+              <label><input type="radio" name="profile" value="cedar" checked>Cedar</label>
+              <label><input type="radio" name="profile" value="birch">Birch</label>
+            </div>
+          </div>
+          <div class="control" role="radiogroup" aria-labelledby="policy-label">
+            <span id="policy-label">Ranking</span>
+            <div class="pick">
+              <label><input type="radio" name="policy" value="cold">Uncertainty only</label>
+              <label><input type="radio" name="policy" value="learned" checked>Learned</label>
+            </div>
+          </div>
+          <div class="control" role="radiogroup" aria-labelledby="budget-label">
+            <span id="budget-label">Question budget</span>
+            <div class="pick">
+              <label><input type="radio" name="budget" value="1" checked>1</label>
+              <label><input type="radio" name="budget" value="2">2</label>
+            </div>
+          </div>
+        </fieldset>
+        <p class="small">Cedar and Birch are synthetic witnesses with different histories of answering each kind of question.</p>
+        <div class="run">
+          <button class="primary" id="run" type="submit" disabled><span id="run-label">Ask one question</span><span aria-hidden="true">→</span></button>
+          <p id="status" role="status">Loading the four plans…</p>
+          <button type="button" id="retry" hidden>Retry setup</button>
+        </div>
+      </form>
+    </section>
+    <section id="board" aria-labelledby="board-title">
+      <h2 id="board-title">What could Elora learn?</h2>
+      <div class="legend">
+        <span><i></i>Uncertainty</span>
+        <span><i class="expected"></i>Expected gain</span>
+        <span>Measured in bits</span>
+      </div>
+      <div class="fields axis" aria-hidden="true">
+        <span>Recipient</span><span id="uncertainty">If known</span><span title="Estimated answer rate">Rate</span><span id="expected">Expected</span>
+      </div>
+      <ol id="rankings" aria-label="Elora’s predicted question order"></ol>
+      <p id="explanation" class="explain"></p>
+    </section>
+  </div>
+  <section class="result" id="result" hidden aria-labelledby="result-title">
+    <div>
+      <div class="eyebrow" id="result-title"></div>
+      <div id="total"></div>
+      <p id="outcome"></p>
+      <div id="comparison"></div>
+      <p id="difference"></p>
+      <button id="compare" type="button"></button>
+    </div>
+    <div>
+      <div class="row">
+        <h2>Signed exchange</h2>
+        <button id="listen" type="button" class="listen" aria-pressed="false">Play round</button>
+      </div>
+      <p id="audio-status" role="status"></p>
+      <ol id="transcript"></ol>
+    </div>
+  </section>
+  <details id="method">
+    <summary>How Elora chooses a question</summary>
+    <p>For each plan, all the possible recipients start out equally likely. Resolving a choice among <i>n</i> people removes log₂(<i>n</i>) bits of uncertainty. Two names give one bit, four give two. An unknown answer removes zero bits.</p>
+    <p>Uncertainty only ranks the plans by that potential gain. Learned ranking multiplies it by the estimated chance that the witness can supply a name for that role. The marker on each selected bar shows the score Elora uses to choose. Ties follow the original plan order.</p>
+    <p>Each round starts fresh minds. The Mac plays the witness and Elora sends signed Fari questions. The voices are synthesized. Each profile has fixed answers for this example, so switching policies keeps the facts the same. The rates describe the simulated witness history. The gain shown here is for this example alone.</p>
+  </details>
+  <footer><span>Cogitamus · Two-device speech lab</span><span>Signed Fari messages</span></footer>
+</main>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const config = $('config');
+const policyLabel = {cold:'Uncertainty only', learned:'Learned'};
+const rounds = new Map();
+const number = new Intl.NumberFormat('en-US', {maximumFractionDigits:2});
+const percent = new Intl.NumberFormat('en-US', {style:'percent', maximumFractionDigits:1});
+let setup;
+let busy = false;
+let playback = null;
+
+function node(tag,text,className) {
+  const element = document.createElement(tag);
+  if (text !== undefined) element.textContent = text;
+  if (className) element.className = className;
+  return element;
+}
+function title(name) {
+  return name.replace(/(^|[ -])[a-z]/g, c => c.toUpperCase());
+}
+function bits(value) {
+  return number.format(value)+(value === 1 ? ' bit' : ' bits');
+}
+function settings() {
+  return {
+    profile:config.elements.profile.value,
+    policy:config.elements.policy.value,
+    budget:Number(config.elements.budget.value)
+  };
+}
+function otherPolicy(policy) {
+  return policy === 'cold' ? 'learned' : 'cold';
+}
+function key({profile,policy,budget}) {
+  return [profile,policy,budget].join('/');
+}
+function status(message, problem = false) {
+  $('status').textContent = message;
+  $('status').classList.toggle('error',problem);
+}
+function lock(value) {
+  busy = value;
+  $('settings').disabled = value || !setup;
+  $('run').disabled = value || !setup;
+  $('compare').disabled = value;
+  $('retry').disabled = value;
+  config.setAttribute('aria-busy',String(value));
+}
+async function fetchData(path, payload) {
+  const options = {cache:'no-store', mode:'same-origin', redirect:'error'};
+  if (payload) {
+    options.method = 'POST';
+    options.headers = {'Content-Type':'application/json'};
+    options.body = JSON.stringify(payload);
+  }
+  let response, data;
+  try {
+    response = await fetch(path,options);
+    data = await response.json();
+  } catch {
+    throw Error('No usable response from the local lab. Check the connection and try again.');
+  }
+  if (!response.ok || !data || data.error) {
+    throw Error(String(data?.error || 'The lab could not complete this request.').slice(0,220));
+  }
+  return data;
+}
+function checkSetup(data) {
+  if (!Array.isArray(data.options) || data.options.length !== 4) return false;
+  for (const option of data.options) {
+    if (!option || ![option.actor,option.role,option.item].every(x => typeof x === 'string' && x.trim())) return false;
+    if (!Array.isArray(option.names) || option.names.length < 2 ||
+        !option.names.every(name => typeof name === 'string' && name.trim())) return false;
+    for (const profile of ['cedar','birch']) {
+      const rate = data.rates?.[profile]?.[option.role];
+      if (!Number.isFinite(rate) || rate < 0 || rate > 1) return false;
+    }
+  }
+  return true;
+}
+function checkRound(data,selected) {
+  if (key(data) !== key(selected) || ![data.initial_bits,data.remaining_bits].every(Number.isFinite)
+      || data.remaining_bits < 0 || data.initial_bits < data.remaining_bits
+      || !Array.isArray(data.steps) || data.steps.length !== selected.budget
+      || new Set(data.steps.map(step => step?.index)).size !== data.steps.length) return false;
+  return data.steps.every(step => step && Number.isInteger(step.index) && setup.options[step.index]
+    && typeof step.question === 'string' && typeof step.reply === 'string' && typeof step.person === 'string'
+    && Number.isFinite(step.bits) && step.bits >= 0 && typeof step.root === 'string' && step.root);
+}
+function ranking(selected) {
+  return setup.options.map((plan,index) => {
+    const rate = setup.rates[selected.profile][plan.role];
+    const potential = Math.log2(plan.names.length);
+    const expected = rate * potential;
+    const score = selected.policy === 'cold' ? potential : expected;
+    return {...plan,index,rate,potential,expected,score};
+  }).sort((a,b) => b.score-a.score || a.index-b.index);
+}
+function scoreCell(display,description,active = false) {
+  const cell = node('span',display,active ? 'score active' : 'score');
+  cell.setAttribute('aria-label',description);
+  return cell;
+}
+function renderRanking(selected) {
+  const ranked = ranking(selected);
+  const learned = selected.policy === 'learned';
+  const max = Math.max(...ranked.map(plan => plan.potential));
+  const openPlans = new Set(Array.from($('rankings').querySelectorAll('details[open]'),d => d.dataset.plan));
+  $('uncertainty').classList.toggle('active',!learned);
+  $('expected').classList.toggle('active',learned);
+  $('rankings').replaceChildren();
+  ranked.forEach((plan,i) => {
+    const chosen = i < selected.budget;
+    const line = node('li',undefined,chosen ? 'chosen' : '');
+    const fields = node('div',undefined,'fields');
+    const details = node('details',undefined,'candidate');
+    details.dataset.plan = String(plan.index);
+    details.open = openPlans.has(details.dataset.plan);
+    const summary = node('summary');
+    summary.append(node('strong',title(plan.actor)+'’s '+plan.role),
+                   node('small',title(plan.item)+' · '+plan.names.length+' names'));
+    details.append(summary,node('p',plan.names.map(title).join(', ')));
+    fields.append(details,
+      scoreCell(number.format(plan.potential),'Uncertainty '+bits(plan.potential),chosen && !learned),
+      scoreCell(percent.format(plan.rate),'Estimated answer rate '+percent.format(plan.rate)),
+      scoreCell(number.format(plan.expected),'Expected gain '+bits(plan.expected),chosen && learned));
+    const lower = node('div',undefined,'lower');
+    const bar = node('div',undefined,'track');
+    bar.setAttribute('aria-hidden','true');
+    bar.style.setProperty('--max',100*plan.potential/max+'%');
+    bar.style.setProperty('--gain',100*plan.expected/max+'%');
+    bar.style.setProperty('--score',100*plan.score/max+'%');
+    bar.append(node('span',undefined,'potential'),node('span',undefined,'prediction'));
+    lower.append(bar,node('span',chosen ? (i === 0 ? 'Ask first' : 'Ask second') : 'Unasked','choice'));
+    line.append(fields,lower);
+    $('rankings').append(line);
+  });
+  const first = ranked[0];
+  const calculation = bits(first.potential)+' × '+percent.format(first.rate)+' ≈ '+bits(first.expected);
+  $('explanation').textContent = learned
+    ? 'Elora weighs uncertainty by the estimated answer rate. For '+title(first.actor)+'’s '+first.role+', '+calculation+'.'
+    : 'Elora asks about the largest candidate set first. Each answer rate still shows how often '+title(selected.profile)+' has supplied a name.';
+}
+function achieved(round) {
+  return Math.max(0, round.initial_bits-round.remaining_bits);
+}
+function renderComparison(round) {
+  const other = otherPolicy(round.policy);
+  const reference = rounds.get(key({...round,policy:other}));
+  $('comparison').replaceChildren();
+  for (const policy of ['cold','learned']) {
+    const data = policy === round.policy ? round : reference;
+    const row = node('div',undefined,data === round ? 'metric current' : 'metric');
+    const track = node('div',undefined,'track');
+    if (data) {
+      const bar = node('span');
+      bar.style.width = 100*achieved(data)/Math.max(data.initial_bits,1)+'%';
+      track.append(bar);
+    }
+    row.append(node('b',policyLabel[policy]),track,node('span',data ? bits(achieved(data)) : 'Not run','measure'));
+    $('comparison').append(row);
+  }
+  if (reference) {
+    const delta = achieved(round)-achieved(reference);
+    $('difference').textContent = Math.abs(delta) < 1e-8
+      ? 'Both policies gained the same amount in this example.'
+      : policyLabel[delta > 0 ? round.policy : other]+' gained '+bits(Math.abs(delta))+' more in this example.';
+    $('compare').textContent = 'View the other round →';
+  } else {
+    $('difference').textContent = 'Keep the same witness and budget to test the other ranking.';
+    $('compare').textContent = 'Run '+policyLabel[other].toLowerCase()+' →';
+  }
+}
+function stopAudio() {
+  if (!playback) return;
+  const former = playback;
+  playback = null;
+  former.player.pause();
+  former.trigger.textContent = former.previousLabel;
+  former.trigger.setAttribute('aria-pressed','false');
+  former.row?.classList.remove('playing');
+}
+function playAudio(clips,trigger) {
+  const same = playback?.trigger === trigger;
+  stopAudio();
+  if (same || !clips.length) return;
+  const player = new Audio();
+  const current = {trigger,player,previousLabel:trigger.textContent};
+  playback = current;
+  trigger.textContent = 'Stop';
+  trigger.setAttribute('aria-pressed','true');
+  $('audio-status').textContent = '';
+  let index = 0;
+  function failed() {
+    if (playback !== current) return;
+    stopAudio();
+    $('audio-status').textContent = 'Press play to retry the audio. The full exchange is below.';
+  }
+  function advance() {
+    if (playback !== current) return;
+    if (index === clips.length) {
+      stopAudio();
+      return;
+    }
+    const clip = clips[index++];
+    current.row?.classList.remove('playing');
+    current.row = clip.row;
+    current.row.classList.add('playing');
+    player.src = 'data:audio/wav;base64,'+clip.voice;
+    player.play().catch(failed);
+  }
+  player.onended = advance;
+  player.onerror = failed;
+  advance();
+}
+function line(speaker,text) {
+  const turn = node('p',undefined,speaker === 'Mac' ? 'person' : '');
+  turn.append(node('span',speaker,'speaker'),node('span',text));
+  return turn;
+}
+function renderTranscript(round) {
+  $('transcript').replaceChildren();
+  $('audio-status').textContent = '';
+  const clips = [];
+  for (const [index,step] of round.steps.entries()) {
+    const plan = setup.options[step.index];
+    const row = node('li');
+    const heading = node('div',undefined,'row');
+    heading.append(node('span','Question '+(index+1)+' · '+title(plan.item),'origin'));
+    if (typeof step.voice === 'string' && step.voice) {
+      const clip = {row,voice:step.voice};
+      clips.push(clip);
+      const replay = node('button','Play exchange '+(index+1),'listen');
+      replay.setAttribute('aria-pressed','false');
+      replay.onclick = () => playAudio([clip],replay);
+      heading.append(replay);
+    }
+    const details = node('details');
+    details.append(node('summary','Fari history root'),node('code',step.root));
+    const outcome = node('div',undefined,'sources');
+    outcome.append(details,node('span',(step.person ? title(step.person) : 'Unknown')+' · +'+bits(step.bits),'measure'));
+    row.append(heading,line('Elora',step.question),line('Mac',step.reply));
+    if (typeof step.summary === 'string' && step.summary) row.append(line('Elora',step.summary));
+    row.append(outcome);
+    $('transcript').append(row);
+  }
+  $('listen').hidden = clips.length < 2;
+  $('listen').onclick = () => playAudio(clips,$('listen'));
+  return clips;
+}
+function renderResult(round) {
+  $('result').hidden = !round;
+  if (!round) {
+    $('transcript').replaceChildren();
+    $('listen').onclick = null;
+    return [];
+  }
+  $('result-title').textContent = title(round.profile)+' · '+policyLabel[round.policy]+' · '+
+    round.budget+(round.budget === 1 ? ' question' : ' questions');
+  $('total').replaceChildren(document.createTextNode(number.format(achieved(round))),
+    node('span',achieved(round) === 1 ? ' bit gained' : ' bits gained'));
+  $('outcome').textContent = 'Elora started with '+bits(round.initial_bits)+' of uncertainty and has '+bits(round.remaining_bits)+' left.';
+  renderComparison(round);
+  return renderTranscript(round);
+}
+function configure() {
+  stopAudio();
+  const selected = settings();
+  const round = rounds.get(key(selected));
+  $('run-label').textContent = selected.budget === 1 ? 'Ask one question' : 'Ask two questions';
+  renderRanking(selected);
+  renderResult(round);
+  status(round ? 'Showing the most recent matching round.' : 'Each round starts fresh minds.');
+}
+function showRound() {
+  if ($('result').getBoundingClientRect().top > window.innerHeight * .65) {
+    $('result').scrollIntoView({block:'start',behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'});
+  }
+}
+async function run() {
+  if (busy || !setup) return;
+  const selected = settings();
+  stopAudio();
+  lock(true);
+  renderResult(null);
+  $('run-label').textContent = 'Asking…';
+  status('Starting fresh minds and exchanging signed Fari questions…');
+  try {
+    const round = await fetchData('/round',selected);
+    if (!checkRound(round,selected)) throw Error('The round returned incomplete results. Please try again.');
+    rounds.set(key(selected),round);
+    const clips = renderResult(round);
+    status('Round complete. Elora gained '+bits(achieved(round))+'.');
+    showRound();
+    if (clips.length) {
+      const play = clips.length > 1 ? $('listen') : clips[0].row.querySelector('.listen');
+      playAudio(clips,play);
+    }
+  } catch (error) {
+    status(error.message,true);
+  } finally {
+    lock(false);
+    $('run-label').textContent = selected.budget === 1 ? 'Ask one question' : 'Ask two questions';
+  }
+}
+async function loadSetup() {
+  lock(true);
+  $('retry').hidden = true;
+  status('Loading the four plans…');
+  try {
+    const data = await fetchData('/setup');
+    if (!checkSetup(data)) throw Error('The setup is incomplete. Please retry.');
+    setup = data;
+    configure();
+  } catch (error) {
+    $('retry').hidden = false;
+    status(error.message,true);
+  } finally {
+    lock(false);
+  }
+}
+config.onsubmit = event => {
+  event.preventDefault();
+  run();
+};
+config.onchange = configure;
+$('retry').onclick = loadSetup;
+$('compare').onclick = () => {
+  const selected = settings();
+  config.elements.policy.value = otherPolicy(selected.policy);
+  configure();
+  if (!rounds.has(key(settings()))) run();
+};
+$('method-link').onclick = () => { $('method').open = true; };
+loadSetup();
+</script>
+</body>
+</html>

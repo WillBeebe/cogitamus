@@ -14,6 +14,8 @@ The [collective conversation experiment](COLLECTIVE.md) extends this lab to two 
 
 [Conversational initiative](INITIATIVE.md) lets a mind ask its own questions, remember open plans and follow up across devices.
 
+[Curiosity](CURIOSITY.md) gives Elora one or two questions for four plans and measures how much uncertainty each choice resolves.
+
 ## Try a conversation
 
 Choose **Try a conversation** to run six spoken turns with two synthetic voices. The recognizer receives a recording on every turn. The third and fifth prompts are identical WAV files. Try continuing the conversation yourself.

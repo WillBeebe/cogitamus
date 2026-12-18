@@ -1,0 +1,362 @@
+{
+  "profile": "cedar",
+  "policy": "learned",
+  "budget": 2,
+  "initial_bits": 10.169925001442312,
+  "remaining_bits": 5.584962500721156,
+  "steps": [
+    {
+      "index": 0,
+      "rate": 0.9003831417624522,
+      "person": "sam",
+      "bits": 2.584962500721156,
+      "evidence": [
+        {
+          "op": 403,
+          "status": 2,
+          "actor": "ben",
+          "item": "book",
+          "role": "brother",
+          "source": {
+            "author": "65d7f3d7d715ff35b7949675704845c9faad9b57085f1298a8fa103570ffde9d"
+          }
+        },
+        {
+          "op": 401,
+          "status": 2,
+          "actor": "ben",
+          "target": "sam",
+          "role": "brother",
+          "source": {
+            "author": "af6e9c23ab040628440e4ccd9af23f9eed7038849d3c7f13cdfc49429733793c",
+            "frame": "1fa5073e5a8202cdc329ad2e739101ef1b3cb7a9da870385e7f891342c7f64e3"
+          }
+        }
+      ],
+      "question": "Who is Ben\u2019s brother?",
+      "reply": "That\u2019s Sam.",
+      "summary": "Then Ben plans to give the book to Sam.",
+      "root": "3b33aaac5c8178db470c7926a0c1f7684c5dac48fb1f3c83607932e16cff43fc",
+      "voice_sha256": "b6ff03725eee8dd8de74f0f863ae30e6c830370d49806d1802b3ff1b1f80bf23"
+    },
+    {
+      "index": 1,
+      "rate": 0.6649484536082474,
+      "person": "nora",
+      "bits": 2,
+      "evidence": [
+        {
+          "op": 403,
+          "status": 2,
+          "actor": "leo",
+          "item": "compass",
+          "role": "cousin",
+          "source": {
+            "author": "65d7f3d7d715ff35b7949675704845c9faad9b57085f1298a8fa103570ffde9d"
+          }
+        },
+        {
+          "op": 401,
+          "status": 2,
+          "actor": "leo",
+          "target": "nora",
+          "role": "cousin",
+          "source": {
+            "author": "af6e9c23ab040628440e4ccd9af23f9eed7038849d3c7f13cdfc49429733793c",
+            "frame": "7878005f800782a7978066fd580f124a18f3eb0f7c4c3a6e490c836fa5006bfd"
+          }
+        }
+      ],
+      "question": "Who is Leo\u2019s cousin?",
+      "reply": "That\u2019s Nora.",
+      "summary": "Then Leo plans to give the compass to Nora.",
+      "root": "ae9a2ec9c84817f04d36c3182ad507f3aab1038052efe74819095acacce95f11",
+      "voice_sha256": "7e1976a3ad16ae8973e9cd86c76ad6495c6209cb644933c00ba90a5eaf2051f6"
+    }
+  ],
+  "options": [
+    {
+      "actor": "ben",
+      "item": "book",
+      "role": "brother",
+      "names": [
+        "finn",
+        "jack",
+        "eli",
+        "sam",
+        "max",
+        "ian"
+      ]
+    },
+    {
+      "actor": "leo",
+      "item": "compass",
+      "role": "cousin",
+      "names": [
+        "nora",
+        "ruth",
+        "lara",
+        "vera"
+      ]
+    },
+    {
+      "actor": "kate",
+      "item": "map",
+      "role": "teammate",
+      "names": [
+        "rose",
+        "paul",
+        "zoe",
+        "john",
+        "mae",
+        "tom",
+        "ann",
+        "will"
+      ]
+    },
+    {
+      "actor": "alex",
+      "item": "camera",
+      "role": "colleague",
+      "names": [
+        "jane",
+        "dean",
+        "mia",
+        "kim",
+        "luke",
+        "lily"
+      ]
+    }
+  ],
+  "model": {
+    "counts": {
+      "birch": {
+        "brother": {
+          "hits": 0,
+          "asks": 29
+        },
+        "colleague": {
+          "hits": 298,
+          "asks": 337
+        },
+        "cousin": {
+          "hits": 11,
+          "asks": 34
+        },
+        "teammate": {
+          "hits": 66,
+          "asks": 112
+        }
+      },
+      "cedar": {
+        "brother": {
+          "hits": 234,
+          "asks": 259
+        },
+        "colleague": {
+          "hits": 2,
+          "asks": 27
+        },
+        "cousin": {
+          "hits": 128,
+          "asks": 192
+        },
+        "teammate": {
+          "hits": 11,
+          "asks": 34
+        }
+      }
+    }
+  },
+  "circuit": {
+    "call": "426f353c298d4fb5bbe519f6a72e0014",
+    "pins": [
+      {
+        "signing_key": "3uzF2Th7vGsYQXcLLK/SJsfIbYE31Rl8UMrV8HqWzsk=",
+        "encryption_key": "+qHNBX4GnwBvdqTX8J6//XDcUE7BfiAFPDdN6ff8O1A="
+      },
+      {
+        "signing_key": "O8a3j/CprWQbzsxKOZlnRRVCwN/8z01YjfDyNQBUVBw=",
+        "encryption_key": "J5weEvFVk6oeGmIxoELEBlUyt4sjVFf9MbGObVJPCTM="
+      }
+    ]
+  },
+  "transfers": [
+    {
+      "request": {
+        "id": "af8fd9064ba33049e8e46d6c57ce57c77dc36360aefb504a11b0ca62cac1fa43",
+        "sender": "65d7f3d7d715ff35b7949675704845c9faad9b57085f1298a8fa103570ffde9d",
+        "kind": "say",
+        "tokens": [
+          431,
+          0,
+          3,
+          98,
+          101,
+          110,
+          7,
+          98,
+          114,
+          111,
+          116,
+          104,
+          101,
+          114
+        ],
+        "seq": 1,
+        "root": "e8ae6ffb1badee9b85987a359ea1fe9fcc3a8be64a6346b9598460a2141ed575"
+      },
+      "response": {
+        "id": "1fa5073e5a8202cdc329ad2e739101ef1b3cb7a9da870385e7f891342c7f64e3",
+        "sender": "af6e9c23ab040628440e4ccd9af23f9eed7038849d3c7f13cdfc49429733793c",
+        "kind": "refer",
+        "tokens": [
+          432,
+          0,
+          3,
+          98,
+          101,
+          110,
+          7,
+          98,
+          114,
+          111,
+          116,
+          104,
+          101,
+          114,
+          1,
+          401,
+          2,
+          3,
+          98,
+          101,
+          110,
+          0,
+          3,
+          115,
+          97,
+          109,
+          7,
+          98,
+          114,
+          111,
+          116,
+          104,
+          101,
+          114,
+          0
+        ],
+        "reply_to": "af8fd9064ba33049e8e46d6c57ce57c77dc36360aefb504a11b0ca62cac1fa43",
+        "seq": 2,
+        "root": "3b33aaac5c8178db470c7926a0c1f7684c5dac48fb1f3c83607932e16cff43fc"
+      },
+      "request_envelope": "eyJmcm9tIjoiYiIsInRva2VucyI6WzQzMSwwLDMsOTgsMTAxLDExMCw3LDk4LDExNCwxMTEsMTE2LDEwNCwxMDEsMTE0XSwia2luZCI6InNheSIsInNhbHQiOiJlNWMwZmM5ZDY1NDM2NTZlNjA4MjRjOTUzNjY5OWNmMCIsInNlcSI6MSwic2lnIjoiZ3NtN3NaaklaVnB1ZnYvT3krK2NxaUFjaHFyNWMrV3p2MkhjU0pXOU9tbXQ1OWdMM080TE5VemZ3T3dQU1gvd0NueXFxclU1NUFodW42cGw4ZjluRGc9PSJ9",
+      "response_envelope": "eyJmcm9tIjoiYSIsInRva2VucyI6WzQzMiwwLDMsOTgsMTAxLDExMCw3LDk4LDExNCwxMTEsMTE2LDEwNCwxMDEsMTE0LDEsNDAxLDIsMyw5OCwxMDEsMTEwLDAsMywxMTUsOTcsMTA5LDcsOTgsMTE0LDExMSwxMTYsMTA0LDEwMSwxMTQsMF0sImtpbmQiOiJyZWZlciIsInJlcGx5X3RvIjoiYWY4ZmQ5MDY0YmEzMzA0OWU4ZTQ2ZDZjNTdjZTU3Yzc3ZGMzNjM2MGFlZmI1MDRhMTFiMGNhNjJjYWMxZmE0MyIsInNhbHQiOiJkOWQzNzJkNzljYjA5NmE1ZGI3NmQ4MGJlYjg5YjliYSIsInNlcSI6Miwic2lnIjoiMGRSY3IreHZJbEdEZktEN3U0T0lZbVBrTHg3NlJRbmhBZzBpMmtibkdnb3gydzhSYjZtNTd6cFNERXZITGlmaThyMHViaGVKNDd4dHNIM1ZPMVF0QlE9PSJ9",
+      "matching_root": "3b33aaac5c8178db470c7926a0c1f7684c5dac48fb1f3c83607932e16cff43fc",
+      "rejected_modified_and_replayed": false
+    },
+    {
+      "request": {
+        "id": "5578cd45c1c06dcf0298e01bed5bc89c1fbb16133dfc4eb7e12ad1efa115501d",
+        "sender": "65d7f3d7d715ff35b7949675704845c9faad9b57085f1298a8fa103570ffde9d",
+        "kind": "say",
+        "tokens": [
+          431,
+          0,
+          3,
+          108,
+          101,
+          111,
+          6,
+          99,
+          111,
+          117,
+          115,
+          105,
+          110
+        ],
+        "seq": 3,
+        "root": "a8ee51fa871656e6b6a7593fc6faf035989cebb7731f89427c9d4bc2a331e8e3"
+      },
+      "response": {
+        "id": "7878005f800782a7978066fd580f124a18f3eb0f7c4c3a6e490c836fa5006bfd",
+        "sender": "af6e9c23ab040628440e4ccd9af23f9eed7038849d3c7f13cdfc49429733793c",
+        "kind": "refer",
+        "tokens": [
+          432,
+          0,
+          3,
+          108,
+          101,
+          111,
+          6,
+          99,
+          111,
+          117,
+          115,
+          105,
+          110,
+          1,
+          401,
+          2,
+          3,
+          108,
+          101,
+          111,
+          0,
+          4,
+          110,
+          111,
+          114,
+          97,
+          6,
+          99,
+          111,
+          117,
+          115,
+          105,
+          110,
+          0
+        ],
+        "reply_to": "5578cd45c1c06dcf0298e01bed5bc89c1fbb16133dfc4eb7e12ad1efa115501d",
+        "seq": 4,
+        "root": "ae9a2ec9c84817f04d36c3182ad507f3aab1038052efe74819095acacce95f11"
+      },
+      "request_envelope": "eyJmcm9tIjoiYiIsInRva2VucyI6WzQzMSwwLDMsMTA4LDEwMSwxMTEsNiw5OSwxMTEsMTE3LDExNSwxMDUsMTEwXSwia2luZCI6InNheSIsInNhbHQiOiJiY2Q2ODQ1ZGE3ZTM5NDI4ZjJkZDNjOWFlYjU4OGVlOCIsInNlcSI6Mywic2lnIjoiNlpFZUxDMk5IOHV4VlpvUklaamxJakZuM3ZUTS80ZktoWHNPRFdJRitGWnBmWFJWZ3lWZkVPSEpodzJLOE83djEydzU5TzVvbHFyOTdYZDNGdGNMQVE9PSJ9",
+      "response_envelope": "eyJmcm9tIjoiYSIsInRva2VucyI6WzQzMiwwLDMsMTA4LDEwMSwxMTEsNiw5OSwxMTEsMTE3LDExNSwxMDUsMTEwLDEsNDAxLDIsMywxMDgsMTAxLDExMSwwLDQsMTEwLDExMSwxMTQsOTcsNiw5OSwxMTEsMTE3LDExNSwxMDUsMTEwLDBdLCJraW5kIjoicmVmZXIiLCJyZXBseV90byI6IjU1NzhjZDQ1YzFjMDZkY2YwMjk4ZTAxYmVkNWJjODljMWZiYjE2MTMzZGZjNGViN2UxMmFkMWVmYTExNTUwMWQiLCJzYWx0IjoiYjY0ZmU3Zjk0ODRmM2FhMzc1YTRjZWY2MGU4YTdjNmMiLCJzZXEiOjQsInNpZyI6InZHeW5vN3RpY0FNWjUxeVZvZW5QNkpZNHgyc3JZRUIydVlVY0dLRktLK0Zmb1ZIWHpwTks0Mm5yalR5NHcrZng2VDdwTHZqdGxVZ0pnQW9PbnA0Q0JRPT0ifQ==",
+      "matching_root": "ae9a2ec9c84817f04d36c3182ad507f3aab1038052efe74819095acacce95f11",
+      "rejected_modified_and_replayed": false
+    }
+  ],
+  "extra_question_rejected": true,
+  "devices": [
+    {
+      "author": "af6e9c23ab040628440e4ccd9af23f9eed7038849d3c7f13cdfc49429733793c",
+      "public": {
+        "signing_key": "3uzF2Th7vGsYQXcLLK/SJsfIbYE31Rl8UMrV8HqWzsk=",
+        "encryption_key": "+qHNBX4GnwBvdqTX8J6//XDcUE7BfiAFPDdN6ff8O1A="
+      },
+      "host": "edge-mac.local",
+      "system": "Darwin",
+      "arch": "arm64",
+      "mind_pid": 76024,
+      "reader_sha256": null,
+      "protocol": "curiosity"
+    },
+    {
+      "author": "65d7f3d7d715ff35b7949675704845c9faad9b57085f1298a8fa103570ffde9d",
+      "public": {
+        "signing_key": "O8a3j/CprWQbzsxKOZlnRRVCwN/8z01YjfDyNQBUVBw=",
+        "encryption_key": "J5weEvFVk6oeGmIxoELEBlUyt4sjVFf9MbGObVJPCTM="
+      },
+      "host": "elora",
+      "system": "Linux",
+      "arch": "x86_64",
+      "mind_pid": 1738481,
+      "reader_sha256": null,
+      "protocol": "curiosity"
+    }
+  ],
+  "audio_sha256": "3da6dc2e44fa39026f1e418fa7e17fb43bac15ce3fa46bce4c60ef26e67b3947"
+}
