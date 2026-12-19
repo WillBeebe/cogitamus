@@ -1,7 +1,7 @@
 (() => {
   "use strict";
   const select = selector => document.querySelector(selector);
-  const tabs = [...document.querySelectorAll("header nav a")];
+  const tabs = [...document.querySelectorAll('header nav[aria-label="Experiments"] a')];
   const phases = [...document.querySelectorAll(".phases button")];
   const marks = [...document.querySelectorAll("#dots > g")];
   const scores = JSON.parse(select("figure").dataset.scores);

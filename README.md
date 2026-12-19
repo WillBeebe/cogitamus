@@ -1,32 +1,45 @@
 <p align="center">
+  <strong>◉</strong>
+</p>
+
+<h1 align="center">Cogitamus</h1>
+
+<p align="center">
+  <em>cō·gi·tā·mus</em> (Lat. “we think together”) — <strong>Four messages. Same weights.</strong><br />
+  Studies how models teach one another through shared signed <a href="https://fari.fyi/">Fari</a> examples and learned weights.
+</p>
+
+<p align="center">
+  <a href="https://cogitamus.fyi/">Website</a> ·
+  <a href="https://cogitamus.fyi/#cogito">Explore Cogito</a> ·
+  <a href="lab/README.md">Reproduce Results</a> ·
+  <a href="https://catena.fyi/engineering.html">Blueprints</a> ·
+  <a href="https://catena.fyi/">Catena</a> ·
+  <a href="https://fari.fyi/">Fari</a> ·
+  <a href="site/agents.md">Agent Brief</a> ·
+  <a href="LICENSE">Apache-2.0</a>
+</p>
+
+<p align="center">
   <a href="https://cogitamus.fyi/">
     <img src="site/preview.png" width="100%" alt="Cogitamus — Four messages. Same weights. Two teachers and one frozen listener. 1,152 of 1,152 synthetic routing decisions correct with the lessons." />
   </a>
 </p>
 
-<p align="center">
-  <strong>Cogitamus</strong> studies how models teach one another through shared examples and learned weights.
-</p>
-
-<p align="center">
-  <a href="https://cogitamus.fyi/">Try the memory test</a> ·
-  <a href="https://cogitamus.fyi/#cogito">Explore Cogito</a> ·
-  <a href="lab/README.md">Reproduce the results</a> ·
-  <a href="site/agents.md">Agent brief</a> ·
-  <a href="LICENSE">Apache 2.0</a>
-</p>
+> [!NOTE]
+> **Research Satellite** · **[Apache-2.0](LICENSE)** · Preserves negative controls explicitly: a deterministic rule solved both benchmark tasks just as well; whether a learned model chooses better queries under uncertainty remains an open question. Local replay builds offline via `python3 site/build.py`.
 
 ## Can Atlas learn how to learn?
 
 Give each new mind two readings on an unfamiliar device. What can its predecessor teach it? In two independent simulations Atlas learned which observation to buy and how much to trust each signal. With the same practice it also learned how to mix four strategies, from keeping all evidence to starting fresh. Explore the gains, the cost of trusting a stale lesson and the cases where transfer fails.
 
-[Run the study](lab/metalearn/README.md) · [Explore the learning rules](lab/metalearn/strategy.md) · [Inspect the signed lessons](lab/metalearn/handoffs.json) · [Open the local replay](http://127.0.0.1:8201/)
+[Run the study](lab/metalearn/README.md) · [Explore the learning rules](lab/metalearn/strategy.md) · [Inspect the signed lessons](lab/metalearn/handoffs.json)
 
 ## Can Atlas choose its own experiments?
 
 Eight generations get twelve readings each. Each mind chooses where to measure and hands its successor a signed Fari lesson. On two sets of synthetic sensors, Atlas beat balanced practice and starting over. Letting the planner read older lessons showed no clear advantage once both systems could pool the evidence. On unrelated sensors, inheritance hurt.
 
-[Run the study](lab/curriculum/README.md) · [Read the plan](lab/curriculum/protocol.md) · [Check all four panels](lab/curriculum/results.json) · [Open the local replay](http://127.0.0.1:8200/)
+[Run the study](lab/curriculum/README.md) · [Read the plan](lab/curriculum/protocol.md) · [Check all four panels](lab/curriculum/results.json)
 
 ## Cogitamus Base v0.1
 
@@ -36,19 +49,19 @@ Eight generations get twelve readings each. Each mind chooses where to measure a
 
 Can practice with a scale change the question a new mind asks? A Go learner updates a Memoria room after each training block. It sends two learned parameters through Fari. On a second machine, a fresh mind uses them to choose one question per turn. Explore the gains when a witness changes specialties and the cost when the witness stays consistent.
 
-[Run Base](lab/base/README.md) · [Inspect the signed lesson](lab/base/lesson.json) · [Compare policies](lab/base/results.json) · [Open the local replay](http://127.0.0.1:8199/)
+[Run Base](lab/base/README.md) · [Inspect the signed lesson](lab/base/lesson.json) · [Compare policies](lab/base/results.json) · [Explore live replay](https://cogitamus.fyi/)
 
 ## When should Atlas forget?
 
 A reliable teacher starts making mistakes. Another earns back Atlas’s trust. Follow the two histories, choose how many checks you would remember and see whether learning the order of mistakes helps on unfamiliar instruments.
 
-[Explore adaptive forgetting](lab/talk/FORGETTING.md) · [Listen to Elora](lab/talk/forgetting-evidence/4.wav) · [Inspect the signed sessions](lab/talk/forgetting-evidence/trace.json) · [Compare memory rules](lab/talk/forgetting-results.json)
+[Explore adaptive forgetting](lab/talk/FORGETTING.md) · [Listen to sample 4](lab/talk/forgetting-evidence/4.wav) · [Inspect the signed sessions](lab/talk/forgetting-evidence/trace.json) · [Compare memory rules](lab/talk/forgetting-results.json)
 
 ## Which teachers should Atlas question?
 
 Eight teachers send models through Fari. Atlas gets two independent checks. A teacher reporting one error in 64 looks reliable, but Atlas remembers 18 disagreements in 44 encounters. Watch what happens when it checks again.
 
-[Replay independent skepticism](lab/talk/SKEPTICISM.md) · [Hear Elora](lab/talk/skepticism-evidence/2.wav) · [Inspect the signed sessions](lab/talk/skepticism-evidence/trace.json) · [Compare the replication](lab/talk/skepticism-holdout.json)
+[Replay independent skepticism](lab/talk/SKEPTICISM.md) · [Hear sample 2](lab/talk/skepticism-evidence/2.wav) · [Inspect the signed sessions](lab/talk/skepticism-evidence/trace.json) · [Compare the replication](lab/talk/skepticism-holdout.json)
 
 ## Can Atlas teach another mind when to doubt a model?
 
@@ -112,7 +125,7 @@ Atlas compares two views of each unknown target. When six readers change togethe
 
 ## Can a mind tell when its instruments fail?
 
-Three of six readers quietly become unreliable. Atlas compares how often pairs of readers agree on targets with no answer key. Watch its choice of questions change, follow a correction from Atlas to Elora to Piper, and see why a fault shared by every reader escapes detection.
+Three of six readers quietly become unreliable. Atlas compares how often pairs of readers agree on targets with no answer key. Watch its choice of questions change, follow a correction from Atlas across the reader hierarchy, and see why a fault shared by every reader escapes detection.
 
 [Run the calibration lab](lab/talk/CALIBRATION.md) · [Hear Atlas change course](lab/talk/calibration-evidence/3.wav) · [Inspect the paired results](lab/talk/calibration-results.json)
 
@@ -124,31 +137,31 @@ Grace’s cousin should get the spare key. One report names Mae and another name
 
 ## What happens when a belief turns out to be wrong?
 
-Atlas told Elora the key was for Mae. Elora sent Piper a plan for the red locker. When a confirmed record named Ivy, Atlas corrected Elora and Elora corrected Piper. The key moved to the blue route. A separate parcel kept the red stop on the schedule.
+Atlas sent a stale record naming Mae for the red locker, and a downstream listener received a plan built on it. When a confirmed record named Ivy, Atlas corrected the intermediate reader, which corrected the downstream listener. The key moved to the blue route. A separate parcel kept the red stop on the schedule.
 
-[Trace the correction](lab/talk/REVISION.md) · [Hear Elora revise the plan](lab/talk/revision-evidence/6.wav) · [Find every lab page](lab/README.md#lab-pages)
+[Trace the correction](lab/talk/REVISION.md) · [Hear the revised plan](lab/talk/revision-evidence/6.wav) · [Find every lab page](lab/README.md#lab-pages)
 
-## Who should Elora trust?
+## Which source should a learner trust?
 
-Two witnesses said Ian. One was quoting the other. Elora counted one observation, asked an independent source and correctly switched to Tara. Across 65,536 synthetic test cases, choosing the best available source for the topic reached 89.36% accuracy. Asking the first eligible independent source with the same budget reached 83.34%.
+Two witnesses said Ian. One was quoting the other. The learner counted one observation, asked an independent source and correctly switched to Tara. Across 65,536 synthetic test cases, choosing the best available source for the topic reached 89.36% accuracy. Asking the first eligible independent source with the same budget reached 83.34%.
 
 [Explore the trust lab](lab/talk/TRUST.md) · [Hear the shared source](lab/talk/trust-evidence/27.wav) · [Hear a confident mistake](lab/talk/trust-evidence/31.wav)
 
 ## When the witness changes
 
-The Mac quietly changes which questions it can answer. Elora gets one question per turn. On turn 37 it revises a belief that used to serve it well. On turn 38 it tests another topic.
+The Mac quietly changes which questions it can answer. The learner gets one question per turn. On turn 37 it revises a belief that used to serve it well. On turn 38 it tests another topic.
 
 [Explore adaptive curiosity](lab/talk/ADAPTIVE.md) · [Hear the missed answer](lab/talk/adaptive-evidence/37.wav) · [Hear the next question](lab/talk/adaptive-evidence/38.wav)
 
 ## Which question is worth asking?
 
-Elora has four unresolved plans and can ask the Mac just one question. After learning which kinds of questions each witness tends to answer, it gained 2.07 bits per question across 65,536 simulated test cases. Asking about the largest unknown first gained 1.51 bits. The advantage disappeared when the witnesses switched specialties.
+The learner has four unresolved plans and can ask the Mac just one question. After learning which kinds of questions each witness tends to answer, it gained 2.07 bits per question across 65,536 simulated test cases. Asking about the largest unknown first gained 1.51 bits. The advantage disappeared when the witnesses switched specialties.
 
 [Compare the policies](lab/talk/CURIOSITY.md) · [Hear the untrained choice](lab/talk/curiosity-evidence/cold/conversation.wav) · [Hear the learned choice](lab/talk/curiosity-evidence/learned/conversation.wav)
 
 ## Who asks first?
 
-Tell Elora that Ben plans to give a book to his brother. Elora asks who his brother is. Tell the Mac that it’s Sam. Elora picks up the conversation on its own and asks whether Ben has given him the book yet.
+Tell the learner that Ben plans to give a book to his brother. The learner asks who his brother is. Tell the Mac that it’s Sam. The learner picks up the conversation on its own and asks whether Ben has given him the book yet.
 
 [Listen to the two-device exchange](lab/talk/initiative-evidence/conversation.wav) · [Try conversational initiative](lab/talk/INITIATIVE.md) · [See the controls](lab/talk/initiative-results.json)
 
@@ -206,7 +219,7 @@ python3 site/build.py
 python3 -m http.server 8080 --bind 127.0.0.1 --directory site/dist
 ```
 
-Open [localhost:8080](http://127.0.0.1:8080/). Each dot represents one decision. Select **Before**, **Taught** and **Reset**, then switch to **Cogito** to exchange the replies. The page replays local data and makes no inference requests.
+Open `http://127.0.0.1:8080/` locally (or visit [cogitamus.fyi](https://cogitamus.fyi/)). Each dot represents one decision. Select **Before**, **Taught** and **Reset**, then switch to **Cogito** to exchange the replies. The page replays local data and makes no inference requests.
 
 To train fresh models and replay the signed exchanges, install Go 1.26+, a C compiler, Bash and uv, then run
 
@@ -230,6 +243,8 @@ The [follow-up experiment](lab/lessons/INTERACTION.md) makes three different rul
 | Message delivery | [Signed lessons](lab/wire) · [Clarification](lab/probe) | [Wire format](lab/wire/README.md) |
 
 ## Around Cogitamus
+
+[00 · Catena](https://catena.fyi/) ([Collection](https://catena.fyi/#collection) · [Engineering](https://catena.fyi/engineering.html) · [Roadmap](https://github.com/WillBeebe/catena/blob/main/ROADMAP.md)) · [01 · Comlink](https://comlink.fyi/) · [02 · Nexum](https://nexum.fyi/) · [03 · Fari / faric](https://fari.fyi/) · [04 · Nectere](https://nectere.fyi/)
 
 [Nexum](https://nexum.fyi/) supplies identities and relationships. [Fari](https://fari.fyi/) expresses the lessons. The Go adapters use [Nectere](https://nectere.fyi/)’s Fari implementation in memory. For live private calls, see [Comlink](https://comlink.fyi/).
 
