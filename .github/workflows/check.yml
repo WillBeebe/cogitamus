@@ -63,6 +63,10 @@ jobs:
           ./lab/talk/run.sh shared-bench | diff - lab/talk/shared-results.json
           ./lab/talk/run.sh shared-check
           (cd lab/talk && python3 -B -c 'import shared; data = shared.replay(); assert len(data["runs"]) == 5 and all(len(r["pairs"]) == 192 for r in data["runs"])')
+          python3 -B lab/talk/intervention_fixture.py | diff - lab/talk/intervention-observations.json
+          ./lab/talk/run.sh intervention-bench | diff - lab/talk/intervention-results.json
+          ./lab/talk/run.sh intervention-check
+          (cd lab/talk && python3 -B -c 'import intervention; data = intervention.replay(); assert len(data["runs"]) == 5 and all(len(r["screen"]) == 24 and len(r["confirmation"]) == 64 for r in data["runs"])')
       - name: Check the tracked lab pages and their scripts
         run: |
           node <<'JS'

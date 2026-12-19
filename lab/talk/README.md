@@ -28,6 +28,8 @@ The [collective conversation experiment](COLLECTIVE.md) extends this lab to two 
 
 [Shared errors](SHARED.md) tests whether paired observations expose a hidden common fault. Run `./lab/talk/run.sh shared-serve` and [compare the five trials](http://127.0.0.1:8187/#run-2).
 
+[Active experimentation](INTERVENTION.md) gives Atlas four settings to change and one follow-up experiment. Run `./lab/talk/run.sh intervention-serve` and [compare the power switch](http://127.0.0.1:8188/#run-2) with [its mirror](http://127.0.0.1:8188/#run-5).
+
 ## Try a conversation
 
 Choose **Try a conversation** to run six spoken turns with two synthetic voices. The recognizer receives a recording on every turn. The third and fifth prompts are identical WAV files. Try continuing the conversation yourself.

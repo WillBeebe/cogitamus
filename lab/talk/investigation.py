@@ -34,12 +34,19 @@ def connect(peers, calibration):
         peers[b].command('join', index=a, call=call, peers=pins)
         links.append(dict(circuit=dict(call=call, pins=pins), transfers=[]))
         if b == 4 and calibration is not None:
-            sent = start['question']
-            log = peers[b].command('receive', packet=sent['packet'])
-            response = peers[a].command('calibrate', packet=log['packet'])
-            transfer(links[-1], sent, log, response)
-            key = 'report' if 'mode' in calibration else 'ratings'
-            calibration[key] = response[key]
+            # Relay only the questions emitted by the investigator. A control
+            # protocol may request a follow-up batch and then set a condition.
+            response = start
+            while 'question' in response:
+                sent = response['question']
+                log = peers[b].command('receive', packet=sent['packet'])
+                response = peers[a].command('calibrate', packet=log['packet'])
+                transfer(links[-1], sent, log, response)
+            if 'plan' in response:
+                calibration.update(response['plan'])
+            else:
+                key = 'report' if 'mode' in calibration else 'ratings'
+                calibration[key] = response[key]
     return links
 
 
@@ -51,13 +58,18 @@ def transfer(link, sent, response, ack):
         matching_root=ack['root']))
 
 
-def trial(args, readings, panels=None, *, policy=None, model=MODEL):
+def trial(args, readings, panels=None, *, policy=None, model=MODEL, intervention=None):
     with ExitStack() as stack:
         programs = [command(args, i) for i in range(5)]
         programs[1] = [os.environ['TALK_MIND'], '--investigator']
         programs[4] = [os.environ['TALK_MIND'], '--instrument']
         calibration = None
-        if policy is not None:
+        if intervention is not None:
+            assert policy in ('experiment', 'passive') and readings is None and panels is None
+            programs[1][-1] = '--intervention-'+policy
+            programs[4][-1] = '--intervention-'+policy+'-instrument'
+            calibration = dict(mode=policy)
+        elif policy is not None:
             assert policy in ('active', 'single') and panels is not None
             programs[1][-1] = '--shared-'+policy
             programs[4][-1] = '--shared-'+policy+'-instrument'
@@ -72,7 +84,10 @@ def trial(args, readings, panels=None, *, policy=None, model=MODEL):
             peers[i].command('setup', index=i)
         # Load a complete immutable tape into the instrument BEFORE any
         # reports. The Atlas process sees only its selected signed readings.
-        instrument.command('load', readings=readings, panels=panels)
+        if intervention is None:
+            instrument.command('load', readings=readings, panels=panels)
+        else:
+            instrument.command('load', intervention=intervention)
         links = connect(peers, calibration)
 
         def forward(index, packet):
@@ -191,7 +206,7 @@ def audit(data):
     audit_runs(data, tapes)
 
 
-def audit_runs(data, tapes, verify_log=None, *, model=MODEL, sensor_audit=None):
+def audit_runs(data, tapes, verify_log=None, *, model=MODEL, sensor_audit=None, verify_plan=None):
     assert len(data['runs']) == len(tapes) > 0
     mode_sensor = '--investigation-audit' if verify_log is None else '--calibration-audit'
     count = 0
@@ -219,7 +234,10 @@ def audit_runs(data, tapes, verify_log=None, *, model=MODEL, sensor_audit=None):
             record_tokens(1, model['original']+1), record_tokens(2, model['rival']+1)]
         evidence = links[3]['transfers']
         tests = model['tests']
-        if verify_log is not None:
+        if verify_plan is not None:
+            verify_plan(index, run, evidence[:3])
+            evidence = evidence[3:]
+        elif verify_log is not None:
             tests = verify_log(index, run, evidence[0])
             evidence = evidence[1:]
         assert 0 < len(evidence) == len(run['steps']) == run['result']['spent'] <= model['budget']
@@ -260,7 +278,7 @@ def blind_replay(lab='investigation'):
         for name in ('collective-vocabulary', 'trust-vocabulary', 'revision-world',
                      'investigation-model', lab+'-observations'):
             shutil.copyfile(ROOT/(name+'.json'), Path(directory)/(name+'.json'))
-        if lab == 'shared':
+        if lab in ('shared', 'intervention'):
             shutil.copyfile(ROOT/'shared-model.json', Path(directory)/'shared-model.json')
         subprocess.run([sys.executable, '-B', lab+'.py', 'blind'], cwd=directory,
                        check=True, env=dict(os.environ, TALK_MIND=str(Path(os.environ['TALK_MIND']).resolve())))

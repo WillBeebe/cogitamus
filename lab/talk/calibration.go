@@ -24,6 +24,8 @@ func sensorBundle(policy string) string {
 	switch policy {
 	case "":
 		return investigationBundle()
+	case "experiment", "passive":
+		return interventionBundle(policy)
 	case "calibration":
 		return calibrationBundle()
 	default:

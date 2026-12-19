@@ -62,9 +62,10 @@ func (e experiment) question(i int) words {
 
 type investigationCommand struct {
 	revisionCommand
-	Panels      [][]int `json:"panels,omitempty"`
-	Readings    []int   `json:"readings,omitempty"`
-	ExpectError bool    `json:"expect_error,omitempty"`
+	Intervention *interventionInput `json:"intervention,omitempty"`
+	Panels       [][]int            `json:"panels,omitempty"`
+	Readings     []int              `json:"readings,omitempty"`
+	ExpectError  bool               `json:"expect_error,omitempty"`
 }
 
 type investigationStep struct {
@@ -78,6 +79,7 @@ type investigationStep struct {
 type investigationReply struct {
 	revisionReply
 	Report   *shared.Report     `json:"report,omitempty"`
+	Plan     *interventionPlan  `json:"plan,omitempty"`
 	Ratings  []int              `json:"ratings,omitempty"`
 	Question *collectiveReply   `json:"question,omitempty"`
 	Step     *investigationStep `json:"step,omitempty"`
@@ -92,26 +94,43 @@ type instrument struct {
 	tape  []int
 	used  map[int]bool
 	log   words
+	bank  *controlBank
+}
+
+func (e experiment) validTape(values []int) bool {
+	if len(values) != len(e.Tests) {
+		return false
+	}
+	for i, v := range values {
+		if v < -1 || v > 1 {
+			return false
+		}
+		for j, f := range e.Tests[:i] {
+			if f.Origin == e.Tests[i].Origin && values[j] != v {
+				return false
+			}
+		}
+	}
+	return true
 }
 
 func (s *instrument) handle(c investigationCommand, out *investigationReply) error {
+	if c.Intervention != nil && (c.Op != "load" || !s.model.intervenes()) {
+		return errInquiry
+	}
 	if c.Panels != nil && (s.model.policy == "" || c.Op != "load") {
 		return errInquiry
 	}
 	switch c.Op {
 	case "load":
-		if s.tape != nil || len(c.Readings) != len(s.model.Tests) {
-			return errInquiry
-		}
-		for i, v := range c.Readings {
-			if v < -1 || v > 1 {
+		if s.model.intervenes() {
+			if c.Panels != nil || c.Readings != nil {
 				return errInquiry
 			}
-			for j, f := range s.model.Tests[:i] {
-				if f.Origin == s.model.Tests[i].Origin && c.Readings[j] != v {
-					return errInquiry
-				}
-			}
+			return s.preload(c.Intervention)
+		}
+		if s.tape != nil || !s.model.validTape(c.Readings) {
+			return errInquiry
 		}
 		if s.model.policy != "" {
 			encode := encodePanels
@@ -142,6 +161,9 @@ func (s *instrument) handle(c investigationCommand, out *investigationReply) err
 		}
 		if f.Kind != "say" || f.ReplyTo != "" {
 			return errInquiry
+		}
+		if s.bank != nil && s.bank.stage < 3 {
+			return s.control(f, out)
 		}
 		if s.log != nil {
 			return s.sendLog(f, out)
@@ -175,6 +197,7 @@ type investigator struct {
 	sensor   *collectivePeer
 	inquiry  *q.Inquiry
 	awaiting *stream.Frame
+	plan     interventionPlan
 }
 
 func (p *investigator) ask(out *investigationReply) error {
@@ -277,7 +300,7 @@ func (p *investigator) reading(packet []byte, out *investigationReply) error {
 }
 
 func (p *investigator) handle(c investigationCommand, out *investigationReply) error {
-	if c.Readings != nil || c.Panels != nil || len(c.Tokens) != 0 {
+	if c.Intervention != nil || c.Readings != nil || c.Panels != nil || len(c.Tokens) != 0 {
 		return errInquiry
 	}
 	switch c.Op {
@@ -298,13 +321,20 @@ func (p *investigator) handle(c investigationCommand, out *investigationReply) e
 		p.sensor = &link
 		if p.model.policy != "" {
 			out.Question = new(collectiveReply)
-			if err := p.sensor.sign("say", words{askLog}, "", out.Question); err != nil {
+			request := words{askLog}
+			if p.model.intervenes() {
+				request = sweepRequest(p.model.policy)
+			}
+			if err := p.sensor.sign("say", request, "", out.Question); err != nil {
 				return err
 			}
 			p.awaiting = out.Question.Frame
 		}
 		return nil
 	case "calibrate":
+		if p.model.intervenes() {
+			return p.controlReply(c.Packet, out)
+		}
 		return p.calibrateFrom(c.Packet, out)
 	case "ack", "retry", "status":
 		return p.revisionPeer.handle(c.revisionCommand, &out.revisionReply)
@@ -320,7 +350,7 @@ func runInvestigation(isSensor bool, policy string) {
 	core, err := newCollectivePeer()
 	model := experiment{policy: policy}
 	raw := investigationModel
-	if model.paired() {
+	if model.paired() || model.intervenes() {
 		raw = sharedModel
 	}
 	if err != nil || json.Unmarshal(raw, &model) != nil {

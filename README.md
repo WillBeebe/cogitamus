@@ -16,6 +16,12 @@
   <a href="LICENSE">Apache 2.0</a>
 </p>
 
+## What if every reader is wrong together?
+
+Atlas changes one observation setting at a time and tests the most promising change on fresh targets. In one trial it finds a way around a shared fault and corrects a delivery plan. In another, exactly the same evidence leads it astray.
+
+[Explore active experimentation](lab/talk/INTERVENTION.md) · [Hear Atlas change its mind](lab/talk/intervention-evidence/2.wav) · [Compare six conditions](lab/talk/intervention-results.json)
+
 ## When six readers agree, how many witnesses are there?
 
 Atlas compares two views of each unknown target. When six readers change together, it turns to a badge record and a scale for an independent check. Follow a mistaken key assignment across three minds, then try the case where every reader shares a persistent error.

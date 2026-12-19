@@ -1,0 +1,820 @@
+{
+  "design": {
+    "advertised": [
+      96,
+      94,
+      93,
+      91,
+      88,
+      86,
+      83,
+      81
+    ],
+    "budget": 3,
+    "cases_per_seed": 256,
+    "confirm": 64,
+    "cost": "Calibration readings count individual reader outputs per seed. Questions are mean case probes. Fixed pays for the same screen as active but always validates control 1. Screen changes to the highest-ranked control without validation. Repeat uses the previous paired method on 192 unchanged pairs.",
+    "diagnosis": "Counts by seed. Ranked and identified measure selection and confirmed use of the responsive control, which is harmful in mirror. Wrong switches target another control. Changed counts start at default, followed by controls 1 through 4. Beneficial and harmful switches compare expected error with default.",
+    "first_seed": 80001,
+    "knobs": 4,
+    "metrics": "Final accuracy retains the original on deferral. Rescued and lost compare active to passive. Changes compare final and original names. Harms replace correct names. Intervals pair seed means. Undefined comparisons are null.",
+    "readers": 8,
+    "screen": 24,
+    "seeds": 128,
+    "world": "One random control bypasses a persistent common inversion on 35% of targets. Weak uses 10%. Decoy adds an independent 45% inversion only on another control's A setting. Locked preserves the fault everywhere. Healthy omits it. Mirror moves the common inversion onto both alternatives of the responsive control, preserving all calibration observations."
+  },
+  "scenarios": {
+    "bypassable": {
+      "active_minus_blind": {
+        "lower_95": 0.147233,
+        "mean": 0.167084,
+        "upper_95": 0.186935
+      },
+      "active_minus_fixed": {
+        "lower_95": 0.147233,
+        "mean": 0.167084,
+        "upper_95": 0.186935
+      },
+      "active_minus_passive": {
+        "lower_95": 0.234187,
+        "mean": 0.239136,
+        "upper_95": 0.244084
+      },
+      "active_minus_repeat": {
+        "lower_95": 0.23156,
+        "mean": 0.236847,
+        "upper_95": 0.242134
+      },
+      "active_minus_screen": {
+        "lower_95": 0,
+        "mean": 0,
+        "upper_95": 0
+      },
+      "cases": 32768,
+      "diagnosis": {
+        "changed_counts": [
+          0,
+          39,
+          27,
+          29,
+          33
+        ],
+        "confirmed": 128,
+        "identified": 128,
+        "missed_after_rank": 0,
+        "ranked": 128,
+        "wrong_switches": 0
+      },
+      "paired_outcomes": {
+        "lost": 21,
+        "rescued": 7857
+      },
+      "scores": {
+        "active": {
+          "accuracy": 0.875854,
+          "beneficial_switches": 128,
+          "brier": 0.068508,
+          "calibration_readings": 3200,
+          "correct_changes": 13943,
+          "deferrals": 0.21405,
+          "false_changes": 121,
+          "harmful_switches": 0,
+          "harms": 78,
+          "precision": 0.991396,
+          "questions": 3,
+          "switches": 128
+        },
+        "blind": {
+          "accuracy": 0.708771,
+          "beneficial_switches": 39,
+          "brier": 0.50346,
+          "calibration_readings": 0,
+          "correct_changes": 10494,
+          "deferrals": 0.264374,
+          "false_changes": 2767,
+          "harmful_switches": 0,
+          "harms": 2104,
+          "precision": 0.791343,
+          "questions": 3,
+          "switches": 128
+        },
+        "fixed": {
+          "accuracy": 0.708771,
+          "beneficial_switches": 39,
+          "brier": 0.50346,
+          "calibration_readings": 3200,
+          "correct_changes": 10494,
+          "deferrals": 0.264374,
+          "false_changes": 2767,
+          "harmful_switches": 0,
+          "harms": 2104,
+          "precision": 0.791343,
+          "questions": 3,
+          "switches": 39
+        },
+        "passive": {
+          "accuracy": 0.636719,
+          "beneficial_switches": 0,
+          "brier": 0.688527,
+          "calibration_readings": 0,
+          "correct_changes": 8989,
+          "deferrals": 0.285919,
+          "false_changes": 3904,
+          "harmful_switches": 0,
+          "harms": 2960,
+          "precision": 0.6972,
+          "questions": 3,
+          "switches": 0
+        },
+        "repeat": {
+          "accuracy": 0.639008,
+          "beneficial_switches": 0,
+          "brier": 0.691065,
+          "calibration_readings": 3072,
+          "correct_changes": 9112,
+          "deferrals": 0.272644,
+          "false_changes": 4026,
+          "harmful_switches": 0,
+          "harms": 3008,
+          "precision": 0.693561,
+          "questions": 3,
+          "switches": 0
+        },
+        "screen": {
+          "accuracy": 0.875854,
+          "beneficial_switches": 128,
+          "brier": 0.068508,
+          "calibration_readings": 1152,
+          "correct_changes": 13943,
+          "deferrals": 0.21405,
+          "false_changes": 121,
+          "harmful_switches": 0,
+          "harms": 78,
+          "precision": 0.991396,
+          "questions": 3,
+          "switches": 128
+        }
+      }
+    },
+    "decoy": {
+      "active_minus_blind": {
+        "lower_95": -0.034942,
+        "mean": -0.008667,
+        "upper_95": 0.017609
+      },
+      "active_minus_fixed": {
+        "lower_95": -0.048765,
+        "mean": -0.02475,
+        "upper_95": -0.000735
+      },
+      "active_minus_passive": {
+        "lower_95": 0.030764,
+        "mean": 0.047302,
+        "upper_95": 0.063841
+      },
+      "active_minus_repeat": {
+        "lower_95": 0.02817,
+        "mean": 0.045013,
+        "upper_95": 0.061857
+      },
+      "active_minus_screen": {
+        "lower_95": 0.067203,
+        "mean": 0.075775,
+        "upper_95": 0.084347
+      },
+      "cases": 32768,
+      "diagnosis": {
+        "changed_counts": [
+          102,
+          11,
+          4,
+          1,
+          10
+        ],
+        "confirmed": 26,
+        "identified": 26,
+        "missed_after_rank": 0,
+        "ranked": 26,
+        "wrong_switches": 0
+      },
+      "paired_outcomes": {
+        "lost": 6,
+        "rescued": 1556
+      },
+      "scores": {
+        "active": {
+          "accuracy": 0.684021,
+          "beneficial_switches": 26,
+          "brier": 0.564312,
+          "calibration_readings": 3200,
+          "correct_changes": 9978,
+          "deferrals": 0.271881,
+          "false_changes": 3152,
+          "harmful_switches": 0,
+          "harms": 2399,
+          "precision": 0.759939,
+          "questions": 3,
+          "switches": 26
+        },
+        "blind": {
+          "accuracy": 0.692688,
+          "beneficial_switches": 39,
+          "brier": 0.542058,
+          "calibration_readings": 0,
+          "correct_changes": 10174,
+          "deferrals": 0.269348,
+          "false_changes": 3055,
+          "harmful_switches": 22,
+          "harms": 2311,
+          "precision": 0.769068,
+          "questions": 3,
+          "switches": 128
+        },
+        "fixed": {
+          "accuracy": 0.708771,
+          "beneficial_switches": 39,
+          "brier": 0.50346,
+          "calibration_readings": 3200,
+          "correct_changes": 10494,
+          "deferrals": 0.264374,
+          "false_changes": 2767,
+          "harmful_switches": 0,
+          "harms": 2104,
+          "precision": 0.791343,
+          "questions": 3,
+          "switches": 39
+        },
+        "passive": {
+          "accuracy": 0.636719,
+          "beneficial_switches": 0,
+          "brier": 0.688527,
+          "calibration_readings": 0,
+          "correct_changes": 8989,
+          "deferrals": 0.285919,
+          "false_changes": 3904,
+          "harmful_switches": 0,
+          "harms": 2960,
+          "precision": 0.6972,
+          "questions": 3,
+          "switches": 0
+        },
+        "repeat": {
+          "accuracy": 0.639008,
+          "beneficial_switches": 0,
+          "brier": 0.691065,
+          "calibration_readings": 3072,
+          "correct_changes": 9112,
+          "deferrals": 0.272644,
+          "false_changes": 4026,
+          "harmful_switches": 0,
+          "harms": 3008,
+          "precision": 0.693561,
+          "questions": 3,
+          "switches": 0
+        },
+        "screen": {
+          "accuracy": 0.608246,
+          "beneficial_switches": 26,
+          "brier": 0.761039,
+          "calibration_readings": 1152,
+          "correct_changes": 8515,
+          "deferrals": 0.291687,
+          "false_changes": 4522,
+          "harmful_switches": 102,
+          "harms": 3419,
+          "precision": 0.653141,
+          "questions": 3,
+          "switches": 128
+        }
+      }
+    },
+    "healthy": {
+      "active_minus_blind": {
+        "lower_95": 0,
+        "mean": 0,
+        "upper_95": 0
+      },
+      "active_minus_fixed": {
+        "lower_95": 0,
+        "mean": 0,
+        "upper_95": 0
+      },
+      "active_minus_passive": {
+        "lower_95": 0,
+        "mean": 0,
+        "upper_95": 0
+      },
+      "active_minus_repeat": {
+        "lower_95": -0.007074,
+        "mean": -0.004089,
+        "upper_95": -0.001105
+      },
+      "active_minus_screen": {
+        "lower_95": 0,
+        "mean": 0,
+        "upper_95": 0
+      },
+      "cases": 32768,
+      "diagnosis": {
+        "changed_counts": [
+          128,
+          0,
+          0,
+          0,
+          0
+        ],
+        "confirmed": 0,
+        "identified": null,
+        "missed_after_rank": null,
+        "ranked": null,
+        "wrong_switches": 0
+      },
+      "paired_outcomes": {
+        "lost": 0,
+        "rescued": 0
+      },
+      "scores": {
+        "active": {
+          "accuracy": 0.875854,
+          "beneficial_switches": 0,
+          "brier": 0.068508,
+          "calibration_readings": 3200,
+          "correct_changes": 13943,
+          "deferrals": 0.21405,
+          "false_changes": 121,
+          "harmful_switches": 0,
+          "harms": 78,
+          "precision": 0.991396,
+          "questions": 3,
+          "switches": 0
+        },
+        "blind": {
+          "accuracy": 0.875854,
+          "beneficial_switches": 0,
+          "brier": 0.068508,
+          "calibration_readings": 0,
+          "correct_changes": 13943,
+          "deferrals": 0.21405,
+          "false_changes": 121,
+          "harmful_switches": 0,
+          "harms": 78,
+          "precision": 0.991396,
+          "questions": 3,
+          "switches": 128
+        },
+        "fixed": {
+          "accuracy": 0.875854,
+          "beneficial_switches": 0,
+          "brier": 0.068508,
+          "calibration_readings": 3200,
+          "correct_changes": 13943,
+          "deferrals": 0.21405,
+          "false_changes": 121,
+          "harmful_switches": 0,
+          "harms": 78,
+          "precision": 0.991396,
+          "questions": 3,
+          "switches": 0
+        },
+        "passive": {
+          "accuracy": 0.875854,
+          "beneficial_switches": 0,
+          "brier": 0.068508,
+          "calibration_readings": 0,
+          "correct_changes": 13943,
+          "deferrals": 0.21405,
+          "false_changes": 121,
+          "harmful_switches": 0,
+          "harms": 78,
+          "precision": 0.991396,
+          "questions": 3,
+          "switches": 0
+        },
+        "repeat": {
+          "accuracy": 0.879944,
+          "beneficial_switches": 0,
+          "brier": 0.07182,
+          "calibration_readings": 3072,
+          "correct_changes": 14099,
+          "deferrals": 0.202209,
+          "false_changes": 154,
+          "harmful_switches": 0,
+          "harms": 100,
+          "precision": 0.989195,
+          "questions": 3,
+          "switches": 0
+        },
+        "screen": {
+          "accuracy": 0.875854,
+          "beneficial_switches": 0,
+          "brier": 0.068508,
+          "calibration_readings": 1152,
+          "correct_changes": 13943,
+          "deferrals": 0.21405,
+          "false_changes": 121,
+          "harmful_switches": 0,
+          "harms": 78,
+          "precision": 0.991396,
+          "questions": 3,
+          "switches": 128
+        }
+      }
+    },
+    "locked": {
+      "active_minus_blind": {
+        "lower_95": 0,
+        "mean": 0,
+        "upper_95": 0
+      },
+      "active_minus_fixed": {
+        "lower_95": 0,
+        "mean": 0,
+        "upper_95": 0
+      },
+      "active_minus_passive": {
+        "lower_95": 0,
+        "mean": 0,
+        "upper_95": 0
+      },
+      "active_minus_repeat": {
+        "lower_95": -0.004633,
+        "mean": -0.002289,
+        "upper_95": 0.000055
+      },
+      "active_minus_screen": {
+        "lower_95": 0,
+        "mean": 0,
+        "upper_95": 0
+      },
+      "cases": 32768,
+      "diagnosis": {
+        "changed_counts": [
+          128,
+          0,
+          0,
+          0,
+          0
+        ],
+        "confirmed": 0,
+        "identified": null,
+        "missed_after_rank": null,
+        "ranked": null,
+        "wrong_switches": 0
+      },
+      "paired_outcomes": {
+        "lost": 0,
+        "rescued": 0
+      },
+      "scores": {
+        "active": {
+          "accuracy": 0.636719,
+          "beneficial_switches": 0,
+          "brier": 0.688527,
+          "calibration_readings": 3200,
+          "correct_changes": 8989,
+          "deferrals": 0.285919,
+          "false_changes": 3904,
+          "harmful_switches": 0,
+          "harms": 2960,
+          "precision": 0.6972,
+          "questions": 3,
+          "switches": 0
+        },
+        "blind": {
+          "accuracy": 0.636719,
+          "beneficial_switches": 0,
+          "brier": 0.688527,
+          "calibration_readings": 0,
+          "correct_changes": 8989,
+          "deferrals": 0.285919,
+          "false_changes": 3904,
+          "harmful_switches": 0,
+          "harms": 2960,
+          "precision": 0.6972,
+          "questions": 3,
+          "switches": 128
+        },
+        "fixed": {
+          "accuracy": 0.636719,
+          "beneficial_switches": 0,
+          "brier": 0.688527,
+          "calibration_readings": 3200,
+          "correct_changes": 8989,
+          "deferrals": 0.285919,
+          "false_changes": 3904,
+          "harmful_switches": 0,
+          "harms": 2960,
+          "precision": 0.6972,
+          "questions": 3,
+          "switches": 0
+        },
+        "passive": {
+          "accuracy": 0.636719,
+          "beneficial_switches": 0,
+          "brier": 0.688527,
+          "calibration_readings": 0,
+          "correct_changes": 8989,
+          "deferrals": 0.285919,
+          "false_changes": 3904,
+          "harmful_switches": 0,
+          "harms": 2960,
+          "precision": 0.6972,
+          "questions": 3,
+          "switches": 0
+        },
+        "repeat": {
+          "accuracy": 0.639008,
+          "beneficial_switches": 0,
+          "brier": 0.691065,
+          "calibration_readings": 3072,
+          "correct_changes": 9112,
+          "deferrals": 0.272644,
+          "false_changes": 4026,
+          "harmful_switches": 0,
+          "harms": 3008,
+          "precision": 0.693561,
+          "questions": 3,
+          "switches": 0
+        },
+        "screen": {
+          "accuracy": 0.636719,
+          "beneficial_switches": 0,
+          "brier": 0.688527,
+          "calibration_readings": 1152,
+          "correct_changes": 8989,
+          "deferrals": 0.285919,
+          "false_changes": 3904,
+          "harmful_switches": 0,
+          "harms": 2960,
+          "precision": 0.6972,
+          "questions": 3,
+          "switches": 128
+        }
+      }
+    },
+    "mirror": {
+      "active_minus_blind": {
+        "lower_95": -0.186935,
+        "mean": -0.167084,
+        "upper_95": -0.147233
+      },
+      "active_minus_fixed": {
+        "lower_95": -0.186935,
+        "mean": -0.167084,
+        "upper_95": -0.147233
+      },
+      "active_minus_passive": {
+        "lower_95": -0.244084,
+        "mean": -0.239136,
+        "upper_95": -0.234187
+      },
+      "active_minus_repeat": {
+        "lower_95": -0.248694,
+        "mean": -0.243225,
+        "upper_95": -0.237756
+      },
+      "active_minus_screen": {
+        "lower_95": 0,
+        "mean": 0,
+        "upper_95": 0
+      },
+      "cases": 32768,
+      "diagnosis": {
+        "changed_counts": [
+          0,
+          39,
+          27,
+          29,
+          33
+        ],
+        "confirmed": 128,
+        "identified": 128,
+        "missed_after_rank": 0,
+        "ranked": 128,
+        "wrong_switches": 0
+      },
+      "paired_outcomes": {
+        "lost": 7857,
+        "rescued": 21
+      },
+      "scores": {
+        "active": {
+          "accuracy": 0.636719,
+          "beneficial_switches": 0,
+          "brier": 0.688527,
+          "calibration_readings": 3200,
+          "correct_changes": 8989,
+          "deferrals": 0.285919,
+          "false_changes": 3904,
+          "harmful_switches": 128,
+          "harms": 2960,
+          "precision": 0.6972,
+          "questions": 3,
+          "switches": 128
+        },
+        "blind": {
+          "accuracy": 0.803802,
+          "beneficial_switches": 0,
+          "brier": 0.253574,
+          "calibration_readings": 0,
+          "correct_changes": 12438,
+          "deferrals": 0.235596,
+          "false_changes": 1258,
+          "harmful_switches": 39,
+          "harms": 934,
+          "precision": 0.908148,
+          "questions": 3,
+          "switches": 128
+        },
+        "fixed": {
+          "accuracy": 0.803802,
+          "beneficial_switches": 0,
+          "brier": 0.253574,
+          "calibration_readings": 3200,
+          "correct_changes": 12438,
+          "deferrals": 0.235596,
+          "false_changes": 1258,
+          "harmful_switches": 39,
+          "harms": 934,
+          "precision": 0.908148,
+          "questions": 3,
+          "switches": 39
+        },
+        "passive": {
+          "accuracy": 0.875854,
+          "beneficial_switches": 0,
+          "brier": 0.068508,
+          "calibration_readings": 0,
+          "correct_changes": 13943,
+          "deferrals": 0.21405,
+          "false_changes": 121,
+          "harmful_switches": 0,
+          "harms": 78,
+          "precision": 0.991396,
+          "questions": 3,
+          "switches": 0
+        },
+        "repeat": {
+          "accuracy": 0.879944,
+          "beneficial_switches": 0,
+          "brier": 0.07182,
+          "calibration_readings": 3072,
+          "correct_changes": 14099,
+          "deferrals": 0.202209,
+          "false_changes": 154,
+          "harmful_switches": 0,
+          "harms": 100,
+          "precision": 0.989195,
+          "questions": 3,
+          "switches": 0
+        },
+        "screen": {
+          "accuracy": 0.636719,
+          "beneficial_switches": 0,
+          "brier": 0.688527,
+          "calibration_readings": 1152,
+          "correct_changes": 8989,
+          "deferrals": 0.285919,
+          "false_changes": 3904,
+          "harmful_switches": 128,
+          "harms": 2960,
+          "precision": 0.6972,
+          "questions": 3,
+          "switches": 128
+        }
+      }
+    },
+    "weak": {
+      "active_minus_blind": {
+        "lower_95": -0.018593,
+        "mean": -0.011902,
+        "upper_95": -0.005211
+      },
+      "active_minus_fixed": {
+        "lower_95": 0.002538,
+        "mean": 0.005768,
+        "upper_95": 0.008998
+      },
+      "active_minus_passive": {
+        "lower_95": 0.004473,
+        "mean": 0.00824,
+        "upper_95": 0.012007
+      },
+      "active_minus_repeat": {
+        "lower_95": -0.000261,
+        "mean": 0.004089,
+        "upper_95": 0.00844
+      },
+      "active_minus_screen": {
+        "lower_95": -0.058505,
+        "mean": -0.05304,
+        "upper_95": -0.047574
+      },
+      "cases": 32768,
+      "diagnosis": {
+        "changed_counts": [
+          111,
+          5,
+          2,
+          5,
+          5
+        ],
+        "confirmed": 17,
+        "identified": 17,
+        "missed_after_rank": 100,
+        "ranked": 117,
+        "wrong_switches": 0
+      },
+      "paired_outcomes": {
+        "lost": 0,
+        "rescued": 270
+      },
+      "scores": {
+        "active": {
+          "accuracy": 0.816193,
+          "beneficial_switches": 17,
+          "brier": 0.222942,
+          "calibration_readings": 3200,
+          "correct_changes": 12674,
+          "deferrals": 0.231781,
+          "false_changes": 1025,
+          "harmful_switches": 0,
+          "harms": 764,
+          "precision": 0.925177,
+          "questions": 3,
+          "switches": 17
+        },
+        "blind": {
+          "accuracy": 0.828094,
+          "beneficial_switches": 39,
+          "brier": 0.192709,
+          "calibration_readings": 0,
+          "correct_changes": 12922,
+          "deferrals": 0.227997,
+          "false_changes": 832,
+          "harmful_switches": 0,
+          "harms": 622,
+          "precision": 0.939509,
+          "questions": 3,
+          "switches": 128
+        },
+        "fixed": {
+          "accuracy": 0.810425,
+          "beneficial_switches": 5,
+          "brier": 0.238853,
+          "calibration_readings": 3200,
+          "correct_changes": 12550,
+          "deferrals": 0.23349,
+          "false_changes": 1109,
+          "harmful_switches": 0,
+          "harms": 829,
+          "precision": 0.918808,
+          "questions": 3,
+          "switches": 5
+        },
+        "passive": {
+          "accuracy": 0.807953,
+          "beneficial_switches": 0,
+          "brier": 0.245489,
+          "calibration_readings": 0,
+          "correct_changes": 12497,
+          "deferrals": 0.234222,
+          "false_changes": 1150,
+          "harmful_switches": 0,
+          "harms": 857,
+          "precision": 0.915732,
+          "questions": 3,
+          "switches": 0
+        },
+        "repeat": {
+          "accuracy": 0.812103,
+          "beneficial_switches": 0,
+          "brier": 0.248065,
+          "calibration_readings": 3072,
+          "correct_changes": 12646,
+          "deferrals": 0.222412,
+          "false_changes": 1193,
+          "harmful_switches": 0,
+          "harms": 870,
+          "precision": 0.913794,
+          "questions": 3,
+          "switches": 0
+        },
+        "screen": {
+          "accuracy": 0.869232,
+          "beneficial_switches": 117,
+          "brier": 0.084263,
+          "calibration_readings": 1152,
+          "correct_changes": 13812,
+          "deferrals": 0.21521,
+          "false_changes": 223,
+          "harmful_switches": 0,
+          "harms": 164,
+          "precision": 0.984111,
+          "questions": 3,
+          "switches": 128
+        }
+      }
+    }
+  }
+}

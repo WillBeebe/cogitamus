@@ -37,6 +37,8 @@ case "${1:-}" in
   trust-text) python3 -B trust.py text; exit ;;
   trust-serve) shift; python3 -B trust.py serve "$@"; exit ;;
   revision-bench) go run -mod=readonly ../revision/bench; exit ;;
+  intervention-bench) go run -mod=readonly ../intervention/bench; exit ;;
+  intervention-audit|intervention-text|intervention-check|intervention-serve) mode=${1#intervention-}; shift; python3 -B intervention.py "$mode" "$@"; exit ;;
   shared-bench) go run -mod=readonly ../shared/bench; exit ;;
   shared-audit|shared-text|shared-check|shared-serve) mode=${1#shared-}; shift; python3 -B shared.py "$mode" "$@"; exit ;;
   calibration-bench) go run -mod=readonly ../calibration/bench; exit ;;
@@ -79,6 +81,7 @@ case "${1:-}" in
   adaptive-demo) shift; voice adaptive.py demo "$@" ;;
   trust-demo) shift; voice trust.py demo "$@" ;;
   revision-demo) shift; voice revision.py demo "$@" ;;
+  intervention-demo) shift; voice intervention.py demo "$@" ;;
   shared-demo) shift; voice shared.py demo "$@" ;;
   calibration-demo) shift; voice calibration.py demo "$@" ;;
   investigation-demo) shift; voice investigation.py demo "$@" ;;
