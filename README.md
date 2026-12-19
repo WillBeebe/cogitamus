@@ -16,6 +16,12 @@
   <a href="LICENSE">Apache 2.0</a>
 </p>
 
+## What would make Atlas doubt itself?
+
+Four matching replies convinced Atlas to stop checking an unreliable observation. Replay the next 56 shifts and see what happens if Atlas asks whether one dissenting reply would have changed the value of another check.
+
+[Explore intellectual humility](lab/talk/HUMILITY.md) · [Hear the first two disagreements](lab/talk/humility-evidence/2.wav) · [Compare the controls](lab/talk/humility-results.json)
+
 ## Eight disagreements. Two independent checks.
 
 Atlas has two chances to ask a separate instrument for help. Watch it use past checks to decide which readings to trust, then change the history and see where it spends the same budget.

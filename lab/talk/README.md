@@ -32,6 +32,8 @@ The [collective conversation experiment](COLLECTIVE.md) extends this lab to two 
 
 [Independent verification](VERIFICATION.md) lets Atlas spend two checks across eight disagreements. Run `./lab/talk/run.sh verification-serve` and [follow its choices](http://127.0.0.1:8189/#run-2) or [change its experience](http://127.0.0.1:8189/#run-5).
 
+[Intellectual humility](HUMILITY.md) revisits the run where Atlas stopped checking for 56 shifts. Run `./lab/talk/run.sh humility-serve` to [replay the failure](http://127.0.0.1:8190/) or [compare the controls](http://127.0.0.1:8190/#benchmarks).
+
 ## Try a conversation
 
 Choose **Try a conversation** to run six spoken turns with two synthetic voices. The recognizer receives a recording on every turn. The third and fifth prompts are identical WAV files. Try continuing the conversation yourself.

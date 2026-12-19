@@ -449,6 +449,9 @@ func parse(line []byte) words {
 
 func main() {
 	if len(os.Args) == 2 {
+		if runHumility(os.Args[1]) {
+			return
+		}
 		switch os.Args[1] {
 		case "--investigator", "--instrument":
 			runInvestigation(os.Args[1] == "--instrument", "")

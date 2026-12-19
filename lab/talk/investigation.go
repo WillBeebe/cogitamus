@@ -119,7 +119,7 @@ func (e experiment) validTape(values []int) bool {
 }
 
 func (s *instrument) handle(c investigationCommand, out *investigationReply) error {
-	verification := s.model.policy == "verify" || s.model.policy == "reference"
+	verification := s.model.verifies() || s.model.referenceOnly()
 	if (c.Board != nil || c.Reference != nil) && (!verification || c.Op != "load") {
 		return errInquiry
 	}
@@ -327,7 +327,7 @@ func (p *investigator) handle(c investigationCommand, out *investigationReply) e
 	case "reference":
 		return p.linkReference(c)
 	case "connect":
-		if p.model.policy == "verify" && (p.verifier == nil || c.Peers[1].ID() == p.verifier.peer.remote) {
+		if p.model.verifies() && (p.verifier == nil || c.Peers[1].ID() == p.verifier.peer.remote) {
 			return errInquiry
 		}
 		if p.sensor != nil || p.upstream == nil || p.downstream == nil || c.Peers[0].ID() != p.core.public.ID() ||
@@ -342,7 +342,7 @@ func (p *investigator) handle(c investigationCommand, out *investigationReply) e
 		if p.model.policy != "" {
 			out.Question = new(collectiveReply)
 			request := words{askLog}
-			if p.model.policy == "verify" {
+			if p.model.verifies() {
 				request = words{askStations}
 			}
 			if p.model.intervenes() {
@@ -355,7 +355,7 @@ func (p *investigator) handle(c investigationCommand, out *investigationReply) e
 		}
 		return nil
 	case "calibrate":
-		if p.model.policy == "verify" {
+		if p.model.verifies() {
 			return p.verificationReply(c.Packet, out)
 		}
 		if p.model.intervenes() {
@@ -376,7 +376,7 @@ func runInvestigation(isSensor bool, policy string) {
 	core, err := newCollectivePeer()
 	model := experiment{policy: policy}
 	raw := investigationModel
-	if model.paired() || model.intervenes() || policy == "verify" || policy == "reference" {
+	if model.paired() || model.intervenes() || model.verifies() || model.referenceOnly() {
 		raw = sharedModel
 	}
 	if err != nil || json.Unmarshal(raw, &model) != nil {

@@ -42,8 +42,17 @@ def collect(args):
 def reconstruct(bank, i):
     """Independent exact calculation using the two possible reference results."""
     x = inputs(bank, i)
-    board, ref = x['sensor'], x['reference']
-    assert len(ref['history']) == 128 and len(ref['answers']) == 8
+    ref = x['reference']
+    assert len(ref['history']) == 128
+    batch, priors, values, masks = inspect_board(x['sensor'], ref['history'])
+    ranked = sorted(range(8), key=lambda j: -values[j])
+    order = [j for j in ranked if values[j] > 0][:ref['budget']]
+    receipts = [1+4*r['family']+2*r['default']+r['reference'] for r in ref['history']]
+    archive = ([483], [484, ref['budget']+1, *receipts])
+    return apply_checks(x, FOCUS, batch, priors, values, masks, order, archive)
+
+
+def inspect_board(board, history):
     batch, priors, values, masks = [], [], [], []
     assert len(board['families']) == len(board['loads']) == len(board['views']) == 8
     for family, load, views in zip(board['families'], board['loads'], board['views']):
@@ -56,7 +65,7 @@ def reconstruct(bank, i):
         bit = votes[0]
         assert votes == [bit, bit, 1-bit, 1-bit]
         batch.append(dict(family=family, load=load, default=bit))
-        receipt = [r['default'] != r['reference'] for r in ref['history'] if r['family'] == family]
+        receipt = [r['default'] != r['reference'] for r in history if r['family'] == family]
         rate = Fraction(1+sum(receipt), 2+len(receipt))
         p = min(Fraction(1), max(Fraction(0), (10*rate-1)/8))
         priors.append(p)
@@ -64,8 +73,12 @@ def reconstruct(bank, i):
         # possible reply, using the joint masses of the two hypotheses.
         with_check = (max(9*p, 1-p) + max(p, 9*(1-p)))/10
         values.append(load*(with_check-max(p, 1-p)))
-    ranked = sorted(range(8), key=lambda j: -values[j])
-    order = [j for j in ranked if values[j] > 0][:ref['budget']]
+    return batch, priors, values, masks
+
+
+def apply_checks(x, focus, batch, priors, values, masks, order, archive):
+    board, ref = x['sensor'], x['reference']
+    assert len(ref['answers']) == 8 and len(set(order)) == len(order) <= ref['budget']
     seen, post = [-1]*8, priors.copy()
     for j in order:
         seen[j] = ref['answers'][j]
@@ -78,10 +91,29 @@ def reconstruct(bank, i):
     plan = dict(batch=batch, budget=ref['budget'], order=order, reference=seen,
                 alternate=alt, prior=priors, posterior=post, value=values)
     sensor = [([481], [482, *masks]), ([487, mask], [488, mask])]
-    receipts = [1+4*r['family']+2*r['default']+r['reference'] for r in ref['history']]
-    verification = [([483], [484, ref['budget']+1, *receipts])]
+    verification = [archive]
     verification.extend(([485, j+1], [486, j+1, seen[j]+1]) for j in order)
-    return plan, sensor, verification, board['tapes'][int(alt[FOCUS])]
+    return plan, sensor, verification, board['tapes'][int(alt[focus])]
+
+
+def tokens(txs):
+    return [(t['request']['tokens'], t['response']['tokens']) for t in txs]
+
+
+def compare_fields(expected, actual, i):
+    for key, value in expected.items():
+        if key in ('prior', 'posterior', 'value', 'priority', 'dissent'):
+            assert len(actual[key]) == len(value)
+            assert all(math.isclose(x, y, rel_tol=0, abs_tol=1e-12)
+                       for x, y in zip(value, actual[key])), (i, key)
+        else:
+            assert actual[key] == value, (i, key)
+
+
+def verify_plan(expected, i, run, instrument, reference):
+    plan, sensor, checks, _ = expected
+    assert tokens(instrument) == sensor and tokens(reference) == checks
+    compare_fields(plan, run, i)
 
 
 def audit(data):
@@ -90,19 +122,8 @@ def audit(data):
     bank = json.loads(raw)
     expected = [reconstruct(bank, i) for i in range(len(RUNS))]
 
-    def tokens(txs):
-        return [(t['request']['tokens'], t['response']['tokens']) for t in txs]
-
     def verify(i, run, instrument, reference):
-        plan, sensor, checks, _ = expected[i]
-        assert tokens(instrument) == sensor and tokens(reference) == checks
-        for key, value in plan.items():
-            if key in ('prior', 'posterior', 'value'):
-                assert len(run[key]) == len(value)
-                assert all(math.isclose(x, y, rel_tol=0, abs_tol=1e-12)
-                           for x, y in zip(value, run[key])), (i, key)
-            else:
-                assert run[key] == value, (i, key)
+        verify_plan(expected[i], i, run, instrument, reference)
 
     lab.audit_runs(data, [e[3] for e in expected], model=MODEL,
                    sensor_audit=lambda _: '--verify-audit', verify_checks=verify)

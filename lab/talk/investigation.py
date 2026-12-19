@@ -48,7 +48,7 @@ def connect(peers, calibration):
             response = start
             while 'question' in response:
                 sent = response['question']
-                check = verification and sent['frame']['tokens'][0] in (483, 485)
+                check = verification and sent['frame']['tokens'][0] in (483, 485, 489)
                 log = peers[5 if check else b].command('receive', packet=sent['packet'])
                 response = peers[a].command('calibrate', packet=log['packet'])
                 transfer(ref if check else link, sent, log, response)
@@ -79,8 +79,11 @@ def trial(args, readings, panels=None, *, policy=None, model=MODEL, intervention
         calibration = None
         if verification is not None:
             assert all(x is None for x in (readings, panels, policy, intervention))
-            programs[1][-1] = '--verify'
-            programs[4][-1] = '--verify-instrument'
+            schedule = verification.get('schedule')
+            assert schedule in (None, 'greedy', 'humble', 'fill')
+            role = '--humility-'+schedule if schedule else '--verify'
+            programs[1][-1] = role
+            programs[4][-1] = role+'-instrument'
             calibration = {}
         elif intervention is not None:
             assert policy in ('experiment', 'passive') and readings is None and panels is None
@@ -103,7 +106,8 @@ def trial(args, readings, panels=None, *, policy=None, model=MODEL, intervention
         # Load a complete immutable tape into the instrument BEFORE any
         # reports. The Atlas process sees only its selected signed readings.
         if verification is not None:
-            reference = stack.enter_context(Device('Reference', command(args, 2, '--verify-reference')))
+            ref_role = '--humility-reference' if schedule else '--verify-reference'
+            reference = stack.enter_context(Device('Reference', command(args, 2, ref_role)))
             peers.append(reference)
             instrument.command('load', board=verification['sensor'])
             reference.command('load', reference=verification['reference'])
@@ -229,7 +233,8 @@ def audit(data):
     audit_runs(data, tapes)
 
 
-def audit_runs(data, tapes, verify_log=None, *, model=MODEL, sensor_audit=None, verify_plan=None, verify_checks=None):
+def audit_runs(data, tapes, verify_log=None, *, model=MODEL, sensor_audit=None, verify_plan=None, verify_checks=None,
+               reference_audit='--reference-audit'):
     assert len(data['runs']) == len(tapes) > 0
     mode_sensor = '--investigation-audit' if verify_log is None else '--calibration-audit'
     pairs = PAIRS + ([(1, 5)] if verify_checks else [])
@@ -242,7 +247,7 @@ def audit_runs(data, tapes, verify_log=None, *, model=MODEL, sensor_audit=None, 
         assert len(links) == len(pairs)
         for i, (a, b) in enumerate(pairs):
             link = links[i]
-            mode = {3: mode_sensor, 4: '--reference-audit'}.get(i, '--revision-audit')
+            mode = {3: mode_sensor, 4: reference_audit}.get(i, '--revision-audit')
             subprocess.run([os.environ['TALK_MIND'], mode], input=json.dumps(link),
                            text=True, stdout=subprocess.PIPE, check=True)
             assert link['circuit']['pins'] == [peers[a]['public'], peers[b]['public']]
@@ -305,7 +310,7 @@ def blind_replay(lab='investigation'):
         for name in ('collective-vocabulary', 'trust-vocabulary', 'revision-world',
                      'investigation-model', lab+'-observations'):
             shutil.copyfile(ROOT/(name+'.json'), Path(directory)/(name+'.json'))
-        if lab in ('shared', 'intervention', 'verification'):
+        if lab in ('shared', 'intervention', 'verification', 'humility'):
             shutil.copyfile(ROOT/'shared-model.json', Path(directory)/'shared-model.json')
         subprocess.run([sys.executable, '-B', lab+'.py', 'blind'], cwd=directory,
                        check=True, env=dict(os.environ, TALK_MIND=str(Path(os.environ['TALK_MIND']).resolve())))

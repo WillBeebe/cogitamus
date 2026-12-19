@@ -23,10 +23,11 @@ The [interactive replay](https://cogitamus.fyi/) shows what happened when two te
 | [Shared errors](talk/SHARED.md) | Compare two views of one unknown target, group readers that change together and seek other evidence. | [Signed trials](talk/shared-evidence/trace.json) · [Seven conditions](talk/shared-results.json) |
 | [Active experimentation](talk/INTERVENTION.md) | Change a setting, try to repeat the effect on new targets and follow the consequences of switching. | [Signed trials](talk/intervention-evidence/trace.json) · [Six conditions](talk/intervention-results.json) |
 | [Independent verification](talk/VERIFICATION.md) | Learn which observations to trust while spending at most two checks across eight stations. | [Signed trials](talk/verification-evidence/trace.json) · [Learning curves](talk/verification-results.json) |
+| [Intellectual humility](talk/HUMILITY.md) | Replay a stalled investigation and test whether challenging a confident estimate helps. | [Signed trials](talk/humility-evidence/trace.json) · [Four conditions](talk/humility-results.json) |
 
 ## Lab pages
 
-Each link in the first column opens the checked-in HTML source. Use the corresponding launcher from the repository root to serve its data and audio. The voice and live device consoles have additional setup instructions in the linked guides. The eight most recent replays work offline once Go dependencies are cached.
+Each link in the first column opens the checked-in HTML source. Use the corresponding launcher from the repository root to serve its data and audio. The voice and live device consoles have additional setup instructions in the linked guides. The nine most recent replays work offline once Go dependencies are cached.
 
 | Page source | Launcher or setup | Local address |
 |---|---|---|
@@ -42,6 +43,7 @@ Each link in the first column opens the checked-in HTML source. Use the correspo
 | [Shared errors](talk/shared.html) | `./lab/talk/run.sh shared-serve` | [8187](http://127.0.0.1:8187/#run-2) |
 | [Active experimentation](talk/intervention.html) | `./lab/talk/run.sh intervention-serve` | [8188](http://127.0.0.1:8188/#run-2) |
 | [Independent verification](talk/verification.html) | `./lab/talk/run.sh verification-serve` | [8189](http://127.0.0.1:8189/#run-2) |
+| [Intellectual humility](talk/humility.html) | `./lab/talk/run.sh humility-serve` | [8190](http://127.0.0.1:8190/) |
 
 The voice experiments have independent launchers and tests. Run `./lab/talk/run.sh text` from the repository root for a terminal conversation using only Python 3 and Go. The browser microphone and speech models are optional.
 

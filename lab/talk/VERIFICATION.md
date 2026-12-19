@@ -101,7 +101,7 @@ On the worse setting, a shared inversion affects all readers together in 35% of 
 
 The expected-gain policy assumes reference reliability stays at 90%. A copied reference can reinforce the wrong side. When the family pattern reversed, a policy starting without experience beat the one using old information. Even checking all eight can fail when earlier evidence outweighs a fresh disagreement.
 
-A useful follow-up would reserve occasional checks for stations Atlas feels sure about. Can those checks expose a change in the world before stale confidence spreads a bad correction?
+The [intellectual humility experiment](HUMILITY.md) returns to seed 91,065. Atlas tests whether one dissenting reply would make a confident belief worth investigating. A separate control tests the effect of forgetting older evidence.
 
 ## Reproduce
 

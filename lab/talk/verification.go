@@ -37,9 +37,10 @@ type boardInput struct {
 }
 
 type referenceInput struct {
-	Budget  *int        `json:"budget"`
-	History []v.Receipt `json:"history"`
-	Answers []int       `json:"answers"`
+	Budget  *int          `json:"budget"`
+	Past    [][]v.Receipt `json:"past"`
+	History []v.Receipt   `json:"history"`
+	Answers []int         `json:"answers"`
 }
 
 type verificationSource struct {
@@ -53,14 +54,16 @@ type verificationSource struct {
 
 type verificationResult struct {
 	v.Plan
-	Batch     v.Batch             `json:"batch"`
-	Budget    int                 `json:"budget"`
-	Reference [v.Stations]int     `json:"reference"`
-	Posterior [v.Stations]float64 `json:"posterior"`
-	Alternate [v.Stations]bool    `json:"alternate"`
+	Reflection *v.Reflection       `json:"reflection,omitempty"`
+	Batch      v.Batch             `json:"batch"`
+	Budget     int                 `json:"budget"`
+	Reference  [v.Stations]int     `json:"reference"`
+	Posterior  [v.Stations]float64 `json:"posterior"`
+	Alternate  [v.Stations]bool    `json:"alternate"`
 }
 
 type verificationState struct {
+	mode   string
 	peer   *collectivePeer
 	result verificationResult
 	spent  int
@@ -103,8 +106,8 @@ func (s *instrument) loadVerification(c investigationCommand) error {
 		return errInquiry
 	}
 	src := new(verificationSource)
-	switch s.model.policy {
-	case "verify":
+	switch {
+	case s.model.verifies():
 		b := c.Board
 		if b == nil || c.Reference != nil || len(b.Tapes) != 2 || len(b.Families) != v.Stations || len(b.Loads) != v.Stations {
 			return errInquiry
@@ -130,19 +133,17 @@ func (s *instrument) loadVerification(c investigationCommand) error {
 		if _, err = parseBoard(src.sheet); err != nil {
 			return err
 		}
-	case "reference":
+	case s.model.referenceOnly():
 		x := c.Reference
-		if x == nil || c.Board != nil || x.Budget == nil || *x.Budget < 0 || *x.Budget > checkCap || len(x.Answers) != v.Stations || len(x.History) != receiptCount {
+		if x == nil || c.Board != nil || len(x.Answers) != v.Stations {
 			return errInquiry
 		}
-		src.remaining = *x.Budget
-		src.sheet = words{showHistory, uint16(src.remaining + 1)}
-		for _, r := range x.History {
-			if r.Family < 0 || r.Family >= v.Families || r.Default < 0 || r.Default > 1 || r.Reference < 0 || r.Reference > 1 {
-				return errInquiry
-			}
-			src.sheet = append(src.sheet, uint16(1+4*r.Family+2*r.Default+r.Reference))
+		var err error
+		src.sheet, err = encodeHistory(x, s.model.policy == "humility-reference")
+		if err != nil {
+			return err
 		}
+		src.remaining = *x.Budget
 		for j, b := range x.Answers {
 			if b < 0 || b > 1 {
 				return errInquiry
@@ -162,9 +163,13 @@ func (s *instrument) loadVerification(c investigationCommand) error {
 func (s *instrument) serveVerification(f stream.Frame, out *investigationReply) error {
 	src, t := s.source, f.Tokens
 	var reply words
-	if s.model.policy == "reference" {
+	if s.model.referenceOnly() {
+		request := uint16(askHistory)
+		if s.model.policy == "humility-reference" {
+			request = askShifts
+		}
 		if src.stage == 0 {
-			if !slices.Equal(t, words{askHistory}) {
+			if !slices.Equal(t, words{request}) {
 				return errInquiry
 			}
 			reply = src.sheet
@@ -186,7 +191,11 @@ func (s *instrument) serveVerification(f stream.Frame, out *investigationReply) 
 		if src.stage != 1 || len(t) != 2 || t[0] != chooseSides || t[1] < 1 || t[1] > 256 {
 			return errInquiry
 		}
-		s.tape = src.tapes[((t[1]-1)>>focusStation)&1]
+		focus := focusStation
+		if s.model.policy != "verify" {
+			focus = humilityFocus
+		}
+		s.tape = src.tapes[((t[1]-1)>>focus)&1]
 		reply = words{sidesChosen, t[1]}
 	}
 	if err := s.sign("refer", reply, f.ID, &out.collectiveReply); err != nil {
@@ -198,14 +207,14 @@ func (s *instrument) serveVerification(f stream.Frame, out *investigationReply) 
 }
 
 func (p *investigator) linkReference(c investigationCommand) error {
-	if p.model.policy != "verify" || p.verifier != nil || p.sensor != nil || p.upstream == nil || p.downstream == nil || c.Peers[0].ID() != p.core.public.ID() || c.Peers[1].ID() == p.upstream.remote || c.Peers[1].ID() == p.downstream.remote {
+	if !p.model.verifies() || p.verifier != nil || p.sensor != nil || p.upstream == nil || p.downstream == nil || c.Peers[0].ID() != p.core.public.ID() || c.Peers[1].ID() == p.upstream.remote || c.Peers[1].ID() == p.downstream.remote {
 		return errInquiry
 	}
 	peer := *p.core
-	if err := peer.joinBundle(c.collectiveCommand, sensorBundle("reference")); err != nil {
+	if err := peer.joinBundle(c.collectiveCommand, sensorBundle(p.model.referenceRole())); err != nil {
 		return err
 	}
-	p.verifier = &verificationState{peer: &peer}
+	p.verifier = &verificationState{peer: &peer, mode: p.model.policy}
 	return nil
 }
 
@@ -221,27 +230,13 @@ func (s *verificationState) next(request, reply words) (words, error) {
 			return nil, err
 		}
 		d.Batch = b
+		if s.mode != "" && s.mode != "verify" {
+			return words{askShifts}, nil
+		}
 		return words{askHistory}, nil
-	case askHistory:
-		if len(reply) != receiptCount+2 || reply[0] != showHistory || reply[1] < 1 || reply[1] > checkCap+1 {
-			return nil, errInquiry
-		}
-		var history []v.Receipt
-		for _, x := range reply[2:] {
-			if x < 1 || x > 4*v.Families {
-				return nil, errInquiry
-			}
-			a := int(x) - 1
-			history = append(history, v.Receipt{Family: a >> 2, Default: a >> 1 & 1, Reference: a & 1})
-		}
-		d.Budget = int(reply[1]) - 1
-		plan, err := v.Learn(history, d.Batch, d.Budget)
-		if err != nil {
+	case askHistory, askShifts:
+		if err := s.fitHistory(reply); err != nil {
 			return nil, err
-		}
-		d.Plan = plan
-		for i := range d.Reference {
-			d.Reference[i] = -1
 		}
 	case buyCheck:
 		if s.spent >= len(d.Order) || len(request) != 2 || int(request[1]) != d.Order[s.spent]+1 || len(reply) != 3 || reply[0] != showCheck || reply[1] != request[1] || reply[2] < 1 || reply[2] > 2 {
@@ -275,7 +270,7 @@ func (s *verificationState) next(request, reply words) (words, error) {
 }
 
 func (p *investigator) checkLink(token uint16) *collectivePeer {
-	if token == askHistory || token == buyCheck {
+	if token == askHistory || token == askShifts || token == buyCheck {
 		return p.verifier.peer
 	}
 	return p.sensor

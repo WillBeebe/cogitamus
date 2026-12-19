@@ -2,6 +2,7 @@ package main
 
 import (
 	"encoding/json"
+	"flag"
 	"math"
 	"math/rand/v2"
 	"os"
@@ -130,11 +131,15 @@ func (x *scores) report(nShifts int) map[string]any {
 
 // Shifts within a seed share histories. Pair full seed means (Student t, 127 df).
 func minus(x, y [seeds]int, nShifts int) map[string]float64 {
+	return minusOver(x, y, nShifts*disputes)
+}
+
+func minusOver(x, y [seeds]int, total int) map[string]float64 {
 	var net int
 	for j := range x {
 		net += x[j] - y[j]
 	}
-	n := float64(nShifts * disputes)
+	n := float64(total)
 	mean := float64(net) / n
 	var sum float64
 	for j := range x {
@@ -208,6 +213,23 @@ func simulate(scenario string) map[string]any {
 }
 
 func main() {
+	withHumility := flag.Bool("humility", false, "run the intellectual humility comparison")
+	fixtureOnly := flag.Bool("humility-fixture", false, "emit the ninth shift instrument and reference inputs")
+	flag.Parse()
+	if *fixtureOnly {
+		if err := json.NewEncoder(os.Stdout).Encode(ninthShift()); err != nil {
+			panic(err)
+		}
+		return
+	}
+	enc := json.NewEncoder(os.Stdout)
+	enc.SetIndent("", "  ")
+	if *withHumility {
+		if err := enc.Encode(humility()); err != nil {
+			panic(err)
+		}
+		return
+	}
 	scenarios := map[string]any{}
 	for _, s := range []string{"stable", "shift", "flat", "shared", "noisy"} {
 		scenarios[s] = simulate(s)
@@ -222,8 +244,6 @@ func main() {
 		"controls": "Shift reverses each deployment direction. Flat uses 50% for all families in training and deployment. Shared copies the default bit on deployment. Noisy lowers deployment reliability to 60%. All policies assume 90%.",
 		"metrics":  "Direction weights good settings by caseload. Station accuracy weights stations equally. Accuracy retains the original decision on deferral. Checks count purchased bits across all shifts. Intervals pair 128 seed means.",
 	}
-	enc := json.NewEncoder(os.Stdout)
-	enc.SetIndent("", "  ")
 	if err := enc.Encode(map[string]any{"design": design, "scenarios": scenarios, "online": online()}); err != nil {
 		panic(err)
 	}

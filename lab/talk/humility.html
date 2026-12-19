@@ -1,0 +1,1156 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>When should Atlas doubt itself? · Cogitamus</title>
+<link rel="icon" href="data:,">
+<style>
+:root {
+  color-scheme:light dark;
+  --paper:light-dark(#f4f3ed,#181917);
+  --ink:light-dark(#20211e,#f3f2e9);
+  --muted:light-dark(#555750,#bbbdb5);
+  --rule:light-dark(#b3b5ab,#585951);
+  --quiet:light-dark(#e6e6df,#2c2e29);
+  --accent:light-dark(#b73c12,#ff8e55);
+  --hot:light-dark(#d6450b,#ff905a);
+  --cool:light-dark(#436672,#9cbac5);
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  background:var(--paper);
+  color:var(--ink);
+  font:400 15px/1.45 "Helvetica Neue",Helvetica,Arial,sans-serif;
+  letter-spacing:-.015em;
+}
+* { box-sizing:border-box; min-width:0 }
+body,h1,h2,h3,p,figure,ol,dl,dd { margin:0; padding:0 }
+[hidden] { display:none!important }
+button,select,a { color:inherit; background:transparent; font:inherit; letter-spacing:inherit }
+button,select,summary,a { cursor:pointer; touch-action:manipulation }
+button,select { border:0; padding:0; min-height:42px; font-weight:550 }
+select { background-color:var(--paper); text-overflow:ellipsis; max-width:100% }
+a { text-decoration:none }
+button:enabled:hover,select:hover,a:hover,summary:hover { color:var(--accent) }
+button:disabled { opacity:.38; cursor:default }
+:focus-visible { outline:2px solid var(--accent); outline-offset:4px }
+.skip { position:absolute; top:10px; left:10px; padding:10px; background:var(--paper); z-index:2 }
+.skip:not(:focus) { clip-path:inset(50%) }
+main { width:min(91.2%,1160px); margin:auto }
+p { text-wrap:pretty }
+.muted,small,.note { color:var(--muted) }
+.note { font-size:14px; margin:8px 0 14px; max-width:70ch }
+.hot { color:var(--accent) }
+.line,header,.brand,nav,.eyebrow,footer,.legend,.group { display:flex; align-items:center }
+header,.line,footer { justify-content:space-between; gap:16px }
+.line,.legend { flex-wrap:wrap; row-gap:5px }
+header { min-height:69px; border-bottom:1.5px solid }
+.brand { font-weight:700; font-size:24px; letter-spacing:-.067em; gap:8px }
+nav { gap:26px; font-weight:530; font-size:14px }
+nav a:last-child { color:var(--accent) }
+.mono,small,.eyebrow,.legend { font:500 12px/1.4 var(--mono); letter-spacing:0; font-variant-numeric:tabular-nums }
+.eyebrow { text-transform:uppercase; letter-spacing:.11em; gap:9px; color:var(--accent); font-weight:650 }
+.eyebrow::before { content:""; width:9px; height:9px; border-radius:50%; background:currentColor }
+.split { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:6% }
+.hero { padding:clamp(24px,4.5vh,50px) 0; align-items:center }
+h1 { font-size:clamp(44px,5.2vw,64px); line-height:.99; letter-spacing:-.068em; font-weight:600; text-wrap:balance; margin-top:14px }
+h2 { font-size:clamp(24px,2.4vw,30px); letter-spacing:-.05em; line-height:1.15; font-weight:600; text-wrap:balance }
+h3 { font-size:20px; letter-spacing:-.04em; line-height:1.18; font-weight:550 }
+.lead { max-width:48ch; font-size:clamp(16px,1.47vw,19px); line-height:1.42; color:var(--muted) }
+.lead strong { color:var(--ink); font-weight:550 }
+#loading,.section { border-top:1.5px solid; padding:20px 0 }
+#retry,#listen { color:var(--accent); text-decoration:underline; text-underline-offset:4px }
+#listen:hover,#retry:hover { color:var(--ink) }
+#replay { padding-bottom:22px }
+#sound { gap:12px }
+#sound small:empty { display:none }
+#runs { display:grid; grid-auto-flow:column; grid-auto-columns:1fr; gap:8px; margin-top:10px }
+#runs button { text-align:left; border-bottom:3px solid var(--rule); border-radius:0; padding:10px 0; font-size:16px; line-height:1.25 }
+#runs button[aria-pressed=true],#runs button:hover { color:var(--accent); border-color:var(--hot) }
+#runs .mono { margin-right:10px }
+
+#summary { margin-top:16px; font-size:17px; max-width:85ch }
+.dashboard { margin-top:24px; grid-template-columns:1.14fr 1fr; gap:5%; align-items:start }
+.dashboard h3 { font-size:clamp(21px,2vw,26px); margin:6px 0 8px }
+.legend { gap:12px; color:var(--muted); margin:9px 0 0; font-size:11px }
+.legend span::before { display:inline-block; content:""; width:10px; height:10px; margin-right:6px; background:var(--hot) }
+input[type=range] { cursor:pointer; accent-color:var(--accent); min-height:26px; width:100%; margin:0 0 6px }
+.capture { display:grid; grid-template-columns:100px minmax(70px,1fr) minmax(82px,.75fr); gap:10px; min-height:27px; align-items:center; border-top:1px solid var(--rule); font-size:14px }
+.capture .mono { font-size:12px; text-align:right }
+.dots { display:grid; grid-template-columns:repeat(8,1fr); max-width:218px; padding:4px 0; gap:6px }
+.dots i { width:100%; max-width:13px; aspect-ratio:1; border-radius:50%; border:1px solid var(--muted); margin:auto }
+.dots i.on { background:currentColor; border-color:currentColor }
+#rank small { text-align:right }
+#mode { font-size:14px; margin:8px 0 14px }
+#twins { margin-bottom:15px }
+#twins button { color:var(--accent); text-decoration:underline; text-underline-offset:4px; text-align:left }
+#twins button:hover { color:var(--ink) }
+#steps button { display:grid; grid-template-columns:2.5ch 1fr auto 78px; text-align:left; gap:10px; align-items:center; width:100%; border-top:1px solid var(--rule); padding:0 10px; border-radius:0; min-height:48px }
+#steps button:last-child { border-bottom:1px solid var(--rule) }
+#steps .mono:last-child { text-align:right }
+#steps button[aria-current] { color:var(--accent); box-shadow:inset 3px 0; background:var(--quiet) }
+#rank { margin-top:12px }
+#rank li { display:grid; grid-template-columns:minmax(116px,1fr) 5ch 1fr 6ch; gap:10px; align-items:center; padding:3px 0 }
+#rank li span:last-child { text-align:right }
+#answer { margin:12px 0 }
+.stats { list-style:none }
+.track { position:relative; display:block; height:10px; background:var(--quiet); border-radius:1px }
+.track i { display:block; border-radius:inherit; background:var(--cool); height:100% }
+.hot .track i { background:var(--hot) }
+#decision { padding-top:24px }
+#result { font-size:clamp(25px,3.35vw,40px); margin:10px 0 15px; line-height:1.15; font-weight:550; letter-spacing:-.05em }
+#result del { color:var(--muted); text-decoration-thickness:1px }
+#chain { display:grid; grid-template-columns:repeat(3,1fr); gap:4%; margin:20px 0 12px; list-style:none }
+#chain li { border-top:1.5px solid var(--ink); padding:9px 0 }
+#chain .head { display:flex; gap:9px; align-items:center; margin-bottom:12px }
+#chain h3 { font-size:24px; letter-spacing:-.05em; font-weight:600 }
+#chain .sent { margin-left:auto; color:var(--accent); font-weight:550 }
+#chain del { display:block; text-decoration-thickness:1px; color:var(--muted); margin-bottom:4px }
+#chain strong { display:block; font-weight:550 }
+#score { border-top:1px solid var(--rule) }
+#score p { max-width:72ch }
+#archive,#online { padding:27px 0 22px }
+#archive h2,#online h2 { font-size:clamp(27px,3.3vw,40px); margin:12px 0 20px }
+label { font-size:14px; color:var(--muted) }
+label select { border-bottom:1px solid var(--rule); margin:0 0 8px 8px; color:var(--ink); font-size:16px }
+#contrast { font-size:19px; line-height:1.32; letter-spacing:-.023em; margin-top:10px }
+#scores li { display:grid; grid-template-columns:minmax(137px,36%) 1fr 7ch; gap:10px; border-top:1px solid var(--rule); align-items:center; min-height:40px }
+#scores .mono { font-size:14px; text-align:right }
+
+details { border-top:1px solid var(--rule) }
+summary { padding:14px 0; font-size:17px; letter-spacing:-.025em; font-weight:550 }
+details p,dl { color:var(--muted); max-width:78ch; margin-bottom:16px }
+dt { margin-top:10px; font-weight:550; color:var(--ink) }
+footer { border-top:1.5px solid; padding:20px 0 30px; color:var(--muted); font-size:14px }
+
+.legend .partial::before { background:var(--cool) }
+.ledger { display:grid; grid-template-columns:14% 12% 15% 1fr 5ch 17%; align-items:center; gap:8px; padding:0 10px; text-align:right }
+.ledger>span:first-child { text-align:left }
+.headings { margin:16px 0 8px; color:var(--muted); font-size:13px }
+.headings span:nth-child(4) { grid-column:span 2 }
+#stations button { width:100%; min-height:45px; border-top:1px solid var(--rule); border-radius:0; font-size:14px; font-family:var(--mono); letter-spacing:0 }
+#stations button:last-child { border-bottom:1px solid var(--rule) }
+#stations button[aria-pressed=true] { background:var(--quiet); box-shadow:inset 3px 0 var(--hot) }
+#stations button[aria-pressed=true] .track { background:var(--paper) }
+#stations button .track { height:12px }
+#stations button:focus-visible { z-index:1; position:relative; outline-offset:-2px }
+#stations button:hover .track i { background:var(--accent) }
+#stations button>span:last-child { font:500 14px/1.3 "Helvetica Neue",Helvetica,Arial,sans-serif }
+#stations button>span:first-child { font-weight:650 }
+#stations .tag { color:var(--muted); margin-left:8px; font-size:12px }
+#spent { white-space:nowrap }
+#inspect { scroll-margin-top:14px }
+#inspect .note { margin:8px 0 10px }
+#training { display:grid; grid-template-columns:repeat(32,1fr); gap:3px; margin-top:14px }
+#training i { height:24px; background:var(--cool); border-radius:1px }
+#training i.opposite { background:var(--hot) }
+#views { margin:20px 0 6px }
+#reply { margin:16px 0 0; padding-top:13px; border-top:1px solid var(--rule); font-size:16px; text-wrap:pretty }
+#odds { margin:6px 0; font:600 clamp(27px,2.6vw,34px)/1.2 "Helvetica Neue",Helvetica,Arial,sans-serif; letter-spacing:-.045em; font-variant-numeric:tabular-nums }
+#odds span { color:var(--muted) }
+#odds b { color:var(--accent); font-weight:inherit }
+#explain { margin:12px 0 9px; font-size:15px }
+#checks { padding-bottom:12px }
+#checks h3 { margin-top:8px }
+#key { border-top:1px solid var(--rule); padding:18px 0 0 }
+#delta { font-size:clamp(28px,3vw,38px); letter-spacing:-.05em; font-weight:550; margin:6px 0 }
+#costs { margin-top:14px }
+#limits-panel { border-top:1px solid var(--rule); padding:20px 0 }
+#limits-panel h3 { font-size:24px }
+@media(max-width:990px) {
+ .split { gap:4% }
+ #runs .mono { margin-right:6px }
+ #chain { gap:3% }
+ #chain .head { gap:5px }
+ #chain h3 { font-size:21px }
+}
+@media(max-width:770px) {
+ .split,.dashboard { grid-template-columns:1fr; gap:18px }
+ .hero { gap:12px }
+ .hero h1 { font-size:clamp(40px,9vw,55px); margin-top:8px }
+ .lead { max-width:58ch }
+ #chain { grid-template-columns:1fr; gap:8px }
+ #chain .head { margin-bottom:7px }
+ #chain .head small { margin-left:5px }
+ #chain li { padding:7px 0 }
+ #archive,#online { gap:5px }
+ #archive h2,#online h2 { margin-bottom:10px }
+ #result { margin-bottom:4px }
+ #runs button { font-size:15px; padding:6px 0 10px }
+ #runs .mono { display:none }
+}
+@media(max-width:490px) {
+ .brand { font-size:21px; gap:5px }
+ .brand svg { width:29px }
+ header { min-height:58px }
+ nav a:first-child { display:none }
+ #runs button { font-size:14px }
+ #runs { gap:5px }
+ .dashboard { margin-top:16px }
+ .line { gap:8px }
+ #sound { gap:0; align-items:end; flex-direction:column; font-size:14px }
+ #sound small { font-size:11px; max-width:16ch }
+ #steps button { padding:0 6px; gap:6px; font-size:14px; grid-template-columns:2ch 1fr auto 70px }
+ #steps .mono { font-size:11px }
+ #scores li { grid-template-columns:minmax(110px,38%) 1fr 7ch; font-size:14px }
+ #scores .mono { font-size:12px }
+ label { display:block }
+ label select { margin-left:4px; font-size:15px }
+ .lead { font-size:16px }
+ footer { font-size:13px }
+}
+
+@media(min-width:771px) and (max-width:1010px) {
+ .dashboard { gap:4%; grid-template-columns:1.08fr 1fr }
+ #stations button,#stations button>span:last-child { font-size:13px }
+ #stations .tag { margin-left:5px; font-size:11px }
+ .headings { font-size:12px }
+ .capture { grid-template-columns:88px 1fr 81px }
+ .dots { gap:4px }
+ #rank li { font-size:14px; gap:5px }
+}
+@media(max-width:770px) {
+ #runs button { padding:5px 3px 8px; max-width:100%; text-wrap:balance }
+ #runs { align-items:stretch }
+ .dashboard { gap:24px }
+}
+@media(max-width:550px) {
+ #runs { grid-auto-flow:row; grid-template-columns:repeat(6,1fr); gap:8px }
+ #runs button { grid-column:span 2; font-size:14px; text-align:center; padding:3px 0 6px }
+ #runs button:nth-child(-n+2) { grid-column:span 3 }
+ #runs .mono { display:none }
+ #summary { font-size:16px }
+ .capture { grid-template-columns:90px 1fr 100px; font-size:13px; gap:7px }
+ .dots { gap:4px }
+ #rank li { font-size:14px; gap:6px }
+
+ .headings { font-size:11px }
+ #stations button,#stations button>span:last-child { font-size:12px }
+ #stations .tag { margin-left:4px; font-size:11px }
+ #training { gap:2px }
+}
+@media(max-width:380px) {
+ .headings { font-size:10px }
+ #stations button,#stations button>span:last-child { font-size:11px }
+ .capture { grid-template-columns:86px 1fr 83px; gap:5px }
+ .capture .mono { font-size:11px }
+ .dots { gap:2px }
+ .legend { font-size:10px }
+ #steps button { font-size:13px }
+}
+@media(forced-colors:active) {
+ #stations button[aria-pressed=true],#runs button[aria-pressed=true] { outline:2px solid SelectedItem }
+ .track i,#training i,.dots i.on { background:CanvasText }
+ #training i.opposite { background:SelectedItem }
+}
+
+.cool { color:var(--cool) }
+
+/* The incident replay uses a shared axis for the estimates and checks. */
+#incident { border-top:1.5px solid; padding:20px 0 22px }
+.case { display:grid; grid-template-columns:1.55fr 1fr; align-items:start; gap:5%; margin-top:12px }
+#incident .legend { margin:0; line-height:1.5 }
+#incident .legend span::before { border-radius:50% }
+#incident .legend .reference::before { height:0; width:16px; margin-bottom:3px; border-top:1px dashed var(--ink); border-radius:0; background:none }
+#incident h2 { margin-top:6px }
+#incident .mono { font-size:12px }
+#chart,#bands { margin-left:46px; position:relative }
+#chart,#bands,#trend-graph { cursor:crosshair; touch-action:pan-y }
+#chart { height:168px; margin-top:18px; margin-bottom:6px }
+.graphic { width:100%; height:100%; display:block; overflow:visible }
+.graphic line,.graphic polyline { vector-effect:non-scaling-stroke; fill:none }
+.graphic polyline { stroke-width:2.3; stroke-linejoin:round; stroke-linecap:round }
+#bands { padding:4px 0; display:grid; row-gap:5px }
+.check-strip { position:relative; display:grid; grid-template-columns:repeat(64,1fr) }
+.check-strip i { display:grid; gap:2px; padding-inline:1px }
+.check-strip i::before,.check-strip i::after { content:""; height:6px; background:var(--quiet); border-radius:.5px }
+.check-strip i[data-n="2"]::before,.check-strip i:not([data-n="0"])::after { background:currentColor }
+.check-strip i.active { outline:1px solid var(--ink); outline-offset:1px }
+.guide { position:absolute; height:100%; width:100%; left:0; top:0; pointer-events:none }
+.guide .pointer { position:absolute; height:100%; width:0; top:0; border-left:1px dashed var(--ink) }
+.guide i { position:absolute; width:10px; height:10px; border-radius:50%; border:1.5px solid var(--paper); outline:1px solid currentColor; transform:translate(-50%,-50%); background:currentColor }
+.scale,.check-strip label { width:45px; position:absolute; right:calc(100% + 8px); text-align:right; font:500 11px/1 var(--mono); color:var(--muted); letter-spacing:0 }
+.scale { transform:translateY(-50%) }
+.check-strip label { line-height:14px }
+#tickmarks { display:flex; justify-content:space-between; margin:6px 0 0 46px; color:var(--muted) }
+#shift { margin:0; width:calc(100% - 30px); margin-left:38px; height:32px }
+.tick { width:0; display:flex; justify-content:center }
+#slide-note { margin:3px 0 0; font-size:13px }
+#readout { border-top:1px solid var(--ink); padding:10px 0 0 }
+#readout h3 { font-size:25px; font-weight:550; font-variant-numeric:tabular-nums; letter-spacing:-.05em }
+.jump { display:flex; align-items:center; gap:8px }
+.jump button { min-width:34px; min-height:32px; color:var(--accent); font-size:20px; text-align:center; line-height:1 }
+.jump button:disabled { color:var(--muted) }
+.jump button:hover { background:var(--quiet) }
+#step-table { width:100%; margin:10px 0; border-collapse:collapse; font-size:14px }
+#step-table td,#step-table th { padding:6px 0; vertical-align:top; text-align:right; border-bottom:1px solid var(--rule) }
+#step-table th { text-align:left; font-weight:400; color:var(--muted) }
+#step-table td { font:500 13px/1.5 var(--mono); letter-spacing:0; width:24% }
+#step-table thead th:not(:first-child) { width:24%; text-align:right; font:550 14px/1.3 "Helvetica Neue",Helvetica,Arial,sans-serif }
+#step-table td:last-child,#step-table thead th:last-child { color:var(--accent) }
+#step-table tbody tr:first-child td { font-size:20px; line-height:1.15; letter-spacing:-.04em }
+#step-story { margin:14px 0 3px; text-wrap:pretty }
+#stop-totals { font-size:17px; line-height:1.4; letter-spacing:-.02em; margin:18px 0 5px; max-width:88ch }
+#stop-totals b { color:var(--accent); font-weight:550 }
+#hypothesis { margin-top:15px; display:grid; grid-template-columns:1fr auto 1fr; border-top:1px solid var(--rule); border-bottom:1px solid var(--rule); gap:10px; padding:10px 0; align-items:center }
+#hypothesis .mono { font-size:12px; color:var(--muted) }
+#hypothesis b { display:block; font-size:25px; line-height:1.2; letter-spacing:-.04em; font-weight:550; font-variant-numeric:tabular-nums }
+#hypothesis b:last-child { color:var(--accent) }
+#views { margin:12px 0 }
+#training { display:flex; flex-wrap:wrap; gap:2px; align-items:center }
+#training i { width:clamp(9px,1.5vw,18px); height:21px; border-radius:1px }
+#training i.expired { opacity:.28; height:11px }
+#stations button>span:last-child { font-size:12px }
+#stations .tag { margin-left:6px }
+.ledger { grid-template-columns:14% 10% 12% 1fr 5ch 20%; gap:6px }
+#calibration { border-bottom:1px solid var(--rule); padding:6px 0 20px }
+#calibration h2 { margin:10px 0 12px }
+#calibration table { width:100%; border-collapse:collapse; font-size:14px }
+#calibration th,#calibration td { padding:7px 0; border-bottom:1px solid var(--rule); text-align:right; font-weight:500 }
+#calibration td { font:500 14px/1.3 var(--mono); width:22% }
+#calibration th:first-child { text-align:left; color:var(--muted); font-weight:400 }
+#calibration tr :last-child { color:var(--accent) }
+#scores .breakdown { display:block; font:500 11px/1.4 var(--mono); color:var(--muted) }
+#archive { border-bottom:1px solid var(--rule) }
+#archive label,#compare { display:block; margin-top:10px }
+#archive h2 { margin-bottom:12px }
+#archive select { max-width:72% }
+#trend-graph { height:145px; position:relative; margin:26px 6px 0 50px }
+#trend-ticks { display:flex; justify-content:space-between; color:var(--muted); margin:8px 6px 0 50px }
+#window { margin:2px 0 6px 42px; width:calc(100% - 40px); height:32px }
+#scenario-note { min-height:36px }
+#scores li { grid-template-columns:minmax(126px,37%) 1fr 7.6ch }
+#window-summary { font-size:17px; margin-top:14px }
+#window-summary strong { color:var(--accent) }
+#period { max-width:70% }
+@media(max-width:990px) {
+ .case { grid-template-columns:1.25fr 1fr; gap:4% }
+ #step-table td { width:21%; font-size:12px }
+ .check-strip i { padding-inline:.6px }
+ #incident .legend { font-size:10px; gap:9px }
+ .ledger { grid-template-columns:14% 12% 12% 1fr 4.5ch 22%; padding:0 6px; gap:5px }
+ #stations button>span:last-child { font-size:12px }
+}
+@media(max-width:770px) {
+ .case { grid-template-columns:1fr; gap:16px }
+
+ #step-table td { width:25% }
+ #readout h3 { font-size:23px }
+ #step-table td { font-size:13px }
+ #chart { height:145px }
+ #training i { width:13px }
+ #stop-totals { font-size:16px }
+ #incident .legend { font-size:11px }
+ #archive h2 { font-size:28px }
+}
+@media(max-width:490px) {
+ #chart { height:128px }
+ #incident .mono { font-size:11px }
+ #incident .legend { font-size:10px; gap:6px }
+ .check-strip i { padding-inline:.5px }
+ #tickmarks,#chart,#bands { margin-left:36px }
+ #shift { width:calc(100% - 26px); margin-left:28px }
+ .scale,.check-strip label { font-size:10px; right:calc(100% + 4px) }
+ #stations button>span:last-child { font-size:11px }
+ #scores li { grid-template-columns:minmax(112px,40%) 1fr 7.4ch; gap:7px }
+ #archive select { margin-left:4px; font-size:14px }
+ #calibration table,#calibration td { font-size:12px }
+ #calibration td { width:23% }
+ #scores .breakdown { font-size:10px }
+ #step-table { font-size:13px }
+ #step-table td { font-size:12px }
+ .ledger { padding:0 4px; gap:4px }
+ #stations .tag { margin-left:3px }
+ #trend-graph { height:126px; margin-left:42px }
+ #trend-ticks { margin-left:42px }
+ #window { margin-left:34px; width:calc(100% - 32px) }
+}
+@media(max-width:380px) {
+ #incident .legend { gap:6px }
+ #incident .legend span::before { width:7px; height:7px; margin-right:3px }
+ #incident .legend .reference::before { width:9px }
+ #slide-note { font-size:12px }
+ .ledger { grid-template-columns:14% 10% 13% 1fr 4.2ch 22%; padding:0 3px; gap:3px }
+ #stations button>span:last-child { font-size:10px }
+}
+</style>
+</head>
+<body>
+<a href="#incident" class="skip">Skip to the replay</a>
+<main>
+  <header>
+    <div class="brand">
+      <svg width="35" height="35" viewBox="-18 -18 36 36" fill="none" stroke="currentColor" stroke-width="2.7" aria-hidden="true">
+        <path d="M12 -10a15.5 15.5 0 1 0 0 20 M8 -6a10 10 0 1 0 0 12"/>
+        <circle r="3.9" fill="var(--accent)" stroke="none"/>
+      </svg>cogitamus
+    </div>
+    <nav><a href="#replay">Signed trials</a><a href="#benchmarks">Benchmarks ↓</a></nav>
+  </header>
+  <section class="hero split">
+    <div>
+      <div class="eyebrow">Intellectual humility</div>
+      <h1>When should Atlas<br>doubt itself?</h1>
+    </div>
+    <p class="lead">Four checks agreed. Atlas was <strong>91.7% sure</strong> the original setting was better. After similar results in every family, it stopped asking for <strong>56 shifts.</strong> In family B, either setting was equally likely to be right.</p>
+  </section>
+  <section id="loading" class="section">
+    <p id="message" role="status">Loading the recorded investigation…</p>
+    <button id="retry" hidden>Retry replay</button>
+    <noscript>Enable JavaScript to explore the investigation.</noscript>
+  </section>
+  <div id="lab" hidden>
+    <section id="incident" aria-labelledby="incident-title">
+      <div class="eyebrow">Seed 91,065 · Replaying a failure</div>
+      <h2 id="incident-title">Two paths from the same eight shifts</h2>
+      <div class="case">
+        <div>
+          <p>Estimated chance the alternate setting is better in family B</p>
+          <div class="legend"><span>New rule</span><span class="partial">Original</span><span class="reference">True odds · 50%</span></div>
+          <div id="chart" aria-hidden="true"></div>
+          <div id="bands" aria-hidden="true"></div>
+          <div id="tickmarks" class="mono" aria-hidden="true"></div>
+          <input type="range" id="shift" min="1" max="64" step="1" value="9" aria-label="Inspect a shift">
+          <p class="note" id="slide-note">Drag to inspect a shift. Each colored square below the lines marks one check spent anywhere in the shift.</p>
+        </div>
+        <div id="readout">
+          <div class="line">
+            <h3 id="shift-title"></h3>
+            <div class="jump">
+              <button type="button" id="prev" aria-label="Previous shift">←</button>
+              <button type="button" id="next" aria-label="Next shift">→</button>
+            </div>
+          </div>
+          <table id="step-table" aria-labelledby="shift-title">
+            <thead><tr><th scope="col">This shift</th><th scope="col">Original</th><th scope="col">New rule</th></tr></thead>
+            <tbody id="comparison-body"></tbody>
+          </table>
+          <p id="step-story" aria-live="polite"></p>
+        </div>
+      </div>
+      <p id="stop-totals"></p>
+      <details>
+        <summary>What changed at shift 9?</summary>
+        <p>Every shift has eight stations and a budget of two independent checks. At each station the original and alternate settings disagree. A station’s family gives Atlas a reason to prefer one setting based on past checks. The reference has a 90% chance of favoring the better setting in this replay.</p>
+        <p>The original policy sees no immediate benefit in checking a choice it already trusts more than the reference. Four unanimous replies in each family convinced Atlas to skip all eight stations.</p>
+        <p>The new rule asks how useful a check would be if one previous majority reply had favored the other setting. This can move a station up the queue. Only real replies change the evidence. Atlas also limits its memory to 16 shifts and spends any unused allowance at the busiest unchecked stations.</p>
+        <p>Both paths use the original policy through shift 8. After that, each sees only the replies it buys. The 50% line is the simulator’s hidden rate for family B. It never enters either decision.</p>
+      </details>
+    </section>
+    <section id="replay" class="section" aria-labelledby="replay-title">
+      <div class="line">
+        <h2 id="replay-title">Five signed trials</h2>
+        <div class="group" id="sound">
+          <button id="listen" aria-pressed="false">Play narration</button>
+          <small id="audio-status" role="status"></small>
+        </div>
+      </div>
+      <p class="note">Trials 1–3 replay the recorded station inputs from seed 91,065. Trials 4–5 test a constructed tradeoff. The key dispute illustrates what happens after the settings are chosen.</p>
+      <div id="runs" role="group" aria-label="Recorded investigations"></div>
+      <p id="summary" aria-live="polite"></p>
+      <div class="dashboard split">
+        <section aria-labelledby="queue">
+          <div class="line">
+            <div class="eyebrow">01 · Choose where to check</div>
+            <span id="spent" class="mono"></span>
+          </div>
+          <h3 id="queue">Where would a check help most?</h3>
+          <p class="note">Select a station to see why Atlas spent a check or passed it over. Letters denote families.</p>
+          <div class="ledger headings" aria-hidden="true">
+            <span>Station</span><span>Cases</span><span>P(alt)</span><span>Priority</span><span>Check</span>
+          </div>
+          <div id="stations" role="group" aria-label="Stations ranked by priority"></div>
+
+          <p class="note">P(alt) is the estimated chance the alternate setting is better before the check. Priority ranks the use of a check by how many cases it might help. A challenge uses a hypothetical change in the record.</p>
+        </section>
+        <section id="inspect" aria-labelledby="station" aria-live="polite" aria-atomic="true">
+          <div class="eyebrow">02 · Weigh the evidence</div>
+          <h3 id="station"></h3>
+          <p class="note" id="past"></p>
+          <div id="training" aria-hidden="true"></div>
+          <div class="legend"><span>Favored alternate</span><span class="partial">Favored original</span></div>
+          <div id="hypothesis">
+            <div><span class="mono">Immediate gain</span><b id="current-gain"></b></div>
+            <span aria-hidden="true">→</span>
+            <div><span class="mono">If one reply flipped</span><b id="potential-gain"></b></div>
+          </div>
+          <p class="note" id="explain"></p>
+          <details>
+            <summary>Inspect the eight readers</summary>
+            <div id="views"></div>
+          <p class="note">A filled dot means 1. Both settings give repeatable, opposing votes on the same test target.</p>
+          </details>
+          <p id="reply"></p>
+          <div id="odds"></div>
+          <p id="choice-setting"></p>
+        </section>
+      </div>
+    </section>
+    <details>
+      <summary>How does Atlas challenge its confidence?</summary>
+      <p>Atlas estimates how often the alternate is better in each family. It uses earlier replies, adds one count to both sides and corrects for a 10% chance that the reference is wrong. The estimate stays between 0% and 100%.</p>
+      <p>To rank checks, Atlas multiplies the number of cases by the estimated risk of choosing the wrong setting above 10%. When that gain is zero, the new rule recomputes it as if one past reply from the majority had gone the other way. Only the ranking can change. Atlas never adds a hypothetical reply to the record.</p>
+      <p>After a real check, Atlas multiplies the odds for the supported side by nine. Any tie favors the original setting. A reference reply about one station enters the family history for the next shift.</p>
+    </details>
+    <div class="eyebrow" id="key">03 · The key dispute at station 03</div>
+    <section class="split" id="checks" aria-labelledby="checks-title">
+      <div>
+        <h3 id="checks-title">Who gets the spare key?</h3>
+        <p class="note" id="choice"></p>
+        <div id="steps" role="group" aria-label="Inspect a case question"></div>
+        <p id="answer" aria-live="polite" aria-atomic="true"></p>
+      </div>
+      <div>
+        <h3 id="rank-title"></h3>
+        <p id="mode" class="muted"></p>
+        <ol class="stats" id="rank" aria-labelledby="rank-title"></ol>
+        <p class="note">Atlas picks the unused reader expected to reduce uncertainty the most, measured in bits. The seal and its photo count as one source.</p>
+      </div>
+    </section>
+    <section class="section" id="decision" aria-labelledby="result">
+      <div class="split">
+        <div>
+          <div id="decision-label" class="eyebrow"></div>
+          <h2 id="result"></h2>
+        </div>
+        <p id="why" class="lead"></p>
+      </div>
+      <ol id="chain" aria-label="The downstream plan after investigation"></ol>
+      <details id="score">
+        <summary>Reveal the simulator’s answer</summary>
+        <p id="truth"></p>
+        <div id="twins"></div>
+      </details>
+      <details>
+        <summary>What ran on each device?</summary>
+        <p>The devices exchanged 118 signed Fari messages across 25 streams. Atlas and Piper ran on the Mac. Elora and the reference ran on Linux. Audio narrates each trial after the decisions.</p>
+        <p>The instruments and cases are simulated. Trials 1–3 use the earlier run’s station families, caseloads, contrasting readings and reference replies. Each shift has new stations. The reader dots illustrate the contrasts. Trials 4 and 5 share an artificial case where the choice of checks changes the delivery.</p>
+        <p>Atlas chooses settings for all eight stations before hearing either claim about the key. A reference check concerns a separate calibration target. The case has its own allowance of three questions.</p>
+      </details>
+    </section>
+    <section class="section" id="benchmarks" aria-labelledby="bench-title">
+      <section class="split" id="calibration" aria-labelledby="calibration-title">
+        <div>
+          <div class="eyebrow">Stable families · All 64 shifts</div>
+          <h2 id="calibration-title">How often was Atlas sure and wrong?</h2>
+          <p>Keep every past reply and spend both checks every shift. The only change here is whether Atlas tests how much one dissenting reply would matter.</p>
+        </div>
+        <div>
+          <table aria-label="Results with equally funded policies and full history">
+            <thead><tr><th scope="col">Full history</th><th scope="col">Use spares</th><th scope="col">Challenge</th></tr></thead>
+            <tbody id="stable-summary"></tbody>
+          </table>
+          <p class="note">Atlas expressed high confidence less often. When it did, it was wrong less often too. Overall case accuracy barely changed.</p>
+        </div>
+      </section>
+      <div class="split" id="archive">
+        <div>
+          <div class="eyebrow" id="worlds"></div>
+          <h2 id="bench-title">What made the difference?</h2>
+          <label>Condition <select id="scenario"></select></label>
+          <p class="note" id="scenario-note"></p>
+          <label>Period <select id="period"><option value="after">Shifts 33–64</option><option value="all">All 64 shifts</option></select></label>
+          <p id="contrast"></p>
+          <p class="note" id="explanation"></p>
+        </div>
+        <div>
+          <label>Measure <select id="metric"></select></label>
+          <ol class="stats" id="scores" aria-label="Performance by policy"></ol>
+          <p id="meaning" class="note"></p>
+          <p id="costs" class="note"></p>
+        </div>
+      </div>
+      <div class="split" id="online">
+        <div>
+          <h3>Follow the same policies over time</h3>
+          <label id="compare">Compare the new rule with <select id="other"></select></label>
+          <p class="note" id="method"></p>
+          <div role="status" aria-atomic="true">
+            <div id="delta" class="hot"></div>
+            <p id="interval"></p>
+          </div>
+        </div>
+        <div>
+          <div class="legend"><span>New rule</span><span class="partial" id="legend-other"></span></div>
+          <div id="trend-graph" aria-hidden="true"></div>
+          <div id="trend-ticks" class="mono" aria-hidden="true"></div>
+          <input type="range" id="window" min="0" max="7" value="7" aria-label="Inspect an eight-shift interval">
+          <p id="window-summary" aria-live="polite"></p>
+          <p id="window-note" class="note"></p>
+        </div>
+      </div>
+      <details>
+        <summary>What did each policy know?</summary>
+        <p id="cost"></p>
+        <p>Each shift brings eight new stations, each assigned to one of four instrument families. Each policy starts the run with no history. It learns from the checks it purchases. A check concerns a separate test target. The instrument then gets three questions about each case. Its worse setting inverts all readers together in 35% of cases. Individual readers can still make mistakes on either setting.</p>
+        <p>Conditions use the same station families, workloads and case draws. The reference starts out 90% reliable. Atlas keeps assuming that rate, including when the reference starts copying an answer. Policies never learn from case outcomes.</p>
+        <dl id="policies"></dl>
+      </details>
+    </section>
+    <section id="limits-panel" class="split">
+      <h3>Can the reference be wrong too?</h3>
+      <p>After a reversal, discarding old replies helps Atlas catch up. If a reference starts copying the original setting, that same short memory makes Atlas vulnerable to the latest bad advice. A signature verifies who spoke. It cannot tell Atlas whether that observer is independent.</p>
+    </section>
+    <footer><span>Cogitamus · Intellectual humility</span><a href="#incident">Back to shift replay ↑</a></footer>
+  </div>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const el=(tag,text,cls)=>{
+  const node=document.createElement(tag);
+  if (text!==undefined) node.textContent=text;
+  if (cls) node.className=cls;
+  return node;
+};
+const pct=(x,n=1)=>(x*100).toFixed(n)+'%';
+const answer=x=>x===-1?'Unavailable':x?'Yes':'No';
+const leader=p=>p.indexOf(Math.max(...p));
+
+function bar(amount) {
+  const track=el('span',undefined,'track');
+  const fill=el('i');
+  fill.style.width=amount*100+'%';
+  track.setAttribute('aria-hidden','true');
+  track.append(fill);
+  return track;
+}
+const phases=['Original','Recheck','Next shift','Immediate gain','Tradeoff'];
+let data,runIndex=1,position=0,clip=null;
+const run=()=>data.runs[runIndex];
+const sensor=i=>data.tests.find(t=>t.origin===i+1);
+const count=x=>x.toLocaleString('en-US');
+const num=i=>String(i+1).padStart(2,'0');
+const family=i=>String.fromCharCode(65+i);
+const side=alternate=>alternate?'alternate':'original';
+const level=()=>'the '+side(run().alternate[run().focus])+' setting';
+const choices={gain:'Gain',challenge:'Challenge',fill:'Spare',skip:'—'};
+
+function validate(d) {
+  if (d.names.length!==3 || d.runs.length!==5) throw Error();
+  for (const r of d.runs) {
+    if (!r.steps.length || !Array.isArray(r.past) || r.batch.length!==8 ||
+      !r.batch[r.focus] || r.order.length>r.budget || r.views.length!==8) throw Error();
+    for (const i of r.batch.keys()) {
+      const requested=r.order.includes(i),answer=r.reference[i];
+      if ((requested ? answer!==0 && answer!==1 : answer!==-1) ||
+        !Number.isFinite(r.prior[i]) || !Number.isFinite(r.posterior[i]) ||
+        !Number.isFinite(r.value[i]) || typeof r.alternate[i]!=='boolean' ||
+        !Number.isFinite(r.priority[i]) || !Number.isFinite(r.dissent[i]) ||
+        !choices[r.reason[i]] || r.views[i].length!==4 || r.views[i].some(row=>row.length!==8)) throw Error();
+    }
+  }
+  if (d.results.replay.shifts.length!==64 || d.results.scenarios.stable.windows.length!==8) throw Error();
+}
+
+function inspect(i) {
+  const r=run(),s=r.batch[i],pick=r.order.indexOf(i),before=r.prior[i],after=r.posterior[i];
+  [...$('stations').children].forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.station===i)));
+  $('station').textContent='Station '+num(i)+' · family '+family(s.family);
+  const receipts=r.history.filter(o=>o.family===s.family);
+  const supports=receipts.map(o=>o.default!==o.reference);
+  const start=supports.length-r.support[i];
+  const total=supports.slice(start).filter(Boolean).length;
+  $('past').textContent=total+' of '+r.support[i]+' earlier checks favored the alternate.'+
+    (start?' The '+start+' dimmed checks have expired.':'');
+  $('training').replaceChildren(...supports.map((opposite,j)=>el('i',undefined,(opposite?'opposite':'')+(j<start?' expired':''))));
+  const gain=r.value[i],hypo=r.dissent[i],val=n=>n.toFixed(2);
+  $('current-gain').textContent=val(gain);
+  $('potential-gain').textContent=gain>0?'—':val(hypo);
+  $('explain').textContent=gain>0?
+    'A check could change this choice today. Atlas uses its immediate value.':
+    hypo>0?(r.mode==='humble'?'Changing one reply would make this check useful. Atlas raises the priority while keeping the real record intact.':'One different past reply would make a check look useful. This policy considers only the actual record.'):
+    'Even with a different past reply, a check would still have no immediate value.';
+  const names=['Original 1','Original 2','Alternate 1','Alternate 2'];
+  $('views').replaceChildren();
+  for (const [j,row] of r.views[i].entries()) {
+    const line=el('div',undefined,'capture'),dots=el('div',undefined,'dots');
+    const vote=j<2?s.default:1-s.default;
+    const votes=row.filter(b=>b===vote).length;
+    for (const bit of row) dots.append(el('i',undefined,bit?'on':''));
+    dots.setAttribute('role','img');
+    dots.setAttribute('aria-label','Reader values '+row.join(', '));
+    line.append(el('span',names[j]),dots,el('span',votes+'/8 vote '+vote,'mono'));
+    $('views').append(line);
+  }
+  $('reply').textContent=pick>=0
+    ? 'Check '+(pick+1)+' returned '+r.reference[i]+', supporting the '+side(r.reference[i]!==s.default)+' setting.'
+    : !r.order.length?'Atlas spent neither check.':'Atlas checked other stations.';
+  $('odds').replaceChildren(el('span',pct(before)),' → ',el('b',pct(after)));
+  $('odds').setAttribute('role','img');
+  $('odds').setAttribute('aria-label','Chance the alternate is better, from '+pct(before)+' to '+pct(after));
+  $('choice-setting').replaceChildren('Chance the alternate is better. ',
+    el('strong','Atlas '+(r.alternate[i]?'switches settings':'keeps the original')+'.','hot'));
+}
+
+function experiment() {
+  const r=run(),selected=r.order.length;
+  const leads=[
+    'Shift 9. Four unanimous checks in each family leave no station worth checking under the original rule.',
+    'Shift 9 again. Two real checks contradict family B’s record. At station 03, the original setting stays narrowly ahead.',
+    'Shift 10. The new shift starts with the two real replies from shift 9 added to the archive. Family B’s estimate has moved.',
+    'In this constructed case the biggest immediate gains are at the two family C stations. Watch what happens to the key at station 03.',
+    'The same example. Challenging the evidence in family B takes both checks away from family C.'
+  ];
+  $('summary').replaceChildren(leads[runIndex]+' ',el('strong',
+    selected?'Atlas checks stations '+r.order.map(num).join(' and ')+'.':'Atlas skips both checks.','hot'));
+  $('spent').textContent=selected+' of '+r.budget+' spent';
+  const max=Math.max(...r.priority,1e-9);
+  $('stations').replaceChildren();
+  const order=r.batch.map((_,i)=>i).sort((a,b)=>r.priority[b]-r.priority[a]||a-b);
+  for (const i of order) {
+    const station=r.batch[i],paid=r.order.includes(i);
+    const btn=el('button',undefined,paid?'ledger hot':'ledger');
+    const name=el('span',num(i));
+    name.append(el('span',family(station.family),'tag'));
+    btn.dataset.station=i;
+    btn.setAttribute('aria-controls','inspect');
+    btn.setAttribute('aria-label','Station '+num(i)+', family '+family(station.family)+', '+station.load+
+      (station.load===1?' case':' cases')+', alternate prior '+pct(r.prior[i])+', priority '+r.priority[i].toFixed(2)+
+      (paid?', checked for '+choices[r.reason[i]].toLowerCase():', unchecked'));
+    btn.append(name,el('span',station.load),el('span',pct(r.prior[i],0)),bar(r.priority[i]/max),
+      el('span',r.priority[i].toFixed(2)),el('span',choices[r.reason[i]]));
+    btn.onclick=()=>{
+      inspect(i);
+      if (window.matchMedia?.('(max-width:770px)').matches) $('inspect').scrollIntoView({block:'nearest'});
+    };
+    $('stations').append(btn);
+  }
+  inspect(r.focus);
+}
+function question(n) {
+  position=n;
+  const {steps}=run(),s=steps[n],t=data.tests[s.index],best=leader(s.after);
+  [...$('steps').children].forEach((b,j)=>{
+    if (n===j) b.setAttribute('aria-current','step');
+    else b.removeAttribute('aria-current');
+  });
+  $('answer').replaceChildren(t.question+' ',el('strong',answer(s.answer)+'. ','hot'),
+    data.names[best]+(s.after[best]===s.before[best]?' stayed at '+pct(s.after[best]):
+      ' moved from '+pct(s.before[best])+' to '+pct(s.after[best]))+'.');
+  $('rank-title').textContent='Before question '+(n+1);
+  const seen=steps.slice(0,n).map(x=>data.tests[x.index].origin-1);
+  const order=s.gains.map((_,i)=>i).filter(i=>sensor(data.tests[i].origin-1)===data.tests[i]);
+  order.sort((a,b)=>s.gains[b]-s.gains[a] || a-b);
+  $('rank').replaceChildren();
+  for (const i of order) {
+    const test=data.tests[i],id=test.origin-1,gain=s.gains[i],chosen=test.origin===t.origin;
+    const status=seen.includes(id)?'Used':gain.toFixed(3);
+    const row=el('li',undefined,chosen?'hot':'');
+    row.append(el('span',(chosen?'✓ ':'')+test.label),el('small',test.accuracy+'%'),
+      bar(gain/Math.max(...s.gains,1e-12)),el('span',status,'mono'));
+    $('rank').append(row);
+  }
+}
+function renderChecks(n) {
+  $('choice').textContent='Atlas inspects the key evidence using '+level()+'. Select a question to see its ranking.';
+  $('steps').replaceChildren();
+  for (const [i,s] of run().steps.entries()) {
+    const b=el('button'), t=data.tests[s.index];
+    b.append(el('span',num(i),'mono'),el('span',t.label),el('span',answer(s.answer)),el('span',s.gains[s.index].toFixed(3)+' bits','mono'));
+    b.onclick=()=>{question(i);saveHash();};
+    $('steps').append(b);
+  }
+  $('mode').textContent='Reader · advertised accuracy · expected information in bits';
+  question(n);
+}
+function decision() {
+  const r=run(),v=r.result,initial=data.names[data.original],best=data.names[v.best];
+  const edit=v.pick>=0 && v.pick!==data.original;
+  const n=v.spent;
+  $('decision-label').textContent='Final decision · '+n+' of '+data.budget+' questions used';
+  if (edit) $('result').replaceChildren(el('del',initial),' → ',el('span',best,'hot'));
+  else $('result').textContent=v.pick<0?'Still unresolved':'Keep '+initial;
+  $('why').textContent=best+' finished at '+pct(v.prob[v.best])+' with '+v.support+' supporting '+(v.support===1?'reading':'readings')+'. Atlas needs at least '+pct(data.threshold,0)+' and two readings favoring the leader over the runner-up.';
+  $('chain').replaceChildren();
+  const minds=['Atlas','Elora','Piper'];
+  const route=facts=>facts.filter(x=>x.startsWith('Send the key on the')||x.startsWith('Print a '));
+  const current=['Key for '+initial,'Red locker',route(r.piper.before).join('. ')];
+  for (const [i,name] of minds.entries()) {
+    const node=el('li');
+    const heading=el('div',undefined,'head');
+    heading.append(el('h3',name),el('small',i===1?'Linux':'Mac'));
+    const message=(r.deliveries||[]).find(d=>d.from===name);
+    if (message) heading.append(el('span','→ '+message.to,'sent'));
+    node.append(heading);
+    if (message) {
+      for (const old of message.drop||[]) node.append(el('del',old));
+      for (const update of message.add||[]) node.append(el('strong',update,'hot'));
+      if (!message.add?.length) node.append(el('strong','Locker unassigned','hot'));
+    } else if (edit && name==='Piper') {
+      node.append(el('del',current[i]),el('strong',route(r.piper.after).join('. ')||'Key route and label withdrawn','hot'));
+      if (r.piper.after.includes('Schedule a red route stop')) node.append(el('p','The parcel still needs the red stop.','note'));
+    } else {
+      node.append(el('strong',current[i]),el('span',v.pick<0 && !i?'Under review':i?'No correction received':'Earlier plan stands','note'));
+    }
+    $('chain').append(node);
+  }
+  $('score').open=false;
+  const final=v.pick<0?data.original:v.pick;
+  const truth=data.names[r.truth];
+  $('truth').textContent='The simulated recipient was '+truth+'. '+(v.pick<0?'Atlas left the earlier plan in place. ':'')+'Atlas '+(data.names[final]===truth?'chose the intended recipient':'chose the wrong recipient')+'. This replay uses a separate scorecard after all decisions have been recorded.';
+  $('twins').replaceChildren();
+  const alt=[1,2,1,4,3][runIndex];
+  const b=el('button','Compare trial '+(alt+1)+' →');
+  b.onclick=()=>{
+    selectRun(alt,true);
+    $('score').open=true;
+    $('score').querySelector('summary').focus({preventScroll:true});
+  };
+  const explanation=runIndex>=3?
+    'Choosing to test its own confidence cost Atlas a useful observation. The immediate rule spent that check at station 03 and corrected the delivery.':
+    runIndex===0?'The new rule tries two checks on exactly the same shift.':
+    'At the next shift, both dissenting replies enter the family record. Changing what Atlas checks can affect a later choice even if the first decision stays the same.';
+  $('twins').append(el('p',explanation),b);
+}
+function selectRun(index,link=false,n=0) {
+  stopAudio();
+  runIndex=index;
+  [...$('runs').children].forEach((b,i)=>b.setAttribute('aria-pressed',String(i===index)));
+  $('listen').hidden=!run().audio;
+  experiment();
+  renderChecks(n);
+  decision();
+  if (link) saveHash();
+}
+function saveHash() {
+  history.replaceState(null,'','#run-'+(runIndex+1)+(position?'-check-'+(position+1):''));
+}
+function linked() {
+  const m=/^#run-(\d+)(?:-check-(\d+))?$/.exec(location.hash);
+  if (!m) return false;
+  const index=Number(m[1])-1,n=m[2]?Number(m[2])-1:0;
+  if (!data.runs[index]?.steps[n]) return false;
+  selectRun(index,false,n);
+  return true;
+}
+function stopAudio() {
+  $('audio-status').textContent='';
+  if (!clip) return;
+  const old=clip;
+  clip=null;
+  old.abort.abort();
+  old.player?.pause();
+  if (old.url) URL.revokeObjectURL(old.url);
+  $('listen').setAttribute('aria-pressed','false');
+  $('listen').textContent='Play narration';
+}
+async function listen() {
+  if (clip) return stopAudio();
+  const active={abort:new AbortController()};
+  clip=active;
+  $('listen').setAttribute('aria-pressed','true');
+  $('listen').textContent='Stop audio';
+  $('audio-status').textContent='Loading…';
+  function failed() {
+    if (active!==clip) return;
+    stopAudio();
+    $('audio-status').textContent='Audio unavailable. Try again.';
+  }
+  try {
+    const response=await fetch('/audio/'+(runIndex+1)+'.wav',{mode:'same-origin',redirect:'error',signal:active.abort.signal});
+    if (!response.ok) throw Error();
+    const blob=await response.blob();
+    if (active!==clip) return;
+    active.url=URL.createObjectURL(blob);
+    const player=active.player=new Audio(active.url);
+    player.onended=()=>{ if (active===clip) stopAudio(); };
+    player.onerror=failed;
+    $('audio-status').textContent='';
+    await player.play();
+  } catch { failed(); }
+}
+
+
+// A single x scale aligns both estimates and the two rows of paid checks.
+function chart(id,rows,range,series,{bottom=0,top=1,steps=4,pad=0,reference,lineAt,shiftMarks=false}) {
+  const host=$(id),svg=tag=>document.createElementNS('http://www.w3.org/2000/svg',tag);
+  const view=svg('svg'),guide=el('div',undefined,'guide');
+  const x=i=>100*(i+pad)/(rows.length-1+2*pad), y=n=>100*(top-n)/(top-bottom);
+  view.setAttribute('viewBox','0 0 100 100');
+  view.setAttribute('preserveAspectRatio','none');
+  view.setAttribute('class','graphic');
+  host.replaceChildren(view,guide);
+  function shape(tag,attrs) {
+    const node=svg(tag);
+    for (const [k,v] of Object.entries(attrs)) node.setAttribute(k,v);
+    view.append(node);
+    return node;
+  }
+  const rule=(y1,color,dash)=>shape('line',{x1:0,x2:100,y1,y2:y1,stroke:color,'stroke-width':.8,'stroke-dasharray':dash||'none'});
+  for (let i=0;i<=steps;i++) {
+    const v=bottom+(top-bottom)*i/steps;
+    const label=el('span',pct(v,Math.abs(100*v-Math.round(100*v))>.01?1:0),'scale');
+    label.style.top=y(v)+'%';
+    host.append(label);
+    rule(y(v),'var(--rule)');
+  }
+  if (reference!==undefined) rule(y(reference),'var(--ink)','5 4');
+  if (lineAt!==undefined) {
+    const k=x(lineAt-.5);
+    shape('line',{x1:k,x2:k,y1:0,y2:100,stroke:'var(--muted)','stroke-width':1,'stroke-dasharray':'2 2'});
+  }
+  for (const [k,color] of [[1,'var(--cool)'],[0,'var(--hot)']]) {
+    // Do not connect intervals with no qualifying stations.
+    let points=[];
+    const flush=()=>{
+      if (points.length>1) shape('polyline',{points:points.join(' '),stroke:color});
+      else if (points.length) {
+        const dot=el('i',undefined,k?'cool':'hot');
+        const [left,top]=points[0].split(',');
+        dot.style.left=left+'%';
+        dot.style.top=top+'%';
+        guide.append(dot);
+      }
+      points=[];
+    };
+    rows.forEach((row,i)=>{
+      const n=series[k](row);
+      if (Number.isFinite(n)) points.push(x(i)+','+y(n));
+      else flush();
+    });
+    flush();
+    if (!shiftMarks) continue;
+    const strip=el('div',undefined,'check-strip');
+    strip.append(el('label',k?'Old':'New'));
+    strip.style.color=color;
+    for (const row of rows) {
+      const cell=el('i');
+      cell.dataset.n=row[k?'greedy':'humble'].order.length;
+      strip.append(cell);
+    }
+    $('bands').prepend(strip);
+  }
+  const pointer=el('div',undefined,'pointer');
+  const dots=[el('i',undefined,'hot'),el('i',undefined,'cool')];
+  guide.append(pointer,dots[1],dots[0]);
+  const choose=e=>{
+    const rect=host.getBoundingClientRect();
+    const idx=Math.round((e.clientX-rect.left)*(rows.length-1+2*pad)/rect.width-pad);
+    range.value=+range.min+Math.max(0,Math.min(idx,rows.length-1));
+    range.oninput();
+  };
+  host.onclick=choose;
+  if (shiftMarks) $('bands').onclick=choose;
+  host.onpointerdown=e=>{
+    if (e.pointerType==='mouse' && e.button===0) {
+      host.setPointerCapture(e.pointerId);
+      choose(e);
+    }
+  };
+  host.onpointermove=e=>{ if (host.hasPointerCapture(e.pointerId)) choose(e); };
+  return i=>{
+    pointer.style.left=x(i)+'%';
+    dots.forEach((node,j)=>{
+      node.hidden=!Number.isFinite(series[j](rows[i]));
+      if (node.hidden) return;
+      node.style.left=x(i)+'%';
+      node.style.top=y(series[j](rows[i]))+'%';
+    });
+    if (shiftMarks) for (const strip of $('bands').children) {
+      [...strip.querySelectorAll('i')].forEach((cell,j)=>cell.classList.toggle('active',i===j));
+    }
+  };
+}
+function timeline() {
+  const replay=data.results.replay,rows=replay.shifts;
+  const input=$('shift'),n=rows.length,branch=data.results.design.branch_shift;
+  $('tickmarks').replaceChildren(...[1,8,16,24,32,40,48,56,64].map(t=>el('span',String(t),'tick')));
+  $('bands').replaceChildren();
+  const move=chart('chart',rows,input,[r=>r.humble.prior,r=>r.greedy.prior],{
+    reference:replay.rate,lineAt:branch-1,pad:.5,shiftMarks:true
+  });
+  function update() {
+    const i=+input.value-1,row=rows[i];
+    move(i);
+    const s=row.humble,old=row.greedy;
+    $('shift-title').textContent='Shift '+num(i)+' of '+n;
+    $('prev').disabled=i===0;
+    $('next').disabled=i===n-1;
+    input.setAttribute('aria-valuetext','Shift '+row.shift+', alternate setting, new rule '+pct(s.prior)+', original '+pct(old.prior));
+    const table=$('comparison-body');
+    table.replaceChildren();
+    for (const [label,format] of [
+      ['Alternate better · B',t=>pct(t.prior)],['Past checks in use · B',t=>String(t.support)],
+      ['Stations checked',t=>t.order.map(num).join(' · ')||'None'],
+      ['Cases correct · all stations',t=>pct(t.accuracy)]]) {
+      const tr=el('tr'),th=el('th',label);
+      th.scope='row';
+      tr.append(th,el('td',format(old)),el('td',format(s)));
+      table.append(tr);
+    }
+    const hits=s.families.filter(f=>f===replay.family).length;
+    const story=i<branch-1 ? 'Both paths still use the original rule. They start with the same evidence and make the same purchases.':
+      i===branch-1?'Both checks in family B contradict the earlier consensus. They arrive after this shift’s estimates. Advance one shift to see their effect.':
+      i===branch?'After two real disagreements, the alternate starts at '+pct(s.prior)+' under the new rule. The original policy still has no fresh evidence.':
+      hits===0?'Neither of the new rule’s checks went to family B this shift. Older replies also leave the record as the 16-shift window advances.':
+      'The new rule checked family B '+(hits===1?'once':'twice')+' this shift. The original policy still relies on four old replies.';
+    $('step-story').textContent=story;
+  }
+  input.oninput=update;
+  $('prev').onclick=()=>{input.stepDown();update()};
+  $('next').onclick=()=>{input.stepUp();update()};
+  update();
+  const {greedy,humble,fill}=replay.scores;
+  $('stop-totals').replaceChildren('Over shifts 9–64 the original got '+pct(greedy.accuracy,2)+
+    ' of cases right. The new rule got ',el('b',pct(humble.accuracy,2)),
+    '. Simply spending unused checks at busy stations reached '+pct(fill.accuracy,2)+'.');
+}
+const scenarios={
+  shift:['Reversal','From shift 33 the better side reverses at each station. The reference stays independent.'],
+  stable:['Stable families','The family rates stay the same throughout. A separate reference remains 90% reliable.'],
+  flat:['No family signal','The alternate has a 50% chance of being better in every family on every shift.'],
+  shared:['Copied replies','From shift 33 the reference always copies the original setting, including its mistakes.']
+};
+const policies={
+  greedy:['Original','Buy checks with the largest immediate gains. Leave any unused budget unspent. Keep the whole history.'],
+  fill:['Use spare checks','Start with the original rule. Spend any remaining checks on the busiest unchecked stations.'],
+  traffic:['Busiest first','Always check the busiest two stations and learn from all replies.'],
+  challenge:['Challenge only','Also ask how useful a check would look if one previous majority reply changed. Keep the whole history and use spare checks.'],
+  recent:['Short memory','Use just the last 16 shifts and spend spare checks. Rank the stations by immediate gain alone.'],
+  humble:['New rule','Challenge unanimous or strongly one-sided evidence, keep the last 16 shifts and use any spare checks.']
+};
+const metrics={
+  accuracy:['Correct cases','Share of cases ending with the right recipient. A deferred case keeps the original plan.'],
+  direction:['Better setting','Share of cases using the more reliable setting. Busier stations carry more weight.'],
+  false_certainty:['Confident errors','Share of all stations where Atlas gave the wrong side at least 90% before checking. Lower is better.'],
+  error_given_confident:['Wrong when confident','Only stations where Atlas gave one side at least 90% count here. Each row shows mistakes out of these confident calls. A gap means there were none to score. Lower is better.']
+};
+function options(id,items) {
+  $(id).replaceChildren(...Object.entries(items).map(([key,[label]])=>{
+    const option=el('option',label);
+    option.value=key;
+    return option;
+  }));
+}
+function compare() {
+  const condition=$('scenario').value,metric=$('metric').value,other=$('other').value;
+  const scenario=data.results.scenarios[condition],half=$('period').value==='after';
+  const selected=half?scenario.after:scenario, {scores}=selected;
+  const conditional=metric==='error_given_confident';
+  const [label,method]=policies[other],lower=metric==='false_certainty'||conditional;
+  const names=Object.keys(policies),ids=names.filter(id=>scores[id]);
+  const max=Math.max(1e-4,...ids.map(id=>scores[id][metric]));
+  $('scores').replaceChildren();
+  for (const id of ids) {
+    const row=el('li',undefined,id==='humble'?'hot':'');
+    const measure=scores[id][metric];
+    const name=el('span',policies[id][0]);
+    if (conditional) name.append(el('small',count(scores[id].confident_errors)+' / '+count(scores[id].confident_stations),'breakdown'));
+    row.append(name,bar((measure??0)/(lower?max:1)),el('b',measure===null?'—':pct(measure,2),'mono'));
+    $('scores').append(row);
+  }
+  $('worlds').textContent='Fresh seeds · '+count(selected.cases)+' cases shown';
+  $('meaning').textContent=metrics[metric][1];
+  $('scenario-note').textContent=scenarios[condition][1];
+  $('explanation').textContent={
+    shift:'Short memory accounts for most of the recovery after the reversal. Compare it with the new rule to isolate the extra contribution of challenging a reply.',
+    shared:'A short memory drops older independent evidence. When the reference copies mistakes, recent checks can reinforce the wrong setting.',
+    flat:'Earlier replies offer no reliable family pattern. Checking the busiest stations directly covers the largest caseload.',
+    stable:'Here the older replies are still useful. Forgetting can discard evidence worth keeping.'
+  }[condition];
+  $('contrast').replaceChildren('The new rule got ',el('strong',pct(scores.humble.accuracy,2),'hot'),
+    ' of cases right. Short memory alone reached '+pct(scores.recent.accuracy,2)+'.');
+  $('costs').textContent='The new rule used '+count(scores.humble.checks)+' checks. A challenge prompted '+count(scores.humble.challenges)+
+    ' of them. '+label+' used '+count(scores[other].checks)+'.';
+  $('method').textContent=method;
+  const diff=selected['humble_minus_'+other][metric];
+  const sign=x=>Math.abs(x*100)<.005 && x!==0 ? (x>0?'+':'')+(100*x).toFixed(3) : (x>0?'+':'')+(100*x).toFixed(2);
+  if (diff) {
+    const uncertainty=diff.lower_95<=0 && diff.upper_95>=0?'The interval includes zero.':
+      'The difference favors '+((diff.mean<0)===lower?'the new rule':label.toLowerCase())+'.';
+    $('delta').textContent=sign(diff.mean)+' points';
+    $('interval').textContent=metrics[metric][0]+' · '+(half?'Shifts 33–64':'All 64 shifts')+
+      '. Paired 95% interval from '+sign(diff.lower_95)+' to '+sign(diff.upper_95)+' points across the '+data.results.design.seeds+' seeds. '+uncertainty;
+  } else {
+    const a=scores.humble[metric],b=scores[other][metric];
+    $('delta').textContent=a===null||b===null?'No comparison':sign(a-b)+' points';
+    $('interval').textContent='Wrong when confident · '+(half?'Shifts 33–64':'All 64 shifts')+'. This difference uses each policy’s own confident calls. Those groups can differ in size and composition.';
+  }
+  $('legend-other').textContent=label;
+  const windows=scenario.windows,slider=$('window'),changed=condition==='shift'||condition==='shared';
+  const series=['humble',other].map(mode=>row=>row.scores[mode][metric]);
+  const points=windows.flatMap(r=>series.map(s=>s(r))).filter(Number.isFinite);
+  const lo=Math.min(...points),hi=Math.max(...points);
+  const step=hi-lo>.5 ? .2 : hi-lo>.16 ? .1 : hi-lo>.06 ? .05 : hi-lo>.02 ? .02 : .01;
+  const bottom=Math.max(0,Math.floor(lo/step)*step-step);
+  const top=Math.min(1,Math.max(bottom+4*step,Math.ceil(hi/step)*step+step));
+  const move=chart('trend-graph',windows,slider,series,{bottom,top,steps:Math.round((top-bottom)/step),lineAt:changed?4:undefined});
+  // Keep the timeline on all eight intervals. The period selector controls
+  // the summary and the interval estimate above.
+  slider.min='0';
+  $('trend-ticks').replaceChildren(...windows.map(r=>el('span',r.last_shift,'tick')));
+  slider.oninput=()=>{
+    const i=+slider.value,r=windows[i],range='Shifts '+r.first_shift+'–'+r.last_shift;
+    const [a,b]=series.map(s=>s(r)===null?'—':pct(s(r),2));
+    move(i);
+    slider.setAttribute('aria-valuetext',range+', new rule '+a+', '+label+' '+b);
+    $('window-summary').replaceChildren(range+' · ',el('strong',a),' / ',el('span',b,'cool'));
+    const sample=[r.scores.humble,r.scores[other]].map(x=>count(x.confident_stations)).join(' / ');
+    $('window-note').textContent=(conditional?'Confident calls · '+sample+'. ':'')+'Chart shows all 64 shifts. Each point covers eight shifts.'+(changed?' The dashed line marks the change at shift 33.':'');
+  };
+  slider.oninput();
+}
+
+function setup() {
+  timeline();
+  $('runs').replaceChildren();
+  for (const [i,label] of phases.entries()) {
+    const b=el('button');
+    b.append(el('span',num(i),'mono'),label);
+    b.onclick=()=>selectRun(i,true);
+    $('runs').append(b);
+  }
+  const {design,scenarios:{stable}}=data.results;
+  $('stable-summary').replaceChildren();
+  for (const [name,format] of [
+    ['Stations at ≥90%',x=>count(x.confident_stations)],
+    ['Confident errors',x=>count(x.confident_errors)],
+    ['Wrong when confident',x=>x.error_given_confident===null?'—':pct(x.error_given_confident,2)],
+    ['Correct cases',x=>pct(x.accuracy,2)]
+  ]) {
+    const row=el('tr'),th=el('th',name);
+    th.scope='row';
+    row.append(th,el('td',format(stable.scores.fill)),el('td',format(stable.scores.challenge)));
+    $('stable-summary').append(row);
+  }
+  $('policies').replaceChildren();
+  for (const [name,detail] of Object.values(policies)) $('policies').append(el('dt',name),el('dd',detail));
+  $('cost').textContent=design.seeds+' fresh seeds starting at '+count(design.first_seed)+' generate '+design.shifts_per_seed+
+    ' shifts each. A shift gives each policy up to two checks for '+(design.cases_per_seed/design.shifts_per_seed)+' new cases.';
+  options('scenario',scenarios);
+  options('metric',metrics);
+  options('other',Object.fromEntries(Object.entries(policies).filter(([id])=>id!=='humble')));
+  $('other').value='recent';
+  $('period').onchange=$('other').onchange=compare;
+  compare();
+}
+async function load() {
+  $('retry').hidden=true;
+  $('message').textContent='Loading the recorded investigation…';
+  try {
+    const response=await fetch('/replay',{mode:'same-origin',cache:'no-store',redirect:'error'});
+    if (!response.ok) throw Error();
+    data=await response.json();
+    validate(data);
+    setup();
+    if (!linked()) selectRun(1);
+    $('lab').hidden=false;
+    $('loading').hidden=true;
+    if (['#replay','#benchmarks','#incident'].includes(location.hash)) $(location.hash.slice(1)).scrollIntoView();
+  } catch {
+    $('message').textContent='Could not load a complete investigation. Check the local lab server and try again.';
+    $('retry').hidden=false;
+  }
+}
+$('retry').onclick=load;
+$('listen').onclick=listen;
+$('metric').onchange=compare;
+$('scenario').onchange=compare;
+window.addEventListener('hashchange',()=>{if (!$('lab').hidden) linked();});
+document.addEventListener('visibilitychange',()=>{if (document.hidden) stopAudio();});
+window.addEventListener('pagehide',stopAudio);
+load();
+</script>
+</body>
+</html>

@@ -24,6 +24,8 @@ func sensorBundle(policy string) string {
 	switch policy {
 	case "":
 		return investigationBundle()
+	case "greedy", "humble", "fill", "humility-reference":
+		return humilityBundle(policy)
 	case "verify", "reference":
 		return verificationBundle(policy)
 	case "experiment", "passive":

@@ -71,6 +71,10 @@ jobs:
           ./lab/talk/run.sh verification-bench | diff - lab/talk/verification-results.json
           ./lab/talk/run.sh verification-check
           (cd lab/talk && python3 -B -c 'import verification; data = verification.replay(); assert len(data["runs"]) == 5 and all(len(r["batch"]) == 8 and len(r["order"]) <= r["budget"] for r in data["runs"]) and len(data["results"]["online"]["windows"]) == 8')
+          ./lab/talk/run.sh humility-fixture | python3 -B lab/talk/humility_fixture.py | diff - lab/talk/humility-observations.json
+          ./lab/talk/run.sh humility-bench | diff - lab/talk/humility-results.json
+          ./lab/talk/run.sh humility-check
+          (cd lab/talk && python3 -B -c 'import humility; data = humility.replay(); assert len(data["runs"]) == 5 and len(data["results"]["replay"]["shifts"]) == 64 and all(len(r["order"]) <= 2 for r in data["runs"])')
       - name: Check the tracked lab pages and their scripts
         run: |
           node <<'JS'
