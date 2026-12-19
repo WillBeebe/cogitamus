@@ -16,6 +16,12 @@
   <a href="LICENSE">Apache 2.0</a>
 </p>
 
+## Eight disagreements. Two independent checks.
+
+Atlas has two chances to ask a separate instrument for help. Watch it use past checks to decide which readings to trust, then change the history and see where it spends the same budget.
+
+[Explore independent verification](lab/talk/VERIFICATION.md) · [Hear the correction](lab/talk/verification-evidence/2.wav) · [Compare the policies](lab/talk/verification-results.json)
+
 ## What if every reader is wrong together?
 
 Atlas changes one observation setting at a time and tests the most promising change on fresh targets. In one trial it finds a way around a shared fault and corrects a delivery plan. In another, exactly the same evidence leads it astray.

@@ -27,22 +27,35 @@ PAIRS = [(0, 1), (1, 2), (2, 3), (1, 4)]
 
 def connect(peers, calibration):
     links = []
+    verification = len(peers) == 6
     for a, b in PAIRS:
+        if b == 4 and verification:
+            # Pin the reference separately, before requesting station views.
+            name = uuid.uuid4().hex
+            keys = [peers[a].public, peers[5].public]
+            peers[a].command('reference', call=name, peers=keys)
+            peers[5].command('join', call=name, peers=keys)
+            ref = dict(circuit=dict(call=name, pins=keys), transfers=[])
         call = uuid.uuid4().hex
         pins = [peers[a].public, peers[b].public]
         start = peers[a].command('connect' if b == 4 else 'join', index=b, call=call, peers=pins)
         peers[b].command('join', index=a, call=call, peers=pins)
-        links.append(dict(circuit=dict(call=call, pins=pins), transfers=[]))
+        link = dict(circuit=dict(call=call, pins=pins), transfers=[])
+        links.append(link)
         if b == 4 and calibration is not None:
-            # Relay only the questions emitted by the investigator. A control
-            # protocol may request a follow-up batch and then set a condition.
+            # Only route requests that Atlas has already signed. Receipts
+            # and paid checks travel over the separate reference stream.
             response = start
             while 'question' in response:
                 sent = response['question']
-                log = peers[b].command('receive', packet=sent['packet'])
+                check = verification and sent['frame']['tokens'][0] in (483, 485)
+                log = peers[5 if check else b].command('receive', packet=sent['packet'])
                 response = peers[a].command('calibrate', packet=log['packet'])
-                transfer(links[-1], sent, log, response)
-            if 'plan' in response:
+                transfer(ref if check else link, sent, log, response)
+            if verification:
+                links.append(ref)
+                calibration.update(response['verification'])
+            elif 'plan' in response:
                 calibration.update(response['plan'])
             else:
                 key = 'report' if 'mode' in calibration else 'ratings'
@@ -58,13 +71,18 @@ def transfer(link, sent, response, ack):
         matching_root=ack['root']))
 
 
-def trial(args, readings, panels=None, *, policy=None, model=MODEL, intervention=None):
+def trial(args, readings, panels=None, *, policy=None, model=MODEL, intervention=None, verification=None):
     with ExitStack() as stack:
         programs = [command(args, i) for i in range(5)]
         programs[1] = [os.environ['TALK_MIND'], '--investigator']
         programs[4] = [os.environ['TALK_MIND'], '--instrument']
         calibration = None
-        if intervention is not None:
+        if verification is not None:
+            assert all(x is None for x in (readings, panels, policy, intervention))
+            programs[1][-1] = '--verify'
+            programs[4][-1] = '--verify-instrument'
+            calibration = {}
+        elif intervention is not None:
             assert policy in ('experiment', 'passive') and readings is None and panels is None
             programs[1][-1] = '--intervention-'+policy
             programs[4][-1] = '--intervention-'+policy+'-instrument'
@@ -84,7 +102,12 @@ def trial(args, readings, panels=None, *, policy=None, model=MODEL, intervention
             peers[i].command('setup', index=i)
         # Load a complete immutable tape into the instrument BEFORE any
         # reports. The Atlas process sees only its selected signed readings.
-        if intervention is None:
+        if verification is not None:
+            reference = stack.enter_context(Device('Reference', command(args, 2, '--verify-reference')))
+            peers.append(reference)
+            instrument.command('load', board=verification['sensor'])
+            reference.command('load', reference=verification['reference'])
+        elif intervention is None:
             instrument.command('load', readings=readings, panels=panels)
         else:
             instrument.command('load', intervention=intervention)
@@ -206,19 +229,20 @@ def audit(data):
     audit_runs(data, tapes)
 
 
-def audit_runs(data, tapes, verify_log=None, *, model=MODEL, sensor_audit=None, verify_plan=None):
+def audit_runs(data, tapes, verify_log=None, *, model=MODEL, sensor_audit=None, verify_plan=None, verify_checks=None):
     assert len(data['runs']) == len(tapes) > 0
     mode_sensor = '--investigation-audit' if verify_log is None else '--calibration-audit'
+    pairs = PAIRS + ([(1, 5)] if verify_checks else [])
     count = 0
     for index, (run, tape) in enumerate(zip(data['runs'], tapes)):
         if sensor_audit:
             mode_sensor = sensor_audit(index)
         peers, links = run['peers'], run['links']
-        assert len(peers) == len({p['author'] for p in peers}) == 5
-        assert len(links) == len(PAIRS)
-        for i, (a, b) in enumerate(PAIRS):
+        assert len(peers) == len({p['author'] for p in peers}) == len(pairs)+1
+        assert len(links) == len(pairs)
+        for i, (a, b) in enumerate(pairs):
             link = links[i]
-            mode = mode_sensor if i == 3 else '--revision-audit'
+            mode = {3: mode_sensor, 4: '--reference-audit'}.get(i, '--revision-audit')
             subprocess.run([os.environ['TALK_MIND'], mode], input=json.dumps(link),
                            text=True, stdout=subprocess.PIPE, check=True)
             assert link['circuit']['pins'] == [peers[a]['public'], peers[b]['public']]
@@ -227,14 +251,17 @@ def audit_runs(data, tapes, verify_log=None, *, model=MODEL, sensor_audit=None, 
                 assert request['sender'] == peers[a]['author'] and request['kind'] == 'say'
                 assert reply['sender'] == peers[b]['author'] and reply['kind'] == 'refer'
                 assert reply['reply_to'] == request['id']
-                if i != 3:
+                if i < 3:
                     assert reply['tokens'] == [463]
                 count += 2
         assert [x['request']['tokens'] for x in links[0]['transfers']] == [
             record_tokens(1, model['original']+1), record_tokens(2, model['rival']+1)]
         evidence = links[3]['transfers']
         tests = model['tests']
-        if verify_plan is not None:
+        if verify_checks is not None:
+            verify_checks(index, run, evidence[:2], links[4]['transfers'])
+            evidence = evidence[2:]
+        elif verify_plan is not None:
             verify_plan(index, run, evidence[:3])
             evidence = evidence[3:]
         elif verify_log is not None:
@@ -266,7 +293,7 @@ def audit_runs(data, tapes, verify_log=None, *, model=MODEL, sensor_audit=None, 
         assert changed == (run['before'] != run['after'])
         if changed:
             assert len(links[1]['transfers']) == len(links[2]['transfers']) == 2
-    print('Verified', count, 'signed frames across', len(PAIRS)*len(tapes), 'streams.')
+    print('Verified', count, 'signed frames across', len(pairs)*len(tapes), 'streams.')
 
 
 def blind_replay(lab='investigation'):
@@ -278,7 +305,7 @@ def blind_replay(lab='investigation'):
         for name in ('collective-vocabulary', 'trust-vocabulary', 'revision-world',
                      'investigation-model', lab+'-observations'):
             shutil.copyfile(ROOT/(name+'.json'), Path(directory)/(name+'.json'))
-        if lab in ('shared', 'intervention'):
+        if lab in ('shared', 'intervention', 'verification'):
             shutil.copyfile(ROOT/'shared-model.json', Path(directory)/'shared-model.json')
         subprocess.run([sys.executable, '-B', lab+'.py', 'blind'], cwd=directory,
                        check=True, env=dict(os.environ, TALK_MIND=str(Path(os.environ['TALK_MIND']).resolve())))

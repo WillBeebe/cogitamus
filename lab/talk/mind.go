@@ -462,14 +462,20 @@ func main() {
 		case "--shared-active", "--shared-active-instrument":
 			runInvestigation(os.Args[1] == "--shared-active-instrument", "active")
 			return
+		case "--verify", "--verify-instrument":
+			runInvestigation(os.Args[1] == "--verify-instrument", "verify")
+			return
+		case "--verify-reference":
+			runInvestigation(true, "reference")
+			return
 		case "--intervention-passive", "--intervention-passive-instrument":
 			runInvestigation(os.Args[1] == "--intervention-passive-instrument", "passive")
 			return
 		case "--intervention-experiment", "--intervention-experiment-instrument":
 			runInvestigation(os.Args[1] == "--intervention-experiment-instrument", "experiment")
 			return
-		case "--intervention-experiment-audit", "--intervention-passive-audit", "--investigation-audit", "--calibration-audit", "--shared-single-audit", "--shared-active-audit":
-			policy := map[string]string{"--intervention-experiment-audit": "experiment", "--intervention-passive-audit": "passive", "--calibration-audit": "calibration", "--shared-single-audit": "single", "--shared-active-audit": "active"}[os.Args[1]]
+		case "--verify-audit", "--reference-audit", "--intervention-experiment-audit", "--intervention-passive-audit", "--investigation-audit", "--calibration-audit", "--shared-single-audit", "--shared-active-audit":
+			policy := map[string]string{"--verify-audit": "verify", "--reference-audit": "reference", "--intervention-experiment-audit": "experiment", "--intervention-passive-audit": "passive", "--calibration-audit": "calibration", "--shared-single-audit": "single", "--shared-active-audit": "active"}[os.Args[1]]
 			if err := auditCollective(os.Stdin, sensorBundle(policy)); err != nil {
 				os.Stderr.WriteString(err.Error() + "\n")
 				os.Exit(1)

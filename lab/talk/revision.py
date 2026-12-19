@@ -38,14 +38,15 @@ def evidence():
                 outcome=fixture['truth']+1)
 
 
-def command(args, i):
+def command(args, i, role='--revision-peer'):
+    assert role in ('--revision-peer', '--verify-reference')
     if args.mode != 'demo' or i != 2:
-        return [os.environ['TALK_MIND'], '--revision-peer']
+        return [os.environ['TALK_MIND'], role]
     ssh = ['ssh', '-T', '-o', 'BatchMode=yes', '-o', 'StrictHostKeyChecking=yes',
            '-o', 'ConnectTimeout=10', '-o', 'ServerAliveInterval=15']
     if args.host_key_alias:
         ssh += ['-o', 'HostKeyAlias=' + args.host_key_alias]
-    return ssh + ['--', args.target, 'exec ' + shlex.quote(args.remote_mind) + ' --revision-peer']
+    return ssh + ['--', args.target, 'exec ' + shlex.quote(args.remote_mind) + ' ' + role]
 
 
 def record_tokens(status, value):

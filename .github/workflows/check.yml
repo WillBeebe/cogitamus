@@ -67,6 +67,10 @@ jobs:
           ./lab/talk/run.sh intervention-bench | diff - lab/talk/intervention-results.json
           ./lab/talk/run.sh intervention-check
           (cd lab/talk && python3 -B -c 'import intervention; data = intervention.replay(); assert len(data["runs"]) == 5 and all(len(r["screen"]) == 24 and len(r["confirmation"]) == 64 for r in data["runs"])')
+          python3 -B lab/talk/verification_fixture.py | diff - lab/talk/verification-observations.json
+          ./lab/talk/run.sh verification-bench | diff - lab/talk/verification-results.json
+          ./lab/talk/run.sh verification-check
+          (cd lab/talk && python3 -B -c 'import verification; data = verification.replay(); assert len(data["runs"]) == 5 and all(len(r["batch"]) == 8 and len(r["order"]) <= r["budget"] for r in data["runs"]) and len(data["results"]["online"]["windows"]) == 8')
       - name: Check the tracked lab pages and their scripts
         run: |
           node <<'JS'

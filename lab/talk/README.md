@@ -30,6 +30,8 @@ The [collective conversation experiment](COLLECTIVE.md) extends this lab to two 
 
 [Active experimentation](INTERVENTION.md) gives Atlas four settings to change and one follow-up experiment. Run `./lab/talk/run.sh intervention-serve` and [compare the power switch](http://127.0.0.1:8188/#run-2) with [its mirror](http://127.0.0.1:8188/#run-5).
 
+[Independent verification](VERIFICATION.md) lets Atlas spend two checks across eight disagreements. Run `./lab/talk/run.sh verification-serve` and [follow its choices](http://127.0.0.1:8189/#run-2) or [change its experience](http://127.0.0.1:8189/#run-5).
+
 ## Try a conversation
 
 Choose **Try a conversation** to run six spoken turns with two synthetic voices. The recognizer receives a recording on every turn. The third and fifth prompts are identical WAV files. Try continuing the conversation yourself.

@@ -69,7 +69,7 @@ Against defaults, Atlas rescued 7,857 cases and lost 21. Of its 121 false change
 - **Locked.** The healthy and locked worlds yield identical calibration readings by construction. There is no useful action in the menu that exposes this fault.
 - **Mirror.** In the paired world both alternative settings introduce the inversion. The hidden calibration target is relabeled whenever necessary to preserve every observed bit, including the changed views. Each fresh dispute keeps its truth and swaps the default and responsive tapes. The [matched-world tests](../intervention/bench/main_test.go) check the coupling. Atlas switched in every history and lost the entire gain.
 
-The next experiment should give Atlas an independent reference with a small cost. Can it recognize when the direction is ambiguous, spend a limited check to resolve it and withhold a correction when the check is inconclusive?
+The [independent verification experiment](VERIFICATION.md) follows up on this ambiguity. Atlas can afford to check two of eight disagreements. Which two should it choose?
 
 ## Reproduce
 

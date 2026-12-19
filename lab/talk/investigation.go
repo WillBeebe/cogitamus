@@ -62,6 +62,8 @@ func (e experiment) question(i int) words {
 
 type investigationCommand struct {
 	revisionCommand
+	Board        *boardInput        `json:"board,omitempty"`
+	Reference    *referenceInput    `json:"reference,omitempty"`
 	Intervention *interventionInput `json:"intervention,omitempty"`
 	Panels       [][]int            `json:"panels,omitempty"`
 	Readings     []int              `json:"readings,omitempty"`
@@ -78,23 +80,25 @@ type investigationStep struct {
 }
 type investigationReply struct {
 	revisionReply
-	Report   *shared.Report     `json:"report,omitempty"`
-	Plan     *interventionPlan  `json:"plan,omitempty"`
-	Ratings  []int              `json:"ratings,omitempty"`
-	Question *collectiveReply   `json:"question,omitempty"`
-	Step     *investigationStep `json:"step,omitempty"`
-	Result   *q.Result          `json:"result,omitempty"`
+	Report       *shared.Report      `json:"report,omitempty"`
+	Verification *verificationResult `json:"verification,omitempty"`
+	Plan         *interventionPlan   `json:"plan,omitempty"`
+	Ratings      []int               `json:"ratings,omitempty"`
+	Question     *collectiveReply    `json:"question,omitempty"`
+	Step         *investigationStep  `json:"step,omitempty"`
+	Result       *q.Result           `json:"result,omitempty"`
 }
 
 // A separate process holds the sensor tape. It has no answer key and
 // discloses only the selected reading, once per independent origin.
 type instrument struct {
 	*collectivePeer
-	model experiment
-	tape  []int
-	used  map[int]bool
-	log   words
-	bank  *controlBank
+	model  experiment
+	tape   []int
+	used   map[int]bool
+	log    words
+	bank   *controlBank
+	source *verificationSource
 }
 
 func (e experiment) validTape(values []int) bool {
@@ -115,6 +119,10 @@ func (e experiment) validTape(values []int) bool {
 }
 
 func (s *instrument) handle(c investigationCommand, out *investigationReply) error {
+	verification := s.model.policy == "verify" || s.model.policy == "reference"
+	if (c.Board != nil || c.Reference != nil) && (!verification || c.Op != "load") {
+		return errInquiry
+	}
 	if c.Intervention != nil && (c.Op != "load" || !s.model.intervenes()) {
 		return errInquiry
 	}
@@ -123,6 +131,9 @@ func (s *instrument) handle(c investigationCommand, out *investigationReply) err
 	}
 	switch c.Op {
 	case "load":
+		if verification {
+			return s.loadVerification(c)
+		}
 		if s.model.intervenes() {
 			if c.Panels != nil || c.Readings != nil {
 				return errInquiry
@@ -147,7 +158,7 @@ func (s *instrument) handle(c investigationCommand, out *investigationReply) err
 		s.used = map[int]bool{}
 		return nil
 	case "join":
-		if s.tape == nil || c.Peers[1].ID() != s.public.ID() {
+		if (s.tape == nil && s.source == nil) || c.Peers[1].ID() != s.public.ID() {
 			return errInquiry
 		}
 		return s.joinBundle(c.collectiveCommand, sensorBundle(s.model.policy))
@@ -161,6 +172,9 @@ func (s *instrument) handle(c investigationCommand, out *investigationReply) err
 		}
 		if f.Kind != "say" || f.ReplyTo != "" {
 			return errInquiry
+		}
+		if s.source != nil && s.tape == nil {
+			return s.serveVerification(f, out)
 		}
 		if s.bank != nil && s.bank.stage < 3 {
 			return s.control(f, out)
@@ -198,6 +212,7 @@ type investigator struct {
 	inquiry  *q.Inquiry
 	awaiting *stream.Frame
 	plan     interventionPlan
+	verifier *verificationState
 }
 
 func (p *investigator) ask(out *investigationReply) error {
@@ -300,7 +315,7 @@ func (p *investigator) reading(packet []byte, out *investigationReply) error {
 }
 
 func (p *investigator) handle(c investigationCommand, out *investigationReply) error {
-	if c.Intervention != nil || c.Readings != nil || c.Panels != nil || len(c.Tokens) != 0 {
+	if c.Board != nil || c.Reference != nil || c.Intervention != nil || c.Readings != nil || c.Panels != nil || len(c.Tokens) != 0 {
 		return errInquiry
 	}
 	switch c.Op {
@@ -309,7 +324,12 @@ func (p *investigator) handle(c investigationCommand, out *investigationReply) e
 			return errInquiry
 		}
 		return p.join(c.revisionCommand)
+	case "reference":
+		return p.linkReference(c)
 	case "connect":
+		if p.model.policy == "verify" && (p.verifier == nil || c.Peers[1].ID() == p.verifier.peer.remote) {
+			return errInquiry
+		}
 		if p.sensor != nil || p.upstream == nil || p.downstream == nil || c.Peers[0].ID() != p.core.public.ID() ||
 			p.upstream.remote == c.Peers[1].ID() || p.downstream.remote == c.Peers[1].ID() {
 			return errInquiry
@@ -322,6 +342,9 @@ func (p *investigator) handle(c investigationCommand, out *investigationReply) e
 		if p.model.policy != "" {
 			out.Question = new(collectiveReply)
 			request := words{askLog}
+			if p.model.policy == "verify" {
+				request = words{askStations}
+			}
 			if p.model.intervenes() {
 				request = sweepRequest(p.model.policy)
 			}
@@ -332,6 +355,9 @@ func (p *investigator) handle(c investigationCommand, out *investigationReply) e
 		}
 		return nil
 	case "calibrate":
+		if p.model.policy == "verify" {
+			return p.verificationReply(c.Packet, out)
+		}
 		if p.model.intervenes() {
 			return p.controlReply(c.Packet, out)
 		}
@@ -350,7 +376,7 @@ func runInvestigation(isSensor bool, policy string) {
 	core, err := newCollectivePeer()
 	model := experiment{policy: policy}
 	raw := investigationModel
-	if model.paired() || model.intervenes() {
+	if model.paired() || model.intervenes() || policy == "verify" || policy == "reference" {
 		raw = sharedModel
 	}
 	if err != nil || json.Unmarshal(raw, &model) != nil {
