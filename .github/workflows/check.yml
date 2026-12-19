@@ -59,6 +59,10 @@ jobs:
           ./lab/talk/run.sh calibration-bench | diff - lab/talk/calibration-results.json
           ./lab/talk/run.sh calibration-check
           (cd lab/talk && python3 -B -c 'import calibration as lab; data = lab.replay(); assert len(data["runs"]) == 4 and len(data["history"]) == 289')
+          python3 -B lab/talk/shared_fixture.py | diff - lab/talk/shared-observations.json
+          ./lab/talk/run.sh shared-bench | diff - lab/talk/shared-results.json
+          ./lab/talk/run.sh shared-check
+          (cd lab/talk && python3 -B -c 'import shared; data = shared.replay(); assert len(data["runs"]) == 5 and all(len(r["pairs"]) == 192 for r in data["runs"])')
       - name: Check the tracked lab pages and their scripts
         run: |
           node <<'JS'

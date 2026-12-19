@@ -33,13 +33,13 @@ func TestCalibrationLogShape(t *testing.T) {
 }
 
 func TestCalibrationBoundToOneRequest(t *testing.T) {
-	p := investigator{revisionPeer: *scenePeer(t, 1), calibrate: true}
+	p := investigator{revisionPeer: *scenePeer(t, 1), model: experiment{policy: "calibration"}}
 	p.core = inquiryIdentity(t)
 	if err := json.Unmarshal(investigationModel, &p.model); err != nil {
 		t.Fatal(err)
 	}
 	p.upstream, p.downstream = inquiryIdentity(t), inquiryIdentity(t)
-	s := instrument{collectivePeer: inquiryIdentity(t), model: p.model, calibrate: true}
+	s := instrument{collectivePeer: inquiryIdentity(t), model: p.model}
 	load := inquiryCmd("load", nil)
 	load.Readings = make([]int, len(s.model.Tests))
 	for range 96 {

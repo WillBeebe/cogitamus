@@ -26,6 +26,8 @@ The [collective conversation experiment](COLLECTIVE.md) extends this lab to two 
 
 [Self-calibrating investigation](CALIBRATION.md) tests whether unlabeled readings can reveal a failing instrument. Run `./lab/talk/run.sh calibration-serve` from the repository root and [replay the four trials](http://127.0.0.1:8186/#run-3).
 
+[Shared errors](SHARED.md) tests whether paired observations expose a hidden common fault. Run `./lab/talk/run.sh shared-serve` and [compare the five trials](http://127.0.0.1:8187/#run-2).
+
 ## Try a conversation
 
 Choose **Try a conversation** to run six spoken turns with two synthetic voices. The recognizer receives a recording on every turn. The third and fifth prompts are identical WAV files. Try continuing the conversation yourself.

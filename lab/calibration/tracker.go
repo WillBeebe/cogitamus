@@ -73,24 +73,37 @@ func (t *Tracker) Ratings() [Count]int {
 	if t.n < warmup {
 		return t.advertised
 	}
-	var skill [Count]float64
+	var matrix [Count][]int
+	for i := range matrix {
+		matrix[i] = t.products[i][:]
+	}
+	return [Count]int(FitAgreements(t.n, matrix[:]))
+}
+
+// FitAgreements is the common estimator for both self-calibration and
+// paired captures. Each off-diagonal entry sums n signed agreements.
+// The caller supplies a square, symmetric matrix in physical reader order.
+func FitAgreements(n int, products [][]int) []int {
+	skill := make([]float64, len(products))
+	old := make([]float64, len(products))
+
 	for i := range skill {
 		skill[i] = .5
 	}
 	for range 24 {
-		old := skill
+		copy(old, skill)
 		for i := range skill {
 			a, b := 4*.4, 4.0
 			for j, x := range old {
 				if i != j {
-					a += float64(t.products[i][j]) * x
-					b += float64(t.n) * x * x
+					a += float64(products[i][j]) * x
+					b += float64(n) * x * x
 				}
 			}
 			skill[i] = (old[i] + min(.98, max(.02, a/b))) / 2
 		}
 	}
-	var out [Count]int
+	out := make([]int, len(skill))
 	for i, x := range skill {
 		out[i] = int(math.Round(50 * (1 + x)))
 	}

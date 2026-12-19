@@ -16,6 +16,12 @@
   <a href="LICENSE">Apache 2.0</a>
 </p>
 
+## When six readers agree, how many witnesses are there?
+
+Atlas compares two views of each unknown target. When six readers change together, it turns to a badge record and a scale for an independent check. Follow a mistaken key assignment across three minds, then try the case where every reader shares a persistent error.
+
+[Explore shared errors](lab/talk/SHARED.md) · [Listen to the correction](lab/talk/shared-evidence/2.wav) · [Compare seven conditions](lab/talk/shared-results.json)
+
 ## Can a mind tell when its instruments fail?
 
 Three of six readers quietly become unreliable. Atlas compares how often pairs of readers agree on targets with no answer key. Watch its choice of questions change, follow a correction from Atlas to Elora to Piper, and see why a fault shared by every reader escapes detection.

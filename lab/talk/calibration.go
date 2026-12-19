@@ -20,20 +20,28 @@ func calibrationBundle() string {
 	return nex.Hash([]string{"cogitamus/calibration/v1;473=request;474=chronological 1+6bit rows, low bit first, origins 1..6", investigationBundle()})
 }
 
-func sensorBundle(calibrate bool) string {
-	if calibrate {
+func sensorBundle(policy string) string {
+	switch policy {
+	case "":
+		return investigationBundle()
+	case "calibration":
 		return calibrationBundle()
+	default:
+		return sharedBundle(policy)
 	}
-	return investigationBundle()
 }
 
 func encodePanels(rows [][]int) (words, error) {
 	if len(rows) > maxPanels {
 		return nil, errInquiry
 	}
+	return packPanels(rows, cal.Count)
+}
+
+func packPanels(rows [][]int, width int) (words, error) {
 	out := words{reportLog}
 	for _, row := range rows {
-		if len(row) != cal.Count {
+		if len(row) != width {
 			return nil, errInquiry
 		}
 		var mask uint16
@@ -92,7 +100,7 @@ func (e experiment) fit(tokens words) ([cal.Count]int, error) {
 }
 
 func (p *investigator) calibrateFrom(packet []byte, out *investigationReply) error {
-	if !p.calibrate || p.sensor == nil || p.awaiting == nil ||
+	if p.model.policy == "" || p.sensor == nil || p.awaiting == nil ||
 		!slices.Equal(p.awaiting.Tokens, words{askLog}) || p.identityFact != 0 {
 		return errInquiry
 	}
@@ -103,17 +111,26 @@ func (p *investigator) calibrateFrom(packet []byte, out *investigationReply) err
 	if f.Kind != "refer" || f.ReplyTo != p.awaiting.ID {
 		return errInquiry
 	}
-	ratings, err := p.model.fit(f.Tokens)
-	if err != nil {
-		return err
-	}
-	for i, f := range p.model.Tests {
-		if f.Origin > 0 && f.Origin <= len(ratings) {
-			p.model.Tests[i].Accuracy = ratings[f.Origin-1]
+	if p.model.paired() {
+		report, err := fitCaptures(f.Tokens)
+		if err != nil {
+			return err
 		}
+		p.model.report = &report
+		out.Report = &report
+	} else {
+		ratings, err := p.model.fit(f.Tokens)
+		if err != nil {
+			return err
+		}
+		for i, f := range p.model.Tests {
+			if f.Origin > 0 && f.Origin <= len(ratings) {
+				p.model.Tests[i].Accuracy = ratings[f.Origin-1]
+			}
+		}
+		out.Ratings = ratings[:]
 	}
 	p.awaiting = nil
 	out.Accepted, out.Root = &f, p.sensor.stream.Root()
-	out.Ratings = ratings[:]
 	return nil
 }

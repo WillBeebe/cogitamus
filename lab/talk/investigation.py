@@ -38,7 +38,8 @@ def connect(peers, calibration):
             log = peers[b].command('receive', packet=sent['packet'])
             response = peers[a].command('calibrate', packet=log['packet'])
             transfer(links[-1], sent, log, response)
-            calibration['ratings'] = response['ratings']
+            key = 'report' if 'mode' in calibration else 'ratings'
+            calibration[key] = response[key]
     return links
 
 
@@ -50,13 +51,18 @@ def transfer(link, sent, response, ack):
         matching_root=ack['root']))
 
 
-def trial(args, readings, panels=None):
+def trial(args, readings, panels=None, *, policy=None, model=MODEL):
     with ExitStack() as stack:
         programs = [command(args, i) for i in range(5)]
         programs[1] = [os.environ['TALK_MIND'], '--investigator']
         programs[4] = [os.environ['TALK_MIND'], '--instrument']
         calibration = None
-        if panels is not None:
+        if policy is not None:
+            assert policy in ('active', 'single') and panels is not None
+            programs[1][-1] = '--shared-'+policy
+            programs[4][-1] = '--shared-'+policy+'-instrument'
+            calibration = dict(mode=policy)
+        elif panels is not None:
             programs[1][-1] = '--calibrating-investigator'
             programs[4][-1] = '--calibration-instrument'
             calibration = dict(rows=len(panels))
@@ -87,7 +93,7 @@ def trial(args, readings, panels=None):
 
         # Relay the two conflicting claims, neither designated correct.
         for status, name in enumerate(('original', 'rival'), 1):
-            msg = reports.command('record', tokens=record_tokens(status, MODEL[name]+1))
+            msg = reports.command('record', tokens=record_tokens(status, model[name]+1))
             state = forward(0, msg['send'])
             if status == 1:
                 relay(state['send'])
@@ -122,7 +128,7 @@ def collect(args):
     return dict(observations_sha256=sha(raw), runs=runs)
 
 
-def verify_inference(run, tests):
+def verify_inference(run, tests, model=MODEL):
     """Independent calculation using integer likelihoods and posterior entropy."""
     def distribution(weights):
         return [x / sum(weights) for x in weights]
@@ -143,7 +149,7 @@ def verify_inference(run, tests):
                    for x, y in zip(actual, expected))
 
     weights = [2, 2, 2]
-    weights[MODEL['original']] = weights[MODEL['rival']] = 9
+    weights[model['original']] = weights[model['rival']] = 9
     seen = {}
     pick = -1
     for step in run['steps']:
@@ -173,21 +179,25 @@ def verify_inference(run, tests):
     result = run['result']
     close(result['prob'], distribution(weights))
     assert (result['best'], result['support'], result['pick']) == (leader, backing, pick)
-    assert pick >= 0 or result['spent'] == MODEL['budget']
+    assert pick >= 0 or result['spent'] == model['budget'] or all(
+        t['origin'] in seen or len(set(t['yes'])) == 1 or t['availability'] == 0 for t in tests)
 
 
 def audit(data):
     raw = OBSERVATIONS.read_bytes()
     assert data['observations_sha256'] == sha(raw)
     tapes = json.loads(raw)
+    assert len(tapes) == 4
     audit_runs(data, tapes)
 
 
-def audit_runs(data, tapes, verify_log=None):
-    assert len(data['runs']) == len(tapes) == 4
+def audit_runs(data, tapes, verify_log=None, *, model=MODEL, sensor_audit=None):
+    assert len(data['runs']) == len(tapes) > 0
     mode_sensor = '--investigation-audit' if verify_log is None else '--calibration-audit'
     count = 0
     for index, (run, tape) in enumerate(zip(data['runs'], tapes)):
+        if sensor_audit:
+            mode_sensor = sensor_audit(index)
         peers, links = run['peers'], run['links']
         assert len(peers) == len({p['author'] for p in peers}) == 5
         assert len(links) == len(PAIRS)
@@ -206,23 +216,23 @@ def audit_runs(data, tapes, verify_log=None):
                     assert reply['tokens'] == [463]
                 count += 2
         assert [x['request']['tokens'] for x in links[0]['transfers']] == [
-            record_tokens(1, MODEL['original']+1), record_tokens(2, MODEL['rival']+1)]
+            record_tokens(1, model['original']+1), record_tokens(2, model['rival']+1)]
         evidence = links[3]['transfers']
-        tests = MODEL['tests']
+        tests = model['tests']
         if verify_log is not None:
             tests = verify_log(index, run, evidence[0])
             evidence = evidence[1:]
-        assert 0 < len(evidence) == len(run['steps']) == run['result']['spent'] <= MODEL['budget']
+        assert 0 < len(evidence) == len(run['steps']) == run['result']['spent'] <= model['budget']
         origins = set()
         for s, tx in zip(run['steps'], evidence):
             j = s['index']
             assert 0 <= j < len(tape)
-            origin = MODEL['tests'][j]['origin']
+            origin = model['tests'][j]['origin']
             assert origin not in origins and s['answer'] == tape[j]
             origins.add(origin)
             assert tx['request']['tokens'] == [471, j+1, origin]
             assert tx['response']['tokens'] == [472, j+1, origin, tape[j]+2]
-        verify_inference(run, tests)
+        verify_inference(run, tests, model)
         for i in (1, 2):
             scope = set(WORLD['minds'][i-1]['scope'])
             old = set(run['before'][i-1]['held']) & scope
@@ -234,7 +244,7 @@ def audit_runs(data, tapes, verify_log=None):
             for key, facts in [('before', old), ('after', new)]:
                 imported = run[key][i]['imports'] or []
                 assert imported == ([{'from': i, 'facts': sorted(facts)}] if facts else [])
-        changed = run['result']['pick'] not in (-1, MODEL['original'])
+        changed = run['result']['pick'] not in (-1, model['original'])
         assert changed == (run['before'] != run['after'])
         if changed:
             assert len(links[1]['transfers']) == len(links[2]['transfers']) == 2
@@ -245,11 +255,13 @@ def blind_replay(lab='investigation'):
     """Rebuild the device trials with no scorecard or previous run in the lab directory."""
     with tempfile.TemporaryDirectory() as directory:
         for source in ROOT.glob('*.py'):
-            if source.name != 'calibration_fixture.py':
+            if not source.name.endswith('_fixture.py'):
                 shutil.copyfile(source, Path(directory)/source.name)
         for name in ('collective-vocabulary', 'trust-vocabulary', 'revision-world',
                      'investigation-model', lab+'-observations'):
             shutil.copyfile(ROOT/(name+'.json'), Path(directory)/(name+'.json'))
+        if lab == 'shared':
+            shutil.copyfile(ROOT/'shared-model.json', Path(directory)/'shared-model.json')
         subprocess.run([sys.executable, '-B', lab+'.py', 'blind'], cwd=directory,
                        check=True, env=dict(os.environ, TALK_MIND=str(Path(os.environ['TALK_MIND']).resolve())))
         return json.loads((Path(directory)/'blind.json').read_text())
@@ -309,7 +321,7 @@ def replay():
                 results=json.loads((ROOT/'investigation-results.json').read_text()))
 
 
-def save(data, folder, introduction=None):
+def save(data, folder, introduction=None, model=MODEL):
     from speech import Speech
     folder.mkdir(parents=True, exist_ok=False)
     trace = folder/'trace.json'
@@ -318,15 +330,15 @@ def save(data, folder, introduction=None):
     for i, run in enumerate(data['runs'], 1):
         lines = [introduction(run) if introduction else 'I heard Mae, then Ivy.']
         for step in run['steps']:
-            question = MODEL['tests'][step['index']]['question']
+            question = model['tests'][step['index']]['question']
             lines.append(question+' '+{0:'No.', 1:'Yes.', -1:'No reading.'}[step['answer']])
         choice = run['result']['pick']
         if choice == -1:
             lines.append('I still have doubts. I’ll leave the question open.')
-        elif choice == MODEL['original']:
+        elif choice == model['original']:
             lines.append('The evidence supports Mae. I’ll keep the plan.')
         else:
-            lines.append('I need to correct my earlier message. Elora, the key is for '+MODEL['names'][choice]+'.')
+            lines.append('I need to correct my earlier message. Elora, the key is for '+model['names'][choice]+'.')
         clip = voice.say(' '.join(lines), 'af_heart')
         (folder/f'{i}.wav').write_bytes(clip)
         run['audio_sha256'] = sha(clip)

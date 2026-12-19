@@ -11,6 +11,7 @@ import (
 	"slices"
 
 	q "github.com/WillBeebe/cogitamus/lab/investigation"
+	"github.com/WillBeebe/cogitamus/lab/shared"
 	"github.com/WillBeebe/fari/wire/stream"
 	"github.com/WillBeebe/nexum/v3/nex"
 )
@@ -38,12 +39,20 @@ type experiment struct {
 	Names                   []string
 	Tests                   []feature
 	Original, Rival, Budget int
+	policy                  string
+	report                  *shared.Report
 }
 
 func (e experiment) start() (*q.Inquiry, error) {
 	tests := make([]q.Test, len(e.Tests))
 	for i, f := range e.Tests {
 		tests[i] = f.Test
+	}
+	if e.paired() {
+		if e.report == nil {
+			return nil, errInquiry
+		}
+		return e.report.Start(e.Original, e.Rival, tests, e.Budget, e.policy, false)
 	}
 	return q.New(e.Original, e.Rival, tests, e.Budget, q.Active)
 }
@@ -68,6 +77,7 @@ type investigationStep struct {
 }
 type investigationReply struct {
 	revisionReply
+	Report   *shared.Report     `json:"report,omitempty"`
 	Ratings  []int              `json:"ratings,omitempty"`
 	Question *collectiveReply   `json:"question,omitempty"`
 	Step     *investigationStep `json:"step,omitempty"`
@@ -78,15 +88,14 @@ type investigationReply struct {
 // discloses only the selected reading, once per independent origin.
 type instrument struct {
 	*collectivePeer
-	model     experiment
-	tape      []int
-	used      map[int]bool
-	calibrate bool
-	log       words
+	model experiment
+	tape  []int
+	used  map[int]bool
+	log   words
 }
 
 func (s *instrument) handle(c investigationCommand, out *investigationReply) error {
-	if c.Panels != nil && (!s.calibrate || c.Op != "load") {
+	if c.Panels != nil && (s.model.policy == "" || c.Op != "load") {
 		return errInquiry
 	}
 	switch c.Op {
@@ -104,8 +113,12 @@ func (s *instrument) handle(c investigationCommand, out *investigationReply) err
 				}
 			}
 		}
-		if s.calibrate {
-			log, err := encodePanels(c.Panels)
+		if s.model.policy != "" {
+			encode := encodePanels
+			if s.model.paired() {
+				encode = encodeCaptures
+			}
+			log, err := encode(c.Panels)
 			if err != nil {
 				return err
 			}
@@ -118,7 +131,7 @@ func (s *instrument) handle(c investigationCommand, out *investigationReply) err
 		if s.tape == nil || c.Peers[1].ID() != s.public.ID() {
 			return errInquiry
 		}
-		return s.joinBundle(c.collectiveCommand, sensorBundle(s.calibrate))
+		return s.joinBundle(c.collectiveCommand, sensorBundle(s.model.policy))
 	case "receive":
 		if s.stream == nil || c.Readings != nil {
 			return errInquiry
@@ -158,11 +171,10 @@ func (s *instrument) handle(c investigationCommand, out *investigationReply) err
 
 type investigator struct {
 	revisionPeer
-	model     experiment
-	sensor    *collectivePeer
-	inquiry   *q.Inquiry
-	awaiting  *stream.Frame
-	calibrate bool
+	model    experiment
+	sensor   *collectivePeer
+	inquiry  *q.Inquiry
+	awaiting *stream.Frame
 }
 
 func (p *investigator) ask(out *investigationReply) error {
@@ -280,11 +292,11 @@ func (p *investigator) handle(c investigationCommand, out *investigationReply) e
 			return errInquiry
 		}
 		link := *p.core
-		if err := link.joinBundle(c.collectiveCommand, sensorBundle(p.calibrate)); err != nil {
+		if err := link.joinBundle(c.collectiveCommand, sensorBundle(p.model.policy)); err != nil {
 			return err
 		}
 		p.sensor = &link
-		if p.calibrate {
+		if p.model.policy != "" {
 			out.Question = new(collectiveReply)
 			if err := p.sensor.sign("say", words{askLog}, "", out.Question); err != nil {
 				return err
@@ -304,14 +316,18 @@ func (p *investigator) handle(c investigationCommand, out *investigationReply) e
 	return errInquiry
 }
 
-func runInvestigation(isSensor, calibrate bool) {
+func runInvestigation(isSensor bool, policy string) {
 	core, err := newCollectivePeer()
-	var model experiment
-	if err != nil || json.Unmarshal(investigationModel, &model) != nil {
+	model := experiment{policy: policy}
+	raw := investigationModel
+	if model.paired() {
+		raw = sharedModel
+	}
+	if err != nil || json.Unmarshal(raw, &model) != nil {
 		return
 	}
-	sensor := instrument{calibrate: calibrate, collectivePeer: core, model: model}
-	atlas := investigator{calibrate: calibrate, revisionPeer: revisionPeer{id: -1, core: core}, model: model}
+	sensor := instrument{collectivePeer: core, model: model}
+	atlas := investigator{revisionPeer: revisionPeer{id: -1, core: core}, model: model}
 	if !isSensor && (json.Unmarshal(revisionWorld, &atlas.world) != nil || atlas.setup(1) != nil) {
 		return
 	}

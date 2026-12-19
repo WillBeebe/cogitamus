@@ -451,13 +451,20 @@ func main() {
 	if len(os.Args) == 2 {
 		switch os.Args[1] {
 		case "--investigator", "--instrument":
-			runInvestigation(os.Args[1] == "--instrument", false)
+			runInvestigation(os.Args[1] == "--instrument", "")
 			return
 		case "--calibrating-investigator", "--calibration-instrument":
-			runInvestigation(os.Args[1] == "--calibration-instrument", true)
+			runInvestigation(os.Args[1] == "--calibration-instrument", "calibration")
 			return
-		case "--investigation-audit", "--calibration-audit":
-			if err := auditCollective(os.Stdin, sensorBundle(os.Args[1] == "--calibration-audit")); err != nil {
+		case "--shared-single", "--shared-single-instrument":
+			runInvestigation(os.Args[1] == "--shared-single-instrument", "single")
+			return
+		case "--shared-active", "--shared-active-instrument":
+			runInvestigation(os.Args[1] == "--shared-active-instrument", "active")
+			return
+		case "--investigation-audit", "--calibration-audit", "--shared-single-audit", "--shared-active-audit":
+			policy := map[string]string{"--calibration-audit": "calibration", "--shared-single-audit": "single", "--shared-active-audit": "active"}[os.Args[1]]
+			if err := auditCollective(os.Stdin, sensorBundle(policy)); err != nil {
 				os.Stderr.WriteString(err.Error() + "\n")
 				os.Exit(1)
 			}

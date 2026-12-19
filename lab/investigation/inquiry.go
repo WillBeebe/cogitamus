@@ -38,6 +38,7 @@ type Inquiry struct {
 	fixed       bool
 	prior, prob [3]float64
 	used        []bool
+	groups      []int
 	spent       int
 	backing     [3][3]int
 	next        int
@@ -55,6 +56,31 @@ func New(original, rival int, tests []Test, budget int, policy string) (*Inquiry
 // when enough support was already available for a decision.
 func NewFixed(original, rival int, tests []Test, budget int, policy string) (*Inquiry, error) {
 	return build(original, rival, tests, budget, policy, true)
+}
+
+// NewGrouped applies a conservative one-check limit to each inferred
+// component, even when its readers make different predictions. A failed
+// check spends the same allowance as a successful one.
+func NewGrouped(original, rival int, tests []Test, budget int, groups []int, fixed bool) (*Inquiry, error) {
+	if len(groups) != len(tests) {
+		return nil, errInvalid
+	}
+	for i, g := range groups {
+		if g <= 0 {
+			return nil, errInvalid
+		}
+		for j := range i {
+			if tests[i].Origin == tests[j].Origin && groups[j] != g {
+				return nil, errInvalid
+			}
+		}
+	}
+	m, err := build(original, rival, tests, budget, Active, fixed)
+	if err != nil {
+		return nil, err
+	}
+	m.groups = slices.Clone(groups)
+	return m, nil
 }
 
 func build(original, rival int, tests []Test, budget int, policy string, fixed bool) (*Inquiry, error) {
@@ -182,7 +208,7 @@ func (m *Inquiry) Observe(answer int) error {
 	test := m.tests[i]
 	m.spent++
 	for j, t := range m.tests {
-		if j == i || (m.policy != Blind && t.Origin == test.Origin) {
+		if j == i || (m.policy != Blind && t.Origin == test.Origin) || (m.groups != nil && m.groups[i] == m.groups[j]) {
 			m.used[j] = true
 		}
 	}

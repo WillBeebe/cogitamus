@@ -20,10 +20,11 @@ The [interactive replay](https://cogitamus.fyi/) shows what happened when two te
 | [Belief revision](talk/REVISION.md) | Trace what follows from a mistaken belief and correct the minds that heard its consequences. | [Signed exchanges](talk/revision-evidence/trace.json) · [2,048 worlds](talk/revision-results.json) |
 | [Autonomous investigation](talk/INVESTIGATION.md) | Choose indirect tests without an answer key, then decide whether to correct the recipients. | [Signed trials](talk/investigation-evidence/trace.json) · [Paired simulations](talk/investigation-results.json) |
 | [Self-calibrating investigation](talk/CALIBRATION.md) | Estimate reader accuracy from agreement, redirect questions and measure recovery after repair. | [Signed trials](talk/calibration-evidence/trace.json) · [Paired simulations](talk/calibration-results.json) |
+| [Shared errors](talk/SHARED.md) | Compare two views of one unknown target, group readers that change together and seek other evidence. | [Signed trials](talk/shared-evidence/trace.json) · [Seven conditions](talk/shared-results.json) |
 
 ## Lab pages
 
-Each link in the first column opens the checked-in HTML source. Use the corresponding launcher from the repository root to serve its data and audio. The voice and live device consoles have additional setup instructions in the linked guides. The five most recent replays work offline once Go dependencies are cached.
+Each link in the first column opens the checked-in HTML source. Use the corresponding launcher from the repository root to serve its data and audio. The voice and live device consoles have additional setup instructions in the linked guides. The six most recent replays work offline once Go dependencies are cached.
 
 | Page source | Launcher or setup | Local address |
 |---|---|---|
@@ -36,6 +37,7 @@ Each link in the first column opens the checked-in HTML source. Use the correspo
 | [Belief revision](talk/revision.html) | `./lab/talk/run.sh revision-serve` | [8184](http://127.0.0.1:8184/) |
 | [Autonomous investigation](talk/investigation.html) | `./lab/talk/run.sh investigation-serve` | [8185](http://127.0.0.1:8185/) |
 | [Self-calibrating investigation](talk/calibration.html) | `./lab/talk/run.sh calibration-serve` | [8186](http://127.0.0.1:8186/#run-3) |
+| [Shared errors](talk/shared.html) | `./lab/talk/run.sh shared-serve` | [8187](http://127.0.0.1:8187/#run-2) |
 
 The voice experiments have independent launchers and tests. Run `./lab/talk/run.sh text` from the repository root for a terminal conversation using only Python 3 and Go. The browser microphone and speech models are optional.
 

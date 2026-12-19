@@ -1,0 +1,663 @@
+{
+  "design": {
+    "advertised": [
+      96,
+      94,
+      93,
+      91,
+      88,
+      86,
+      83,
+      81
+    ],
+    "budget": 3,
+    "cases_per_seed": 256,
+    "comparison": "Final accuracy retains the original on deferral. Paired 95% intervals use seed means. Rescued and lost count disagreements in final correctness between single and active.",
+    "cost": "Every learned policy gets the same two exposures of 192 unlabeled targets before 256 new disputes per seed. Up to three case readings per dispute. Advertised ignores the calibration log.",
+    "first_seed": 70001,
+    "metrics": "Exact means a correct partition of all eight readers on a training panel. Reuse counts disputes drawing twice or more from the actual affected group. Outside is the share of questions beyond that group. Both are null without a shared fault on case readings. Undefined precision and recall are null.",
+    "readers": 8,
+    "samples": 192,
+    "seeds": 128,
+    "world": "Five randomly selected readers share a 35% inversion before independent private errors. Weak uses 10%. Independent draws separate inversions with identical marginal rates. Healthy omits extra noise. Transfer restores readers before disputes. Refreshed and persistent flip all eight together. Only persistent keeps the same flip across both exposures."
+  },
+  "scenarios": {
+    "healthy": {
+      "active_minus_paired": {
+        "lower_95": 0,
+        "mean": 0,
+        "upper_95": 0
+      },
+      "active_minus_single": {
+        "lower_95": -0.001271,
+        "mean": 0.000702,
+        "upper_95": 0.002675
+      },
+      "case_group_size": 0,
+      "cases": 32768,
+      "detector": {
+        "exact": 1,
+        "exact_seeds": 128,
+        "links": 0,
+        "possible_links": 0,
+        "precision": null,
+        "recall": null,
+        "true_links": 0
+      },
+      "flip_rate": 0,
+      "group_size": 0,
+      "paired_outcomes": {
+        "lost": 299,
+        "rescued": 322
+      },
+      "scores": {
+        "active": {
+          "accuracy": 0.88028,
+          "brier": 0.072477,
+          "correct_changes": 14308,
+          "deferrals": 0.19696,
+          "false_changes": 185,
+          "harms": 110,
+          "outside": null,
+          "precision": 0.987235,
+          "questions": 3,
+          "reuse": null
+        },
+        "advertised": {
+          "accuracy": 0.872833,
+          "brier": 0.069285,
+          "correct_changes": 14055,
+          "deferrals": 0.21228,
+          "false_changes": 173,
+          "harms": 101,
+          "outside": null,
+          "precision": 0.987841,
+          "questions": 3,
+          "reuse": null
+        },
+        "grouped": {
+          "accuracy": 0.879578,
+          "brier": 0.072694,
+          "correct_changes": 14292,
+          "deferrals": 0.196899,
+          "false_changes": 188,
+          "harms": 117,
+          "outside": null,
+          "precision": 0.987017,
+          "questions": 3,
+          "reuse": null
+        },
+        "paired": {
+          "accuracy": 0.88028,
+          "brier": 0.072477,
+          "correct_changes": 14308,
+          "deferrals": 0.19696,
+          "false_changes": 185,
+          "harms": 110,
+          "outside": null,
+          "precision": 0.987235,
+          "questions": 3,
+          "reuse": null
+        },
+        "single": {
+          "accuracy": 0.879578,
+          "brier": 0.072694,
+          "correct_changes": 14292,
+          "deferrals": 0.196899,
+          "false_changes": 188,
+          "harms": 117,
+          "outside": null,
+          "precision": 0.987017,
+          "questions": 3,
+          "reuse": null
+        }
+      }
+    },
+    "independent": {
+      "active_minus_paired": {
+        "lower_95": 0,
+        "mean": 0,
+        "upper_95": 0
+      },
+      "active_minus_single": {
+        "lower_95": -0.001002,
+        "mean": 0.001709,
+        "upper_95": 0.00442
+      },
+      "case_group_size": 0,
+      "cases": 32768,
+      "detector": {
+        "exact": 0.960938,
+        "exact_seeds": 123,
+        "links": 5,
+        "possible_links": 0,
+        "precision": 0,
+        "recall": null,
+        "true_links": 0
+      },
+      "flip_rate": 0.35,
+      "group_size": 0,
+      "paired_outcomes": {
+        "lost": 280,
+        "rescued": 336
+      },
+      "scores": {
+        "active": {
+          "accuracy": 0.697083,
+          "brier": 0.163041,
+          "correct_changes": 8344,
+          "deferrals": 0.500031,
+          "false_changes": 191,
+          "harms": 149,
+          "outside": null,
+          "precision": 0.977622,
+          "questions": 3,
+          "reuse": null
+        },
+        "advertised": {
+          "accuracy": 0.643188,
+          "brier": 0.434365,
+          "correct_changes": 7809,
+          "deferrals": 0.464325,
+          "false_changes": 2178,
+          "harms": 1380,
+          "outside": null,
+          "precision": 0.781916,
+          "questions": 3,
+          "reuse": null
+        },
+        "grouped": {
+          "accuracy": 0.695374,
+          "brier": 0.16292,
+          "correct_changes": 8288,
+          "deferrals": 0.503387,
+          "false_changes": 189,
+          "harms": 149,
+          "outside": null,
+          "precision": 0.977704,
+          "questions": 3,
+          "reuse": null
+        },
+        "paired": {
+          "accuracy": 0.697083,
+          "brier": 0.163041,
+          "correct_changes": 8344,
+          "deferrals": 0.500031,
+          "false_changes": 191,
+          "harms": 149,
+          "outside": null,
+          "precision": 0.977622,
+          "questions": 3,
+          "reuse": null
+        },
+        "single": {
+          "accuracy": 0.695374,
+          "brier": 0.16292,
+          "correct_changes": 8288,
+          "deferrals": 0.503387,
+          "false_changes": 189,
+          "harms": 149,
+          "outside": null,
+          "precision": 0.977704,
+          "questions": 3,
+          "reuse": null
+        }
+      }
+    },
+    "persistent": {
+      "active_minus_paired": {
+        "lower_95": 0,
+        "mean": 0,
+        "upper_95": 0
+      },
+      "active_minus_single": {
+        "lower_95": -0.001646,
+        "mean": 0.000397,
+        "upper_95": 0.00244
+      },
+      "case_group_size": 8,
+      "cases": 32768,
+      "detector": {
+        "exact": 0,
+        "exact_seeds": 0,
+        "links": 0,
+        "possible_links": 3584,
+        "precision": null,
+        "recall": 0,
+        "true_links": 0
+      },
+      "flip_rate": 0.35,
+      "group_size": 8,
+      "paired_outcomes": {
+        "lost": 354,
+        "rescued": 367
+      },
+      "scores": {
+        "active": {
+          "accuracy": 0.638824,
+          "brier": 0.687229,
+          "correct_changes": 9329,
+          "deferrals": 0.266846,
+          "false_changes": 4086,
+          "harms": 3043,
+          "outside": 0,
+          "precision": 0.695416,
+          "questions": 3,
+          "reuse": 1
+        },
+        "advertised": {
+          "accuracy": 0.635376,
+          "brier": 0.685369,
+          "correct_changes": 9187,
+          "deferrals": 0.278076,
+          "false_changes": 4006,
+          "harms": 3014,
+          "outside": 0,
+          "precision": 0.696354,
+          "questions": 3,
+          "reuse": 1
+        },
+        "grouped": {
+          "accuracy": 0.638428,
+          "brier": 0.688217,
+          "correct_changes": 9351,
+          "deferrals": 0.263336,
+          "false_changes": 4116,
+          "harms": 3078,
+          "outside": 0,
+          "precision": 0.694364,
+          "questions": 3,
+          "reuse": 1
+        },
+        "paired": {
+          "accuracy": 0.638824,
+          "brier": 0.687229,
+          "correct_changes": 9329,
+          "deferrals": 0.266846,
+          "false_changes": 4086,
+          "harms": 3043,
+          "outside": 0,
+          "precision": 0.695416,
+          "questions": 3,
+          "reuse": 1
+        },
+        "single": {
+          "accuracy": 0.638428,
+          "brier": 0.688217,
+          "correct_changes": 9351,
+          "deferrals": 0.263336,
+          "false_changes": 4116,
+          "harms": 3078,
+          "outside": 0,
+          "precision": 0.694364,
+          "questions": 3,
+          "reuse": 1
+        }
+      }
+    },
+    "refreshed": {
+      "active_minus_paired": {
+        "lower_95": -0.010031,
+        "mean": -0.006683,
+        "upper_95": -0.003336
+      },
+      "active_minus_single": {
+        "lower_95": -0.198209,
+        "mean": -0.191437,
+        "upper_95": -0.184664
+      },
+      "case_group_size": 8,
+      "cases": 32768,
+      "detector": {
+        "exact": 1,
+        "exact_seeds": 128,
+        "links": 3584,
+        "possible_links": 3584,
+        "precision": 1,
+        "recall": 1,
+        "true_links": 3584
+      },
+      "flip_rate": 0.35,
+      "group_size": 8,
+      "paired_outcomes": {
+        "lost": 9351,
+        "rescued": 3078
+      },
+      "scores": {
+        "active": {
+          "accuracy": 0.446991,
+          "brier": 0.573514,
+          "correct_changes": 0,
+          "deferrals": 1,
+          "false_changes": 0,
+          "harms": 0,
+          "outside": 0,
+          "precision": null,
+          "questions": 1,
+          "reuse": 0
+        },
+        "advertised": {
+          "accuracy": 0.635376,
+          "brier": 0.685369,
+          "correct_changes": 9187,
+          "deferrals": 0.278076,
+          "false_changes": 4006,
+          "harms": 3014,
+          "outside": 0,
+          "precision": 0.696354,
+          "questions": 3,
+          "reuse": 1
+        },
+        "grouped": {
+          "accuracy": 0.446991,
+          "brier": 0.730711,
+          "correct_changes": 0,
+          "deferrals": 1,
+          "false_changes": 0,
+          "harms": 0,
+          "outside": 0,
+          "precision": null,
+          "questions": 1,
+          "reuse": 0
+        },
+        "paired": {
+          "accuracy": 0.453674,
+          "brier": 0.590493,
+          "correct_changes": 491,
+          "deferrals": 0.953156,
+          "false_changes": 291,
+          "harms": 272,
+          "outside": 0,
+          "precision": 0.627877,
+          "questions": 3,
+          "reuse": 1
+        },
+        "single": {
+          "accuracy": 0.638428,
+          "brier": 0.688217,
+          "correct_changes": 9351,
+          "deferrals": 0.263336,
+          "false_changes": 4116,
+          "harms": 3078,
+          "outside": 0,
+          "precision": 0.694364,
+          "questions": 3,
+          "reuse": 1
+        }
+      }
+    },
+    "shared": {
+      "active_minus_paired": {
+        "lower_95": -0.000226,
+        "mean": -0.000092,
+        "upper_95": 0.000043
+      },
+      "active_minus_single": {
+        "lower_95": 0.076574,
+        "mean": 0.08847,
+        "upper_95": 0.100367
+      },
+      "case_group_size": 5,
+      "cases": 32768,
+      "detector": {
+        "exact": 1,
+        "exact_seeds": 128,
+        "links": 1280,
+        "possible_links": 1280,
+        "precision": 1,
+        "recall": 1,
+        "true_links": 1280
+      },
+      "flip_rate": 0.35,
+      "group_size": 5,
+      "paired_outcomes": {
+        "lost": 4347,
+        "rescued": 7246
+      },
+      "scores": {
+        "active": {
+          "accuracy": 0.695282,
+          "brier": 0.164108,
+          "correct_changes": 8282,
+          "deferrals": 0.501953,
+          "false_changes": 188,
+          "harms": 146,
+          "outside": 0.954102,
+          "precision": 0.977804,
+          "questions": 3,
+          "reuse": 0
+        },
+        "advertised": {
+          "accuracy": 0.674011,
+          "brier": 0.513297,
+          "correct_changes": 9590,
+          "deferrals": 0.315521,
+          "false_changes": 3261,
+          "harms": 2151,
+          "outside": 0.368368,
+          "precision": 0.746245,
+          "questions": 3,
+          "reuse": 0.721893
+        },
+        "grouped": {
+          "accuracy": 0.637085,
+          "brier": 0.528322,
+          "correct_changes": 6744,
+          "deferrals": 0.539154,
+          "false_changes": 793,
+          "harms": 515,
+          "outside": 0.666718,
+          "precision": 0.894786,
+          "questions": 3,
+          "reuse": 0
+        },
+        "paired": {
+          "accuracy": 0.695374,
+          "brier": 0.164134,
+          "correct_changes": 8286,
+          "deferrals": 0.50177,
+          "false_changes": 190,
+          "harms": 147,
+          "outside": 0.953746,
+          "precision": 0.977584,
+          "questions": 3,
+          "reuse": 0.001068
+        },
+        "single": {
+          "accuracy": 0.606812,
+          "brier": 0.681564,
+          "correct_changes": 7865,
+          "deferrals": 0.36261,
+          "false_changes": 3401,
+          "harms": 2628,
+          "outside": 0.007487,
+          "precision": 0.698118,
+          "questions": 3,
+          "reuse": 0.997406
+        }
+      }
+    },
+    "transfer": {
+      "active_minus_paired": {
+        "lower_95": -0.000285,
+        "mean": -0.000153,
+        "upper_95": -0.00002
+      },
+      "active_minus_single": {
+        "lower_95": -0.124892,
+        "mean": -0.110504,
+        "upper_95": -0.096116
+      },
+      "case_group_size": 0,
+      "cases": 32768,
+      "detector": {
+        "exact": 1,
+        "exact_seeds": 128,
+        "links": 1280,
+        "possible_links": 1280,
+        "precision": 1,
+        "recall": 1,
+        "true_links": 1280
+      },
+      "flip_rate": 0.35,
+      "group_size": 5,
+      "paired_outcomes": {
+        "lost": 6630,
+        "rescued": 3009
+      },
+      "scores": {
+        "active": {
+          "accuracy": 0.704071,
+          "brier": 0.155695,
+          "correct_changes": 8548,
+          "deferrals": 0.488129,
+          "false_changes": 166,
+          "harms": 124,
+          "outside": null,
+          "precision": 0.98095,
+          "questions": 3,
+          "reuse": null
+        },
+        "advertised": {
+          "accuracy": 0.872833,
+          "brier": 0.069285,
+          "correct_changes": 14055,
+          "deferrals": 0.21228,
+          "false_changes": 173,
+          "harms": 101,
+          "outside": null,
+          "precision": 0.987841,
+          "questions": 3,
+          "reuse": null
+        },
+        "grouped": {
+          "accuracy": 0.756683,
+          "brier": 0.150122,
+          "correct_changes": 10211,
+          "deferrals": 0.374725,
+          "false_changes": 107,
+          "harms": 63,
+          "outside": null,
+          "precision": 0.98963,
+          "questions": 3,
+          "reuse": null
+        },
+        "paired": {
+          "accuracy": 0.704224,
+          "brier": 0.155667,
+          "correct_changes": 8554,
+          "deferrals": 0.487823,
+          "false_changes": 167,
+          "harms": 125,
+          "outside": null,
+          "precision": 0.980851,
+          "questions": 3,
+          "reuse": null
+        },
+        "single": {
+          "accuracy": 0.814575,
+          "brier": 0.10177,
+          "correct_changes": 12145,
+          "deferrals": 0.293396,
+          "false_changes": 154,
+          "harms": 100,
+          "outside": null,
+          "precision": 0.987479,
+          "questions": 3,
+          "reuse": null
+        }
+      }
+    },
+    "weak": {
+      "active_minus_paired": {
+        "lower_95": -0.013962,
+        "mean": -0.010986,
+        "upper_95": -0.00801
+      },
+      "active_minus_single": {
+        "lower_95": -0.028058,
+        "mean": -0.019836,
+        "upper_95": -0.011615
+      },
+      "case_group_size": 5,
+      "cases": 32768,
+      "detector": {
+        "exact": 0.75,
+        "exact_seeds": 96,
+        "links": 1115,
+        "possible_links": 1280,
+        "precision": 1,
+        "recall": 0.871094,
+        "true_links": 1115
+      },
+      "flip_rate": 0.1,
+      "group_size": 5,
+      "paired_outcomes": {
+        "lost": 3084,
+        "rescued": 2434
+      },
+      "scores": {
+        "active": {
+          "accuracy": 0.789581,
+          "brier": 0.13785,
+          "correct_changes": 11395,
+          "deferrals": 0.327484,
+          "false_changes": 260,
+          "harms": 169,
+          "outside": 0.713745,
+          "precision": 0.977692,
+          "questions": 3,
+          "reuse": 0.03244
+        },
+        "advertised": {
+          "accuracy": 0.815582,
+          "brier": 0.19755,
+          "correct_changes": 12785,
+          "deferrals": 0.240356,
+          "false_changes": 1069,
+          "harms": 707,
+          "outside": 0.368805,
+          "precision": 0.922838,
+          "questions": 3,
+          "reuse": 0.721313
+        },
+        "grouped": {
+          "accuracy": 0.750183,
+          "brier": 0.175763,
+          "correct_changes": 10124,
+          "deferrals": 0.385071,
+          "false_changes": 261,
+          "harms": 189,
+          "outside": 0.641418,
+          "precision": 0.974868,
+          "questions": 3,
+          "reuse": 0.079315
+        },
+        "paired": {
+          "accuracy": 0.800568,
+          "brier": 0.148949,
+          "correct_changes": 11795,
+          "deferrals": 0.299103,
+          "false_changes": 322,
+          "harms": 209,
+          "outside": 0.627818,
+          "precision": 0.973426,
+          "questions": 3,
+          "reuse": 0.273376
+        },
+        "single": {
+          "accuracy": 0.809418,
+          "brier": 0.215126,
+          "correct_changes": 12592,
+          "deferrals": 0.243164,
+          "false_changes": 1038,
+          "harms": 716,
+          "outside": 0.27419,
+          "precision": 0.923844,
+          "questions": 3,
+          "reuse": 0.820618
+        }
+      }
+    }
+  }
+}
