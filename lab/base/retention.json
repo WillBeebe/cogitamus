@@ -1,0 +1,297 @@
+{
+  "design": {
+    "checks": 2,
+    "first_seed": 14170000,
+    "instruments": 512,
+    "paired": "Accuracy differences and descriptive 95% paired t intervals across 64 schedules conditional on the fresh instrument bank.",
+    "policies": "Every policy buys two checks each round. Full, adaptive, four and base_rotate share a fixed rotation. Learn directs checks with lifetime counts. Base_active uses the inherited model for both purchases and reversals.",
+    "rounds": 64,
+    "schedules": 64,
+    "scoring": "Each schedule scores all four key positions for every lesson, withholding results from the learner. Transient corrupts one potential reading per teacher on the rotation calendar. Active policies can encounter fewer corrupt checks.",
+    "teachers": 8
+  },
+  "scenarios": {
+    "partial": {
+      "paired": {
+        "base_active_minus_adaptive": {
+          "lower": 0.028125,
+          "mean": 0.03302,
+          "upper": 0.037915
+        },
+        "base_active_minus_base_rotate": {
+          "lower": 0.023777,
+          "mean": 0.028732,
+          "upper": 0.033688
+        },
+        "base_active_minus_four": {
+          "lower": 0.026958,
+          "mean": 0.032181,
+          "upper": 0.037404
+        },
+        "base_active_minus_full": {
+          "lower": 0.059126,
+          "mean": 0.064781,
+          "upper": 0.070436
+        },
+        "base_active_minus_learn": {
+          "lower": 0.016471,
+          "mean": 0.0224,
+          "upper": 0.028329
+        },
+        "base_rotate_minus_adaptive": {
+          "lower": 0.001044,
+          "mean": 0.004288,
+          "upper": 0.007531
+        },
+        "base_rotate_minus_four": {
+          "lower": 0.000143,
+          "mean": 0.003448,
+          "upper": 0.006754
+        },
+        "base_rotate_minus_full": {
+          "lower": 0.031839,
+          "mean": 0.036049,
+          "upper": 0.040259
+        }
+      },
+      "scores": {
+        "adaptive": {
+          "accuracy": 0.755447,
+          "cases": 131072,
+          "checks": 8192,
+          "correct": 99018,
+          "corrupt_checks": 0,
+          "unchecked": 0.717723
+        },
+        "base_active": {
+          "accuracy": 0.788467,
+          "cases": 131072,
+          "checks": 8192,
+          "correct": 103346,
+          "corrupt_checks": 0,
+          "unchecked": 0.762787
+        },
+        "base_rotate": {
+          "accuracy": 0.759735,
+          "cases": 131072,
+          "checks": 8192,
+          "correct": 99580,
+          "corrupt_checks": 0,
+          "unchecked": 0.72344
+        },
+        "four": {
+          "accuracy": 0.756287,
+          "cases": 131072,
+          "checks": 8192,
+          "correct": 99128,
+          "corrupt_checks": 0,
+          "unchecked": 0.718842
+        },
+        "full": {
+          "accuracy": 0.723686,
+          "cases": 131072,
+          "checks": 8192,
+          "correct": 94855,
+          "corrupt_checks": 0,
+          "unchecked": 0.675374
+        },
+        "learn": {
+          "accuracy": 0.766068,
+          "cases": 131072,
+          "checks": 8192,
+          "correct": 100410,
+          "corrupt_checks": 0,
+          "unchecked": 0.731476
+        }
+      }
+    },
+    "stable": {
+      "paired": {
+        "base_active_minus_adaptive": {
+          "lower": 0.024265,
+          "mean": 0.029121,
+          "upper": 0.033978
+        },
+        "base_active_minus_base_rotate": {
+          "lower": 0.01573,
+          "mean": 0.019882,
+          "upper": 0.024034
+        },
+        "base_active_minus_four": {
+          "lower": 0.02654,
+          "mean": 0.032219,
+          "upper": 0.037898
+        },
+        "base_active_minus_full": {
+          "lower": 0.020359,
+          "mean": 0.025337,
+          "upper": 0.030316
+        },
+        "base_active_minus_learn": {
+          "lower": -0.020281,
+          "mean": -0.014915,
+          "upper": -0.00955
+        },
+        "base_rotate_minus_adaptive": {
+          "lower": 0.006222,
+          "mean": 0.009239,
+          "upper": 0.012256
+        },
+        "base_rotate_minus_four": {
+          "lower": 0.008921,
+          "mean": 0.012337,
+          "upper": 0.015752
+        },
+        "base_rotate_minus_full": {
+          "lower": 0.002385,
+          "mean": 0.005455,
+          "upper": 0.008525
+        }
+      },
+      "scores": {
+        "adaptive": {
+          "accuracy": 0.775261,
+          "cases": 131072,
+          "checks": 8192,
+          "correct": 101615,
+          "corrupt_checks": 0,
+          "unchecked": 0.744212
+        },
+        "base_active": {
+          "accuracy": 0.804382,
+          "cases": 131072,
+          "checks": 8192,
+          "correct": 105432,
+          "corrupt_checks": 0,
+          "unchecked": 0.783112
+        },
+        "base_rotate": {
+          "accuracy": 0.7845,
+          "cases": 131072,
+          "checks": 8192,
+          "correct": 102826,
+          "corrupt_checks": 0,
+          "unchecked": 0.756531
+        },
+        "four": {
+          "accuracy": 0.772163,
+          "cases": 131072,
+          "checks": 8192,
+          "correct": 101209,
+          "corrupt_checks": 0,
+          "unchecked": 0.740082
+        },
+        "full": {
+          "accuracy": 0.779045,
+          "cases": 131072,
+          "checks": 8192,
+          "correct": 102111,
+          "corrupt_checks": 0,
+          "unchecked": 0.749257
+        },
+        "learn": {
+          "accuracy": 0.819298,
+          "cases": 131072,
+          "checks": 8192,
+          "correct": 107387,
+          "corrupt_checks": 0,
+          "unchecked": 0.802989
+        }
+      }
+    },
+    "transient": {
+      "paired": {
+        "base_active_minus_adaptive": {
+          "lower": 0.039567,
+          "mean": 0.045052,
+          "upper": 0.050536
+        },
+        "base_active_minus_base_rotate": {
+          "lower": 0.025682,
+          "mean": 0.030655,
+          "upper": 0.035628
+        },
+        "base_active_minus_four": {
+          "lower": 0.046256,
+          "mean": 0.052177,
+          "upper": 0.058099
+        },
+        "base_active_minus_full": {
+          "lower": 0.031008,
+          "mean": 0.036697,
+          "upper": 0.042387
+        },
+        "base_active_minus_learn": {
+          "lower": -0.021102,
+          "mean": -0.015488,
+          "upper": -0.009874
+        },
+        "base_rotate_minus_adaptive": {
+          "lower": 0.011149,
+          "mean": 0.014397,
+          "upper": 0.017644
+        },
+        "base_rotate_minus_four": {
+          "lower": 0.017528,
+          "mean": 0.021523,
+          "upper": 0.025517
+        },
+        "base_rotate_minus_full": {
+          "lower": 0.0029,
+          "mean": 0.006042,
+          "upper": 0.009185
+        }
+      },
+      "scores": {
+        "adaptive": {
+          "accuracy": 0.755638,
+          "cases": 131072,
+          "checks": 8192,
+          "correct": 99043,
+          "corrupt_checks": 512,
+          "unchecked": 0.734436
+        },
+        "base_active": {
+          "accuracy": 0.80069,
+          "cases": 131072,
+          "checks": 8192,
+          "correct": 104948,
+          "corrupt_checks": 125,
+          "unchecked": 0.782542
+        },
+        "base_rotate": {
+          "accuracy": 0.770035,
+          "cases": 131072,
+          "checks": 8192,
+          "correct": 100930,
+          "corrupt_checks": 512,
+          "unchecked": 0.753632
+        },
+        "four": {
+          "accuracy": 0.748512,
+          "cases": 131072,
+          "checks": 8192,
+          "correct": 98109,
+          "corrupt_checks": 512,
+          "unchecked": 0.724935
+        },
+        "full": {
+          "accuracy": 0.763992,
+          "cases": 131072,
+          "checks": 8192,
+          "correct": 100138,
+          "corrupt_checks": 512,
+          "unchecked": 0.745575
+        },
+        "learn": {
+          "accuracy": 0.816177,
+          "cases": 131072,
+          "checks": 8192,
+          "correct": 106978,
+          "corrupt_checks": 118,
+          "unchecked": 0.802429
+        }
+      }
+    }
+  }
+}

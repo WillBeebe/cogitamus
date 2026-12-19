@@ -16,6 +16,12 @@
   <a href="LICENSE">Apache 2.0</a>
 </p>
 
+## Cogitamus Base v0.1
+
+Can practice with a scale change the question a new mind asks? A Go learner updates a Memoria room after each training block. It sends two learned parameters through Fari. On a second machine, a fresh mind uses them to choose one question per turn. Explore the gains when a witness changes specialties and the cost when the witness stays consistent.
+
+[Run Base](lab/base/README.md) · [Inspect the signed lesson](lab/base/lesson.json) · [Compare policies](lab/base/results.json) · [Open the local replay](http://127.0.0.1:8199/)
+
 ## When should Atlas forget?
 
 A reliable teacher starts making mistakes. Another earns back Atlas’s trust. Follow the two histories, choose how many checks you would remember and see whether learning the order of mistakes helps on unfamiliar instruments.

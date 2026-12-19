@@ -1,0 +1,9 @@
+fari 2
+# Probability of disagreement in millionths. At a tie keep the lesson.
+input probability 0
+flip = match probability
+    > 500000 -> true
+    _        -> false
+end
+answer = a <say> $flip
+serve /reverse $answer

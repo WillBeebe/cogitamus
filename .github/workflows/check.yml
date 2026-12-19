@@ -112,13 +112,19 @@ jobs:
           ./lab/talk/run.sh forgetting-holdout | diff - lab/talk/forgetting-holdout.json
           ./lab/talk/run.sh forgetting-dynamics | diff - lab/talk/forgetting-dynamics.json
           ./lab/talk/run.sh forgetting-check
+      - name: Verify Cogitamus Base, Memoria and the cross-domain replay
+        run: |
+          go test -race -mod=readonly ./base/... ./cmd/...
+          go vet -mod=readonly ./base/... ./cmd/...
+          ./lab/base/check.sh
+          node lab/base/test.mjs
       - name: Check the tracked lab pages and their scripts
         run: |
           node <<'JS'
           const fs = require('fs')
           const tracked = require('child_process').execFileSync('git', ['ls-files', '-z', 'lab/*.html'], {encoding:'utf8'}).split('\0').filter(Boolean)
           const guide = fs.readFileSync('lab/README.md', 'utf8')
-          const pages = [...guide.matchAll(/\]\(((?:human|talk)\/[^)]+\.html)\)/g)].map(m => 'lab/' + m[1])
+          const pages = [...guide.matchAll(/\]\(((?:human|talk|base)\/[^)]+\.html)\)/g)].map(m => 'lab/' + m[1])
           require('assert').deepStrictEqual([...new Set(pages)].sort(), tracked.sort())
           for (const path of tracked) {
             const html = fs.readFileSync(path, 'utf8')

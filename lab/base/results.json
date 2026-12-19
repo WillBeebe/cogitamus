@@ -1,0 +1,3040 @@
+{
+  "generations": [
+    {
+      "generation": 1,
+      "tapes": 96,
+      "observations": 1536,
+      "parent": "",
+      "pin": "9fe1437ae369ee6e12045860bd8c4917990433be37f737e5c297ac902ccb572d",
+      "contrast": 0.680839,
+      "persistence": 1,
+      "validation": 0.220688,
+      "accepted": true,
+      "incumbent": {
+        "contrast": 0.680839,
+        "persistence": 1
+      },
+      "shuffled": {
+        "contrast": 0.566947,
+        "persistence": 1
+      },
+      "latest": {
+        "contrast": 0.680839,
+        "persistence": 1
+      }
+    },
+    {
+      "generation": 2,
+      "tapes": 192,
+      "observations": 3072,
+      "parent": "9fe1437ae369ee6e12045860bd8c4917990433be37f737e5c297ac902ccb572d",
+      "pin": "1ea6ee626250b72c10015f9bf04d69827a0ead8748c3c3863881c329acc2a88e",
+      "contrast": 0.674526,
+      "persistence": 1,
+      "validation": 0.219995,
+      "accepted": true,
+      "incumbent": {
+        "contrast": 0.674526,
+        "persistence": 1
+      },
+      "shuffled": {
+        "contrast": 0.566947,
+        "persistence": 1
+      },
+      "latest": {
+        "contrast": 0.668153,
+        "persistence": 1
+      }
+    },
+    {
+      "generation": 3,
+      "tapes": 288,
+      "observations": 4608,
+      "parent": "1ea6ee626250b72c10015f9bf04d69827a0ead8748c3c3863881c329acc2a88e",
+      "pin": "504b8f0bf1e0be03b7916e4992495f9298ab0bbfe5ee4f9b06cd96bbfcf25000",
+      "contrast": 0.678832,
+      "persistence": 1,
+      "validation": 0.220465,
+      "accepted": false,
+      "incumbent": {
+        "contrast": 0.674526,
+        "persistence": 1
+      },
+      "shuffled": {
+        "contrast": 0.566947,
+        "persistence": 1
+      },
+      "latest": {
+        "contrast": 0.69902,
+        "persistence": 0.966929
+      }
+    },
+    {
+      "generation": 4,
+      "tapes": 384,
+      "observations": 6144,
+      "parent": "504b8f0bf1e0be03b7916e4992495f9298ab0bbfe5ee4f9b06cd96bbfcf25000",
+      "pin": "7c2579c2d781d92385f3399c93c873eec777f84918bba609b334a85b5c8df5e2",
+      "contrast": 0.681931,
+      "persistence": 1,
+      "validation": 0.22081,
+      "accepted": false,
+      "incumbent": {
+        "contrast": 0.674526,
+        "persistence": 1
+      },
+      "shuffled": {
+        "contrast": 0.566947,
+        "persistence": 1
+      },
+      "latest": {
+        "contrast": 0.698804,
+        "persistence": 0.978193
+      }
+    },
+    {
+      "generation": 5,
+      "tapes": 480,
+      "observations": 7680,
+      "parent": "7c2579c2d781d92385f3399c93c873eec777f84918bba609b334a85b5c8df5e2",
+      "pin": "9077f450175628361f8ed6aeffa92411fe89cb229c839d69d675df492688ab23",
+      "contrast": 0.687918,
+      "persistence": 0.993989,
+      "validation": 0.20298,
+      "accepted": true,
+      "incumbent": {
+        "contrast": 0.687918,
+        "persistence": 0.993989
+      },
+      "shuffled": {
+        "contrast": 0.566947,
+        "persistence": 1
+      },
+      "latest": {
+        "contrast": 0.718342,
+        "persistence": 0.953101
+      }
+    },
+    {
+      "generation": 6,
+      "tapes": 576,
+      "observations": 9216,
+      "parent": "9077f450175628361f8ed6aeffa92411fe89cb229c839d69d675df492688ab23",
+      "pin": "2f93b28f3fbfda2524703469e332eb26a96fb81cceeb0f4cbc0c306e2c917339",
+      "contrast": 0.689787,
+      "persistence": 0.984648,
+      "validation": 0.197263,
+      "accepted": true,
+      "incumbent": {
+        "contrast": 0.689787,
+        "persistence": 0.984648
+      },
+      "shuffled": {
+        "contrast": 0.566947,
+        "persistence": 1
+      },
+      "latest": {
+        "contrast": 0.700038,
+        "persistence": 0.936791
+      }
+    },
+    {
+      "generation": 7,
+      "tapes": 672,
+      "observations": 10752,
+      "parent": "2f93b28f3fbfda2524703469e332eb26a96fb81cceeb0f4cbc0c306e2c917339",
+      "pin": "aa9684995b7302d618ff03c632418c86af88510fd2cd5e099dc3aa95003e904a",
+      "contrast": 0.69481,
+      "persistence": 0.980004,
+      "validation": 0.195766,
+      "accepted": true,
+      "incumbent": {
+        "contrast": 0.69481,
+        "persistence": 0.980004
+      },
+      "shuffled": {
+        "contrast": 0.566947,
+        "persistence": 1
+      },
+      "latest": {
+        "contrast": 0.724516,
+        "persistence": 0.953938
+      }
+    },
+    {
+      "generation": 8,
+      "tapes": 768,
+      "observations": 12288,
+      "parent": "aa9684995b7302d618ff03c632418c86af88510fd2cd5e099dc3aa95003e904a",
+      "pin": "b8fe71602871ffce6d26efc9b00fb1059bb8c1f4d5f0ab4405b2ae4239e4edbc",
+      "contrast": 0.694211,
+      "persistence": 0.981918,
+      "validation": 0.196362,
+      "accepted": false,
+      "incumbent": {
+        "contrast": 0.69481,
+        "persistence": 0.980004
+      },
+      "shuffled": {
+        "contrast": 0.566947,
+        "persistence": 1
+      },
+      "latest": {
+        "contrast": 0.690073,
+        "persistence": 0.99529
+      }
+    }
+  ],
+  "panels": [
+    {
+      "curve": [
+        {
+          "bits": 1.20367,
+          "gain": 0.578624,
+          "generation": 1,
+          "high": 0.597632,
+          "low": 0.559616
+        },
+        {
+          "bits": 1.20804,
+          "gain": 0.574254,
+          "generation": 2,
+          "high": 0.594026,
+          "low": 0.554481
+        },
+        {
+          "bits": 1.20804,
+          "gain": 0.574254,
+          "generation": 3,
+          "high": 0.594026,
+          "low": 0.554481
+        },
+        {
+          "bits": 1.20804,
+          "gain": 0.574254,
+          "generation": 4,
+          "high": 0.594026,
+          "low": 0.554481
+        },
+        {
+          "bits": 1.732834,
+          "gain": 0.049459,
+          "generation": 5,
+          "high": 0.063204,
+          "low": 0.035715
+        },
+        {
+          "bits": 1.771127,
+          "gain": 0.011166,
+          "generation": 6,
+          "high": 0.021303,
+          "low": 0.001029
+        },
+        {
+          "bits": 1.782293,
+          "gain": 0,
+          "generation": 7,
+          "high": 0,
+          "low": 0
+        },
+        {
+          "bits": 1.782293,
+          "gain": 0,
+          "generation": 8,
+          "high": 0,
+          "low": 0
+        }
+      ],
+      "description": "The witness swaps family and work specialties after turn 64.",
+      "first_seed": 15170000,
+      "name": "Switch",
+      "rows": [
+        {
+          "bits": 1.782293,
+          "brier": 0.182574,
+          "early": 1.783188,
+          "gain": 0,
+          "high": 0,
+          "id": "base",
+          "label": "Base v0.1",
+          "low": 0,
+          "resolved": 24382,
+          "second": 1.663745
+        },
+        {
+          "bits": 1.417229,
+          "brier": 0.252546,
+          "early": 1.815861,
+          "gain": 0.365064,
+          "high": 0.386049,
+          "id": "cold",
+          "label": "Cold start",
+          "low": 0.344079,
+          "resolved": 17502,
+          "second": 0.887024
+        },
+        {
+          "bits": 1.320521,
+          "brier": 0.31013,
+          "early": 1.810094,
+          "gain": 0.461772,
+          "high": 0.481207,
+          "id": "shuffled",
+          "label": "Shuffled training",
+          "low": 0.442338,
+          "resolved": 16879,
+          "second": 0.711101
+        },
+        {
+          "bits": 1.814489,
+          "brier": 0.195307,
+          "early": 1.810306,
+          "gain": -0.032196,
+          "high": -0.014608,
+          "id": "selective",
+          "label": "Selective curiosity",
+          "low": -0.049784,
+          "resolved": 22490,
+          "second": 1.692143
+        },
+        {
+          "bits": 1.805071,
+          "brier": 0.185176,
+          "early": 1.809633,
+          "gain": -0.022778,
+          "high": -0.00618,
+          "id": "four",
+          "label": "Last four answers",
+          "low": -0.039376,
+          "resolved": 23771,
+          "second": 1.682198
+        },
+        {
+          "bits": 1.198452,
+          "brier": 0.35245,
+          "early": 1.780507,
+          "gain": 0.583841,
+          "high": 0.603105,
+          "id": "static",
+          "label": "No change",
+          "low": 0.564578,
+          "resolved": 16707,
+          "second": 0.549383
+        },
+        {
+          "bits": 1.820815,
+          "brier": 0.174376,
+          "early": 1.779342,
+          "gain": -0.038521,
+          "high": -0.024426,
+          "id": "fixed",
+          "label": "Fixed prior",
+          "low": -0.052616,
+          "resolved": 24626,
+          "second": 1.763875
+        },
+        {
+          "bits": 1.759555,
+          "brier": 0.167966,
+          "early": 1.768102,
+          "gain": 0.022738,
+          "high": 0.03579,
+          "id": "timing",
+          "label": "Timing alone",
+          "low": 0.009687,
+          "resolved": 25593,
+          "second": 1.671763
+        },
+        {
+          "bits": 1.74698,
+          "brier": 0.184252,
+          "early": 1.780466,
+          "gain": 0.035314,
+          "high": 0.049018,
+          "id": "latest",
+          "label": "Latest block only",
+          "low": 0.02161,
+          "resolved": 24462,
+          "second": 1.632198
+        },
+        {
+          "bits": 1.779789,
+          "brier": 0.181469,
+          "early": 1.783819,
+          "gain": 0.002505,
+          "high": 0.011119,
+          "id": "pooled",
+          "label": "All blocks pooled",
+          "low": -0.00611,
+          "resolved": 24455,
+          "second": 1.661984
+        }
+      ]
+    },
+    {
+      "curve": [
+        {
+          "bits": 1.209868,
+          "gain": 0.570759,
+          "generation": 1,
+          "high": 0.590089,
+          "low": 0.551429
+        },
+        {
+          "bits": 1.217906,
+          "gain": 0.56272,
+          "generation": 2,
+          "high": 0.582558,
+          "low": 0.542882
+        },
+        {
+          "bits": 1.217906,
+          "gain": 0.56272,
+          "generation": 3,
+          "high": 0.582558,
+          "low": 0.542882
+        },
+        {
+          "bits": 1.217906,
+          "gain": 0.56272,
+          "generation": 4,
+          "high": 0.582558,
+          "low": 0.542882
+        },
+        {
+          "bits": 1.74273,
+          "gain": 0.037897,
+          "generation": 5,
+          "high": 0.052829,
+          "low": 0.022965
+        },
+        {
+          "bits": 1.767958,
+          "gain": 0.012669,
+          "generation": 6,
+          "high": 0.02199,
+          "low": 0.003348
+        },
+        {
+          "bits": 1.780627,
+          "gain": 0,
+          "generation": 7,
+          "high": 0,
+          "low": 0
+        },
+        {
+          "bits": 1.780627,
+          "gain": 0,
+          "generation": 8,
+          "high": 0,
+          "low": 0
+        }
+      ],
+      "description": "The same hidden reversal with fresh witnesses, options and replies.",
+      "first_seed": 16170000,
+      "name": "Replication",
+      "rows": [
+        {
+          "bits": 1.780627,
+          "brier": 0.17526,
+          "early": 1.770088,
+          "gain": 0,
+          "high": 0,
+          "id": "base",
+          "label": "Base v0.1",
+          "low": 0,
+          "resolved": 24632,
+          "second": 1.672228
+        },
+        {
+          "bits": 1.421933,
+          "brier": 0.252149,
+          "early": 1.818699,
+          "gain": 0.358693,
+          "high": 0.377944,
+          "id": "cold",
+          "label": "Cold start",
+          "low": 0.339442,
+          "resolved": 17589,
+          "second": 0.889719
+        },
+        {
+          "bits": 1.326666,
+          "brier": 0.310725,
+          "early": 1.819156,
+          "gain": 0.453961,
+          "high": 0.473247,
+          "id": "shuffled",
+          "label": "Shuffled training",
+          "low": 0.434674,
+          "resolved": 16864,
+          "second": 0.704954
+        },
+        {
+          "bits": 1.82116,
+          "brier": 0.19275,
+          "early": 1.816848,
+          "gain": -0.040534,
+          "high": -0.023747,
+          "id": "selective",
+          "label": "Selective curiosity",
+          "low": -0.05732,
+          "resolved": 22637,
+          "second": 1.701113
+        },
+        {
+          "bits": 1.812552,
+          "brier": 0.184675,
+          "early": 1.813471,
+          "gain": -0.031925,
+          "high": -0.016061,
+          "id": "four",
+          "label": "Last four answers",
+          "low": -0.047789,
+          "resolved": 23771,
+          "second": 1.691515
+        },
+        {
+          "bits": 1.195653,
+          "brier": 0.352641,
+          "early": 1.770415,
+          "gain": 0.584974,
+          "high": 0.604265,
+          "id": "static",
+          "label": "No change",
+          "low": 0.565682,
+          "resolved": 16682,
+          "second": 0.531717
+        },
+        {
+          "bits": 1.826306,
+          "brier": 0.167983,
+          "early": 1.771287,
+          "gain": -0.045679,
+          "high": -0.033447,
+          "id": "fixed",
+          "label": "Fixed prior",
+          "low": -0.057911,
+          "resolved": 24790,
+          "second": 1.779949
+        },
+        {
+          "bits": 1.782039,
+          "brier": 0.161234,
+          "early": 1.76955,
+          "gain": -0.001413,
+          "high": 0.011652,
+          "id": "timing",
+          "label": "Timing alone",
+          "low": -0.014477,
+          "resolved": 25890,
+          "second": 1.712538
+        },
+        {
+          "bits": 1.756667,
+          "brier": 0.176262,
+          "early": 1.770148,
+          "gain": 0.02396,
+          "high": 0.036809,
+          "id": "latest",
+          "label": "Latest block only",
+          "low": 0.011111,
+          "resolved": 24812,
+          "second": 1.651857
+        },
+        {
+          "bits": 1.776639,
+          "brier": 0.175434,
+          "early": 1.770576,
+          "gain": 0.003988,
+          "high": 0.009364,
+          "id": "pooled",
+          "label": "All blocks pooled",
+          "low": -0.001388,
+          "resolved": 24633,
+          "second": 1.663262
+        }
+      ]
+    },
+    {
+      "curve": [
+        {
+          "bits": 1.885048,
+          "gain": 0.036168,
+          "generation": 1,
+          "high": 0.054988,
+          "low": 0.017348
+        },
+        {
+          "bits": 1.884338,
+          "gain": 0.036877,
+          "generation": 2,
+          "high": 0.056413,
+          "low": 0.017341
+        },
+        {
+          "bits": 1.884338,
+          "gain": 0.036877,
+          "generation": 3,
+          "high": 0.056413,
+          "low": 0.017341
+        },
+        {
+          "bits": 1.884338,
+          "gain": 0.036877,
+          "generation": 4,
+          "high": 0.056413,
+          "low": 0.017341
+        },
+        {
+          "bits": 1.924203,
+          "gain": -0.002988,
+          "generation": 5,
+          "high": 0.006519,
+          "low": -0.012495
+        },
+        {
+          "bits": 1.918626,
+          "gain": 0.00259,
+          "generation": 6,
+          "high": 0.008601,
+          "low": -0.003421
+        },
+        {
+          "bits": 1.921216,
+          "gain": 0,
+          "generation": 7,
+          "high": 0,
+          "low": 0
+        },
+        {
+          "bits": 1.921216,
+          "gain": 0,
+          "generation": 8,
+          "high": 0,
+          "low": 0
+        }
+      ],
+      "description": "The witness keeps the same specialties for the entire conversation.",
+      "first_seed": 17170000,
+      "name": "Stable",
+      "rows": [
+        {
+          "bits": 1.921216,
+          "brier": 0.148157,
+          "early": 1.810786,
+          "gain": 0,
+          "high": 0,
+          "id": "base",
+          "label": "Base v0.1",
+          "low": 0,
+          "resolved": 26165,
+          "second": 1.941051
+        },
+        {
+          "bits": 1.983623,
+          "brier": 0.15335,
+          "early": 1.822955,
+          "gain": -0.062407,
+          "high": -0.050547,
+          "id": "cold",
+          "label": "Cold start",
+          "low": -0.074267,
+          "resolved": 25316,
+          "second": 2.024229
+        },
+        {
+          "bits": 1.941029,
+          "brier": 0.162497,
+          "early": 1.826682,
+          "gain": -0.019813,
+          "high": -0.004029,
+          "id": "shuffled",
+          "label": "Shuffled training",
+          "low": -0.035597,
+          "resolved": 25653,
+          "second": 1.960783
+        },
+        {
+          "bits": 1.961282,
+          "brier": 0.157989,
+          "early": 1.824176,
+          "gain": -0.040067,
+          "high": -0.028635,
+          "id": "selective",
+          "label": "Selective curiosity",
+          "low": -0.051498,
+          "resolved": 24594,
+          "second": 1.991668
+        },
+        {
+          "bits": 1.942088,
+          "brier": 0.165741,
+          "early": 1.824402,
+          "gain": -0.020873,
+          "high": -0.008045,
+          "id": "four",
+          "label": "Last four answers",
+          "low": -0.0337,
+          "resolved": 25398,
+          "second": 1.959267
+        },
+        {
+          "bits": 1.885643,
+          "brier": 0.146535,
+          "early": 1.804235,
+          "gain": 0.035572,
+          "high": 0.052726,
+          "id": "static",
+          "label": "No change",
+          "low": 0.018419,
+          "resolved": 26658,
+          "second": 1.89761
+        },
+        {
+          "bits": 1.89264,
+          "brier": 0.155763,
+          "early": 1.791241,
+          "gain": 0.028576,
+          "high": 0.041235,
+          "id": "fixed",
+          "label": "Fixed prior",
+          "low": 0.015916,
+          "resolved": 25481,
+          "second": 1.910505
+        },
+        {
+          "bits": 1.869837,
+          "brier": 0.133705,
+          "early": 1.792171,
+          "gain": 0.051379,
+          "high": 0.064572,
+          "id": "timing",
+          "label": "Timing alone",
+          "low": 0.038186,
+          "resolved": 27078,
+          "second": 1.875657
+        },
+        {
+          "bits": 1.908459,
+          "brier": 0.1472,
+          "early": 1.804009,
+          "gain": 0.012757,
+          "high": 0.025075,
+          "id": "latest",
+          "label": "Latest block only",
+          "low": 0.000439,
+          "resolved": 26403,
+          "second": 1.934821
+        },
+        {
+          "bits": 1.920589,
+          "brier": 0.148269,
+          "early": 1.809035,
+          "gain": 0.000627,
+          "high": 0.004798,
+          "id": "pooled",
+          "label": "All blocks pooled",
+          "low": -0.003544,
+          "resolved": 26211,
+          "second": 1.940905
+        }
+      ]
+    },
+    {
+      "curve": [
+        {
+          "bits": 1.218918,
+          "gain": 0.041381,
+          "generation": 1,
+          "high": 0.057649,
+          "low": 0.025113
+        },
+        {
+          "bits": 1.231279,
+          "gain": 0.02902,
+          "generation": 2,
+          "high": 0.045514,
+          "low": 0.012526
+        },
+        {
+          "bits": 1.231279,
+          "gain": 0.02902,
+          "generation": 3,
+          "high": 0.045514,
+          "low": 0.012526
+        },
+        {
+          "bits": 1.231279,
+          "gain": 0.02902,
+          "generation": 4,
+          "high": 0.045514,
+          "low": 0.012526
+        },
+        {
+          "bits": 1.245897,
+          "gain": 0.014402,
+          "generation": 5,
+          "high": 0.025327,
+          "low": 0.003478
+        },
+        {
+          "bits": 1.255643,
+          "gain": 0.004657,
+          "generation": 6,
+          "high": 0.014196,
+          "low": -0.004883
+        },
+        {
+          "bits": 1.260299,
+          "gain": 0,
+          "generation": 7,
+          "high": 0,
+          "low": 0
+        },
+        {
+          "bits": 1.260299,
+          "gain": 0,
+          "generation": 8,
+          "high": 0,
+          "low": 0
+        }
+      ],
+      "description": "Each question independently has a 50% chance of getting a usable answer.",
+      "first_seed": 18170000,
+      "name": "Unpredictable",
+      "rows": [
+        {
+          "bits": 1.260299,
+          "brier": 0.317801,
+          "early": 1.354033,
+          "gain": 0,
+          "high": 0,
+          "id": "base",
+          "label": "Base v0.1",
+          "low": 0,
+          "resolved": 16376,
+          "second": 1.247272
+        },
+        {
+          "bits": 1.404159,
+          "brier": 0.26086,
+          "early": 1.391585,
+          "gain": -0.14386,
+          "high": -0.130036,
+          "id": "cold",
+          "label": "Cold start",
+          "low": -0.157684,
+          "resolved": 16499,
+          "second": 1.417117
+        },
+        {
+          "bits": 1.289703,
+          "brier": 0.304456,
+          "early": 1.384426,
+          "gain": -0.029403,
+          "high": -0.014494,
+          "id": "shuffled",
+          "label": "Shuffled training",
+          "low": -0.044313,
+          "resolved": 16410,
+          "second": 1.261647
+        },
+        {
+          "bits": 1.404308,
+          "brier": 0.263337,
+          "early": 1.391096,
+          "gain": -0.144008,
+          "high": -0.129856,
+          "id": "selective",
+          "label": "Selective curiosity",
+          "low": -0.158161,
+          "resolved": 16374,
+          "second": 1.410875
+        },
+        {
+          "bits": 1.30172,
+          "brier": 0.27415,
+          "early": 1.393543,
+          "gain": -0.041421,
+          "high": -0.025309,
+          "id": "four",
+          "label": "Last four answers",
+          "low": -0.057532,
+          "resolved": 16244,
+          "second": 1.263744
+        },
+        {
+          "bits": 1.196934,
+          "brier": 0.343571,
+          "early": 1.344498,
+          "gain": 0.063366,
+          "high": 0.078575,
+          "id": "static",
+          "label": "No change",
+          "low": 0.048157,
+          "resolved": 16307,
+          "second": 1.164111
+        },
+        {
+          "bits": 1.249261,
+          "brier": 0.325007,
+          "early": 1.339201,
+          "gain": 0.011039,
+          "high": 0.025042,
+          "id": "fixed",
+          "label": "Fixed prior",
+          "low": -0.002965,
+          "resolved": 16391,
+          "second": 1.240905
+        },
+        {
+          "bits": 1.198048,
+          "brier": 0.345609,
+          "early": 1.325538,
+          "gain": 0.062251,
+          "high": 0.074987,
+          "id": "timing",
+          "label": "Timing alone",
+          "low": 0.049515,
+          "resolved": 16354,
+          "second": 1.177311
+        },
+        {
+          "bits": 1.232935,
+          "brier": 0.325714,
+          "early": 1.347101,
+          "gain": 0.027365,
+          "high": 0.039517,
+          "id": "latest",
+          "label": "Latest block only",
+          "low": 0.015213,
+          "resolved": 16296,
+          "second": 1.207092
+        },
+        {
+          "bits": 1.255059,
+          "brier": 0.319265,
+          "early": 1.353932,
+          "gain": 0.005241,
+          "high": 0.012254,
+          "id": "pooled",
+          "label": "All blocks pooled",
+          "low": -0.001772,
+          "resolved": 16347,
+          "second": 1.237778
+        }
+      ]
+    },
+    {
+      "curve": [
+        {
+          "bits": 1.516202,
+          "gain": 0.303591,
+          "generation": 1,
+          "high": 0.335525,
+          "low": 0.271656
+        },
+        {
+          "bits": 1.523567,
+          "gain": 0.296225,
+          "generation": 2,
+          "high": 0.328731,
+          "low": 0.263719
+        },
+        {
+          "bits": 1.523567,
+          "gain": 0.296225,
+          "generation": 3,
+          "high": 0.328731,
+          "low": 0.263719
+        },
+        {
+          "bits": 1.523567,
+          "gain": 0.296225,
+          "generation": 4,
+          "high": 0.328731,
+          "low": 0.263719
+        },
+        {
+          "bits": 1.804943,
+          "gain": 0.01485,
+          "generation": 5,
+          "high": 0.029712,
+          "low": -0.000013
+        },
+        {
+          "bits": 1.821374,
+          "gain": -0.001582,
+          "generation": 6,
+          "high": 0.008132,
+          "low": -0.011295
+        },
+        {
+          "bits": 1.819793,
+          "gain": 0,
+          "generation": 7,
+          "high": 0,
+          "low": 0
+        },
+        {
+          "bits": 1.819793,
+          "gain": 0,
+          "generation": 8,
+          "high": 0,
+          "low": 0
+        }
+      ],
+      "description": "The three strongest roles trade places after turn 64. The weakest stays the same.",
+      "first_seed": 19170000,
+      "name": "Reordered",
+      "rows": [
+        {
+          "bits": 1.819793,
+          "brier": 0.170118,
+          "early": 1.773589,
+          "gain": 0,
+          "high": 0,
+          "id": "base",
+          "label": "Base v0.1",
+          "low": 0,
+          "resolved": 24949,
+          "second": 1.753488
+        },
+        {
+          "bits": 1.770145,
+          "brier": 0.215595,
+          "early": 1.797026,
+          "gain": 0.049648,
+          "high": 0.068686,
+          "id": "cold",
+          "label": "Cold start",
+          "low": 0.030609,
+          "resolved": 22083,
+          "second": 1.602453
+        },
+        {
+          "bits": 1.651544,
+          "brier": 0.237235,
+          "early": 1.790273,
+          "gain": 0.168249,
+          "high": 0.198042,
+          "id": "shuffled",
+          "label": "Shuffled training",
+          "low": 0.138455,
+          "resolved": 21363,
+          "second": 1.389545
+        },
+        {
+          "bits": 1.872377,
+          "brier": 0.185471,
+          "early": 1.794502,
+          "gain": -0.052584,
+          "high": -0.037314,
+          "id": "selective",
+          "label": "Selective curiosity",
+          "low": -0.067855,
+          "resolved": 23374,
+          "second": 1.821009
+        },
+        {
+          "bits": 1.860345,
+          "brier": 0.177295,
+          "early": 1.7954,
+          "gain": -0.040552,
+          "high": -0.023868,
+          "id": "four",
+          "label": "Last four answers",
+          "low": -0.057236,
+          "resolved": 24532,
+          "second": 1.805887
+        },
+        {
+          "bits": 1.507506,
+          "brier": 0.265299,
+          "early": 1.76439,
+          "gain": 0.312287,
+          "high": 0.343709,
+          "id": "static",
+          "label": "No change",
+          "low": 0.280864,
+          "resolved": 21043,
+          "second": 1.172681
+        },
+        {
+          "bits": 1.844002,
+          "brier": 0.167882,
+          "early": 1.764856,
+          "gain": -0.024209,
+          "high": -0.008914,
+          "id": "fixed",
+          "label": "Fixed prior",
+          "low": -0.039505,
+          "resolved": 24940,
+          "second": 1.824768
+        },
+        {
+          "bits": 1.778446,
+          "brier": 0.162427,
+          "early": 1.76714,
+          "gain": 0.041346,
+          "high": 0.056903,
+          "id": "timing",
+          "label": "Timing alone",
+          "low": 0.02579,
+          "resolved": 25823,
+          "second": 1.708836
+        },
+        {
+          "bits": 1.791107,
+          "brier": 0.172383,
+          "early": 1.767117,
+          "gain": 0.028685,
+          "high": 0.044239,
+          "id": "latest",
+          "label": "Latest block only",
+          "low": 0.013131,
+          "resolved": 25075,
+          "second": 1.731123
+        },
+        {
+          "bits": 1.826191,
+          "brier": 0.170164,
+          "early": 1.773244,
+          "gain": -0.006398,
+          "high": 0.001542,
+          "id": "pooled",
+          "label": "All blocks pooled",
+          "low": -0.014339,
+          "resolved": 24984,
+          "second": 1.762013
+        }
+      ]
+    }
+  ],
+  "questions": 128,
+  "trace": [
+    {
+      "turn": 1,
+      "base": {
+        "question": "Who is Jo’s teammate?",
+        "answer": "I don’t know.",
+        "probability": 0.5,
+        "bits": 0
+      },
+      "cold": {
+        "question": "Who is Jo’s teammate?",
+        "answer": "I don’t know.",
+        "probability": 0.5,
+        "bits": 0
+      }
+    },
+    {
+      "turn": 2,
+      "base": {
+        "question": "Who is Dia’s brother?",
+        "answer": "Max.",
+        "probability": 0.5,
+        "bits": 2.584963
+      },
+      "cold": {
+        "question": "Who is Dia’s brother?",
+        "answer": "Max.",
+        "probability": 0.5,
+        "bits": 2.584963
+      }
+    },
+    {
+      "turn": 3,
+      "base": {
+        "question": "Who is Kim’s colleague?",
+        "answer": "Sue.",
+        "probability": 0.5,
+        "bits": 2.584963
+      },
+      "cold": {
+        "question": "Who is Kim’s colleague?",
+        "answer": "Sue.",
+        "probability": 0.5,
+        "bits": 2.584963
+      }
+    },
+    {
+      "turn": 4,
+      "base": {
+        "question": "Who is Ari’s colleague?",
+        "answer": "I don’t know.",
+        "probability": 0.740165,
+        "bits": 0
+      },
+      "cold": {
+        "question": "Who is Ari’s colleague?",
+        "answer": "I don’t know.",
+        "probability": 0.666667,
+        "bits": 0
+      }
+    },
+    {
+      "turn": 5,
+      "base": {
+        "question": "Who is Kim’s cousin?",
+        "answer": "Anya.",
+        "probability": 0.5,
+        "bits": 2.584963
+      },
+      "cold": {
+        "question": "Who is Kim’s cousin?",
+        "answer": "Anya.",
+        "probability": 0.5,
+        "bits": 2.584963
+      }
+    },
+    {
+      "turn": 6,
+      "base": {
+        "question": "Who is Dia’s brother?",
+        "answer": "Zara.",
+        "probability": 0.736554,
+        "bits": 3
+      },
+      "cold": {
+        "question": "Who is Dia’s brother?",
+        "answer": "Zara.",
+        "probability": 0.666667,
+        "bits": 3
+      }
+    },
+    {
+      "turn": 7,
+      "base": {
+        "question": "Who is Kim’s brother?",
+        "answer": "Maia.",
+        "probability": 0.822805,
+        "bits": 2.584963
+      },
+      "cold": {
+        "question": "Who is Kim’s brother?",
+        "answer": "Maia.",
+        "probability": 0.75,
+        "bits": 2.584963
+      }
+    },
+    {
+      "turn": 8,
+      "base": {
+        "question": "Who is Ari’s brother?",
+        "answer": "Sue.",
+        "probability": 0.841116,
+        "bits": 3
+      },
+      "cold": {
+        "question": "Who is Ari’s brother?",
+        "answer": "Sue.",
+        "probability": 0.8,
+        "bits": 3
+      }
+    },
+    {
+      "turn": 9,
+      "base": {
+        "question": "Who is Jo’s brother?",
+        "answer": "Ivy.",
+        "probability": 0.84452,
+        "bits": 3
+      },
+      "cold": {
+        "question": "Who is Jo’s brother?",
+        "answer": "Ivy.",
+        "probability": 0.833333,
+        "bits": 3
+      }
+    },
+    {
+      "turn": 10,
+      "base": {
+        "question": "Who is Dia’s brother?",
+        "answer": "Lily.",
+        "probability": 0.845136,
+        "bits": 3
+      },
+      "cold": {
+        "question": "Who is Dia’s brother?",
+        "answer": "Lily.",
+        "probability": 0.857143,
+        "bits": 3
+      }
+    },
+    {
+      "turn": 11,
+      "base": {
+        "question": "Who is Ari’s cousin?",
+        "answer": "I don’t know.",
+        "probability": 0.734177,
+        "bits": 0
+      },
+      "cold": {
+        "question": "Who is Ari’s cousin?",
+        "answer": "I don’t know.",
+        "probability": 0.666667,
+        "bits": 0
+      }
+    },
+    {
+      "turn": 12,
+      "base": {
+        "question": "Who is Kim’s colleague?",
+        "answer": "Olga.",
+        "probability": 0.497753,
+        "bits": 3
+      },
+      "cold": {
+        "question": "Who is Kim’s colleague?",
+        "answer": "Olga.",
+        "probability": 0.5,
+        "bits": 3
+      }
+    },
+    {
+      "turn": 13,
+      "base": {
+        "question": "Who is Ari’s brother?",
+        "answer": "Nico.",
+        "probability": 0.841778,
+        "bits": 2.584963
+      },
+      "cold": {
+        "question": "Who is Ari’s brother?",
+        "answer": "Nico.",
+        "probability": 0.875,
+        "bits": 2.584963
+      }
+    },
+    {
+      "turn": 14,
+      "base": {
+        "question": "Who is Ari’s brother?",
+        "answer": "I don’t know.",
+        "probability": 0.84464,
+        "bits": 0
+      },
+      "cold": {
+        "question": "Who is Ari’s brother?",
+        "answer": "I don’t know.",
+        "probability": 0.888889,
+        "bits": 0
+      }
+    },
+    {
+      "turn": 15,
+      "base": {
+        "question": "Who is Ari’s cousin?",
+        "answer": "I don’t know.",
+        "probability": 0.486721,
+        "bits": 0
+      },
+      "cold": {
+        "question": "Who is Ari’s cousin?",
+        "answer": "I don’t know.",
+        "probability": 0.5,
+        "bits": 0
+      }
+    },
+    {
+      "turn": 16,
+      "base": {
+        "question": "Who is Kim’s colleague?",
+        "answer": "I don’t know.",
+        "probability": 0.73541,
+        "bits": 0
+      },
+      "cold": {
+        "question": "Who is Jo’s cousin?",
+        "answer": "Ivy.",
+        "probability": 0.4,
+        "bits": 3
+      }
+    },
+    {
+      "turn": 17,
+      "base": {
+        "question": "Who is Jo’s colleague?",
+        "answer": "Owen.",
+        "probability": 0.488774,
+        "bits": 3
+      },
+      "cold": {
+        "question": "Who is Jo’s colleague?",
+        "answer": "Owen.",
+        "probability": 0.6,
+        "bits": 3
+      }
+    },
+    {
+      "turn": 18,
+      "base": {
+        "question": "Who is Dia’s brother?",
+        "answer": "I don’t know.",
+        "probability": 0.82568,
+        "bits": 0
+      },
+      "cold": {
+        "question": "Who is Dia’s brother?",
+        "answer": "I don’t know.",
+        "probability": 0.8,
+        "bits": 0
+      }
+    },
+    {
+      "turn": 19,
+      "base": {
+        "question": "Who is Kim’s colleague?",
+        "answer": "I don’t know.",
+        "probability": 0.733075,
+        "bits": 0
+      },
+      "cold": {
+        "question": "Who is Kim’s colleague?",
+        "answer": "I don’t know.",
+        "probability": 0.666667,
+        "bits": 0
+      }
+    },
+    {
+      "turn": 20,
+      "base": {
+        "question": "Who is Kim’s brother?",
+        "answer": "Lila.",
+        "probability": 0.739365,
+        "bits": 3
+      },
+      "cold": {
+        "question": "Who is Kim’s brother?",
+        "answer": "Lila.",
+        "probability": 0.727273,
+        "bits": 3
+      }
+    },
+    {
+      "turn": 21,
+      "base": {
+        "question": "Who is Dia’s brother?",
+        "answer": "Maia.",
+        "probability": 0.82347,
+        "bits": 2.584963
+      },
+      "cold": {
+        "question": "Who is Dia’s brother?",
+        "answer": "Maia.",
+        "probability": 0.75,
+        "bits": 2.584963
+      }
+    },
+    {
+      "turn": 22,
+      "base": {
+        "question": "Who is Dia’s brother?",
+        "answer": "I don’t know.",
+        "probability": 0.841242,
+        "bits": 0
+      },
+      "cold": {
+        "question": "Who is Jo’s cousin?",
+        "answer": "I don’t know.",
+        "probability": 0.5,
+        "bits": 0
+      }
+    },
+    {
+      "turn": 23,
+      "base": {
+        "question": "Who is Ari’s brother?",
+        "answer": "Owen.",
+        "probability": 0.812925,
+        "bits": 1.584963
+      },
+      "cold": {
+        "question": "Who is Jo’s colleague?",
+        "answer": "I don’t know.",
+        "probability": 0.571429,
+        "bits": 0
+      }
+    },
+    {
+      "turn": 24,
+      "base": {
+        "question": "Who is Kim’s teammate?",
+        "answer": "Ivy.",
+        "probability": 0.285087,
+        "bits": 3
+      },
+      "cold": {
+        "question": "Who is Ari’s cousin?",
+        "answer": "I don’t know.",
+        "probability": 0.428571,
+        "bits": 0
+      }
+    },
+    {
+      "turn": 25,
+      "base": {
+        "question": "Who is Kim’s colleague?",
+        "answer": "I don’t know.",
+        "probability": 0.484906,
+        "bits": 0
+      },
+      "cold": {
+        "question": "Who is Kim’s colleague?",
+        "answer": "I don’t know.",
+        "probability": 0.5,
+        "bits": 0
+      }
+    },
+    {
+      "turn": 26,
+      "base": {
+        "question": "Who is Jo’s brother?",
+        "answer": "I don’t know.",
+        "probability": 0.835807,
+        "bits": 0
+      },
+      "cold": {
+        "question": "Who is Jo’s brother?",
+        "answer": "I don’t know.",
+        "probability": 0.769231,
+        "bits": 0
+      }
+    },
+    {
+      "turn": 27,
+      "base": {
+        "question": "Who is Jo’s brother?",
+        "answer": "Omar.",
+        "probability": 0.786098,
+        "bits": 1.584963
+      },
+      "cold": {
+        "question": "Who is Kim’s colleague?",
+        "answer": "I don’t know.",
+        "probability": 0.444444,
+        "bits": 0
+      }
+    },
+    {
+      "turn": 28,
+      "base": {
+        "question": "Who is Kim’s teammate?",
+        "answer": "Mila.",
+        "probability": 0.545492,
+        "bits": 3
+      },
+      "cold": {
+        "question": "Who is Jo’s colleague?",
+        "answer": "I don’t know.",
+        "probability": 0.4,
+        "bits": 0
+      }
+    },
+    {
+      "turn": 29,
+      "base": {
+        "question": "Who is Jo’s brother?",
+        "answer": "Noah.",
+        "probability": 0.832133,
+        "bits": 3
+      },
+      "cold": {
+        "question": "Who is Jo’s brother?",
+        "answer": "Noah.",
+        "probability": 0.714286,
+        "bits": 3
+      }
+    },
+    {
+      "turn": 30,
+      "base": {
+        "question": "Who is Ari’s teammate?",
+        "answer": "I don’t know.",
+        "probability": 0.760306,
+        "bits": 0
+      },
+      "cold": {
+        "question": "Who is Ari’s teammate?",
+        "answer": "I don’t know.",
+        "probability": 0.333333,
+        "bits": 0
+      }
+    },
+    {
+      "turn": 31,
+      "base": {
+        "question": "Who is Kim’s brother?",
+        "answer": "Olga.",
+        "probability": 0.841142,
+        "bits": 3
+      },
+      "cold": {
+        "question": "Who is Kim’s brother?",
+        "answer": "Olga.",
+        "probability": 0.733333,
+        "bits": 3
+      }
+    },
+    {
+      "turn": 32,
+      "base": {
+        "question": "Who is Ari’s teammate?",
+        "answer": "I don’t know.",
+        "probability": 0.539082,
+        "bits": 0
+      },
+      "cold": {
+        "question": "Who is Jo’s cousin?",
+        "answer": "Henry.",
+        "probability": 0.375,
+        "bits": 3
+      }
+    },
+    {
+      "turn": 33,
+      "base": {
+        "question": "Who is Kim’s brother?",
+        "answer": "Mia.",
+        "probability": 0.842789,
+        "bits": 2.584963
+      },
+      "cold": {
+        "question": "Who is Kim’s brother?",
+        "answer": "Mia.",
+        "probability": 0.75,
+        "bits": 2.584963
+      }
+    },
+    {
+      "turn": 34,
+      "base": {
+        "question": "Who is Ari’s brother?",
+        "answer": "Mia.",
+        "probability": 0.844824,
+        "bits": 1
+      },
+      "cold": {
+        "question": "Who is Kim’s cousin?",
+        "answer": "I don’t know.",
+        "probability": 0.444444,
+        "bits": 0
+      }
+    },
+    {
+      "turn": 35,
+      "base": {
+        "question": "Who is Ari’s brother?",
+        "answer": "Lila.",
+        "probability": 0.845191,
+        "bits": 3
+      },
+      "cold": {
+        "question": "Who is Ari’s brother?",
+        "answer": "Lila.",
+        "probability": 0.764706,
+        "bits": 3
+      }
+    },
+    {
+      "turn": 36,
+      "base": {
+        "question": "Who is Jo’s brother?",
+        "answer": "David.",
+        "probability": 0.845257,
+        "bits": 1.584963
+      },
+      "cold": {
+        "question": "Who is Jo’s brother?",
+        "answer": "David.",
+        "probability": 0.777778,
+        "bits": 1.584963
+      }
+    },
+    {
+      "turn": 37,
+      "base": {
+        "question": "Who is Ari’s brother?",
+        "answer": "Nico.",
+        "probability": 0.845269,
+        "bits": 1
+      },
+      "cold": {
+        "question": "Who is Dia’s colleague?",
+        "answer": "I don’t know.",
+        "probability": 0.363636,
+        "bits": 0
+      }
+    },
+    {
+      "turn": 38,
+      "base": {
+        "question": "Who is Kim’s brother?",
+        "answer": "Henry.",
+        "probability": 0.845272,
+        "bits": 1.584963
+      },
+      "cold": {
+        "question": "Who is Kim’s brother?",
+        "answer": "Henry.",
+        "probability": 0.789474,
+        "bits": 1.584963
+      }
+    },
+    {
+      "turn": 39,
+      "base": {
+        "question": "Who is Jo’s brother?",
+        "answer": "Zara.",
+        "probability": 0.845272,
+        "bits": 1.584963
+      },
+      "cold": {
+        "question": "Who is Jo’s brother?",
+        "answer": "Zara.",
+        "probability": 0.8,
+        "bits": 1.584963
+      }
+    },
+    {
+      "turn": 40,
+      "base": {
+        "question": "Who is Ari’s brother?",
+        "answer": "Owen.",
+        "probability": 0.845272,
+        "bits": 1.584963
+      },
+      "cold": {
+        "question": "Who is Ari’s brother?",
+        "answer": "Owen.",
+        "probability": 0.809524,
+        "bits": 1.584963
+      }
+    },
+    {
+      "turn": 41,
+      "base": {
+        "question": "Who is Kim’s brother?",
+        "answer": "Paul.",
+        "probability": 0.845272,
+        "bits": 2.584963
+      },
+      "cold": {
+        "question": "Who is Kim’s brother?",
+        "answer": "Paul.",
+        "probability": 0.818182,
+        "bits": 2.584963
+      }
+    },
+    {
+      "turn": 42,
+      "base": {
+        "question": "Who is Ari’s brother?",
+        "answer": "Bella.",
+        "probability": 0.845272,
+        "bits": 3
+      },
+      "cold": {
+        "question": "Who is Ari’s brother?",
+        "answer": "Bella.",
+        "probability": 0.826087,
+        "bits": 3
+      }
+    },
+    {
+      "turn": 43,
+      "base": {
+        "question": "Who is Kim’s brother?",
+        "answer": "Nico.",
+        "probability": 0.845272,
+        "bits": 2.584963
+      },
+      "cold": {
+        "question": "Who is Kim’s brother?",
+        "answer": "Nico.",
+        "probability": 0.833333,
+        "bits": 2.584963
+      }
+    },
+    {
+      "turn": 44,
+      "base": {
+        "question": "Who is Kim’s brother?",
+        "answer": "Maia.",
+        "probability": 0.845272,
+        "bits": 1
+      },
+      "cold": {
+        "question": "Who is Ari’s cousin?",
+        "answer": "Ivy.",
+        "probability": 0.4,
+        "bits": 2.584963
+      }
+    },
+    {
+      "turn": 45,
+      "base": {
+        "question": "Who is Kim’s brother?",
+        "answer": "I don’t know.",
+        "probability": 0.845272,
+        "bits": 0
+      },
+      "cold": {
+        "question": "Who is Ari’s cousin?",
+        "answer": "Keith.",
+        "probability": 0.454545,
+        "bits": 3
+      }
+    },
+    {
+      "turn": 46,
+      "base": {
+        "question": "Who is Ari’s brother?",
+        "answer": "Ravi.",
+        "probability": 0.834032,
+        "bits": 1.584963
+      },
+      "cold": {
+        "question": "Who is Ari’s brother?",
+        "answer": "Ravi.",
+        "probability": 0.84,
+        "bits": 1.584963
+      }
+    },
+    {
+      "turn": 47,
+      "base": {
+        "question": "Who is Jo’s brother?",
+        "answer": "Ruth.",
+        "probability": 0.843221,
+        "bits": 2.584963
+      },
+      "cold": {
+        "question": "Who is Jo’s brother?",
+        "answer": "Ruth.",
+        "probability": 0.846154,
+        "bits": 2.584963
+      }
+    },
+    {
+      "turn": 48,
+      "base": {
+        "question": "Who is Kim’s brother?",
+        "answer": "Keith.",
+        "probability": 0.844902,
+        "bits": 3
+      },
+      "cold": {
+        "question": "Who is Kim’s brother?",
+        "answer": "Keith.",
+        "probability": 0.851852,
+        "bits": 3
+      }
+    },
+    {
+      "turn": 49,
+      "base": {
+        "question": "Who is Ari’s brother?",
+        "answer": "Omar.",
+        "probability": 0.845205,
+        "bits": 1
+      },
+      "cold": {
+        "question": "Who is Jo’s cousin?",
+        "answer": "I don’t know.",
+        "probability": 0.5,
+        "bits": 0
+      }
+    },
+    {
+      "turn": 50,
+      "base": {
+        "question": "Who is Ari’s brother?",
+        "answer": "Bella.",
+        "probability": 0.84526,
+        "bits": 3
+      },
+      "cold": {
+        "question": "Who is Ari’s brother?",
+        "answer": "Bella.",
+        "probability": 0.857143,
+        "bits": 3
+      }
+    },
+    {
+      "turn": 51,
+      "base": {
+        "question": "Who is Jo’s brother?",
+        "answer": "Bella.",
+        "probability": 0.84527,
+        "bits": 3
+      },
+      "cold": {
+        "question": "Who is Jo’s brother?",
+        "answer": "Bella.",
+        "probability": 0.862069,
+        "bits": 3
+      }
+    },
+    {
+      "turn": 52,
+      "base": {
+        "question": "Who is Kim’s brother?",
+        "answer": "David.",
+        "probability": 0.845272,
+        "bits": 1.584963
+      },
+      "cold": {
+        "question": "Who is Kim’s brother?",
+        "answer": "David.",
+        "probability": 0.866667,
+        "bits": 1.584963
+      }
+    },
+    {
+      "turn": 53,
+      "base": {
+        "question": "Who is Jo’s brother?",
+        "answer": "Paul.",
+        "probability": 0.845272,
+        "bits": 2.584963
+      },
+      "cold": {
+        "question": "Who is Jo’s brother?",
+        "answer": "Paul.",
+        "probability": 0.870968,
+        "bits": 2.584963
+      }
+    },
+    {
+      "turn": 54,
+      "base": {
+        "question": "Who is Jo’s brother?",
+        "answer": "Ravi.",
+        "probability": 0.845272,
+        "bits": 2.584963
+      },
+      "cold": {
+        "question": "Who is Jo’s brother?",
+        "answer": "Ravi.",
+        "probability": 0.875,
+        "bits": 2.584963
+      }
+    },
+    {
+      "turn": 55,
+      "base": {
+        "question": "Who is Ari’s teammate?",
+        "answer": "Nico.",
+        "probability": 0.304612,
+        "bits": 3
+      },
+      "cold": {
+        "question": "Who is Jo’s cousin?",
+        "answer": "Felix.",
+        "probability": 0.461538,
+        "bits": 2.584963
+      }
+    },
+    {
+      "turn": 56,
+      "base": {
+        "question": "Who is Kim’s brother?",
+        "answer": "Keith.",
+        "probability": 0.843533,
+        "bits": 2.584963
+      },
+      "cold": {
+        "question": "Who is Kim’s brother?",
+        "answer": "Keith.",
+        "probability": 0.878788,
+        "bits": 2.584963
+      }
+    },
+    {
+      "turn": 57,
+      "base": {
+        "question": "Who is Ari’s brother?",
+        "answer": "Mia.",
+        "probability": 0.844958,
+        "bits": 2.584963
+      },
+      "cold": {
+        "question": "Who is Ari’s brother?",
+        "answer": "Mia.",
+        "probability": 0.882353,
+        "bits": 2.584963
+      }
+    },
+    {
+      "turn": 58,
+      "base": {
+        "question": "Who is Ari’s brother?",
+        "answer": "Nico.",
+        "probability": 0.845215,
+        "bits": 2.584963
+      },
+      "cold": {
+        "question": "Who is Ari’s brother?",
+        "answer": "Nico.",
+        "probability": 0.885714,
+        "bits": 2.584963
+      }
+    },
+    {
+      "turn": 59,
+      "base": {
+        "question": "Who is Ari’s brother?",
+        "answer": "Sue.",
+        "probability": 0.845262,
+        "bits": 2.584963
+      },
+      "cold": {
+        "question": "Who is Ari’s brother?",
+        "answer": "Sue.",
+        "probability": 0.888889,
+        "bits": 2.584963
+      }
+    },
+    {
+      "turn": 60,
+      "base": {
+        "question": "Who is Jo’s brother?",
+        "answer": "David.",
+        "probability": 0.84527,
+        "bits": 2.584963
+      },
+      "cold": {
+        "question": "Who is Jo’s brother?",
+        "answer": "David.",
+        "probability": 0.891892,
+        "bits": 2.584963
+      }
+    },
+    {
+      "turn": 61,
+      "base": {
+        "question": "Who is Dia’s cousin?",
+        "answer": "Henry.",
+        "probability": 0.303349,
+        "bits": 3
+      },
+      "cold": {
+        "question": "Who is Dia’s cousin?",
+        "answer": "Henry.",
+        "probability": 0.5,
+        "bits": 3
+      }
+    },
+    {
+      "turn": 62,
+      "base": {
+        "question": "Who is Dia’s brother?",
+        "answer": "Olga.",
+        "probability": 0.843533,
+        "bits": 2.584963
+      },
+      "cold": {
+        "question": "Who is Dia’s brother?",
+        "answer": "Olga.",
+        "probability": 0.894737,
+        "bits": 2.584963
+      }
+    },
+    {
+      "turn": 63,
+      "base": {
+        "question": "Who is Dia’s teammate?",
+        "answer": "Bella.",
+        "probability": 0.572504,
+        "bits": 3
+      },
+      "cold": {
+        "question": "Who is Ari’s cousin?",
+        "answer": "I don’t know.",
+        "probability": 0.533333,
+        "bits": 0
+      }
+    },
+    {
+      "turn": 64,
+      "base": {
+        "question": "Who is Kim’s teammate?",
+        "answer": "Noah.",
+        "probability": 0.772752,
+        "bits": 2.584963
+      },
+      "cold": {
+        "question": "Who is Jo’s colleague?",
+        "answer": "I don’t know.",
+        "probability": 0.333333,
+        "bits": 0
+      }
+    },
+    {
+      "turn": 65,
+      "base": {
+        "question": "Who is Ari’s teammate?",
+        "answer": "Paul.",
+        "probability": 0.830988,
+        "bits": 2.584963
+      },
+      "cold": {
+        "question": "Who is Kim’s cousin?",
+        "answer": "I don’t know.",
+        "probability": 0.5,
+        "bits": 0
+      }
+    },
+    {
+      "turn": 66,
+      "base": {
+        "question": "Who is Kim’s cousin?",
+        "answer": "I don’t know.",
+        "probability": 0.571888,
+        "bits": 0
+      },
+      "cold": {
+        "question": "Who is Kim’s cousin?",
+        "answer": "I don’t know.",
+        "probability": 0.470588,
+        "bits": 0
+      }
+    },
+    {
+      "turn": 67,
+      "base": {
+        "question": "Who is Dia’s teammate?",
+        "answer": "Lena.",
+        "probability": 0.84093,
+        "bits": 2.584963
+      },
+      "cold": {
+        "question": "Who is Kim’s brother?",
+        "answer": "I don’t know.",
+        "probability": 0.897436,
+        "bits": 0
+      }
+    },
+    {
+      "turn": 68,
+      "base": {
+        "question": "Who is Kim’s brother?",
+        "answer": "I don’t know.",
+        "probability": 0.836358,
+        "bits": 0
+      },
+      "cold": {
+        "question": "Who is Kim’s brother?",
+        "answer": "I don’t know.",
+        "probability": 0.875,
+        "bits": 0
+      }
+    },
+    {
+      "turn": 69,
+      "base": {
+        "question": "Who is Ari’s teammate?",
+        "answer": "Lena.",
+        "probability": 0.842751,
+        "bits": 3
+      },
+      "cold": {
+        "question": "Who is Kim’s brother?",
+        "answer": "I don’t know.",
+        "probability": 0.853659,
+        "bits": 0
+      }
+    },
+    {
+      "turn": 70,
+      "base": {
+        "question": "Who is Dia’s brother?",
+        "answer": "I don’t know.",
+        "probability": 0.787281,
+        "bits": 0
+      },
+      "cold": {
+        "question": "Who is Dia’s brother?",
+        "answer": "I don’t know.",
+        "probability": 0.833333,
+        "bits": 0
+      }
+    },
+    {
+      "turn": 71,
+      "base": {
+        "question": "Who is Dia’s teammate?",
+        "answer": "Lily.",
+        "probability": 0.84308,
+        "bits": 2.584963
+      },
+      "cold": {
+        "question": "Who is Kim’s brother?",
+        "answer": "I don’t know.",
+        "probability": 0.813953,
+        "bits": 0
+      }
+    },
+    {
+      "turn": 72,
+      "base": {
+        "question": "Who is Dia’s brother?",
+        "answer": "I don’t know.",
+        "probability": 0.606806,
+        "bits": 0
+      },
+      "cold": {
+        "question": "Who is Dia’s brother?",
+        "answer": "I don’t know.",
+        "probability": 0.795455,
+        "bits": 0
+      }
+    },
+    {
+      "turn": 73,
+      "base": {
+        "question": "Who is Dia’s teammate?",
+        "answer": "I don’t know.",
+        "probability": 0.843139,
+        "bits": 0
+      },
+      "cold": {
+        "question": "Who is Kim’s brother?",
+        "answer": "I don’t know.",
+        "probability": 0.777778,
+        "bits": 0
+      }
+    },
+    {
+      "turn": 74,
+      "base": {
+        "question": "Who is Kim’s colleague?",
+        "answer": "Lila.",
+        "probability": 0.305612,
+        "bits": 3
+      },
+      "cold": {
+        "question": "Who is Jo’s brother?",
+        "answer": "I don’t know.",
+        "probability": 0.76087,
+        "bits": 0
+      }
+    },
+    {
+      "turn": 75,
+      "base": {
+        "question": "Who is Ari’s teammate?",
+        "answer": "Henry.",
+        "probability": 0.8211,
+        "bits": 2.584963
+      },
+      "cold": {
+        "question": "Who is Dia’s brother?",
+        "answer": "I don’t know.",
+        "probability": 0.744681,
+        "bits": 0
+      }
+    },
+    {
+      "turn": 76,
+      "base": {
+        "question": "Who is Dia’s colleague?",
+        "answer": "Bella.",
+        "probability": 0.57611,
+        "bits": 3
+      },
+      "cold": {
+        "question": "Who is Kim’s brother?",
+        "answer": "I don’t know.",
+        "probability": 0.729167,
+        "bits": 0
+      }
+    },
+    {
+      "turn": 77,
+      "base": {
+        "question": "Who is Jo’s teammate?",
+        "answer": "Olga.",
+        "probability": 0.839075,
+        "bits": 1.584963
+      },
+      "cold": {
+        "question": "Who is Kim’s brother?",
+        "answer": "I don’t know.",
+        "probability": 0.714286,
+        "bits": 0
+      }
+    },
+    {
+      "turn": 78,
+      "base": {
+        "question": "Who is Ari’s colleague?",
+        "answer": "Henry.",
+        "probability": 0.772778,
+        "bits": 2.584963
+      },
+      "cold": {
+        "question": "Who is Kim’s cousin?",
+        "answer": "I don’t know.",
+        "probability": 0.444444,
+        "bits": 0
+      }
+    },
+    {
+      "turn": 79,
+      "base": {
+        "question": "Who is Dia’s teammate?",
+        "answer": "Tessa.",
+        "probability": 0.842414,
+        "bits": 3
+      },
+      "cold": {
+        "question": "Who is Ari’s brother?",
+        "answer": "I don’t know.",
+        "probability": 0.7,
+        "bits": 0
+      }
+    },
+    {
+      "turn": 80,
+      "base": {
+        "question": "Who is Dia’s teammate?",
+        "answer": "I don’t know.",
+        "probability": 0.844756,
+        "bits": 0
+      },
+      "cold": {
+        "question": "Who is Ari’s brother?",
+        "answer": "I don’t know.",
+        "probability": 0.686275,
+        "bits": 0
+      }
+    },
+    {
+      "turn": 81,
+      "base": {
+        "question": "Who is Dia’s colleague?",
+        "answer": "Reese.",
+        "probability": 0.827667,
+        "bits": 2.584963
+      },
+      "cold": {
+        "question": "Who is Jo’s brother?",
+        "answer": "I don’t know.",
+        "probability": 0.673077,
+        "bits": 0
+      }
+    },
+    {
+      "turn": 82,
+      "base": {
+        "question": "Who is Ari’s teammate?",
+        "answer": "Tessa.",
+        "probability": 0.829598,
+        "bits": 2.584963
+      },
+      "cold": {
+        "question": "Who is Dia’s brother?",
+        "answer": "I don’t know.",
+        "probability": 0.660377,
+        "bits": 0
+      }
+    },
+    {
+      "turn": 83,
+      "base": {
+        "question": "Who is Dia’s colleague?",
+        "answer": "Lily.",
+        "probability": 0.840312,
+        "bits": 1.584963
+      },
+      "cold": {
+        "question": "Who is Ari’s brother?",
+        "answer": "I don’t know.",
+        "probability": 0.648148,
+        "bits": 0
+      }
+    },
+    {
+      "turn": 84,
+      "base": {
+        "question": "Who is Kim’s colleague?",
+        "answer": "Bella.",
+        "probability": 0.844374,
+        "bits": 1.584963
+      },
+      "cold": {
+        "question": "Who is Ari’s brother?",
+        "answer": "I don’t know.",
+        "probability": 0.636364,
+        "bits": 0
+      }
+    },
+    {
+      "turn": 85,
+      "base": {
+        "question": "Who is Kim’s colleague?",
+        "answer": "Owen.",
+        "probability": 0.84511,
+        "bits": 2.584963
+      },
+      "cold": {
+        "question": "Who is Dia’s cousin?",
+        "answer": "I don’t know.",
+        "probability": 0.421053,
+        "bits": 0
+      }
+    },
+    {
+      "turn": 86,
+      "base": {
+        "question": "Who is Dia’s colleague?",
+        "answer": "Reese.",
+        "probability": 0.845243,
+        "bits": 1.584963
+      },
+      "cold": {
+        "question": "Who is Kim’s brother?",
+        "answer": "I don’t know.",
+        "probability": 0.625,
+        "bits": 0
+      }
+    },
+    {
+      "turn": 87,
+      "base": {
+        "question": "Who is Jo’s colleague?",
+        "answer": "Esme.",
+        "probability": 0.845267,
+        "bits": 2.584963
+      },
+      "cold": {
+        "question": "Who is Dia’s cousin?",
+        "answer": "Otis.",
+        "probability": 0.4,
+        "bits": 3
+      }
+    },
+    {
+      "turn": 88,
+      "base": {
+        "question": "Who is Jo’s teammate?",
+        "answer": "I don’t know.",
+        "probability": 0.83386,
+        "bits": 0
+      },
+      "cold": {
+        "question": "Who is Ari’s colleague?",
+        "answer": "Ravi.",
+        "probability": 0.307692,
+        "bits": 2.584963
+      }
+    },
+    {
+      "turn": 89,
+      "base": {
+        "question": "Who is Dia’s teammate?",
+        "answer": "Lila.",
+        "probability": 0.776914,
+        "bits": 3
+      },
+      "cold": {
+        "question": "Who is Kim’s colleague?",
+        "answer": "Ruth.",
+        "probability": 0.357143,
+        "bits": 2.584963
+      }
+    },
+    {
+      "turn": 90,
+      "base": {
+        "question": "Who is Jo’s teammate?",
+        "answer": "Ruth.",
+        "probability": 0.83188,
+        "bits": 3
+      },
+      "cold": {
+        "question": "Who is Kim’s cousin?",
+        "answer": "I don’t know.",
+        "probability": 0.428571,
+        "bits": 0
+      }
+    },
+    {
+      "turn": 91,
+      "base": {
+        "question": "Who is Kim’s colleague?",
+        "answer": "Felix.",
+        "probability": 0.84008,
+        "bits": 3
+      },
+      "cold": {
+        "question": "Who is Kim’s colleague?",
+        "answer": "Felix.",
+        "probability": 0.4,
+        "bits": 3
+      }
+    },
+    {
+      "turn": 92,
+      "base": {
+        "question": "Who is Dia’s teammate?",
+        "answer": "Tessa.",
+        "probability": 0.841095,
+        "bits": 2.584963
+      },
+      "cold": {
+        "question": "Who is Ari’s brother?",
+        "answer": "I don’t know.",
+        "probability": 0.614035,
+        "bits": 0
+      }
+    },
+    {
+      "turn": 93,
+      "base": {
+        "question": "Who is Dia’s teammate?",
+        "answer": "I don’t know.",
+        "probability": 0.844516,
+        "bits": 0
+      },
+      "cold": {
+        "question": "Who is Kim’s brother?",
+        "answer": "I don’t know.",
+        "probability": 0.603448,
+        "bits": 0
+      }
+    },
+    {
+      "turn": 94,
+      "base": {
+        "question": "Who is Kim’s teammate?",
+        "answer": "Maia.",
+        "probability": 0.82999,
+        "bits": 3
+      },
+      "cold": {
+        "question": "Who is Ari’s cousin?",
+        "answer": "Uma.",
+        "probability": 0.409091,
+        "bits": 2.584963
+      }
+    },
+    {
+      "turn": 95,
+      "base": {
+        "question": "Who is Kim’s teammate?",
+        "answer": "Sue.",
+        "probability": 0.842469,
+        "bits": 3
+      },
+      "cold": {
+        "question": "Who is Ari’s brother?",
+        "answer": "Ivy.",
+        "probability": 0.59322,
+        "bits": 2.584963
+      }
+    },
+    {
+      "turn": 96,
+      "base": {
+        "question": "Who is Dia’s colleague?",
+        "answer": "Zara.",
+        "probability": 0.837446,
+        "bits": 3
+      },
+      "cold": {
+        "question": "Who is Dia’s colleague?",
+        "answer": "Zara.",
+        "probability": 0.4375,
+        "bits": 3
+      }
+    },
+    {
+      "turn": 97,
+      "base": {
+        "question": "Who is Ari’s colleague?",
+        "answer": "I don’t know.",
+        "probability": 0.84385,
+        "bits": 0
+      },
+      "cold": {
+        "question": "Who is Dia’s brother?",
+        "answer": "I don’t know.",
+        "probability": 0.6,
+        "bits": 0
+      }
+    },
+    {
+      "turn": 98,
+      "base": {
+        "question": "Who is Jo’s teammate?",
+        "answer": "Ivy.",
+        "probability": 0.841301,
+        "bits": 3
+      },
+      "cold": {
+        "question": "Who is Dia’s brother?",
+        "answer": "I don’t know.",
+        "probability": 0.590164,
+        "bits": 0
+      }
+    },
+    {
+      "turn": 99,
+      "base": {
+        "question": "Who is Dia’s colleague?",
+        "answer": "Lena.",
+        "probability": 0.824813,
+        "bits": 2.584963
+      },
+      "cold": {
+        "question": "Who is Ari’s cousin?",
+        "answer": "Omar.",
+        "probability": 0.434783,
+        "bits": 3
+      }
+    },
+    {
+      "turn": 100,
+      "base": {
+        "question": "Who is Dia’s teammate?",
+        "answer": "I don’t know.",
+        "probability": 0.842818,
+        "bits": 0
+      },
+      "cold": {
+        "question": "Who is Ari’s colleague?",
+        "answer": "Uma.",
+        "probability": 0.470588,
+        "bits": 2.584963
+      }
+    },
+    {
+      "turn": 101,
+      "base": {
+        "question": "Who is Dia’s colleague?",
+        "answer": "Omar.",
+        "probability": 0.839777,
+        "bits": 2.584963
+      },
+      "cold": {
+        "question": "Who is Jo’s brother?",
+        "answer": "I don’t know.",
+        "probability": 0.580645,
+        "bits": 0
+      }
+    },
+    {
+      "turn": 102,
+      "base": {
+        "question": "Who is Kim’s teammate?",
+        "answer": "Ivy.",
+        "probability": 0.819434,
+        "bits": 2.584963
+      },
+      "cold": {
+        "question": "Who is Jo’s cousin?",
+        "answer": "I don’t know.",
+        "probability": 0.458333,
+        "bits": 0
+      }
+    },
+    {
+      "turn": 103,
+      "base": {
+        "question": "Who is Kim’s teammate?",
+        "answer": "I don’t know.",
+        "probability": 0.840473,
+        "bits": 0
+      },
+      "cold": {
+        "question": "Who is Dia’s brother?",
+        "answer": "I don’t know.",
+        "probability": 0.571429,
+        "bits": 0
+      }
+    },
+    {
+      "turn": 104,
+      "base": {
+        "question": "Who is Ari’s colleague?",
+        "answer": "Keith.",
+        "probability": 0.840817,
+        "bits": 2.584963
+      },
+      "cold": {
+        "question": "Who is Dia’s cousin?",
+        "answer": "I don’t know.",
+        "probability": 0.44,
+        "bits": 0
+      }
+    },
+    {
+      "turn": 105,
+      "base": {
+        "question": "Who is Ari’s teammate?",
+        "answer": "I don’t know.",
+        "probability": 0.807459,
+        "bits": 0
+      },
+      "cold": {
+        "question": "Who is Dia’s brother?",
+        "answer": "I don’t know.",
+        "probability": 0.5625,
+        "bits": 0
+      }
+    },
+    {
+      "turn": 106,
+      "base": {
+        "question": "Who is Ari’s colleague?",
+        "answer": "Felix.",
+        "probability": 0.84273,
+        "bits": 2.584963
+      },
+      "cold": {
+        "question": "Who is Ari’s colleague?",
+        "answer": "Felix.",
+        "probability": 0.5,
+        "bits": 2.584963
+      }
+    },
+    {
+      "turn": 107,
+      "base": {
+        "question": "Who is Dia’s teammate?",
+        "answer": "I don’t know.",
+        "probability": 0.669873,
+        "bits": 0
+      },
+      "cold": {
+        "question": "Who is Kim’s cousin?",
+        "answer": "I don’t know.",
+        "probability": 0.423077,
+        "bits": 0
+      }
+    },
+    {
+      "turn": 108,
+      "base": {
+        "question": "Who is Dia’s colleague?",
+        "answer": "I don’t know.",
+        "probability": 0.843076,
+        "bits": 0
+      },
+      "cold": {
+        "question": "Who is Dia’s colleague?",
+        "answer": "I don’t know.",
+        "probability": 0.526316,
+        "bits": 0
+      }
+    },
+    {
+      "turn": 109,
+      "base": {
+        "question": "Who is Jo’s colleague?",
+        "answer": "Omar.",
+        "probability": 0.822397,
+        "bits": 3
+      },
+      "cold": {
+        "question": "Who is Jo’s colleague?",
+        "answer": "Omar.",
+        "probability": 0.5,
+        "bits": 3
+      }
+    },
+    {
+      "turn": 110,
+      "base": {
+        "question": "Who is Kim’s colleague?",
+        "answer": "Eva.",
+        "probability": 0.841038,
+        "bits": 1.584963
+      },
+      "cold": {
+        "question": "Who is Ari’s brother?",
+        "answer": "I don’t know.",
+        "probability": 0.553846,
+        "bits": 0
+      }
+    },
+    {
+      "turn": 111,
+      "base": {
+        "question": "Who is Kim’s colleague?",
+        "answer": "Esme.",
+        "probability": 0.844506,
+        "bits": 1.584963
+      },
+      "cold": {
+        "question": "Who is Dia’s cousin?",
+        "answer": "Ravi.",
+        "probability": 0.407407,
+        "bits": 3
+      }
+    },
+    {
+      "turn": 112,
+      "base": {
+        "question": "Who is Jo’s colleague?",
+        "answer": "Tessa.",
+        "probability": 0.845134,
+        "bits": 2.584963
+      },
+      "cold": {
+        "question": "Who is Jo’s colleague?",
+        "answer": "Tessa.",
+        "probability": 0.52381,
+        "bits": 2.584963
+      }
+    },
+    {
+      "turn": 113,
+      "base": {
+        "question": "Who is Jo’s teammate?",
+        "answer": "I don’t know.",
+        "probability": 0.394929,
+        "bits": 0
+      },
+      "cold": {
+        "question": "Who is Dia’s brother?",
+        "answer": "I don’t know.",
+        "probability": 0.545455,
+        "bits": 0
+      }
+    },
+    {
+      "turn": 114,
+      "base": {
+        "question": "Who is Dia’s colleague?",
+        "answer": "Owen.",
+        "probability": 0.843508,
+        "bits": 1.584963
+      },
+      "cold": {
+        "question": "Who is Ari’s brother?",
+        "answer": "I don’t know.",
+        "probability": 0.537313,
+        "bits": 0
+      }
+    },
+    {
+      "turn": 115,
+      "base": {
+        "question": "Who is Jo’s colleague?",
+        "answer": "Sue.",
+        "probability": 0.844954,
+        "bits": 3
+      },
+      "cold": {
+        "question": "Who is Jo’s colleague?",
+        "answer": "Sue.",
+        "probability": 0.545455,
+        "bits": 3
+      }
+    },
+    {
+      "turn": 116,
+      "base": {
+        "question": "Who is Ari’s colleague?",
+        "answer": "Anya.",
+        "probability": 0.845215,
+        "bits": 2.584963
+      },
+      "cold": {
+        "question": "Who is Ari’s colleague?",
+        "answer": "Anya.",
+        "probability": 0.565217,
+        "bits": 2.584963
+      }
+    },
+    {
+      "turn": 117,
+      "base": {
+        "question": "Who is Jo’s colleague?",
+        "answer": "Otis.",
+        "probability": 0.845262,
+        "bits": 1.584963
+      },
+      "cold": {
+        "question": "Who is Kim’s brother?",
+        "answer": "I don’t know.",
+        "probability": 0.529412,
+        "bits": 0
+      }
+    },
+    {
+      "turn": 118,
+      "base": {
+        "question": "Who is Jo’s colleague?",
+        "answer": "Otis.",
+        "probability": 0.84527,
+        "bits": 3
+      },
+      "cold": {
+        "question": "Who is Jo’s colleague?",
+        "answer": "Otis.",
+        "probability": 0.583333,
+        "bits": 3
+      }
+    },
+    {
+      "turn": 119,
+      "base": {
+        "question": "Who is Kim’s brother?",
+        "answer": "Eva.",
+        "probability": 0.365025,
+        "bits": 3
+      },
+      "cold": {
+        "question": "Who is Kim’s brother?",
+        "answer": "Eva.",
+        "probability": 0.521739,
+        "bits": 3
+      }
+    },
+    {
+      "turn": 120,
+      "base": {
+        "question": "Who is Ari’s cousin?",
+        "answer": "I don’t know.",
+        "probability": 0.349291,
+        "bits": 0
+      },
+      "cold": {
+        "question": "Who is Ari’s cousin?",
+        "answer": "I don’t know.",
+        "probability": 0.428571,
+        "bits": 0
+      }
+    },
+    {
+      "turn": 121,
+      "base": {
+        "question": "Who is Jo’s colleague?",
+        "answer": "Ruth.",
+        "probability": 0.841802,
+        "bits": 2.584963
+      },
+      "cold": {
+        "question": "Who is Ari’s brother?",
+        "answer": "I don’t know.",
+        "probability": 0.528571,
+        "bits": 0
+      }
+    },
+    {
+      "turn": 122,
+      "base": {
+        "question": "Who is Ari’s colleague?",
+        "answer": "Nate.",
+        "probability": 0.844645,
+        "bits": 2.584963
+      },
+      "cold": {
+        "question": "Who is Dia’s brother?",
+        "answer": "I don’t know.",
+        "probability": 0.521127,
+        "bits": 0
+      }
+    },
+    {
+      "turn": 123,
+      "base": {
+        "question": "Who is Ari’s brother?",
+        "answer": "I don’t know.",
+        "probability": 0.642837,
+        "bits": 0
+      },
+      "cold": {
+        "question": "Who is Jo’s cousin?",
+        "answer": "Eva.",
+        "probability": 0.413793,
+        "bits": 2.584963
+      }
+    },
+    {
+      "turn": 124,
+      "base": {
+        "question": "Who is Dia’s colleague?",
+        "answer": "David.",
+        "probability": 0.84342,
+        "bits": 2.584963
+      },
+      "cold": {
+        "question": "Who is Dia’s colleague?",
+        "answer": "David.",
+        "probability": 0.6,
+        "bits": 2.584963
+      }
+    },
+    {
+      "turn": 125,
+      "base": {
+        "question": "Who is Ari’s brother?",
+        "answer": "I don’t know.",
+        "probability": 0.363433,
+        "bits": 0
+      },
+      "cold": {
+        "question": "Who is Ari’s brother?",
+        "answer": "I don’t know.",
+        "probability": 0.513889,
+        "bits": 0
+      }
+    },
+    {
+      "turn": 126,
+      "base": {
+        "question": "Who is Ari’s colleague?",
+        "answer": "Anya.",
+        "probability": 0.8432,
+        "bits": 2.584963
+      },
+      "cold": {
+        "question": "Who is Ari’s colleague?",
+        "answer": "Anya.",
+        "probability": 0.615385,
+        "bits": 2.584963
+      }
+    },
+    {
+      "turn": 127,
+      "base": {
+        "question": "Who is Ari’s colleague?",
+        "answer": "Henry.",
+        "probability": 0.844898,
+        "bits": 1
+      },
+      "cold": {
+        "question": "Who is Kim’s brother?",
+        "answer": "I don’t know.",
+        "probability": 0.506849,
+        "bits": 0
+      }
+    },
+    {
+      "turn": 128,
+      "base": {
+        "question": "Who is Dia’s colleague?",
+        "answer": "Keith.",
+        "probability": 0.845205,
+        "bits": 1.584963
+      },
+      "cold": {
+        "question": "Who is Ari’s cousin?",
+        "answer": "Paul.",
+        "probability": 0.433333,
+        "bits": 2.584963
+      }
+    }
+  ],
+  "version": "0.1",
+  "worlds": 256
+}

@@ -1,0 +1,13 @@
+fari 2
+# Tied payoffs favor the source that has waited longer for a check.
+input candidate 0
+input incumbent 0
+input candidate_age 0
+input incumbent_age 0
+winner = match candidate | candidate_age
+    > incumbent  | _               -> true
+    == incumbent | > incumbent_age -> true
+    _            | _               -> false
+end
+answer = a <say> $winner
+serve /prefer $answer

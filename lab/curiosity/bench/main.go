@@ -146,6 +146,20 @@ func summarize(episodes int, runs [seedCount]evaluation) report {
 }
 
 func main() {
+	if len(os.Args) == 3 && os.Args[1] == "-base-adapt" {
+		adaptation(os.Args[2])
+		return
+	}
+	if len(os.Args) == 4 && os.Args[1] == "-base-witness" {
+		if err := witness(os.Args[2], os.Args[3], os.Stdout); err != nil {
+			panic(err)
+		}
+		return
+	}
+	if len(os.Args) == 3 && os.Args[1] == "-base" {
+		transferBench(os.Args[2])
+		return
+	}
 	if len(os.Args) == 2 && os.Args[1] == "-history" {
 		trial := newWitnessTrial(1)
 		if err := json.NewEncoder(os.Stdout).Encode(trial.recentAnswers()); err != nil {

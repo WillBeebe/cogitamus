@@ -1,0 +1,733 @@
+<!doctype html>
+<html lang="en" id="top">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Can a scale teach Atlas what to ask? · Cogitamus Base</title>
+<link rel="icon" href="data:,">
+<style>
+:root {
+  color-scheme:light dark;
+  --paper:light-dark(#f4f3ed,#181917);
+  --ink:light-dark(#20211e,#f3f2e9);
+  --muted:light-dark(#555750,#bbbdb5);
+  --rule:light-dark(#b3b5ab,#585951);
+  --quiet:light-dark(#e5e5dc,#2b2d29);
+  --accent:light-dark(#b73c12,#ff8e55);
+  --hot:light-dark(#d6450b,#ff905a);
+  --cool:light-dark(#366372,#a1c5cf);
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  background:var(--paper);
+  color:var(--ink);
+  font:400 16px/1.45 "Helvetica Neue",Helvetica,Arial,sans-serif;
+  letter-spacing:-.015em;
+  font-variant-numeric:tabular-nums;
+}
+* { box-sizing:border-box; min-width:0 }
+body,h1,h2,h3,p,figure,ul { margin:0; padding:0 }
+[hidden] { display:none!important }
+a,button,select,input { color:inherit; font:inherit; letter-spacing:inherit }
+button,select { border:none; padding:0; background:none; font-weight:550; min-height:42px }
+button,select,summary,input { cursor:pointer; touch-action:manipulation }
+select { background-color:var(--paper); max-width:100%; color:var(--ink); border-bottom:1px solid var(--rule) }
+a { text-decoration:none }
+a:hover,button:enabled:hover,select:hover,summary:hover { color:var(--accent) }
+button:disabled { opacity:.35; cursor:default }
+:focus-visible { outline:2px solid var(--accent); outline-offset:3px }
+main { width:min(91.2%,1160px); margin:auto }
+.skip { position:absolute; top:10px; left:10px; padding:12px; background:var(--paper); z-index:2 }
+.skip:not(:focus) { clip-path:inset(50%) }
+header,footer,.brand,.row,.tools,nav,.kicker { display:flex; align-items:center }
+header,footer,.row { justify-content:space-between; gap:12px }
+.row,footer,.tools { flex-wrap:wrap; row-gap:6px }
+header { min-height:70px; border-bottom:1.5px solid }
+.brand { font-weight:700; font-size:24px; letter-spacing:-.067em; gap:8px }
+nav,.tools { gap:22px; font-size:14px; font-weight:520 }
+nav a:last-child,footer a,.hot,.link { color:var(--accent) }
+.cool { color:var(--cool) }
+.link,footer a { text-decoration:underline; text-underline-offset:4px }
+.link:hover,footer a:hover { color:var(--ink) }
+.mono,.kicker,.label,td { font:500 12px/1.4 var(--mono); letter-spacing:0 }
+.kicker,.label { text-transform:uppercase; letter-spacing:.09em; font-weight:650 }
+.kicker { gap:9px; color:var(--accent) }
+.kicker::before { content:""; flex:none; width:9px; height:9px; border-radius:50%; background:currentColor }
+.hero,.split,.pair { display:grid; grid-template-columns:1fr 1fr; gap:5% }
+.hero { padding:clamp(26px,4vh,48px) 0; align-items:center }
+h1 { font-size:clamp(40px,5.12vw,66px); line-height:.99; letter-spacing:-.07em; font-weight:600; margin-top:16px }
+h2 { font-size:clamp(26px,3vw,38px); letter-spacing:-.055em; line-height:1.12; font-weight:600; text-wrap:balance }
+h3 { font-weight:550; font-size:21px; letter-spacing:-.038em; line-height:1.15 }
+p { text-wrap:pretty; max-width:72ch }
+.lead { max-width:49ch; color:var(--muted); font-size:clamp(16px,1.5vw,19px); line-height:1.42 }
+.lead strong { font-weight:550; color:var(--ink) }
+.note,footer,label { font-size:14px; color:var(--muted) }
+.note { margin:9px 0 14px }
+section { padding:32px 0; border-top:1.5px solid var(--ink) }
+section .kicker { margin-bottom:12px }
+details { border-top:1px solid var(--rule) }
+summary { padding:15px 0; font-size:17px; font-weight:550; letter-spacing:-.025em }
+details p { margin-bottom:16px; color:var(--muted) }
+table { border-collapse:collapse; width:100%; text-align:right; font-size:14px }
+th,td { border-bottom:1px solid var(--rule); padding:9px 0 9px 5px }
+th { font-weight:500; color:var(--muted) }
+th:first-child { text-align:left; padding-left:0 }
+td { font-size:13px }
+footer { padding:20px 0 36px; border-top:1.5px solid var(--ink) }
+#replay { padding:15px 0 0 }
+#replay .split { align-items:center; margin:0 0 14px }
+.scene .kicker { margin:0 }
+.scene h2 { font-size:clamp(24px,2.55vw,31px); margin:3px 0 18px }
+.arrows { display:flex }
+.arrows button { font-size:24px; width:44px; font-weight:400 }
+.speech { border-top:1px solid var(--rule); padding:15px 0 }
+.speech h3 { font-size:17px; font-weight:650; letter-spacing:-.023em }
+.speech h3 span { color:var(--muted); font-weight:400 }
+.question { color:var(--ink); margin-top:12px; font-size:clamp(19px,1.85vw,24px); letter-spacing:-.04em; font-weight:550 }
+.answer { font-size:17px }
+.answer::before { content:"↳"; margin-right:10px }
+.shortcuts { border-top:1px solid var(--rule); gap:10px; font-size:14px; justify-content:flex-start; column-gap:22px }
+.shortcuts button:last-child { margin-left:auto; color:var(--accent) }
+.shortcuts button:hover { text-decoration:underline }
+#tally { margin:4px 0 8px }
+#dial { aspect-ratio:1; width:min(100%,clamp(330px,46vh,450px)); position:relative; margin:0 auto; display:grid; place-items:center }
+#marks { position:absolute; inset:0; width:100%; height:100%; cursor:crosshair; touch-action:pan-y }
+#marks path { fill:none }
+#marks .future { opacity:.4 }
+#marks .tick { stroke:var(--rule); stroke-width:.9 }
+.readout { display:grid; justify-items:center; pointer-events:none }
+.readout strong { letter-spacing:-.072em; font-size:clamp(42px,5.4vw,70px); font-weight:550; line-height:1.22 }
+.readout .mono { color:var(--muted) }
+figcaption { font:550 12px/1.5 var(--mono); letter-spacing:0; display:flex; gap:2px 20px; flex-wrap:wrap; justify-content:center }
+figcaption span:last-child { width:100%; text-align:center; font:400 14px/1.45 "Helvetica Neue",Helvetica,Arial,sans-serif; color:var(--muted) }
+.scrub { display:flex; align-items:center; gap:12px; font:500 12px/1.4 var(--mono); width:min(100%,430px); margin:0 auto; min-height:42px }
+.scrub input { accent-color:var(--accent); flex:1; cursor:ew-resize; min-height:34px }
+.body { margin:26px 0 8px; align-items:start }
+.body p+p { margin-top:14px }
+#generations,#trend { display:flex; gap:5px; margin:13px 0 22px }
+#generations button,#trend button { flex:1; border-bottom:1px solid var(--rule); font:500 13px/1 var(--mono) }
+#generations button[aria-pressed=true],#trend button[aria-pressed=true] { color:var(--accent); border-color:currentColor; box-shadow:inset 0 -2px currentColor }
+#generations button[aria-pressed=true] { background:var(--quiet) }
+.metrics { margin-top:14px; display:flex; justify-content:space-between; gap:8px }
+small { font-size:14px; color:var(--muted) }
+.metrics b { display:block; font-size:clamp(22px,2.4vw,32px); font-weight:550; letter-spacing:-.045em }
+#pin { overflow-wrap:anywhere; margin-top:6px; color:var(--muted) }
+.signal { background:var(--quiet); padding:14px 16px; margin:16px 0; font-size:14px }
+.signal .row:last-child { border-top:1px solid var(--rule); padding-top:12px; margin-top:12px }
+.signal .mono { color:var(--muted) }
+.sandbox { border-top:1px solid var(--rule); padding-top:22px; margin-top:24px; align-items:start }
+.sandbox h3 { margin-bottom:10px }
+#history { min-height:28px; display:flex; gap:4px; align-items:center; margin:6px 0 0 }
+#history b { background:var(--accent); height:11px; width:11px; border:2px solid var(--accent); border-radius:50% }
+#history b.miss { border-color:var(--cool); background:none }
+#history b.skip { background:var(--rule); border:0; border-radius:0; height:2px }
+.sandbox .row { gap:5px }
+#forecast { font-size:clamp(30px,4vw,46px); font-weight:550; letter-spacing:-.05em }
+#history:empty::before { content:"No observations yet"; font-size:14px; color:var(--muted) }
+#simulation { color:var(--muted); font-size:14px }
+#simulation strong { font-weight:550; color:var(--ink) }
+.axis { margin:18px 4px 10px; background:var(--rule); height:2px; display:flex; align-items:center; justify-content:center }
+.axis i { background:var(--hot); position:relative; display:block; height:3px }
+.axis i::before,.axis i::after { content:""; position:absolute; top:50%; transform:translate(-50%,-50%); width:10px; height:10px; background:var(--hot); border-radius:50% }
+.axis i::after { left:100% }
+.tools { flex-wrap:wrap; gap:6px 22px; margin-top:12px }
+.tools label { display:flex; align-items:center; flex-wrap:wrap; gap:4px 8px }
+.tools select { font-size:16px }
+.summary { margin-top:13px }
+#weights { margin:14px 0 }
+#weights li { display:grid; grid-template-columns:8em 1fr 6ch; gap:12px; align-items:center; min-height:40px; font-size:14px }
+#weights i { display:block; background:var(--quiet); height:10px; position:relative }
+#weights i::after { content:""; position:absolute; top:-4px; left:33.333%; height:18px; border-left:1px dashed var(--ink) }
+#weights b { display:block; height:100%; background:var(--hot) }
+#weights span:last-child { text-align:right }
+#adapt table { margin:14px 0 }
+#description { font-size:16px }
+#gain { display:block; font-size:clamp(46px,5vw,68px); letter-spacing:-.055em; font-weight:550; line-height:1.23; margin:8px 0 14px }
+tbody tr.hot th,tbody tr.cool th { color:inherit; font-weight:600 }
+tbody tr.hot td,tbody tr.cool td { font-weight:700 }
+.growth { padding-top:24px; border-top:1px solid var(--rule) }
+#trend { margin-top:23px }
+#trend button { display:flex; flex-direction:column; gap:8px; justify-content:flex-end; align-items:center; padding-bottom:10px }
+#trend i { width:60%; background:var(--cool); max-width:32px }
+#trend button[aria-pressed=true] i { background:var(--hot) }
+#trend button:hover i { background:var(--ink) }
+#trend .mono { font-size:11px }
+.growth .row { justify-content:space-between }
+details .link:last-child { display:inline-block; margin-bottom:16px }
+@media(max-width:840px) {
+  .split { grid-template-columns:1fr; gap:12px }
+  .scene { grid-row:1 }
+  #replay .split { align-items:start }
+  #replay .scene { display:contents }
+  .scene .row:first-child { grid-row:1 }
+  .scene > [aria-live] { display:grid; grid-template-columns:1fr 1fr; column-gap:5%; grid-row:2 }
+  .scene h2 { grid-column:1/-1; margin:0 0 16px }
+  .shortcuts { grid-row:3 }
+  #tally { grid-row:4; margin:0 }
+  #replay figure { grid-row:5 }
+  #dial { width:min(100%,335px) }
+  .hero { gap:3% }
+  h1 { font-size:clamp(32px,5.15vw,44px) }
+  .metrics { justify-content:flex-start; gap:12% }
+  #results h3 { margin-bottom:8px }
+}
+@media(max-width:660px) {
+  header { min-height:59px }
+  .brand { font-size:20px; gap:5px }
+  .brand svg { width:27px; height:27px }
+  nav { gap:14px; font-size:13px }
+  nav a:first-child { display:none }
+  .hero { grid-template-columns:1fr; gap:18px; padding:24px 0 }
+  h1 { font-size:clamp(34px,9.8vw,56px); margin:12px 0 0 }
+  .kicker { font-size:11px }
+  .speech .row { display:block }
+  .speech .mono { display:block; margin-top:7px }
+  .sandbox button { font-size:clamp(11px,3.3vw,14px) }
+  .speech { padding:12px 0 6px }
+  .question { line-height:1.2 }
+  .answer { margin-top:6px }
+  .answer::before { margin-right:5px }
+  .speech h3 span { display:none }
+  .speech h3 { font-size:16px }
+  .shortcuts { gap:10px; font-size:13px }
+  section { padding:24px 0 }
+  .body { margin-top:16px }
+  #trend .mono { font-size:10px }
+  th,td { font-size:12px; line-height:1.2 }
+  .metrics { justify-content:space-between; gap:8px }
+  .scene .kicker { font-size:10px }
+  .arrows button { width:36px }
+  .tools label { justify-content:space-between; width:100% }
+  .tools label select { flex:1; max-width:64%; font-size:14px }
+}
+@media(max-width:400px) {
+  .speech .mono { font-size:10px; letter-spacing:-.03em }
+  .shortcuts { gap:7px; font-size:12px }
+  #trend { gap:2px }
+  #trend .mono { font-size:9px }
+}
+@media(forced-colors:active) {
+  button[aria-pressed=true] { outline:2px solid Highlight }
+  #trend i { background:CanvasText }
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#replay">Skip to the conversation</a>
+<main>
+  <header>
+    <a href="#top" class="brand" aria-label="Cogitamus, back to top">
+      <svg width="35" height="35" viewBox="-18 -18 36 36" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.7">
+        <path d="M12 -10a15.5 15.5 0 1 0 0 20 M8 -6a10 10 0 1 0 0 12"/>
+        <circle r="3.9" fill="var(--accent)" stroke="none"/>
+      </svg>cogitamus
+    </a>
+    <nav><a href="#replay">Replay</a><a href="#transfer">Transfer</a><a href="#results">Results ↓</a></nav>
+  </header>
+  <div class="hero">
+    <div>
+      <div class="kicker">Base v0.1 · Learning across tasks</div>
+      <h1>Can a scale teach<br>Atlas what to ask?</h1>
+    </div>
+    <p class="lead">Two minds meet the same witness. Base brings a lesson from checking teachers against a scale. Cold starts fresh. Each can ask <strong>one question per turn</strong>. Halfway through, the witness changes specialties.</p>
+  </div>
+  <section id="loading">
+    <p id="message" role="status">Opening the recorded conversation…</p>
+    <button id="retry" class="link" hidden>Retry</button>
+    <noscript>Enable JavaScript to explore the replay or <a href="results.json">read the results</a>.</noscript>
+  </section>
+  <div id="lab" hidden>
+    <section id="replay" aria-label="Replay a pair of synthetic conversations">
+      <div class="split">
+        <figure>
+          <div id="dial">
+            <svg id="marks" viewBox="-210 -210 420 420" aria-hidden="true"></svg>
+            <div class="readout">
+              <span class="label">Turn</span>
+              <strong id="number"></strong>
+              <span class="mono" id="phase"></span>
+            </div>
+          </div>
+          <figcaption>
+            <span class="hot">Outer · Base</span><span class="cool">Inner · Cold</span>
+            <span>Longer marks mean more information. Select any turn.</span>
+          </figcaption>
+          <label class="scrub"><span>1</span><input id="scrub" type="range" min="1" step="1" aria-label="Inspect a turn"><span id="duration"></span></label>
+        </figure>
+        <div class="scene">
+          <div class="row">
+            <div class="kicker">Simulated conversation</div>
+            <div class="arrows">
+              <button id="prev" aria-label="Previous turn">←</button>
+              <button id="next" aria-label="Next turn">→</button>
+            </div>
+          </div>
+          <div aria-live="polite" aria-atomic="true">
+            <h2 id="headline"></h2>
+            <div class="speech hot">
+              <div class="row"><h3>Base <span>· Inherited</span></h3><span class="mono" id="baseScore"></span></div>
+              <p class="question" id="baseAsk"></p>
+              <p class="answer" id="baseAnswer"></p>
+            </div>
+            <div class="speech cool">
+              <div class="row"><h3>Cold <span>· Starts fresh</span></h3><span class="mono" id="coldScore"></span></div>
+              <p class="question" id="coldAsk"></p>
+              <p class="answer" id="coldAnswer"></p>
+            </div>
+          </div>
+          <div class="row shortcuts">
+            <button id="start">Start</button>
+            <button id="switch">Witness changes</button>
+            <button id="different">Next split →</button>
+          </div>
+          <p class="note" id="tally"></p>
+        </div>
+      </div>
+      <details>
+        <summary>What is a question worth?</summary>
+        <p>Each turn offers four questions about relationships. A useful answer identifies a person among equally likely candidates. Picking one of two gives one bit of information. Picking one of eight gives three. An unknown answer gives zero. The percentages show each mind’s estimate of getting a useful reply before asking.</p>
+        <p>The witness reverses its specialties after turn 64 without warning. Each mind gets the same menu and sees only the reply to its own question. This is the first simulated world. A fresh receiver on Elora reproduced all 128 choices and probabilities on a live link with the Mac. The <a class="link" href="device.jsonl">device record</a> contains one choice and one feedback bit per turn. The <a class="link" href="#results">paired study</a> measures the effect across many worlds.</p>
+      </details>
+    </section>
+    <section id="transfer" aria-labelledby="transferTitle">
+      <div class="kicker">From the scale to the witness</div>
+      <h2 id="transferTitle">What survives the handoff?</h2>
+      <div class="split body">
+        <div>
+          <p id="method">During training, Atlas checks each teacher’s model against an independent scale. Agreements followed by repeated misses can signal that something changed.</p>
+          <p>Memoria counts overlapping triples of consecutive checks on each teacher. From those counts, Atlas estimates how different the high and low rates are and how long a pattern lasts. Two numbers travel through Fari to the new mind.</p>
+          <div class="signal">
+            <div class="row"><strong>Contrast</strong><span class="mono" id="contrastValue"></span></div>
+            <div class="axis"><i id="range"></i></div>
+            <div class="row mono"><span>0%</span><span id="rates"></span><span>100%</span></div>
+            <div class="row"><strong>Persistence · four-turn correlation</strong><span class="mono" id="persistence"></span></div>
+          </div>
+          <p>The new mind uses these numbers to estimate how likely the witness is to answer each topic. Both minds ask the question with the highest expected information. For ties, a Fari rule favors the least recently queried topic.</p>
+          <p class="note">Both begin with an unfamiliar witness. Cold counts every answer for each topic, starting with one assumed success and one assumed miss.</p>
+        </div>
+        <div>
+          <h3>Inspect a training generation</h3>
+          <div id="generations" role="group" aria-label="Select a training generation"></div>
+          <div aria-live="polite">
+            <div class="row"><strong id="generation"></strong><span id="accepted" class="mono"></span></div>
+            <div class="metrics">
+              <div><small>Histories</small><b id="tapes"></b></div>
+              <div><small>Checks</small><b id="observations"></b></div>
+              <div><small>Brier score</small><b id="validation"></b></div>
+            </div>
+            <p class="note" id="decision"></p>
+            <small>Memoria snapshot</small>
+            <div class="mono" id="pin"></div>
+            <p class="note"><span id="winner"></span> <a class="link" href="lineage.jsonl">Inspect the generations</a></p>
+            <div class="row"><a class="link" href="lesson.json">Signed Fari lesson</a><span class="mono" id="tokens"></span></div>
+          </div>
+        </div>
+      </div>
+      <div class="split sandbox">
+        <div>
+          <h3>Try the same lesson in both settings</h3>
+          <p id="simulation">Choose events for one source. A <strong>filled dot</strong> means the scale disagreed or the witness gave a name. An <strong>open dot</strong> means the scale agreed or the witness didn’t know. A dash marks a turn spent elsewhere.</p>
+          <p class="note">These are your own examples. Switch generations above to replay them with another candidate. They never affect the recorded results.</p>
+        </div>
+        <div>
+          <div class="row">
+            <div><span class="label" id="trial"></span><p class="note">Chance of disagreement<br>or a useful reply next turn</p></div>
+            <strong class="hot" id="forecast" aria-live="polite"></strong>
+          </div>
+          <div id="history" role="img"></div>
+          <div class="row">
+            <button class="hot" id="yes">● Disagree / Name</button>
+            <button class="cool" id="no">○ Agree / Unknown</button>
+            <button id="skip">Skip</button>
+            <button id="reset">Reset</button>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section id="results" aria-labelledby="resultsTitle">
+      <div class="kicker">Held-out conversations</div>
+      <h2 id="resultsTitle">Did the lesson help?</h2>
+      <p class="summary">With a switch in specialties, Base outscored Cold in both studies. The fixed prior, selective curiosity and keeping only the last four answers all scored higher still. Cold beat Base when the witness stayed steady or was unpredictable.</p>
+      <p class="note"><a class="link" href="#adapt">Can Atlas learn how much to rely on the lesson? ↓</a></p>
+      <div class="tools">
+        <label>Study <select id="panel"></select></label>
+        <label>Compare Base with <select id="compare"></select></label>
+      </div>
+      <p id="description" class="note"></p>
+      <div class="split body">
+        <div>
+          <h3 id="contrast"></h3>
+          <strong id="gain" class="hot" aria-live="polite"></strong>
+          <p id="uncertainty"></p>
+          <p id="sample" class="note"></p>
+          <p class="note" id="control"></p>
+          <p id="best"></p>
+        </div>
+        <div>
+          <h3>Information per question</h3>
+          <table aria-label="Mean bits per question for all turns, the first sixteen and the last sixty-four">
+            <thead><tr><th>Mind</th><th>All turns</th><th>First 16</th><th>Last 64</th></tr></thead>
+            <tbody id="rows"></tbody>
+          </table>
+          <p class="note">Scores are in bits. Higher is better. The highlighted rows are the two minds selected above.</p>
+        </div>
+      </div>
+      <div class="split body growth">
+        <div>
+          <h3>Does more training keep helping?</h3>
+          <p class="note" id="progress"></p>
+          <p class="note">Each point uses the model retained after that generation. Selecting a training generation highlights its score. Conversation results never decide which model to retain.</p>
+        </div>
+        <div>
+          <div class="row"><span class="mono">Bits per question</span><span class="mono hot" id="checkpoint"></span></div>
+          <div id="trend" role="group" aria-label="Compare the models retained across training generations"></div>
+        </div>
+      </div>
+      <details>
+        <summary>How did the same model do on fresh scales?</summary>
+        <div class="split body">
+          <div>
+            <p id="retentionDesign"></p>
+            <p>Four policies checked teachers in the same rotation. The other two chose their checks using either lifetime counts or Base. The table shows the percentage of keys found.</p>
+            <p class="note">Under “Bad check”, each teacher had a single corrupted reading on the fixed schedule. Choosing different teachers can avoid some of these readings.</p>
+            <p><a class="link" href="retention.json">Read the instrument results</a></p>
+          </div>
+          <table aria-label="Key accuracy on fresh instruments">
+            <thead><tr><th>Policy</th><th>Two change</th><th>Stable</th><th>Bad check</th></tr></thead>
+            <tbody id="retention"></tbody>
+          </table>
+        </div>
+      </details>
+      <details>
+        <summary>What can these results establish?</summary>
+        <p>Both tasks reward adapting to a changing sequence of two possible outcomes. A benefit here would show that a learned pattern can travel between those tasks. This study uses structured questions and simulated replies. Speech recognition, open-ended conversation and the truth of a person’s claims remain untested here.</p>
+        <p>Compare the two changing populations with steady and unpredictable witnesses. The shuffled control keeps each teacher’s observations while scrambling the order used for training.</p>
+        <a class="link" href="results.json">Read the recorded results</a>
+      </details>
+    </section>
+    <section id="adapt" aria-labelledby="adaptTitle">
+      <div class="kicker">Exploratory follow-up · fresh witnesses</div>
+      <h2 id="adaptTitle">How much should Atlas trust its lesson?</h2>
+      <p class="summary">Adaptive Base starts with equal weight on three forecasts. One uses the lesson from the scale, one counts replies by topic and one always predicts a 50% chance. Each answer shifts weight toward the forecasts that predicted it. Every new conversation starts fresh.</p>
+      <div class="split body">
+        <div>
+          <h3>Final weight on the inherited model</h3>
+          <ul id="weights" aria-label="Mean weight at the end of a conversation"></ul>
+          <p id="adaptSample" class="note"></p>
+        </div>
+        <div>
+          <h3>Information per question</h3>
+          <table aria-label="Mean bits per question in the follow-up">
+            <thead><tr><th>Witness</th><th>Base</th><th>Adaptive Base</th><th>Hand-set mix</th></tr></thead>
+            <tbody id="adaptScores"></tbody>
+          </table>
+          <p class="note">The hand-set mix uses the same update rule with a preset model in place of the lesson. Its contrast is 0.8 and persistence is 0.9.</p>
+        </div>
+      </div>
+      <p>Adapting the weights improved on Base alone in all three settings. The hand-set mix did better when the witness switched. The other two comparisons with the hand-set mix remain inconclusive.</p>
+      <p class="note"><a class="link" href="adaptation.json">See all controls and paired 95% intervals</a></p>
+    </section>
+  </div>
+  <footer><span>Cogitamus Base v0.1 · Go, Fari &amp; Memoria</span><a href="#top">Back to the top ↑</a></footer>
+</main>
+<script>
+"use strict"
+const $ = id => document.getElementById(id)
+const put = (id, value) => { $(id).textContent = value }
+const fmt = n => n.toLocaleString("en-US")
+const pct = n => (n * 100).toFixed(1) + "%"
+const signed = n => (n < 0 ? "−" : n > 0 ? "+" : "") + Math.abs(n).toFixed(4)
+const node = (tag,text) => {
+  const el = document.createElement(tag)
+  el.textContent = text
+  return el
+}
+let study, turn, generation
+function ring() {
+  // Each arc has one slot per question, clockwise from twelve o'clock.
+  const count = study.trace.length
+  function at(i, r) {
+    const angle = 2 * Math.PI * i / count
+    return (Math.sin(angle)*r).toFixed(2) + " " + (-Math.cos(angle)*r).toFixed(2)
+  }
+  function line(i, r1, r2) { return "M" + at(i,r1) + "L" + at(i,r2) }
+  let svg = ""
+  for (let i=0; i<count; i+=8) {
+    svg += '<path d="' + line(i,194,i%32 ? 198 : 204) + '" class="tick"/>'
+  }
+  svg += '<path d="' + line(0,119,204) + line(64,119,204) + '" stroke="var(--ink)"/>'
+  for (const [agent, radius, color] of [["base",162,"hot"],["cold",125,"cool"]]) {
+    for (const future of [false,true]) {
+      let d = ""
+      study.trace.forEach((t, i) => {
+        if (future === (i+1 > turn)) d += line(i+.5,radius,radius+2+t[agent].bits*7.8)
+      })
+      svg += '<path class="' + (future?"future":"past") + '" d="' + d + '" stroke="var(--' + color + ')" stroke-width="3.9" stroke-linecap="round"/>'
+    }
+  }
+  svg += '<path d="' + line(turn-.5,115,200) + '" stroke="var(--ink)" stroke-width="1.8"/>'
+  const [x,y] = at(turn-.5,201).split(" ")
+  $("marks").innerHTML = svg + '<circle cx="' + x + '" cy="' + y + '" r="5" fill="var(--ink)"/>'
+}
+function scene(n, updateLink = true) {
+  turn = Math.min(study.trace.length,Math.max(1,n))
+  if (updateLink) history.replaceState(null,"","#turn-"+turn)
+  const {base, cold} = study.trace[turn-1]
+  put("number",turn)
+  put("phase",turn<=64 ? "Before switch" : "After switch")
+  $("scrub").value = turn
+  $("prev").disabled = turn===1
+  $("next").disabled = turn===study.trace.length
+  const same = base.question===cold.question
+  const head = same ? "Both ask the same question" :
+    base.bits>cold.bits ? "Base learns more this turn" :
+    cold.bits>base.bits ? "Cold learns more this turn" : "Different questions, equal gains"
+  put("headline",head)
+  const scores = []
+  for (const name of ["base","cold"]) {
+    const a = study.trace[turn-1][name]
+    put(name+"Ask",a.question)
+    put(name+"Answer",a.answer || "I don’t know.")
+    put(name+"Score",pct(a.probability)+" likely · "+a.bits.toFixed(2)+" bits")
+    scores.push(study.trace.slice(0,turn).reduce((sum,t)=>sum+t[name].bits,0).toFixed(2))
+  }
+  put("tally","Through turn "+turn+", Base learned "+scores[0]+" bits and Cold learned "+scores[1]+". Each asked "+turn+(turn===1?" question.":" questions."))
+  ring()
+}
+function nextSplit() {
+  for (let k=turn;k<turn+study.trace.length;k++) {
+    const i = k%study.trace.length
+    const t = study.trace[i]
+    if (t.base.question!==t.cold.question) return scene(i+1)
+  }
+}
+function turnFromHash() {
+  const match = /^#turn-(\d+)$/.exec(location.hash)
+  return match && Math.min(study.trace.length,Math.max(1,Number(match[1])))
+}
+function jump() {
+  const n = turnFromHash()
+  if (n) scene(n,false)
+  const id = n ? "replay" : location.hash.slice(1)
+  if (["replay","transfer","results","adapt","top"].includes(id)) $(id).scrollIntoView()
+}
+// A local, hypothetical replay of base.Mind. Each event consumes one turn.
+// The UI never writes to the recorded histories or the Memoria room.
+let examples = []
+function forecast({contrast,persistence},events) {
+  const decay = Math.sqrt(Math.sqrt(persistence))
+  let x = 0
+  for (const event of events) {
+    if (event !== "skip") {
+      const y = event === "yes" ? contrast : -contrast
+      x = (x+y)/(1+x*y)
+    }
+    x *= decay
+  }
+  return Math.round((1+contrast*x)*500000)/1000000
+}
+function simulate(action) {
+  if (action==="reset") examples=[]
+  else if (action && examples.length<16) examples.push(action)
+  put("trial","G"+generation+" · Turn "+(examples.length+1))
+  const g = study.generations.find(d=>d.generation===generation)
+  put("forecast",pct(forecast(g,examples)))
+  $("history").replaceChildren(...examples.map(event=>{
+    const mark = node("b","")
+    mark.className = event==="yes" ? "hit" : event==="no" ? "miss" : "skip"
+    return mark
+  }))
+  $("history").setAttribute("aria-label", examples.length ? examples.map(e=>$(e).textContent).join(", ") : "No observations yet")
+  for (const id of ["yes","no","skip"]) $(id).disabled = examples.length===16
+  $("reset").disabled = !examples.length
+}
+function pickGeneration(n) {
+  generation = n
+  const g = study.generations.find(d=>d.generation===n)
+  put("generation","Generation "+n)
+  put("accepted",g.accepted?"ACCEPTED":"PREVIOUS MODEL KEPT")
+  put("tapes",fmt(g.tapes))
+  put("observations",fmt(g.observations))
+  put("validation",g.validation.toFixed(5))
+  put("pin",g.pin)
+  put("contrastValue",g.contrast.toFixed(6))
+  put("persistence",g.persistence.toFixed(6))
+  put("rates",pct((1-g.contrast)/2)+" low · "+pct((1+g.contrast)/2)+" high")
+  $("range").style.width = pct(g.contrast)
+  put("decision","These are the candidate’s estimates from all checks so far. A lower Brier score means more accurate forecasts on reserved instrument checks.")
+  for (const btn of $("generations").children) btn.setAttribute("aria-pressed",String(+btn.value===n))
+  simulate()
+  curve()
+}
+function current() { return study.panels[+$("panel").value] }
+function curve() {
+  const data = current().curve
+  const bars = data.map(row => {
+    const b = node("button","")
+    const bar = node("i","")
+    bar.style.height = (100*row.bits/3)+"px"
+    b.append(node("span",row.bits.toFixed(2)),bar,node("span","G"+row.generation))
+    b.firstElementChild.className = "mono"
+    b.setAttribute("aria-label","Generation "+row.generation+", "+row.bits.toFixed(4)+" bits per question")
+    b.setAttribute("aria-pressed",String(row.generation===generation))
+    b.onclick = () => { pickGeneration(row.generation); $("trend").children[data.indexOf(row)].focus({preventScroll:true}) }
+    return b
+  })
+  $("trend").replaceChildren(...bars)
+  const selected = data.find(d=>d.generation===generation)
+  put("checkpoint","G"+generation+" · "+selected.bits.toFixed(4)+" bits")
+  const last = data[data.length-1]
+  const delta = last.bits-data[0].bits
+  put("progress","For "+current().name+", the change from generation "+data[0].generation+" to "+last.generation+" was "+signed(delta)+" bits per question. "+(delta===0?"The endpoints match.":"A difference between endpoints alone cannot establish a trend."))
+}
+function compare() {
+  const {rows,description} = current()
+  const other = rows.find(r=>r.id===$("compare").value)
+  const base = rows.find(r=>r.id==="base")
+  put("description",description)
+  put("contrast","Base minus "+other.label)
+  put("gain",signed(other.gain)+" bits")
+  put("uncertainty","The paired 95% interval runs from "+signed(other.low)+" to "+signed(other.high)+" bits per question. "+
+    (other.low>0?"This comparison favors Base.":other.high<0?"This comparison favors "+other.label+".":"The interval includes zero."))
+  put("sample",fmt(study.worlds)+" simulated worlds × "+fmt(study.questions)+" turns. Each mind asked "+fmt(study.worlds*study.questions)+" questions.")
+  const controls = {
+    cold:"Cold starts at even odds and counts every answer since the conversation began.",
+    shuffled:"Shuffled training mixes up each teacher’s earlier checks before learning the two numbers.",
+    selective:"Selective curiosity uses its own alarms and deliberately revisits neglected topics.",
+    four:"This reader keeps up to four recent answers per topic.",
+    static:"This reader uses Base’s contrast with a fixed underlying state.",
+    fixed:"This reader uses a preset contrast of 0.8 and persistence of 0.9. No instrument training is needed.",
+    timing:"This reader inherits persistence alone. Its contrast stays at 0.8.",
+    latest:"This reader learns only from the final block of instrument checks.",
+    pooled:"This reader uses all the training checks and keeps the final fit without selecting by validation score."
+  }
+  put("control",controls[other.id] || "")
+  const best = rows.reduce((a,b)=>a.bits>=b.bits?a:b)
+  put("best","Highest mean in this study · "+best.label+" at "+best.bits.toFixed(4)+" bits per question.")
+  $("rows").replaceChildren(...rows.map(r=>{
+    const tr = node("tr","")
+    tr.className = r===base?"hot":r===other?"cool":""
+    const th = node("th",r.label)
+    th.scope = "row"
+    tr.append(th,node("td",r.bits.toFixed(4)),node("td",r.early.toFixed(4)),node("td",r.second.toFixed(4)))
+    return tr
+  }))
+}
+function panel() {
+  const last = $("compare").value
+  const rows = current().rows.filter(r=>r.id!=="base")
+  $("compare").replaceChildren(...rows.map(r=>new Option(r.label,r.id)))
+  $("compare").value = rows.some(r=>r.id===last)?last:"cold"
+  compare()
+  curve()
+}
+function retention({design,scenarios}) {
+  put("retentionDesign",fmt(design.instruments)+" unfamiliar instruments, "+design.schedules+" schedules and "+design.checks+" checks per round for each policy.")
+  const labels = {
+    full:"Full history",four:"Last four",adaptive:"Adaptive",
+    base_rotate:"Base · rotate",learn:"Lifetime · choose",base_active:"Base · choose"
+  }
+  $("retention").replaceChildren(...Object.entries(labels).map(([id,label])=>{
+    const row=node("tr","")
+    if (id.startsWith("base_")) row.className="hot"
+    const name=node("th",label)
+    name.scope="row"
+    row.append(name)
+    for (const key of ["partial","stable","transient"]) {
+      row.append(node("td",(100*scenarios[key].scores[id].accuracy).toFixed(2)+"%"))
+    }
+    return row
+  }))
+}
+function adaptation({panels,worlds,turns}) {
+  const labels = {Unannounced:"Silent switch",Stable:"Steady",Unpredictable:"No signal"}
+  put("adaptSample","The dashed line marks the starting weight of one third. Each setting used "+fmt(worlds)+" new conversations of "+turns+" questions each. The switch came without warning after 32 to 95 questions. With no signal, every reply was an independent coin toss.")
+  $("weights").replaceChildren()
+  $("adaptScores").replaceChildren()
+  for (const panel of panels) {
+    const get = id=>panel.rows.find(row=>row.id===id)
+    const label = labels[panel.name] || panel.name
+    const weight = pct(get("adapt").final_prior_weight)
+    const line = node("li",""), track = node("i",""), bar = node("b","")
+    bar.style.width = weight
+    track.append(bar)
+    const value = node("span",weight)
+    value.className = "mono"
+    line.append(node("span",label),track,value)
+    $("weights").append(line)
+    const row = node("tr","")
+    const name = node("th",label)
+    name.scope = "row"
+    row.append(name)
+    for (const id of ["base","adapt","adapt_fixed"]) {
+      const cell = node("td",get(id).bits.toFixed(4))
+      if (id==="adapt") cell.className = "hot"
+      row.append(cell)
+    }
+    $("adaptScores").append(row)
+  }
+}
+async function load() {
+  $("retry").hidden = true
+  put("message","Opening the recorded conversation…")
+  try {
+    async function read(file) {
+      const response = await fetch(file)
+      if (!response.ok) throw new Error("Cannot read "+file)
+      return response.json()
+    }
+    const [results,lesson,scales,follow] = await Promise.all([read("results.json"),read("lesson.json"),read("retention.json"),read("adaptation.json")])
+    adaptation(follow)
+    retention(scales)
+    study = results
+    const {trace,generations,panels} = study
+    $("panel").replaceChildren(...panels.map((p,i)=>new Option(p.name,i)))
+    $("panel").value = "0"
+    $("generations").replaceChildren(...generations.map(g=>{
+      const b = node("button",g.generation)
+      b.value = g.generation
+      b.setAttribute("aria-label","Generation "+g.generation)
+      b.onclick = ()=>pickGeneration(g.generation)
+      return b
+    }))
+    const winner = generations.filter(g=>g.accepted).at(-1)
+    pickGeneration(winner.generation)
+    put("winner","Generation "+winner.generation+" supplied the lesson used in the replay.")
+    put("tokens",lesson.packet.tokens.join(" · "))
+    panel()
+    $("scrub").max = trace.length
+    put("duration",trace.length)
+    const split = trace.findIndex((t,i)=>i>=64 && t.base.question!==t.cold.question)
+    scene(turnFromHash() || (split===-1 ? 65 : split+1),false)
+    $("loading").hidden = true
+    $("lab").hidden = false
+    jump()
+  } catch (error) {
+    console.error(error)
+    put("message","Couldn’t open the replay. Serve this directory over HTTP alongside its recorded data files.")
+    $("loading").hidden = false
+    $("retry").hidden = false
+  }
+}
+$("scrub").oninput = e=>scene(+e.target.value,false)
+$("scrub").onchange = e=>scene(+e.target.value)
+$("marks").onclick = e=>{
+  const box = $("marks").getBoundingClientRect()
+  const x = e.clientX-box.left-box.width/2
+  const y = e.clientY-box.top-box.height/2
+  const angle = Math.atan2(x,-y)/(2*Math.PI)
+  if (Math.hypot(x,y) > box.width/4) scene(Math.floor((angle<0?angle+1:angle)*study.trace.length)+1)
+}
+$("prev").onclick = ()=>scene(turn-1)
+$("next").onclick = ()=>scene(turn+1)
+$("start").onclick = ()=>scene(1)
+$("switch").onclick = ()=>scene(65)
+$("different").onclick = nextSplit
+$("panel").onchange = panel
+$("compare").onchange = compare
+for (const id of ["yes","no","skip","reset"]) $(id).onclick = ()=>simulate(id)
+$("retry").onclick = load
+window.onhashchange = ()=>{ if (study) jump() }
+load()
+</script>
+</body>
+</html>

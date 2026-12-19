@@ -1,0 +1,295 @@
+{
+  "gain": "Adaptive Base minus row, bits per question, paired by conversation.",
+  "panels": [
+    {
+      "description": "One reversal after 32 to 95 turns.",
+      "first_seed": 20170000,
+      "name": "Unannounced",
+      "rows": [
+        {
+          "bits": 1.817311,
+          "brier": 0.192481,
+          "early": 1.835958,
+          "final_prior_weight": 0.701373,
+          "gain": 0,
+          "high": 0,
+          "id": "adapt",
+          "label": "Adaptive Base",
+          "low": 0,
+          "resolved": 22672,
+          "second": 1.786612
+        },
+        {
+          "bits": 1.787261,
+          "brier": 0.179442,
+          "early": 1.801287,
+          "final_prior_weight": 1,
+          "gain": 0.030049,
+          "high": 0.0456,
+          "id": "base",
+          "label": "Base alone",
+          "low": 0.014498,
+          "resolved": 24491,
+          "second": 1.764509
+        },
+        {
+          "bits": 1.70354,
+          "brier": 0.218195,
+          "early": 1.825091,
+          "final_prior_weight": 0.095717,
+          "gain": 0.113771,
+          "high": 0.125771,
+          "id": "adapt_shuffle",
+          "label": "Adaptive shuffled",
+          "low": 0.101771,
+          "resolved": 20217,
+          "second": 1.568789
+        },
+        {
+          "bits": 1.846254,
+          "brier": 0.186834,
+          "early": 1.831629,
+          "final_prior_weight": 0.729123,
+          "gain": -0.028943,
+          "high": -0.019156,
+          "id": "adapt_fixed",
+          "label": "Adaptive fixed",
+          "low": -0.038731,
+          "resolved": 23151,
+          "second": 1.828008
+        },
+        {
+          "bits": 1.698779,
+          "brier": 0.221473,
+          "early": 1.750766,
+          "final_prior_weight": 0.358204,
+          "gain": 0.118532,
+          "high": 0.131603,
+          "id": "adapt_null",
+          "label": "Adaptive flat",
+          "low": 0.105461,
+          "resolved": 19763,
+          "second": 1.567838
+        },
+        {
+          "bits": 1.819812,
+          "brier": 0.195193,
+          "early": 1.835158,
+          "gain": -0.002502,
+          "high": 0.012327,
+          "id": "selective",
+          "label": "Selective curiosity",
+          "low": -0.01733,
+          "resolved": 22544,
+          "second": 1.802904
+        },
+        {
+          "bits": 1.481194,
+          "brier": 0.243172,
+          "early": 1.835891,
+          "gain": 0.336116,
+          "high": 0.3556,
+          "id": "cold",
+          "label": "Cold start",
+          "low": 0.316633,
+          "resolved": 18354,
+          "second": 1.16893
+        }
+      ]
+    },
+    {
+      "description": "The same specialties throughout.",
+      "first_seed": 21170000,
+      "name": "Stable",
+      "rows": [
+        {
+          "bits": 1.980075,
+          "brier": 0.160113,
+          "early": 1.786613,
+          "final_prior_weight": 0.236081,
+          "gain": 0,
+          "high": 0,
+          "id": "adapt",
+          "label": "Adaptive Base",
+          "low": 0,
+          "resolved": 25150,
+          "second": 2.031784
+        },
+        {
+          "bits": 1.919186,
+          "brier": 0.151674,
+          "early": 1.768336,
+          "final_prior_weight": 1,
+          "gain": 0.060888,
+          "high": 0.072232,
+          "id": "base",
+          "label": "Base alone",
+          "low": 0.049545,
+          "resolved": 25994,
+          "second": 1.95309
+        },
+        {
+          "bits": 1.98906,
+          "brier": 0.164489,
+          "early": 1.78676,
+          "final_prior_weight": 0.24363,
+          "gain": -0.008986,
+          "high": -0.002394,
+          "id": "adapt_shuffle",
+          "label": "Adaptive shuffled",
+          "low": -0.015577,
+          "resolved": 24887,
+          "second": 2.042972
+        },
+        {
+          "bits": 1.973459,
+          "brier": 0.162449,
+          "early": 1.786479,
+          "final_prior_weight": 0.147859,
+          "gain": 0.006616,
+          "high": 0.013758,
+          "id": "adapt_fixed",
+          "label": "Adaptive fixed",
+          "low": -0.000527,
+          "resolved": 24850,
+          "second": 2.030148
+        },
+        {
+          "bits": 1.981354,
+          "brier": 0.169719,
+          "early": 1.720431,
+          "final_prior_weight": 0.033453,
+          "gain": -0.001279,
+          "high": 0.007817,
+          "id": "adapt_null",
+          "label": "Adaptive flat",
+          "low": -0.010375,
+          "resolved": 24337,
+          "second": 2.049715
+        },
+        {
+          "bits": 1.958702,
+          "brier": 0.158505,
+          "early": 1.796145,
+          "gain": 0.021372,
+          "high": 0.028945,
+          "id": "selective",
+          "label": "Selective curiosity",
+          "low": 0.013799,
+          "resolved": 24602,
+          "second": 1.999478
+        },
+        {
+          "bits": 1.985047,
+          "brier": 0.154112,
+          "early": 1.799218,
+          "gain": -0.004972,
+          "high": 0.002876,
+          "id": "cold",
+          "label": "Cold start",
+          "low": -0.01282,
+          "resolved": 25370,
+          "second": 2.035359
+        }
+      ]
+    },
+    {
+      "description": "Independent fair coin per reply.",
+      "first_seed": 22170000,
+      "name": "Unpredictable",
+      "rows": [
+        {
+          "bits": 1.451342,
+          "brier": 0.255896,
+          "early": 1.397649,
+          "final_prior_weight": 0.04691,
+          "gain": 0,
+          "high": 0,
+          "id": "adapt",
+          "label": "Adaptive Base",
+          "low": 0,
+          "resolved": 16322,
+          "second": 1.471249
+        },
+        {
+          "bits": 1.248518,
+          "brier": 0.318603,
+          "early": 1.308973,
+          "final_prior_weight": 1,
+          "gain": 0.202825,
+          "high": 0.217486,
+          "id": "base",
+          "label": "Base alone",
+          "low": 0.188164,
+          "resolved": 16334,
+          "second": 1.238214
+        },
+        {
+          "bits": 1.449511,
+          "brier": 0.255708,
+          "early": 1.392715,
+          "final_prior_weight": 0.055461,
+          "gain": 0.001832,
+          "high": 0.008425,
+          "id": "adapt_shuffle",
+          "label": "Adaptive shuffled",
+          "low": -0.004762,
+          "resolved": 16286,
+          "second": 1.468756
+        },
+        {
+          "bits": 1.449862,
+          "brier": 0.256035,
+          "early": 1.389984,
+          "final_prior_weight": 0.044359,
+          "gain": 0.00148,
+          "high": 0.008307,
+          "id": "adapt_fixed",
+          "label": "Adaptive fixed",
+          "low": -0.005346,
+          "resolved": 16303,
+          "second": 1.475971
+        },
+        {
+          "bits": 1.475298,
+          "brier": 0.25146,
+          "early": 1.424186,
+          "final_prior_weight": 0.401176,
+          "gain": -0.023956,
+          "high": -0.016012,
+          "id": "adapt_null",
+          "label": "Adaptive flat",
+          "low": -0.031899,
+          "resolved": 16294,
+          "second": 1.491735
+        },
+        {
+          "bits": 1.38115,
+          "brier": 0.263463,
+          "early": 1.358792,
+          "gain": 0.070192,
+          "high": 0.083548,
+          "id": "selective",
+          "label": "Selective curiosity",
+          "low": 0.056836,
+          "resolved": 16130,
+          "second": 1.402409
+        },
+        {
+          "bits": 1.373518,
+          "brier": 0.26048,
+          "early": 1.358363,
+          "gain": 0.077824,
+          "high": 0.091232,
+          "id": "cold",
+          "label": "Cold start",
+          "low": 0.064417,
+          "resolved": 16181,
+          "second": 1.392869
+        }
+      ]
+    }
+  ],
+  "turns": 128,
+  "worlds": 256
+}

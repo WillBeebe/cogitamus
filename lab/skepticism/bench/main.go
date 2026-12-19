@@ -5,6 +5,8 @@ import (
 	"encoding/json"
 	"flag"
 	"os"
+
+	cb "github.com/WillBeebe/cogitamus/base"
 )
 
 func fixture(e *episode) map[string]any {
@@ -16,12 +18,38 @@ func fixture(e *episode) map[string]any {
 }
 
 func main() {
+	packet := flag.String("base-retention", "", "evaluate a signed lesson against fresh instrument schedules")
+	source := flag.Bool("base-source", false, "emit purchased readings for Cogitamus Base")
 	f := flag.Bool("fixture", false, "export the public lessons and separate scale tape")
 	h := flag.Bool("holdout", false, "use a second disjoint pool and new schedules")
 	recent := flag.Bool("recency", false, "test a four-check memory on a third pool")
 	forget := flag.Bool("forgetting", false, "compare memory policies on identical purchased samples")
 	transfer := flag.Bool("dynamics", false, "learn temporal structure from purchased disagreements")
 	flag.Parse()
+	if *packet != "" {
+		if flag.NFlag() != 1 || flag.NArg() != 0 {
+			flag.Usage()
+			os.Exit(2)
+		}
+		_, m, err := cb.Replay(os.Stdin, *packet)
+		if err != nil {
+			panic(err)
+		}
+		enc := json.NewEncoder(os.Stdout)
+		enc.SetIndent("", "  ")
+		if err := enc.Encode(baseRetention(m)); err != nil {
+			panic(err)
+		}
+		return
+	}
+	if *source {
+		if flag.NFlag() != 1 || flag.NArg() != 0 {
+			flag.Usage()
+			os.Exit(2)
+		}
+		baseSource()
+		return
+	}
 	if *transfer && (!*forget || *f || *h) || *h && *f || *recent && (*h || *f || *forget) || flag.NArg() != 0 {
 		flag.Usage()
 		os.Exit(2)
