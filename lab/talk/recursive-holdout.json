@@ -1,0 +1,501 @@
+{
+  "aggregate": {
+    "adaptive": {
+      "accuracy": 0.855794,
+      "bit_accuracy": 0.902323,
+      "bit_cases": 196608,
+      "bit_correct": 177404,
+      "candidates": 8316928,
+      "cases": 24576,
+      "checks": 49152,
+      "correct": 21032,
+      "deferred": 120,
+      "functional": 598,
+      "instruments": 768,
+      "strict_accuracy": 0.854614,
+      "strict_correct": 21003
+    },
+    "by_warning": {
+      "clear": {
+        "accuracy": 0.928839,
+        "bit_accuracy": 0.946463,
+        "bit_cases": 162560,
+        "bit_correct": 153857,
+        "candidates": 4369222,
+        "cases": 20320,
+        "checks": 40640,
+        "correct": 18874,
+        "deferred": 13,
+        "functional": 595,
+        "instruments": 635,
+        "strict_accuracy": 0.92874,
+        "strict_correct": 18872
+      },
+      "unresolved": {
+        "accuracy": 0.507049,
+        "bit_accuracy": 0.691582,
+        "bit_cases": 34048,
+        "bit_correct": 23547,
+        "candidates": 3947706,
+        "cases": 4256,
+        "checks": 8512,
+        "correct": 2158,
+        "deferred": 107,
+        "functional": 3,
+        "instruments": 133,
+        "strict_accuracy": 0.500705,
+        "strict_correct": 2131
+      }
+    },
+    "frozen": {
+      "accuracy": 0.618449,
+      "bit_accuracy": 0.764297,
+      "bit_cases": 196608,
+      "bit_correct": 150267,
+      "candidates": 185856,
+      "cases": 24576,
+      "checks": 49152,
+      "correct": 15199,
+      "deferred": 373,
+      "functional": 250,
+      "instruments": 768,
+      "strict_accuracy": 0.614705,
+      "strict_correct": 15107
+    },
+    "growth": {
+      "accepted_four": 202,
+      "accepted_three": 347,
+      "adaptive_candidates": 8316928,
+      "adopted": 455,
+      "functional": 598,
+      "opened_four": 254,
+      "opened_three": 486,
+      "unresolved": 133
+    },
+    "instruments": 768
+  },
+  "design": "Fresh runs of the adaptive and frozen learners with separate fits on identical standards. All settings and case counts match the main study. Growth and warning splits refer to the adaptive model. The warning precedes all probe and key measurements. Empty groups have no rate.",
+  "families": {
+    "composite": {
+      "adaptive": {
+        "accuracy": 0.930908,
+        "bit_accuracy": 0.956085,
+        "bit_cases": 32768,
+        "bit_correct": 31329,
+        "candidates": 30976,
+        "cases": 4096,
+        "checks": 8192,
+        "correct": 3813,
+        "deferred": 0,
+        "functional": 128,
+        "instruments": 128,
+        "strict_accuracy": 0.930908,
+        "strict_correct": 3813
+      },
+      "by_warning": {
+        "clear": {
+          "accuracy": 0.930908,
+          "bit_accuracy": 0.956085,
+          "bit_cases": 32768,
+          "bit_correct": 31329,
+          "candidates": 30976,
+          "cases": 4096,
+          "checks": 8192,
+          "correct": 3813,
+          "deferred": 0,
+          "functional": 128,
+          "instruments": 128,
+          "strict_accuracy": 0.930908,
+          "strict_correct": 3813
+        },
+        "unresolved": {
+          "instruments": 0
+        }
+      },
+      "first_seed": 1105001,
+      "frozen": {
+        "accuracy": 0.930908,
+        "bit_accuracy": 0.956085,
+        "bit_cases": 32768,
+        "bit_correct": 31329,
+        "candidates": 30976,
+        "cases": 4096,
+        "checks": 8192,
+        "correct": 3813,
+        "deferred": 0,
+        "functional": 128,
+        "instruments": 128,
+        "strict_accuracy": 0.930908,
+        "strict_correct": 3813
+      },
+      "growth": {
+        "accepted_four": 0,
+        "accepted_three": 0,
+        "adaptive_candidates": 30976,
+        "adopted": 0,
+        "functional": 128,
+        "opened_four": 0,
+        "opened_three": 0,
+        "unresolved": 0
+      },
+      "instruments": 128
+    },
+    "five": {
+      "adaptive": {
+        "accuracy": 0.494385,
+        "bit_accuracy": 0.684601,
+        "bit_cases": 32768,
+        "bit_correct": 22433,
+        "candidates": 3799296,
+        "cases": 4096,
+        "checks": 8192,
+        "correct": 2025,
+        "deferred": 106,
+        "functional": 0,
+        "instruments": 128,
+        "strict_accuracy": 0.487793,
+        "strict_correct": 1998
+      },
+      "by_warning": {
+        "clear": {
+          "instruments": 0
+        },
+        "unresolved": {
+          "accuracy": 0.494385,
+          "bit_accuracy": 0.684601,
+          "bit_cases": 32768,
+          "bit_correct": 22433,
+          "candidates": 3799296,
+          "cases": 4096,
+          "checks": 8192,
+          "correct": 2025,
+          "deferred": 106,
+          "functional": 0,
+          "instruments": 128,
+          "strict_accuracy": 0.487793,
+          "strict_correct": 1998
+        }
+      },
+      "first_seed": 1113001,
+      "frozen": {
+        "accuracy": 0.305908,
+        "bit_accuracy": 0.570496,
+        "bit_cases": 32768,
+        "bit_correct": 18694,
+        "candidates": 30976,
+        "cases": 4096,
+        "checks": 8192,
+        "correct": 1253,
+        "deferred": 189,
+        "functional": 0,
+        "instruments": 128,
+        "strict_accuracy": 0.294434,
+        "strict_correct": 1206
+      },
+      "growth": {
+        "accepted_four": 81,
+        "accepted_three": 46,
+        "adaptive_candidates": 3799296,
+        "adopted": 100,
+        "functional": 0,
+        "opened_four": 128,
+        "opened_three": 128,
+        "unresolved": 128
+      },
+      "instruments": 128
+    },
+    "four": {
+      "adaptive": {
+        "accuracy": 0.92627,
+        "bit_accuracy": 0.946564,
+        "bit_cases": 32768,
+        "bit_correct": 31017,
+        "candidates": 3610112,
+        "cases": 4096,
+        "checks": 8192,
+        "correct": 3794,
+        "deferred": 7,
+        "functional": 121,
+        "instruments": 128,
+        "strict_accuracy": 0.926025,
+        "strict_correct": 3793
+      },
+      "by_warning": {
+        "clear": {
+          "accuracy": 0.92627,
+          "bit_accuracy": 0.946564,
+          "bit_cases": 32768,
+          "bit_correct": 31017,
+          "candidates": 3610112,
+          "cases": 4096,
+          "checks": 8192,
+          "correct": 3794,
+          "deferred": 7,
+          "functional": 121,
+          "instruments": 128,
+          "strict_accuracy": 0.926025,
+          "strict_correct": 3793
+        },
+        "unresolved": {
+          "instruments": 0
+        }
+      },
+      "first_seed": 1112001,
+      "frozen": {
+        "accuracy": 0.418457,
+        "bit_accuracy": 0.642853,
+        "bit_cases": 32768,
+        "bit_correct": 21065,
+        "candidates": 30976,
+        "cases": 4096,
+        "checks": 8192,
+        "correct": 1714,
+        "deferred": 88,
+        "functional": 0,
+        "instruments": 128,
+        "strict_accuracy": 0.411133,
+        "strict_correct": 1684
+      },
+      "growth": {
+        "accepted_four": 121,
+        "accepted_three": 73,
+        "adaptive_candidates": 3610112,
+        "adopted": 127,
+        "functional": 121,
+        "opened_four": 121,
+        "opened_three": 127,
+        "unresolved": 0
+      },
+      "instruments": 128
+    },
+    "linear": {
+      "adaptive": {
+        "accuracy": 0.968994,
+        "bit_accuracy": 0.950409,
+        "bit_cases": 32768,
+        "bit_correct": 31143,
+        "candidates": 60416,
+        "cases": 4096,
+        "checks": 8192,
+        "correct": 3969,
+        "deferred": 1,
+        "functional": 122,
+        "instruments": 128,
+        "strict_accuracy": 0.968994,
+        "strict_correct": 3969
+      },
+      "by_warning": {
+        "clear": {
+          "accuracy": 0.96875,
+          "bit_accuracy": 0.950357,
+          "bit_cases": 32512,
+          "bit_correct": 30898,
+          "candidates": 30734,
+          "cases": 4064,
+          "checks": 8128,
+          "correct": 3937,
+          "deferred": 1,
+          "functional": 121,
+          "instruments": 127,
+          "strict_accuracy": 0.96875,
+          "strict_correct": 3937
+        },
+        "unresolved": {
+          "accuracy": 1,
+          "bit_accuracy": 0.957031,
+          "bit_cases": 256,
+          "bit_correct": 245,
+          "candidates": 29682,
+          "cases": 32,
+          "checks": 64,
+          "correct": 32,
+          "deferred": 0,
+          "functional": 1,
+          "instruments": 1,
+          "strict_accuracy": 1,
+          "strict_correct": 32
+        }
+      },
+      "first_seed": 1103001,
+      "frozen": {
+        "accuracy": 0.968994,
+        "bit_accuracy": 0.950409,
+        "bit_cases": 32768,
+        "bit_correct": 31143,
+        "candidates": 30976,
+        "cases": 4096,
+        "checks": 8192,
+        "correct": 3969,
+        "deferred": 1,
+        "functional": 122,
+        "instruments": 128,
+        "strict_accuracy": 0.968994,
+        "strict_correct": 3969
+      },
+      "growth": {
+        "accepted_four": 0,
+        "accepted_three": 0,
+        "adaptive_candidates": 60416,
+        "adopted": 0,
+        "functional": 122,
+        "opened_four": 1,
+        "opened_three": 1,
+        "unresolved": 1
+      },
+      "instruments": 128
+    },
+    "mixed": {
+      "adaptive": {
+        "accuracy": 0.881836,
+        "bit_accuracy": 0.92746,
+        "bit_cases": 32768,
+        "bit_correct": 30391,
+        "candidates": 406528,
+        "cases": 4096,
+        "checks": 8192,
+        "correct": 3612,
+        "deferred": 4,
+        "functional": 103,
+        "instruments": 128,
+        "strict_accuracy": 0.881592,
+        "strict_correct": 3611
+      },
+      "by_warning": {
+        "clear": {
+          "accuracy": 0.88325,
+          "bit_accuracy": 0.928,
+          "bit_cases": 32000,
+          "bit_correct": 29696,
+          "candidates": 317482,
+          "cases": 4000,
+          "checks": 8000,
+          "correct": 3533,
+          "deferred": 4,
+          "functional": 101,
+          "instruments": 125,
+          "strict_accuracy": 0.883,
+          "strict_correct": 3532
+        },
+        "unresolved": {
+          "accuracy": 0.822917,
+          "bit_accuracy": 0.904948,
+          "bit_cases": 768,
+          "bit_correct": 695,
+          "candidates": 89046,
+          "cases": 96,
+          "checks": 192,
+          "correct": 79,
+          "deferred": 0,
+          "functional": 2,
+          "instruments": 3,
+          "strict_accuracy": 0.822917,
+          "strict_correct": 79
+        }
+      },
+      "first_seed": 1111001,
+      "frozen": {
+        "accuracy": 0.611084,
+        "bit_accuracy": 0.757202,
+        "bit_cases": 32768,
+        "bit_correct": 24812,
+        "candidates": 30976,
+        "cases": 4096,
+        "checks": 8192,
+        "correct": 2503,
+        "deferred": 23,
+        "functional": 0,
+        "instruments": 128,
+        "strict_accuracy": 0.609863,
+        "strict_correct": 2498
+      },
+      "growth": {
+        "accepted_four": 0,
+        "accepted_three": 104,
+        "adaptive_candidates": 406528,
+        "adopted": 104,
+        "functional": 103,
+        "opened_four": 3,
+        "opened_three": 105,
+        "unresolved": 3
+      },
+      "instruments": 128
+    },
+    "triple": {
+      "adaptive": {
+        "accuracy": 0.932373,
+        "bit_accuracy": 0.948822,
+        "bit_cases": 32768,
+        "bit_correct": 31091,
+        "candidates": 409600,
+        "cases": 4096,
+        "checks": 8192,
+        "correct": 3819,
+        "deferred": 2,
+        "functional": 124,
+        "instruments": 128,
+        "strict_accuracy": 0.932373,
+        "strict_correct": 3819
+      },
+      "by_warning": {
+        "clear": {
+          "accuracy": 0.934301,
+          "bit_accuracy": 0.950941,
+          "bit_cases": 32512,
+          "bit_correct": 30917,
+          "candidates": 379918,
+          "cases": 4064,
+          "checks": 8128,
+          "correct": 3797,
+          "deferred": 1,
+          "functional": 124,
+          "instruments": 127,
+          "strict_accuracy": 0.934301,
+          "strict_correct": 3797
+        },
+        "unresolved": {
+          "accuracy": 0.6875,
+          "bit_accuracy": 0.679688,
+          "bit_cases": 256,
+          "bit_correct": 174,
+          "candidates": 29682,
+          "cases": 32,
+          "checks": 64,
+          "correct": 22,
+          "deferred": 1,
+          "functional": 0,
+          "instruments": 1,
+          "strict_accuracy": 0.6875,
+          "strict_correct": 22
+        }
+      },
+      "first_seed": 1106001,
+      "frozen": {
+        "accuracy": 0.475342,
+        "bit_accuracy": 0.70874,
+        "bit_cases": 32768,
+        "bit_correct": 23224,
+        "candidates": 30976,
+        "cases": 4096,
+        "checks": 8192,
+        "correct": 1947,
+        "deferred": 72,
+        "functional": 0,
+        "instruments": 128,
+        "strict_accuracy": 0.4729,
+        "strict_correct": 1937
+      },
+      "growth": {
+        "accepted_four": 0,
+        "accepted_three": 124,
+        "adaptive_candidates": 409600,
+        "adopted": 124,
+        "functional": 124,
+        "opened_four": 1,
+        "opened_three": 125,
+        "unresolved": 1
+      },
+      "instruments": 128
+    }
+  },
+  "seed_offset": 1000000
+}

@@ -1,5 +1,7 @@
 # Can Atlas teach a nonlinear model?
 
+[Next experiment](RECURSIVE.md) · Can Atlas use its errors to decide when to expand the model that failed on three conditions?
+
 [Watch the handoff](http://127.0.0.1:8194/#run-2) · [Remove the rule](http://127.0.0.1:8194/#workbench) · [Try four loads](http://127.0.0.1:8194/#corners) · [Hear the rule](structure-evidence/2.wav) · [Inspect the evidence](structure-evidence/trace.json)
 
 In the [previous study](DISCOVERY.md), one instrument reversed its answer whenever a loose weight touched the balance. Atlas could adjust eleven coefficients, but it found only **1,526 of 4,096 keys**. We repeated those exact cases. Given the ability to search for a rule, Atlas found **3,997 of 4,096**.

@@ -16,6 +16,12 @@
   <a href="LICENSE">Apache 2.0</a>
 </p>
 
+## Can Atlas tell when its model falls short?
+
+Atlas misses 26 of 64 checks. It tries a larger rule and misses 18. One more expansion leaves a single miss. The learner sends its rule and eleven weights through Fari to a fresh planner on a second machine. Try stopping a round early and watch the planner change its tests.
+
+[Explore recursive discovery](lab/talk/RECURSIVE.md) · [Hear the handoff](lab/talk/recursive-evidence/3.wav) · [Compare search budgets](lab/talk/recursive-results.json) · [Check the replication](lab/talk/recursive-holdout.json)
+
 ## Can Atlas teach a nonlinear model?
 
 When an instrument reverses its answer, eleven weights alone can miss the pattern. One Atlas searches for a rule and sends the rule and its fitted weights through Fari. A second Atlas on another machine uses the model to find a hidden key.

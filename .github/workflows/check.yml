@@ -91,6 +91,11 @@ jobs:
           ./lab/talk/run.sh structure-twins | diff - lab/talk/structure-twins.json
           ./lab/talk/run.sh structure-check
           go run -mod=readonly ./lab/structure/export -trial 2 < lab/talk/structure-evidence/trace.json | cmp - lab/talk/structure-evidence/model.wav
+          ./lab/talk/run.sh recursive-fixture | diff - lab/talk/recursive-observations.json
+          ./lab/talk/run.sh recursive-bench | diff - lab/talk/recursive-results.json
+          ./lab/talk/run.sh recursive-holdout | diff - lab/talk/recursive-holdout.json
+          ./lab/talk/run.sh recursive-check
+          go run -mod=readonly ./lab/recursive/export -trial 3 < lab/talk/recursive-evidence/trace.json | cmp - lab/talk/recursive-evidence/model.wav
       - name: Check the tracked lab pages and their scripts
         run: |
           node <<'JS'

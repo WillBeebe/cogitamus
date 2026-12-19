@@ -42,6 +42,8 @@ The [collective conversation experiment](COLLECTIVE.md) extends this lab to two 
 
 [Learning a nonlinear model](STRUCTURE.md) lets a second Atlas execute a learned rule and weights over Fari. Run `./lab/talk/run.sh structure-serve` to [watch the handoff](http://127.0.0.1:8194/), [try the four corners](http://127.0.0.1:8194/#corners) or [remove the rule](http://127.0.0.1:8194/#workbench).
 
+[Recursive model discovery](RECURSIVE.md) follows a learner through two model revisions. Run `./lab/talk/run.sh recursive-serve` to [follow the handoff](http://127.0.0.1:8195/#run-3), [change the stopping rule](http://127.0.0.1:8195/#workbench) or [test the warning on new instruments](http://127.0.0.1:8195/#holdout).
+
 ## Try a conversation
 
 Choose **Try a conversation** to run six spoken turns with two synthetic voices. The recognizer receives a recording on every turn. The third and fifth prompts are identical WAV files. Try continuing the conversation yourself.

@@ -1,0 +1,857 @@
+{
+  "budget": {
+    "adaptive": {
+      "accuracy": 0.864014,
+      "bit_accuracy": 0.90478,
+      "bit_cases": 196608,
+      "bit_correct": 177887,
+      "candidates": 8353536,
+      "cases": 24576,
+      "checks": 49152,
+      "correct": 21234,
+      "deferred": 84,
+      "strict_accuracy": 0.863281,
+      "strict_correct": 21216
+    },
+    "always": {
+      "accuracy": 0.869425,
+      "bit_accuracy": 0.90772,
+      "bit_cases": 196608,
+      "bit_correct": 178465,
+      "candidates": 22795776,
+      "cases": 24576,
+      "checks": 49152,
+      "correct": 21367,
+      "deferred": 83,
+      "strict_accuracy": 0.868693,
+      "strict_correct": 21349
+    },
+    "frozen": {
+      "accuracy": 0.628499,
+      "bit_accuracy": 0.766586,
+      "bit_cases": 196608,
+      "bit_correct": 150717,
+      "candidates": 185856,
+      "cases": 24576,
+      "checks": 49152,
+      "correct": 15446,
+      "deferred": 383,
+      "strict_accuracy": 0.624512,
+      "strict_correct": 15348
+    },
+    "growth": {
+      "accepted_four": 202,
+      "accepted_three": 367,
+      "adaptive_candidates": 8353536,
+      "adopted": 473,
+      "always_candidates": 22795776,
+      "functional": 615,
+      "opened_four": 254,
+      "opened_three": 499,
+      "saved_fraction": 0.633549,
+      "unresolved": 122
+    },
+    "interval_95": [
+      0.746053,
+      0.76298
+    ],
+    "matched": {
+      "accuracy": 0.756022,
+      "bit_accuracy": 0.840561,
+      "bit_cases": 196608,
+      "bit_correct": 165261,
+      "candidates": 8353536,
+      "cases": 24576,
+      "checks": 49152,
+      "correct": 18580,
+      "deferred": 224,
+      "strict_accuracy": 0.753662,
+      "strict_correct": 18522
+    },
+    "mean_permuted_accuracy": 0.754489,
+    "permutations": 2000,
+    "prior": {
+      "accuracy": 0.592489,
+      "bit_accuracy": 0.748052,
+      "bit_cases": 196608,
+      "bit_correct": 147073,
+      "cases": 24576,
+      "checks": 49152,
+      "correct": 14561,
+      "deferred": 424,
+      "strict_accuracy": 0.588379,
+      "strict_correct": 14460
+    }
+  },
+  "design": {
+    "allocation": "Shuffle the adaptive search caps across all instruments with PCG(120001,27). Matched reports the first permutation. The mean and central 95% range summarize 2000 draws, not sampling uncertainty. Each draw preserves the pooled candidate count exactly. Per-family costs can differ.",
+    "bit_probes": 256,
+    "budget": 2,
+    "calibration": 256,
+    "controls": "Prior reproduces the earlier two-condition search. Frozen uses the new learner capped at two conditions. Adaptive opens larger expressions on demand. Always opens all stages, retaining the same acceptance rule. Disconnected pairs each key with every unrelated load. All models round-trip through Fari tokens before independent probes and two tests per unknown load.",
+    "families": "128 simulated instruments per family, eight inventories each, four possible key locations per inventory. Linear, composite and triple reuse the original settings. Mixed alternates (presence AND threshold) XOR threshold and (threshold XOR threshold) AND presence. Four alternates parity and (A AND B) XOR (C XOR D) over permuted thresholds. Five requires four thresholds and loose weight presence, all joined by XOR.",
+    "key_mass": 6,
+    "kits": 1024,
+    "kits_per_seed": 8,
+    "recovery": "Functional recovery compares switches on all 54 legal placements and all 256 mass regions, independent of weights. Adopted counts instruments accepting any expansion. Opened and accepted counts refer to individual stages. Candidate counts measure expressions screened, not runtime.",
+    "replay": "Illustrative cases only. The benchmark reports all sampled inventories. Inventory numbers begin at one, key indices at zero.",
+    "scoring": "Accuracy retains the public claim on abstention. Strict accuracy counts any abstention as a miss. Bit probes use a separate stream per instrument. Paired differences use descriptive 95% t intervals over 128 instrument means per family.",
+    "seeds": 128
+  },
+  "families": {
+    "composite": {
+      "first_seed": 105001,
+      "growth": {
+        "accepted_four": 0,
+        "accepted_three": 0,
+        "adaptive_candidates": 30976,
+        "adopted": 0,
+        "always_candidates": 3799296,
+        "functional": 128,
+        "opened_four": 0,
+        "opened_three": 0,
+        "saved_fraction": 0.991847,
+        "unresolved": 0
+      },
+      "paired": {
+        "adaptive_minus_always": {
+          "lower_95": 0,
+          "mean": 0,
+          "upper_95": 0
+        },
+        "adaptive_minus_disconnected": {
+          "lower_95": 0.663768,
+          "mean": 0.674072,
+          "upper_95": 0.684376
+        },
+        "adaptive_minus_frozen": {
+          "lower_95": 0,
+          "mean": 0,
+          "upper_95": 0
+        },
+        "adaptive_minus_matched": {
+          "lower_95": 0,
+          "mean": 0,
+          "upper_95": 0
+        },
+        "adaptive_minus_prior": {
+          "lower_95": -0.002738,
+          "mean": 0.004883,
+          "upper_95": 0.012503
+        }
+      },
+      "scores": {
+        "adaptive": {
+          "accuracy": 0.924072,
+          "bit_accuracy": 0.955414,
+          "bit_cases": 32768,
+          "bit_correct": 31307,
+          "candidates": 30976,
+          "cases": 4096,
+          "checks": 8192,
+          "correct": 3785,
+          "deferred": 0,
+          "strict_accuracy": 0.924072,
+          "strict_correct": 3785
+        },
+        "always": {
+          "accuracy": 0.924072,
+          "bit_accuracy": 0.955292,
+          "bit_cases": 32768,
+          "bit_correct": 31303,
+          "candidates": 3799296,
+          "cases": 4096,
+          "checks": 8192,
+          "correct": 3785,
+          "deferred": 0,
+          "strict_accuracy": 0.924072,
+          "strict_correct": 3785
+        },
+        "disconnected": {
+          "accuracy": 0.25,
+          "bit_accuracy": 0.955414,
+          "bit_cases": 32768,
+          "bit_correct": 31307,
+          "cases": 16384,
+          "checks": 32768,
+          "correct": 4096,
+          "deferred": 0,
+          "strict_accuracy": 0.25,
+          "strict_correct": 4096
+        },
+        "frozen": {
+          "accuracy": 0.924072,
+          "bit_accuracy": 0.955414,
+          "bit_cases": 32768,
+          "bit_correct": 31307,
+          "candidates": 30976,
+          "cases": 4096,
+          "checks": 8192,
+          "correct": 3785,
+          "deferred": 0,
+          "strict_accuracy": 0.924072,
+          "strict_correct": 3785
+        },
+        "matched": {
+          "accuracy": 0.924072,
+          "bit_accuracy": 0.955414,
+          "bit_cases": 32768,
+          "bit_correct": 31307,
+          "candidates": 1267968,
+          "cases": 4096,
+          "checks": 8192,
+          "correct": 3785,
+          "deferred": 0,
+          "strict_accuracy": 0.924072,
+          "strict_correct": 3785
+        },
+        "prior": {
+          "accuracy": 0.919189,
+          "bit_accuracy": 0.952667,
+          "bit_cases": 32768,
+          "bit_correct": 31217,
+          "cases": 4096,
+          "checks": 8192,
+          "correct": 3765,
+          "deferred": 0,
+          "strict_accuracy": 0.919189,
+          "strict_correct": 3765
+        }
+      }
+    },
+    "five": {
+      "first_seed": 113001,
+      "growth": {
+        "accepted_four": 77,
+        "accepted_three": 54,
+        "adaptive_candidates": 3799296,
+        "adopted": 103,
+        "always_candidates": 3799296,
+        "functional": 0,
+        "opened_four": 128,
+        "opened_three": 128,
+        "saved_fraction": 0,
+        "unresolved": 121
+      },
+      "paired": {
+        "adaptive_minus_always": {
+          "lower_95": 0,
+          "mean": 0,
+          "upper_95": 0
+        },
+        "adaptive_minus_disconnected": {
+          "lower_95": 0.233334,
+          "mean": 0.265869,
+          "upper_95": 0.298404
+        },
+        "adaptive_minus_frozen": {
+          "lower_95": 0.176565,
+          "mean": 0.211914,
+          "upper_95": 0.247263
+        },
+        "adaptive_minus_matched": {
+          "lower_95": 0.097499,
+          "mean": 0.130127,
+          "upper_95": 0.162755
+        },
+        "adaptive_minus_prior": {
+          "lower_95": 0.191665,
+          "mean": 0.227051,
+          "upper_95": 0.262436
+        }
+      },
+      "scores": {
+        "adaptive": {
+          "accuracy": 0.515869,
+          "bit_accuracy": 0.67868,
+          "bit_cases": 32768,
+          "bit_correct": 22239,
+          "candidates": 3799296,
+          "cases": 4096,
+          "checks": 8192,
+          "correct": 2113,
+          "deferred": 80,
+          "strict_accuracy": 0.511475,
+          "strict_correct": 2095
+        },
+        "always": {
+          "accuracy": 0.515869,
+          "bit_accuracy": 0.67868,
+          "bit_cases": 32768,
+          "bit_correct": 22239,
+          "candidates": 3799296,
+          "cases": 4096,
+          "checks": 8192,
+          "correct": 2113,
+          "deferred": 80,
+          "strict_accuracy": 0.511475,
+          "strict_correct": 2095
+        },
+        "disconnected": {
+          "accuracy": 0.25,
+          "bit_accuracy": 0.67868,
+          "bit_cases": 32768,
+          "bit_correct": 22239,
+          "cases": 16384,
+          "checks": 32768,
+          "correct": 4096,
+          "deferred": 320,
+          "strict_accuracy": 0.245117,
+          "strict_correct": 4016
+        },
+        "frozen": {
+          "accuracy": 0.303955,
+          "bit_accuracy": 0.566315,
+          "bit_cases": 32768,
+          "bit_correct": 18557,
+          "candidates": 30976,
+          "cases": 4096,
+          "checks": 8192,
+          "correct": 1245,
+          "deferred": 164,
+          "strict_accuracy": 0.291748,
+          "strict_correct": 1195
+        },
+        "matched": {
+          "accuracy": 0.385742,
+          "bit_accuracy": 0.608246,
+          "bit_cases": 32768,
+          "bit_correct": 19931,
+          "candidates": 1422080,
+          "cases": 4096,
+          "checks": 8192,
+          "correct": 1580,
+          "deferred": 120,
+          "strict_accuracy": 0.376953,
+          "strict_correct": 1544
+        },
+        "prior": {
+          "accuracy": 0.288818,
+          "bit_accuracy": 0.544556,
+          "bit_cases": 32768,
+          "bit_correct": 17844,
+          "cases": 4096,
+          "checks": 8192,
+          "correct": 1183,
+          "deferred": 176,
+          "strict_accuracy": 0.278809,
+          "strict_correct": 1142
+        }
+      }
+    },
+    "four": {
+      "first_seed": 112001,
+      "growth": {
+        "accepted_four": 123,
+        "accepted_three": 70,
+        "adaptive_candidates": 3660544,
+        "adopted": 126,
+        "always_candidates": 3799296,
+        "functional": 123,
+        "opened_four": 123,
+        "opened_three": 126,
+        "saved_fraction": 0.03652,
+        "unresolved": 0
+      },
+      "paired": {
+        "adaptive_minus_always": {
+          "lower_95": -0.029477,
+          "mean": -0.014404,
+          "upper_95": 0.000669
+        },
+        "adaptive_minus_disconnected": {
+          "lower_95": 0.656628,
+          "mean": 0.674561,
+          "upper_95": 0.692493
+        },
+        "adaptive_minus_frozen": {
+          "lower_95": 0.460323,
+          "mean": 0.493408,
+          "upper_95": 0.526493
+        },
+        "adaptive_minus_matched": {
+          "lower_95": 0.224965,
+          "mean": 0.27002,
+          "upper_95": 0.315074
+        },
+        "adaptive_minus_prior": {
+          "lower_95": 0.518324,
+          "mean": 0.550049,
+          "upper_95": 0.581774
+        }
+      },
+      "scores": {
+        "adaptive": {
+          "accuracy": 0.924561,
+          "bit_accuracy": 0.947845,
+          "bit_cases": 32768,
+          "bit_correct": 31059,
+          "candidates": 3660544,
+          "cases": 4096,
+          "checks": 8192,
+          "correct": 3787,
+          "deferred": 3,
+          "strict_accuracy": 0.924561,
+          "strict_correct": 3787
+        },
+        "always": {
+          "accuracy": 0.938965,
+          "bit_accuracy": 0.953552,
+          "bit_cases": 32768,
+          "bit_correct": 31246,
+          "candidates": 3799296,
+          "cases": 4096,
+          "checks": 8192,
+          "correct": 3846,
+          "deferred": 2,
+          "strict_accuracy": 0.938965,
+          "strict_correct": 3846
+        },
+        "disconnected": {
+          "accuracy": 0.25,
+          "bit_accuracy": 0.947845,
+          "bit_cases": 32768,
+          "bit_correct": 31059,
+          "cases": 16384,
+          "checks": 32768,
+          "correct": 4096,
+          "deferred": 12,
+          "strict_accuracy": 0.249817,
+          "strict_correct": 4093
+        },
+        "frozen": {
+          "accuracy": 0.431152,
+          "bit_accuracy": 0.655853,
+          "bit_cases": 32768,
+          "bit_correct": 21491,
+          "candidates": 30976,
+          "cases": 4096,
+          "checks": 8192,
+          "correct": 1766,
+          "deferred": 96,
+          "strict_accuracy": 0.42627,
+          "strict_correct": 1746
+        },
+        "matched": {
+          "accuracy": 0.654541,
+          "bit_accuracy": 0.78183,
+          "bit_cases": 32768,
+          "bit_correct": 25619,
+          "candidates": 1458688,
+          "cases": 4096,
+          "checks": 8192,
+          "correct": 2681,
+          "deferred": 52,
+          "strict_accuracy": 0.651367,
+          "strict_correct": 2668
+        },
+        "prior": {
+          "accuracy": 0.374512,
+          "bit_accuracy": 0.621033,
+          "bit_cases": 32768,
+          "bit_correct": 20350,
+          "cases": 4096,
+          "checks": 8192,
+          "correct": 1534,
+          "deferred": 105,
+          "strict_accuracy": 0.368408,
+          "strict_correct": 1509
+        }
+      }
+    },
+    "linear": {
+      "first_seed": 103001,
+      "growth": {
+        "accepted_four": 0,
+        "accepted_three": 0,
+        "adaptive_candidates": 30976,
+        "adopted": 0,
+        "always_candidates": 3799296,
+        "functional": 123,
+        "opened_four": 0,
+        "opened_three": 0,
+        "saved_fraction": 0.991847,
+        "unresolved": 0
+      },
+      "paired": {
+        "adaptive_minus_always": {
+          "lower_95": 0,
+          "mean": 0,
+          "upper_95": 0
+        },
+        "adaptive_minus_disconnected": {
+          "lower_95": 0.719009,
+          "mean": 0.725586,
+          "upper_95": 0.732163
+        },
+        "adaptive_minus_frozen": {
+          "lower_95": 0,
+          "mean": 0,
+          "upper_95": 0
+        },
+        "adaptive_minus_matched": {
+          "lower_95": 0,
+          "mean": 0,
+          "upper_95": 0
+        },
+        "adaptive_minus_prior": {
+          "lower_95": -0.001263,
+          "mean": 0.000732,
+          "upper_95": 0.002728
+        }
+      },
+      "scores": {
+        "adaptive": {
+          "accuracy": 0.975586,
+          "bit_accuracy": 0.955566,
+          "bit_cases": 32768,
+          "bit_correct": 31312,
+          "candidates": 30976,
+          "cases": 4096,
+          "checks": 8192,
+          "correct": 3996,
+          "deferred": 0,
+          "strict_accuracy": 0.975586,
+          "strict_correct": 3996
+        },
+        "always": {
+          "accuracy": 0.975586,
+          "bit_accuracy": 0.955688,
+          "bit_cases": 32768,
+          "bit_correct": 31316,
+          "candidates": 3799296,
+          "cases": 4096,
+          "checks": 8192,
+          "correct": 3996,
+          "deferred": 0,
+          "strict_accuracy": 0.975586,
+          "strict_correct": 3996
+        },
+        "disconnected": {
+          "accuracy": 0.25,
+          "bit_accuracy": 0.955566,
+          "bit_cases": 32768,
+          "bit_correct": 31312,
+          "cases": 16384,
+          "checks": 32768,
+          "correct": 4096,
+          "deferred": 0,
+          "strict_accuracy": 0.25,
+          "strict_correct": 4096
+        },
+        "frozen": {
+          "accuracy": 0.975586,
+          "bit_accuracy": 0.955566,
+          "bit_cases": 32768,
+          "bit_correct": 31312,
+          "candidates": 30976,
+          "cases": 4096,
+          "checks": 8192,
+          "correct": 3996,
+          "deferred": 0,
+          "strict_accuracy": 0.975586,
+          "strict_correct": 3996
+        },
+        "matched": {
+          "accuracy": 0.975586,
+          "bit_accuracy": 0.955688,
+          "bit_cases": 32768,
+          "bit_correct": 31316,
+          "candidates": 1394176,
+          "cases": 4096,
+          "checks": 8192,
+          "correct": 3996,
+          "deferred": 0,
+          "strict_accuracy": 0.975586,
+          "strict_correct": 3996
+        },
+        "prior": {
+          "accuracy": 0.974854,
+          "bit_accuracy": 0.956573,
+          "bit_cases": 32768,
+          "bit_correct": 31345,
+          "cases": 4096,
+          "checks": 8192,
+          "correct": 3993,
+          "deferred": 0,
+          "strict_accuracy": 0.974854,
+          "strict_correct": 3993
+        }
+      }
+    },
+    "mixed": {
+      "first_seed": 111001,
+      "growth": {
+        "accepted_four": 2,
+        "accepted_three": 117,
+        "adaptive_candidates": 416512,
+        "adopted": 118,
+        "always_candidates": 3799296,
+        "functional": 115,
+        "opened_four": 2,
+        "opened_three": 118,
+        "saved_fraction": 0.890371,
+        "unresolved": 0
+      },
+      "paired": {
+        "adaptive_minus_always": {
+          "lower_95": -0.026713,
+          "mean": -0.014893,
+          "upper_95": -0.003073
+        },
+        "adaptive_minus_disconnected": {
+          "lower_95": 0.635433,
+          "mean": 0.650879,
+          "upper_95": 0.666325
+        },
+        "adaptive_minus_frozen": {
+          "lower_95": 0.231205,
+          "mean": 0.263184,
+          "upper_95": 0.295162
+        },
+        "adaptive_minus_matched": {
+          "lower_95": 0.054433,
+          "mean": 0.084961,
+          "upper_95": 0.115489
+        },
+        "adaptive_minus_prior": {
+          "lower_95": 0.299342,
+          "mean": 0.338379,
+          "upper_95": 0.377416
+        }
+      },
+      "scores": {
+        "adaptive": {
+          "accuracy": 0.900879,
+          "bit_accuracy": 0.941681,
+          "bit_cases": 32768,
+          "bit_correct": 30857,
+          "candidates": 416512,
+          "cases": 4096,
+          "checks": 8192,
+          "correct": 3690,
+          "deferred": 0,
+          "strict_accuracy": 0.900879,
+          "strict_correct": 3690
+        },
+        "always": {
+          "accuracy": 0.915771,
+          "bit_accuracy": 0.951569,
+          "bit_cases": 32768,
+          "bit_correct": 31181,
+          "candidates": 3799296,
+          "cases": 4096,
+          "checks": 8192,
+          "correct": 3751,
+          "deferred": 0,
+          "strict_accuracy": 0.915771,
+          "strict_correct": 3751
+        },
+        "disconnected": {
+          "accuracy": 0.25,
+          "bit_accuracy": 0.941681,
+          "bit_cases": 32768,
+          "bit_correct": 30857,
+          "cases": 16384,
+          "checks": 32768,
+          "correct": 4096,
+          "deferred": 0,
+          "strict_accuracy": 0.25,
+          "strict_correct": 4096
+        },
+        "frozen": {
+          "accuracy": 0.637695,
+          "bit_accuracy": 0.763428,
+          "bit_cases": 32768,
+          "bit_correct": 25016,
+          "candidates": 30976,
+          "cases": 4096,
+          "checks": 8192,
+          "correct": 2612,
+          "deferred": 42,
+          "strict_accuracy": 0.635498,
+          "strict_correct": 2603
+        },
+        "matched": {
+          "accuracy": 0.815918,
+          "bit_accuracy": 0.882294,
+          "bit_cases": 32768,
+          "bit_correct": 28911,
+          "candidates": 1377280,
+          "cases": 4096,
+          "checks": 8192,
+          "correct": 3342,
+          "deferred": 18,
+          "strict_accuracy": 0.814941,
+          "strict_correct": 3338
+        },
+        "prior": {
+          "accuracy": 0.5625,
+          "bit_accuracy": 0.738953,
+          "bit_cases": 32768,
+          "bit_correct": 24214,
+          "cases": 4096,
+          "checks": 8192,
+          "correct": 2304,
+          "deferred": 38,
+          "strict_accuracy": 0.560059,
+          "strict_correct": 2294
+        }
+      }
+    },
+    "triple": {
+      "first_seed": 106001,
+      "growth": {
+        "accepted_four": 0,
+        "accepted_three": 126,
+        "adaptive_candidates": 415232,
+        "adopted": 126,
+        "always_candidates": 3799296,
+        "functional": 126,
+        "opened_four": 1,
+        "opened_three": 127,
+        "saved_fraction": 0.890708,
+        "unresolved": 1
+      },
+      "paired": {
+        "adaptive_minus_always": {
+          "lower_95": -0.009454,
+          "mean": -0.003174,
+          "upper_95": 0.003107
+        },
+        "adaptive_minus_disconnected": {
+          "lower_95": 0.679807,
+          "mean": 0.693115,
+          "upper_95": 0.706423
+        },
+        "adaptive_minus_frozen": {
+          "lower_95": 0.422736,
+          "mean": 0.44458,
+          "upper_95": 0.466424
+        },
+        "adaptive_minus_matched": {
+          "lower_95": 0.122277,
+          "mean": 0.162842,
+          "upper_95": 0.203407
+        },
+        "adaptive_minus_prior": {
+          "lower_95": 0.481631,
+          "mean": 0.508057,
+          "upper_95": 0.534482
+        }
+      },
+      "scores": {
+        "adaptive": {
+          "accuracy": 0.943115,
+          "bit_accuracy": 0.949493,
+          "bit_cases": 32768,
+          "bit_correct": 31113,
+          "candidates": 415232,
+          "cases": 4096,
+          "checks": 8192,
+          "correct": 3863,
+          "deferred": 1,
+          "strict_accuracy": 0.943115,
+          "strict_correct": 3863
+        },
+        "always": {
+          "accuracy": 0.946289,
+          "bit_accuracy": 0.951538,
+          "bit_cases": 32768,
+          "bit_correct": 31180,
+          "candidates": 3799296,
+          "cases": 4096,
+          "checks": 8192,
+          "correct": 3876,
+          "deferred": 1,
+          "strict_accuracy": 0.946289,
+          "strict_correct": 3876
+        },
+        "disconnected": {
+          "accuracy": 0.25,
+          "bit_accuracy": 0.949493,
+          "bit_cases": 32768,
+          "bit_correct": 31113,
+          "cases": 16384,
+          "checks": 32768,
+          "correct": 4096,
+          "deferred": 4,
+          "strict_accuracy": 0.249939,
+          "strict_correct": 4095
+        },
+        "frozen": {
+          "accuracy": 0.498535,
+          "bit_accuracy": 0.702942,
+          "bit_cases": 32768,
+          "bit_correct": 23034,
+          "candidates": 30976,
+          "cases": 4096,
+          "checks": 8192,
+          "correct": 2042,
+          "deferred": 81,
+          "strict_accuracy": 0.493896,
+          "strict_correct": 2023
+        },
+        "matched": {
+          "accuracy": 0.780273,
+          "bit_accuracy": 0.859894,
+          "bit_cases": 32768,
+          "bit_correct": 28177,
+          "candidates": 1433344,
+          "cases": 4096,
+          "checks": 8192,
+          "correct": 3196,
+          "deferred": 34,
+          "strict_accuracy": 0.779053,
+          "strict_correct": 3191
+        },
+        "prior": {
+          "accuracy": 0.435059,
+          "bit_accuracy": 0.67453,
+          "bit_cases": 32768,
+          "bit_correct": 22103,
+          "cases": 4096,
+          "checks": 8192,
+          "correct": 1782,
+          "deferred": 105,
+          "strict_accuracy": 0.428955,
+          "strict_correct": 1757
+        }
+      }
+    }
+  },
+  "replay": {
+    "trials": [
+      {
+        "key": 2,
+        "channel": "working",
+        "family": "triple",
+        "inventory": 1
+      },
+      {
+        "key": 2,
+        "channel": "working",
+        "family": "triple",
+        "inventory": 1
+      },
+      {
+        "key": 0,
+        "channel": "working",
+        "family": "four",
+        "inventory": 1
+      },
+      {
+        "key": 0,
+        "channel": "working",
+        "family": "linear",
+        "inventory": 1
+      },
+      {
+        "key": 0,
+        "channel": "working",
+        "family": "five",
+        "inventory": 1
+      }
+    ]
+  }
+}
