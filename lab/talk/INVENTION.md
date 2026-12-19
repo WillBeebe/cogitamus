@@ -8,6 +8,8 @@ With the balance connected to the right parcels, Atlas corrected **9,158 of 9,21
 
 In the [previous study](VERIFIER.md), a third source could only help when it had independent information. Here the new evidence comes from the effect of an action on the world. We supplied a model of mass, a placement rule and a two-check budget. Atlas constructed a conditional experiment from those primitives. The result demonstrates test design within a known model. Learning the physics and establishing that the instrument really measures the intended object remain open problems.
 
+**Next experiment.** [Can Atlas learn the instrument?](DISCOVERY.md) replaces the supplied balance equation with a trainable response model, then hands eleven learned weights to a fresh planner.
+
 ## The surprising part of the replay
 
 [Trial 1](http://127.0.0.1:8192/#run-1) and [trial 2](http://127.0.0.1:8192/#run-2) have the same reports, physical state and two replies, **right then left**. What changed was the experiment Atlas performed. The first plan leaves A and C tied. The second isolates D.

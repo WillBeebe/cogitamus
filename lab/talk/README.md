@@ -38,6 +38,8 @@ The [collective conversation experiment](COLLECTIVE.md) extends this lab to two 
 
 [Inventing an independent test](INVENTION.md) lets Atlas design two weighings from the objects at hand. Run `./lab/talk/run.sh invention-serve` to [watch the decision](http://127.0.0.1:8192/) or [try your own design](http://127.0.0.1:8192/#workbench).
 
+[Learning the instrument](DISCOVERY.md) removes the supplied sensor coefficients. Run `./lab/talk/run.sh discovery-serve` to [see the signed handoff](http://127.0.0.1:8193/), [edit the model](http://127.0.0.1:8193/#workbench) or [compare eight successive learners](http://127.0.0.1:8193/#lineage).
+
 ## Try a conversation
 
 Choose **Try a conversation** to run six spoken turns with two synthetic voices. The recognizer receives a recording on every turn. The third and fifth prompts are identical WAV files. Try continuing the conversation yourself.

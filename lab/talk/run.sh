@@ -37,6 +37,10 @@ case "${1:-}" in
   trust-text) python3 -B trust.py text; exit ;;
   trust-serve) shift; python3 -B trust.py serve "$@"; exit ;;
   revision-bench) go run -mod=readonly ../revision/bench; exit ;;
+  discovery-bench) go run -mod=readonly ../discovery/bench; exit ;;
+  discovery-lineage) go run -mod=readonly ../discovery/lineage; exit ;;
+  discovery-fixture) go run -mod=readonly ../discovery/bench -fixture; exit ;;
+  discovery-audit|discovery-text|discovery-check|discovery-serve) mode=${1#discovery-}; shift; python3 -B discovery.py "$mode" "$@"; exit ;;
   invention-bench) go run -mod=readonly ../invention/bench; exit ;;
   invention-fixture) go run -mod=readonly ../invention/bench -fixture; exit ;;
   invention-audit|invention-text|invention-check|invention-serve) mode=${1#invention-}; shift; python3 -B invention.py "$mode" "$@"; exit ;;
@@ -93,6 +97,7 @@ case "${1:-}" in
   adaptive-demo) shift; voice adaptive.py demo "$@" ;;
   trust-demo) shift; voice trust.py demo "$@" ;;
   revision-demo) shift; voice revision.py demo "$@" ;;
+  discovery-demo) shift; voice discovery.py demo "$@" ;;
   invention-demo) shift; voice invention.py demo "$@" ;;
   verifier-demo) shift; voice verifier.py demo "$@" ;;
   humility-demo) shift; voice humility.py demo "$@" ;;

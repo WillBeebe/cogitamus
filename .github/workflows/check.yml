@@ -82,6 +82,10 @@ jobs:
           ./lab/talk/run.sh invention-fixture | diff - lab/talk/invention-observations.json
           ./lab/talk/run.sh invention-bench | diff - lab/talk/invention-results.json
           ./lab/talk/run.sh invention-check
+          ./lab/talk/run.sh discovery-fixture | diff - lab/talk/discovery-observations.json
+          ./lab/talk/run.sh discovery-bench | diff - lab/talk/discovery-results.json
+          ./lab/talk/run.sh discovery-lineage | diff - lab/talk/discovery-lineage.json
+          ./lab/talk/run.sh discovery-check
       - name: Check the tracked lab pages and their scripts
         run: |
           node <<'JS'

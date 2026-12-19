@@ -5,7 +5,7 @@
 </p>
 
 <p align="center">
-  <strong>Cogitamus</strong> studies what models can teach each other without changing their weights.
+  <strong>Cogitamus</strong> studies how models teach one another through shared examples and learned weights.
 </p>
 
 <p align="center">
@@ -15,6 +15,12 @@
   <a href="site/agents.md">Agent brief</a> ·
   <a href="LICENSE">Apache 2.0</a>
 </p>
+
+## Can Atlas learn the instrument?
+
+A sensor gives one bit per placement. Atlas calibrates it, sends eleven weights to a fresh planner and gives that planner two measurements to find a hidden key. Try changing the weights, then follow what eight successive learners can pass along.
+
+[Explore the experiment](lab/talk/DISCOVERY.md) · [Inspect the weight transfers](lab/talk/discovery-evidence/trace.json) · [Compare the results](lab/talk/discovery-results.json)
 
 ## Can Atlas invent a test?
 

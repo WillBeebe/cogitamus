@@ -1,0 +1,280 @@
+{
+  "bits_per_stage": 32768,
+  "first_seed": 97001,
+  "inherited": [
+    {
+      "bits_correct": 25279,
+      "keys_correct": 1183,
+      "abstained": 52
+    },
+    {
+      "bits_correct": 27051,
+      "keys_correct": 1480,
+      "abstained": 28
+    },
+    {
+      "bits_correct": 27917,
+      "keys_correct": 1564,
+      "abstained": 8
+    },
+    {
+      "bits_correct": 28630,
+      "keys_correct": 1707,
+      "abstained": 1
+    },
+    {
+      "bits_correct": 29003,
+      "keys_correct": 1749,
+      "abstained": 0
+    },
+    {
+      "bits_correct": 29065,
+      "keys_correct": 1765,
+      "abstained": 4
+    },
+    {
+      "bits_correct": 29418,
+      "keys_correct": 1783,
+      "abstained": 3
+    },
+    {
+      "bits_correct": 29542,
+      "keys_correct": 1831,
+      "abstained": 0
+    }
+  ],
+  "instruments": 128,
+  "keys_per_stage": 2048,
+  "last_minus_first": {
+    "better": 123,
+    "lower_95": 0.287541112,
+    "mean": 0.31640625,
+    "tied": 4,
+    "upper_95": 0.345271388,
+    "worse": 1
+  },
+  "last_minus_pooled": {
+    "better": 3,
+    "lower_95": -0.095590961,
+    "mean": -0.0791015625,
+    "tied": 47,
+    "upper_95": -0.062612164,
+    "worse": 78
+  },
+  "last_minus_reset": {
+    "better": 119,
+    "lower_95": 0.262937084,
+    "mean": 0.29443359375,
+    "tied": 6,
+    "upper_95": 0.325930103,
+    "worse": 3
+  },
+  "new_rows_per_stage": 32,
+  "pooled": {
+    "bits_correct": 31198,
+    "keys_correct": 1993,
+    "abstained": 0
+  },
+  "reset": [
+    {
+      "bits_correct": 25279,
+      "keys_correct": 1183,
+      "abstained": 52
+    },
+    {
+      "bits_correct": 25462,
+      "keys_correct": 1214,
+      "abstained": 50
+    },
+    {
+      "bits_correct": 25346,
+      "keys_correct": 1183,
+      "abstained": 55
+    },
+    {
+      "bits_correct": 25482,
+      "keys_correct": 1244,
+      "abstained": 38
+    },
+    {
+      "bits_correct": 25373,
+      "keys_correct": 1221,
+      "abstained": 52
+    },
+    {
+      "bits_correct": 25303,
+      "keys_correct": 1166,
+      "abstained": 45
+    },
+    {
+      "bits_correct": 25536,
+      "keys_correct": 1226,
+      "abstained": 62
+    },
+    {
+      "bits_correct": 25411,
+      "keys_correct": 1228,
+      "abstained": 54
+    }
+  ],
+  "revision": {
+    "first_seed": 98001,
+    "instruments": 128,
+    "keys_per_condition": 2048,
+    "matched": {
+      "decisions": {
+        "keep": 107,
+        "reset": 0,
+        "update": 21
+      },
+      "keep": {
+        "bits_correct": 31236,
+        "keys_correct": 2001,
+        "abstained": 2
+      },
+      "reset": {
+        "bits_correct": 25536,
+        "keys_correct": 1185,
+        "abstained": 77
+      },
+      "selected": {
+        "bits_correct": 30979,
+        "keys_correct": 1978,
+        "abstained": 1
+      },
+      "selected_minus_keep": {
+        "better": 2,
+        "lower_95": -0.020578292,
+        "mean": -0.01123046875,
+        "tied": 111,
+        "upper_95": -0.001882645,
+        "worse": 15
+      },
+      "selected_minus_reset": {
+        "better": 125,
+        "lower_95": 0.355564291,
+        "mean": 0.38720703125,
+        "tied": 3,
+        "upper_95": 0.418849772,
+        "worse": 0
+      },
+      "selected_minus_update": {
+        "better": 59,
+        "lower_95": 0.034310751,
+        "mean": 0.04931640625,
+        "tied": 61,
+        "upper_95": 0.064322061,
+        "worse": 8
+      },
+      "update": {
+        "bits_correct": 29846,
+        "keys_correct": 1877,
+        "abstained": 0
+      }
+    },
+    "new_rows": 32,
+    "opposite_polarity": {
+      "decisions": {
+        "keep": 1,
+        "reset": 124,
+        "update": 3
+      },
+      "keep": {
+        "bits_correct": 10303,
+        "keys_correct": 176,
+        "abstained": 22
+      },
+      "reset": {
+        "bits_correct": 25536,
+        "keys_correct": 1185,
+        "abstained": 77
+      },
+      "selected": {
+        "bits_correct": 25349,
+        "keys_correct": 1161,
+        "abstained": 86
+      },
+      "selected_minus_keep": {
+        "better": 124,
+        "lower_95": 0.444261181,
+        "mean": 0.48095703125,
+        "tied": 2,
+        "upper_95": 0.517652882,
+        "worse": 2
+      },
+      "selected_minus_reset": {
+        "better": 0,
+        "lower_95": -0.025281656,
+        "mean": -0.01171875,
+        "tied": 125,
+        "upper_95": 0.001844156,
+        "worse": 3
+      },
+      "selected_minus_update": {
+        "better": 121,
+        "lower_95": 0.406803923,
+        "mean": 0.4453125,
+        "tied": 5,
+        "upper_95": 0.483821077,
+        "worse": 2
+      },
+      "update": {
+        "bits_correct": 18153,
+        "keys_correct": 249,
+        "abstained": 193
+      }
+    },
+    "prior_rows": 256,
+    "same_polarity": {
+      "decisions": {
+        "keep": 11,
+        "reset": 9,
+        "update": 108
+      },
+      "keep": {
+        "bits_correct": 22433,
+        "keys_correct": 1073,
+        "abstained": 17
+      },
+      "reset": {
+        "bits_correct": 25536,
+        "keys_correct": 1185,
+        "abstained": 77
+      },
+      "selected": {
+        "bits_correct": 28565,
+        "keys_correct": 1662,
+        "abstained": 8
+      },
+      "selected_minus_keep": {
+        "better": 107,
+        "lower_95": 0.248812987,
+        "mean": 0.28759765625,
+        "tied": 14,
+        "upper_95": 0.326382325,
+        "worse": 7
+      },
+      "selected_minus_reset": {
+        "better": 106,
+        "lower_95": 0.197862732,
+        "mean": 0.23291015625,
+        "tied": 16,
+        "upper_95": 0.26795758,
+        "worse": 6
+      },
+      "selected_minus_update": {
+        "better": 2,
+        "lower_95": -0.073642784,
+        "mean": -0.04833984375,
+        "tied": 109,
+        "upper_95": -0.023036904,
+        "worse": 17
+      },
+      "update": {
+        "bits_correct": 29162,
+        "keys_correct": 1761,
+        "abstained": 0
+      }
+    }
+  }
+}
