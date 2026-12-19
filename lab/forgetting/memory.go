@@ -10,6 +10,7 @@ import (
 	d "github.com/WillBeebe/cogitamus/lab/discovery"
 	s "github.com/WillBeebe/cogitamus/lab/skepticism"
 	u "github.com/WillBeebe/cogitamus/lab/uncertainty"
+	"github.com/WillBeebe/cogitamus/review"
 )
 
 const (
@@ -123,7 +124,7 @@ func (m *Memory) Finish(mode string, p s.Plan, lessons [s.Teachers]u.Lesson, che
 	v := Verdict{Verdict: base}
 	for j := range s.Teachers {
 		v.Probability[j], v.Retained[j], v.Length[j] = m.forecast(mode, j)
-		v.Reverse[j] = v.Probability[j] > scale/2
+		v.Reverse[j] = review.LikelyDisagreement(v.Probability[j])
 	}
 	for k, j := range p.Picks {
 		v.Reverse[j] = v.Disagree[k]

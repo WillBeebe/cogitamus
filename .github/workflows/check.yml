@@ -13,14 +13,15 @@ jobs:
           go-version-file: go.mod
       - name: Check the saved evidence and build the static replay
         run: |
+          go run -mod=readonly ./lab/check
           python3 -m unittest discover -s site
           python3 site/build.py
           node --check site/site.js
       - name: Test the signed exchanges and voice adapters
         run: |
           set -o pipefail
-          go test -race -mod=readonly ./lab/...
-          go vet -mod=readonly ./lab/...
+          go test -race -mod=readonly ./review/... ./teaching/... ./lab/...
+          go vet -mod=readonly ./review/... ./teaching/... ./lab/...
           ./lab/talk/run.sh check
           ./lab/talk/run.sh collective-check | diff - lab/talk/collective-results.json
           ./lab/talk/run.sh collective-audit

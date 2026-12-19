@@ -148,7 +148,7 @@ type path []uint16
 func (m *mind) chain(item uint16) path {
 	p := path{item}
 	for {
-		place, ok := nextPlace(m.edges, item)
+		place, ok := reader.Lookup(m.edges, item)
 		if !ok {
 			return p
 		}
@@ -319,7 +319,7 @@ func (m *mind) attribute(t words) words {
 		}
 	}
 	key := t[1]
-	value, ok := nextPlace(m.attributes, key)
+	value, ok := reader.Lookup(m.attributes, key)
 	if t[0] == 16 {
 		if !ok && len(m.attributes) >= capacity {
 			return words{117}

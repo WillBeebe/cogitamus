@@ -6,6 +6,7 @@ import (
 	d "github.com/WillBeebe/cogitamus/lab/discovery"
 	f "github.com/WillBeebe/cogitamus/lab/forgetting"
 	s "github.com/WillBeebe/cogitamus/lab/skepticism"
+	"github.com/WillBeebe/cogitamus/review"
 )
 
 const (
@@ -83,7 +84,7 @@ func (c *control) decide(mode string, i int, r *scene, previous [n]int, predicto
 	for j, hist := range c {
 		if predictor != nil {
 			v.Probability[j] = int(math.Floor(predictor.Forecast(hist)*1e6 + 0.5))
-			v.Reverse[j] = v.Probability[j] > 500000
+			v.Reverse[j] = review.LikelyDisagreement(v.Probability[j])
 			continue
 		}
 		if mode == "oracle" && previous[j] != r.Rates[j] {
@@ -112,7 +113,7 @@ func (c *control) decide(mode string, i int, r *scene, previous [n]int, predicto
 			}
 		}
 		v.Probability[j] = int(math.Floor(1e6*num/den + 0.5))
-		v.Reverse[j] = v.Probability[j] > 500000
+		v.Reverse[j] = review.LikelyDisagreement(v.Probability[j])
 	}
 	for k := range s.Budget {
 		j := (i*s.Budget + k) % n

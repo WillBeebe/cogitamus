@@ -1,10 +1,9 @@
 """Build only the public static files. Read the two reports without training."""
+import hashlib
 import json
 import math
 from pathlib import Path
 import shutil
-import subprocess
-import sys
 
 SITE = Path(__file__).resolve().parent
 LAB = SITE.parent / "lab"
@@ -43,10 +42,17 @@ def dots(sizes, cut, width, active):
 
 
 def build(out=OUT):
-    subprocess.run([sys.executable, str(LAB / "check.py")], check=True)
-    files = {name: LAB / name / "results.json" for name in ("lessons", "patch")}
-    scores = json.loads(files["lessons"].read_text())["runs"][0]["first16"]
-    passed = json.loads(files["patch"].read_text())["policies"]["shared_109"]["total_passes"]
+    # The lab's Go checker validates these reports in CI. A static deploy
+    # only needs to check that it received those same bytes.
+    inputs = ("lessons/train.jsonl", "lessons/results.json",
+              "lessons/interaction.json", "patch/results.json")
+    data = {name: (LAB / name).read_bytes() for name in inputs}
+    pins = "".join(f"{hashlib.sha256(raw).hexdigest()}  {name}\n"
+                   for name, raw in data.items())
+    if pins != (LAB / "evidence.sha256").read_text():
+        raise ValueError("Evidence changed. Run go test ./lab/check before building the site.")
+    scores = json.loads(data["lessons/results.json"])["runs"][0]["first16"]
+    passed = json.loads(data["patch/results.json"])["policies"]["shared_109"]["total_passes"]
     collective = [scores[k]["correct"] for k in ("silence", "aligned", "reset")]
     cogito = [passed[k] for k in ("silent", "honest", "swap_twins")]
     a = list(range(63, 130, 6))
@@ -66,8 +72,8 @@ def build(out=OUT):
     (out / "index.html").write_text(page)
     for name in ASSETS:
         shutil.copyfile(SITE / name, out / name)
-    for name, path in files.items():
-        shutil.copyfile(path, out / "results" / f"{name}.json")
+    for name in ("lessons", "patch"):
+        (out / "results" / f"{name}.json").write_bytes(data[f"{name}/results.json"])
 
 
 if __name__ == "__main__":

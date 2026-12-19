@@ -196,12 +196,12 @@ In the [patch pilot](lab/patch/README.md), a 25-parameter scorer selected a pass
 
 ## Try it locally
 
-Use Python 3.9 or later to check the recorded results and serve the interactive replay. These commands use the standard library.
+Use Go 1.26 or later to check the recorded results. The optional static replay uses Python 3.9 or later to build and serve the site. Both use only standard libraries.
 
 ```sh
 git clone https://github.com/WillBeebe/cogitamus.git
 cd cogitamus
-python3 lab/check.py
+go run ./lab/check
 python3 site/build.py
 python3 -m http.server 8080 --bind 127.0.0.1 --directory site/dist
 ```

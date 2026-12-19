@@ -9,6 +9,7 @@ import (
 	d "github.com/WillBeebe/cogitamus/lab/discovery"
 	r "github.com/WillBeebe/cogitamus/lab/recursive"
 	"github.com/WillBeebe/cogitamus/lab/recursive/learn"
+	judge "github.com/WillBeebe/cogitamus/review"
 )
 
 const (
@@ -44,7 +45,7 @@ func Teach(rows []d.Sample, report bool) Lesson {
 
 // Review is decided before the receiver sees any independent standards.
 // A withheld report is the previous study's no-review control.
-func (l Lesson) Review() bool { return l.Misses > learn.Tolerance }
+func (l Lesson) Review() bool { return judge.Unresolved(l.Misses, learn.Tolerance) }
 
 var errLesson = errors.New("invalid Fari uncertainty report")
 

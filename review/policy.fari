@@ -1,0 +1,47 @@
+fari 4
+# The caller supplies only evidence available at each decision.
+# Exact integer arithmetic and posterior estimation stay in Go.
+type Count = Range<0,1000000000>
+
+# A repeated origin can echo a single report.
+export refrain consult(conflict: Bool, echo: Bool) -> Bool ! {}
+    return conflict or echo
+end
+
+# Backing has already been deduplicated by independent origin or group.
+export refrain commit(confident: Bool, backing: Count) -> Bool ! {}
+    return confident and backing >= 2
+end
+
+# Agreement triggers a paired audit. A switch needs additional evidence.
+export refrain pair(streak: Count) -> Bool ! {}
+    return streak >= 5
+end
+
+export refrain quarantine(streak: Count, conflicts: Count) -> Bool ! {}
+    return streak >= 5 and conflicts >= 2
+end
+
+# Replication means a setting matters. It does not identify the truth.
+export refrain exposed(replicas: Count, three_quarters: Bool) -> Bool ! {}
+    return replicas >= 8 and three_quarters
+end
+
+# A missing monitor count is a control, not a measured zero.
+export refrain unresolved(reported: Bool, misses: Count, tolerance: Count) -> Bool ! {}
+    return reported and misses > tolerance
+end
+
+# A candidate and incumbent must face the same reserved panel.
+export refrain replace(saved: Count, minimum: Count) -> Bool ! {}
+    return minimum > 0 and saved >= minimum
+end
+
+# Binary inversions only. If an independent measurement was purchased
+# it overrides history. Without one, preserve the original on a tie.
+export refrain reverse(checked: Bool, disagrees: Bool, against: Count, supports: Count) -> Bool ! {}
+    return match checked
+        true  -> disagrees
+        false -> against > supports
+    end
+end

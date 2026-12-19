@@ -4,12 +4,12 @@
 
 ## Check the evidence
 
-Use a fresh checkout and a Python 3.9+ interpreter. The quick check uses only the standard library.
+Use a fresh checkout and Go 1.26 or later. The quick check uses only the standard library.
 
 ```sh
 git clone https://github.com/WillBeebe/cogitamus.git
 cd cogitamus
-python3 lab/check.py
+go run ./lab/check
 ```
 
 Compare [before teaching](https://cogitamus.fyi/#collective/before), [four lessons](https://cogitamus.fyi/#collective) and [reset](https://cogitamus.fyi/#collective/reset). Each of three seeds returned 384, 1,152 and 384 correct routing decisions out of the same 1,152. The listener’s 2,459 parameters stayed fixed. [Routing report](https://cogitamus.fyi/results/lessons.json)

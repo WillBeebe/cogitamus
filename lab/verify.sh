@@ -13,8 +13,8 @@ trap 'rm -rf "$work"' EXIT
 export PYTHONDONTWRITEBYTECODE=1
 unset PYTHONOPTIMIZE
 
-go test -race -count=1 -mod=readonly ./wire ./probe
-go vet -mod=readonly ./wire ./probe
+go test -race -count=1 -mod=readonly ./check ./wire ./probe
+go vet -mod=readonly ./check ./wire ./probe
 go build -mod=readonly -o "$work/wire" ./wire
 go build -mod=readonly -o "$work/probe" ./probe
 mkdir "$work/lessons" "$work/patch"
@@ -34,7 +34,7 @@ run_python "$work/lessons/interaction.py" --fit
 run_python "$work/lessons/interaction.py" --wire "$work/wire" --probe "$work/probe" > "$work/lessons/interaction.json"
 echo "Training Cogito patch policies"
 run_python "$work/patch/pilot.py"
-run_python "$PWD/check.py" "$work"
+go run -mod=readonly ./check "$work"
 
 for file in lessons/train.jsonl lessons/results.json lessons/interaction.json patch/results.json; do
     if [[ ${1:-} == --exact ]]; then

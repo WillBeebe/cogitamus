@@ -2,7 +2,11 @@
 // Only verified outcomes change those estimates. Agreement alone cannot.
 package trust
 
-import "errors"
+import (
+	"errors"
+
+	judge "github.com/WillBeebe/cogitamus/review"
+)
 
 const (
 	Sources     = 5
@@ -133,7 +137,7 @@ func (m *Model) Decide(topic int, origins [Sources]int, initial Pair, strategy s
 		}
 	}
 	p := Plan{Next: -1, Conflict: initial[0].Value != initial[1].Value, Echo: initial[0].Origin == initial[1].Origin}
-	if strategy == First || strategy == NoCheck || strategy != Always && !p.Conflict && (blind || !p.Echo) {
+	if strategy == First || strategy == NoCheck || strategy != Always && !judge.ShouldConsult(p.Conflict, !blind && p.Echo) {
 		return p, nil
 	}
 	best := -1.0
