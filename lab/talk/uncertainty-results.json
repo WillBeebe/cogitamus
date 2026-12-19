@@ -1,0 +1,2970 @@
+{
+  "aggregate": {
+    "clear": {
+      "after_veto": {
+        "keys": {
+          "better": 17,
+          "same": 627,
+          "worse": 2
+        },
+        "probes": {
+          "better": 21,
+          "same": 624,
+          "worse": 1
+        }
+      },
+      "instruments": 646,
+      "proposal": {
+        "keys": {
+          "better": 168,
+          "same": 176,
+          "worse": 302
+        },
+        "probes": {
+          "better": 167,
+          "same": 31,
+          "worse": 448
+        }
+      },
+      "scores": {
+        "always": {
+          "accuracy": 0.937403,
+          "bit_accuracy": 0.95194,
+          "bit_cases": 165376,
+          "bit_correct": 157428,
+          "cases": 20672,
+          "checks": 41344,
+          "correct": 19378,
+          "deferred": 2,
+          "reviews": 646,
+          "standards": 82688,
+          "strict_accuracy": 0.937355,
+          "strict_correct": 19377
+        },
+        "disconnected": {
+          "accuracy": 0.25,
+          "bit_accuracy": 0.948021,
+          "bit_cases": 165376,
+          "bit_correct": 156780,
+          "cases": 82688,
+          "checks": 165376,
+          "correct": 20672,
+          "deferred": 24,
+          "reviews": 0,
+          "standards": 0,
+          "strict_accuracy": 0.249927,
+          "strict_correct": 20666
+        },
+        "forced": {
+          "accuracy": 0.930728,
+          "bit_accuracy": 0.948021,
+          "bit_cases": 165376,
+          "bit_correct": 156780,
+          "cases": 20672,
+          "checks": 41344,
+          "correct": 19240,
+          "deferred": 6,
+          "reviews": 0,
+          "standards": 0,
+          "strict_accuracy": 0.930679,
+          "strict_correct": 19239
+        },
+        "masked": {
+          "accuracy": 0.930728,
+          "bit_accuracy": 0.948021,
+          "bit_cases": 165376,
+          "bit_correct": 156780,
+          "cases": 20672,
+          "checks": 41344,
+          "correct": 19240,
+          "deferred": 6,
+          "reviews": 0,
+          "standards": 0,
+          "strict_accuracy": 0.930679,
+          "strict_correct": 19239
+        },
+        "matched": {
+          "accuracy": 0.93184,
+          "bit_accuracy": 0.948602,
+          "bit_cases": 165376,
+          "bit_correct": 156876,
+          "cases": 20672,
+          "checks": 41344,
+          "correct": 19263,
+          "deferred": 5,
+          "reviews": 102,
+          "standards": 13056,
+          "strict_accuracy": 0.931792,
+          "strict_correct": 19262
+        },
+        "report": {
+          "accuracy": 0.930728,
+          "bit_accuracy": 0.948021,
+          "bit_cases": 165376,
+          "bit_correct": 156780,
+          "cases": 20672,
+          "checks": 41344,
+          "correct": 19240,
+          "deferred": 6,
+          "reviews": 0,
+          "standards": 0,
+          "strict_accuracy": 0.930679,
+          "strict_correct": 19239
+        },
+        "restart": {
+          "accuracy": 0.930728,
+          "bit_accuracy": 0.948021,
+          "bit_cases": 165376,
+          "bit_correct": 156780,
+          "cases": 20672,
+          "checks": 41344,
+          "correct": 19240,
+          "deferred": 6,
+          "reviews": 0,
+          "standards": 0,
+          "strict_accuracy": 0.930679,
+          "strict_correct": 19239
+        },
+        "scratch": {
+          "accuracy": 0.930728,
+          "bit_accuracy": 0.948021,
+          "bit_cases": 165376,
+          "bit_correct": 156780,
+          "cases": 20672,
+          "checks": 41344,
+          "correct": 19240,
+          "deferred": 6,
+          "reviews": 0,
+          "standards": 0,
+          "strict_accuracy": 0.930679,
+          "strict_correct": 19239
+        },
+        "ungated": {
+          "accuracy": 0.921198,
+          "bit_accuracy": 0.9362,
+          "bit_cases": 165376,
+          "bit_correct": 154825,
+          "cases": 20672,
+          "checks": 41344,
+          "correct": 19043,
+          "deferred": 2,
+          "reviews": 646,
+          "standards": 82688,
+          "strict_accuracy": 0.921149,
+          "strict_correct": 19042
+        }
+      }
+    },
+    "instruments": 768,
+    "paired": {
+      "report_minus_always": {
+        "lower_95": -0.008806,
+        "mean": -0.005615,
+        "upper_95": -0.002425
+      },
+      "report_minus_disconnected": {
+        "lower_95": 0.661594,
+        "mean": 0.669067,
+        "upper_95": 0.676541
+      },
+      "report_minus_forced": {
+        "lower_95": -0.012497,
+        "mean": -0.008301,
+        "upper_95": -0.004105
+      },
+      "report_minus_masked": {
+        "lower_95": 0.044045,
+        "mean": 0.055054,
+        "upper_95": 0.066063
+      },
+      "report_minus_matched": {
+        "lower_95": 0.032308,
+        "mean": 0.042074,
+        "upper_95": 0.051839
+      },
+      "report_minus_restart": {
+        "lower_95": -0.003816,
+        "mean": -0.000895,
+        "upper_95": 0.002026
+      },
+      "report_minus_scratch": {
+        "lower_95": -0.012326,
+        "mean": -0.007731,
+        "upper_95": -0.003136
+      },
+      "report_minus_ungated": {
+        "lower_95": -0.007616,
+        "mean": -0.000285,
+        "upper_95": 0.007046
+      }
+    },
+    "review": {
+      "accepted": 101,
+      "keys": {
+        "better": 101,
+        "same": 0,
+        "worse": 0
+      },
+      "probes": {
+        "better": 101,
+        "same": 0,
+        "worse": 0
+      },
+      "program_changed": 101,
+      "rejected": 21,
+      "warned": 122,
+      "weights_changed": 101
+    },
+    "scores": {
+      "always": {
+        "accuracy": 0.924683,
+        "bit_accuracy": 0.93956,
+        "bit_cases": 196608,
+        "bit_correct": 184725,
+        "cases": 24576,
+        "checks": 49152,
+        "correct": 22725,
+        "deferred": 20,
+        "reviews": 768,
+        "standards": 98304,
+        "strict_accuracy": 0.924479,
+        "strict_correct": 22720
+      },
+      "disconnected": {
+        "accuracy": 0.25,
+        "bit_accuracy": 0.936264,
+        "bit_cases": 196608,
+        "bit_correct": 184077,
+        "cases": 98304,
+        "checks": 196608,
+        "correct": 24576,
+        "deferred": 96,
+        "reviews": 122,
+        "standards": 15616,
+        "strict_accuracy": 0.249756,
+        "strict_correct": 24552
+      },
+      "forced": {
+        "accuracy": 0.927368,
+        "bit_accuracy": 0.941772,
+        "bit_cases": 196608,
+        "bit_correct": 185160,
+        "cases": 24576,
+        "checks": 49152,
+        "correct": 22791,
+        "deferred": 11,
+        "reviews": 122,
+        "standards": 15616,
+        "strict_accuracy": 0.927287,
+        "strict_correct": 22789
+      },
+      "masked": {
+        "accuracy": 0.864014,
+        "bit_accuracy": 0.90478,
+        "bit_cases": 196608,
+        "bit_correct": 177887,
+        "cases": 24576,
+        "checks": 49152,
+        "correct": 21234,
+        "deferred": 84,
+        "reviews": 0,
+        "standards": 0,
+        "strict_accuracy": 0.863281,
+        "strict_correct": 21216
+      },
+      "matched": {
+        "accuracy": 0.876994,
+        "bit_accuracy": 0.912303,
+        "bit_cases": 196608,
+        "bit_correct": 179366,
+        "cases": 24576,
+        "checks": 49152,
+        "correct": 21553,
+        "deferred": 69,
+        "reviews": 122,
+        "standards": 15616,
+        "strict_accuracy": 0.876383,
+        "strict_correct": 21538
+      },
+      "report": {
+        "accuracy": 0.919067,
+        "bit_accuracy": 0.936264,
+        "bit_cases": 196608,
+        "bit_correct": 184077,
+        "cases": 24576,
+        "checks": 49152,
+        "correct": 22587,
+        "deferred": 24,
+        "reviews": 122,
+        "standards": 15616,
+        "strict_accuracy": 0.918864,
+        "strict_correct": 22582
+      },
+      "restart": {
+        "accuracy": 0.919963,
+        "bit_accuracy": 0.937068,
+        "bit_cases": 196608,
+        "bit_correct": 184235,
+        "cases": 24576,
+        "checks": 49152,
+        "correct": 22609,
+        "deferred": 14,
+        "reviews": 122,
+        "standards": 15616,
+        "strict_accuracy": 0.91984,
+        "strict_correct": 22606
+      },
+      "scratch": {
+        "accuracy": 0.926799,
+        "bit_accuracy": 0.941452,
+        "bit_cases": 196608,
+        "bit_correct": 185097,
+        "cases": 24576,
+        "checks": 49152,
+        "correct": 22777,
+        "deferred": 7,
+        "reviews": 122,
+        "standards": 15616,
+        "strict_accuracy": 0.926758,
+        "strict_correct": 22776
+      },
+      "ungated": {
+        "accuracy": 0.919352,
+        "bit_accuracy": 0.931829,
+        "bit_cases": 196608,
+        "bit_correct": 183205,
+        "cases": 24576,
+        "checks": 49152,
+        "correct": 22594,
+        "deferred": 7,
+        "reviews": 768,
+        "standards": 98304,
+        "strict_accuracy": 0.919271,
+        "strict_correct": 22592
+      }
+    },
+    "warned": {
+      "after_veto": {
+        "keys": {
+          "better": 101,
+          "same": 21,
+          "worse": 0
+        },
+        "probes": {
+          "better": 101,
+          "same": 21,
+          "worse": 0
+        }
+      },
+      "instruments": 122,
+      "proposal": {
+        "keys": {
+          "better": 121,
+          "same": 0,
+          "worse": 1
+        },
+        "probes": {
+          "better": 122,
+          "same": 0,
+          "worse": 0
+        }
+      },
+      "scores": {
+        "always": {
+          "accuracy": 0.857326,
+          "bit_accuracy": 0.874007,
+          "bit_cases": 31232,
+          "bit_correct": 27297,
+          "cases": 3904,
+          "checks": 7808,
+          "correct": 3347,
+          "deferred": 18,
+          "reviews": 122,
+          "standards": 15616,
+          "strict_accuracy": 0.856301,
+          "strict_correct": 3343
+        },
+        "disconnected": {
+          "accuracy": 0.25,
+          "bit_accuracy": 0.874007,
+          "bit_cases": 31232,
+          "bit_correct": 27297,
+          "cases": 15616,
+          "checks": 31232,
+          "correct": 3904,
+          "deferred": 72,
+          "reviews": 122,
+          "standards": 15616,
+          "strict_accuracy": 0.248847,
+          "strict_correct": 3886
+        },
+        "forced": {
+          "accuracy": 0.90958,
+          "bit_accuracy": 0.908683,
+          "bit_cases": 31232,
+          "bit_correct": 28380,
+          "cases": 3904,
+          "checks": 7808,
+          "correct": 3551,
+          "deferred": 5,
+          "reviews": 122,
+          "standards": 15616,
+          "strict_accuracy": 0.909324,
+          "strict_correct": 3550
+        },
+        "masked": {
+          "accuracy": 0.510758,
+          "bit_accuracy": 0.675813,
+          "bit_cases": 31232,
+          "bit_correct": 21107,
+          "cases": 3904,
+          "checks": 7808,
+          "correct": 1994,
+          "deferred": 78,
+          "reviews": 0,
+          "standards": 0,
+          "strict_accuracy": 0.506404,
+          "strict_correct": 1977
+        },
+        "matched": {
+          "accuracy": 0.586578,
+          "bit_accuracy": 0.720095,
+          "bit_cases": 31232,
+          "bit_correct": 22490,
+          "cases": 3904,
+          "checks": 7808,
+          "correct": 2290,
+          "deferred": 64,
+          "reviews": 20,
+          "standards": 2560,
+          "strict_accuracy": 0.582992,
+          "strict_correct": 2276
+        },
+        "report": {
+          "accuracy": 0.857326,
+          "bit_accuracy": 0.874007,
+          "bit_cases": 31232,
+          "bit_correct": 27297,
+          "cases": 3904,
+          "checks": 7808,
+          "correct": 3347,
+          "deferred": 18,
+          "reviews": 122,
+          "standards": 15616,
+          "strict_accuracy": 0.856301,
+          "strict_correct": 3343
+        },
+        "restart": {
+          "accuracy": 0.862961,
+          "bit_accuracy": 0.879066,
+          "bit_cases": 31232,
+          "bit_correct": 27455,
+          "cases": 3904,
+          "checks": 7808,
+          "correct": 3369,
+          "deferred": 8,
+          "reviews": 122,
+          "standards": 15616,
+          "strict_accuracy": 0.862449,
+          "strict_correct": 3367
+        },
+        "scratch": {
+          "accuracy": 0.905994,
+          "bit_accuracy": 0.906666,
+          "bit_cases": 31232,
+          "bit_correct": 28317,
+          "cases": 3904,
+          "checks": 7808,
+          "correct": 3537,
+          "deferred": 1,
+          "reviews": 122,
+          "standards": 15616,
+          "strict_accuracy": 0.905994,
+          "strict_correct": 3537
+        },
+        "ungated": {
+          "accuracy": 0.90958,
+          "bit_accuracy": 0.908683,
+          "bit_cases": 31232,
+          "bit_correct": 28380,
+          "cases": 3904,
+          "checks": 7808,
+          "correct": 3551,
+          "deferred": 5,
+          "reviews": 122,
+          "standards": 15616,
+          "strict_accuracy": 0.909324,
+          "strict_correct": 3550
+        }
+      }
+    }
+  },
+  "budget": {
+    "first_seed": 130001,
+    "interval_95": [
+      0.86971,
+      0.87793
+    ],
+    "mean_permuted_accuracy": 0.873586,
+    "permutations": 2000,
+    "reviews": 122,
+    "standards": 15616
+  },
+  "design": {
+    "allocation": "Pool instruments, shuffle the warning flags with PCG(first_seed,31), and honor the assigned flags. Each of 2,000 draws preserves the review budget exactly across families. Matched is the first permutation. The central 95% range measures variation over assignments.",
+    "bit_probes": 256,
+    "budget": 2,
+    "calibration": 256,
+    "controls": "Masked removes the count and skips review. Always reviews every instrument with a veto. Scratch trains a new model only when warned and replaces the inherited model unconditionally. Restart tests that same scratch proposal against the inherited model with the usual veto. Forced takes the proposal without a veto only when warned. Ungated takes it on every instrument. Disconnected crosses every key with all four decoys under the report policy. All teaching messages round-trip through Fari tokens.",
+    "families": "Same six populations as recursive discovery. Each instrument has eight inventories and four possible key locations per inventory. Independent streams supply teacher calibration, receiver standards and scoring probes.",
+    "fit": 96,
+    "key_mass": 6,
+    "kits": 1024,
+    "kits_per_seed": 8,
+    "report": "The signed teaching format adds a monitor count. More than ten misses out of 64 requests a review. The receiver fits on 96 new standards, then replaces the model only if at least four errors disappear on 32 reserved standards.",
+    "review": "Keys and probes count instruments better, unchanged or worse than masked among accepted revisions. The warned and clear subsets separately measure automatic replacement (proposal) and replacement with validation (after_veto) if all instruments in that subset were reviewed. Empty subsets are null.",
+    "scoring": "Two tests per hidden key. Accuracy retains the public claim on abstention. Strict accuracy counts any abstention as a miss. Paired differences use descriptive 95% t intervals over instrument means. Probe accuracy concerns known standards measured independently of the unknown load, including in the disconnected control.",
+    "seed_offset": 0,
+    "seeds": 128,
+    "standards": 128,
+    "validation": 32
+  },
+  "families": {
+    "composite": {
+      "clear": {
+        "after_veto": {
+          "keys": {
+            "better": 0,
+            "same": 128,
+            "worse": 0
+          },
+          "probes": {
+            "better": 0,
+            "same": 128,
+            "worse": 0
+          }
+        },
+        "instruments": 128,
+        "proposal": {
+          "keys": {
+            "better": 31,
+            "same": 37,
+            "worse": 60
+          },
+          "probes": {
+            "better": 31,
+            "same": 5,
+            "worse": 92
+          }
+        },
+        "scores": {
+          "always": {
+            "accuracy": 0.924072,
+            "bit_accuracy": 0.955414,
+            "bit_cases": 32768,
+            "bit_correct": 31307,
+            "cases": 4096,
+            "checks": 8192,
+            "correct": 3785,
+            "deferred": 0,
+            "reviews": 128,
+            "standards": 16384,
+            "strict_accuracy": 0.924072,
+            "strict_correct": 3785
+          },
+          "disconnected": {
+            "accuracy": 0.25,
+            "bit_accuracy": 0.955414,
+            "bit_cases": 32768,
+            "bit_correct": 31307,
+            "cases": 16384,
+            "checks": 32768,
+            "correct": 4096,
+            "deferred": 0,
+            "reviews": 0,
+            "standards": 0,
+            "strict_accuracy": 0.25,
+            "strict_correct": 4096
+          },
+          "forced": {
+            "accuracy": 0.924072,
+            "bit_accuracy": 0.955414,
+            "bit_cases": 32768,
+            "bit_correct": 31307,
+            "cases": 4096,
+            "checks": 8192,
+            "correct": 3785,
+            "deferred": 0,
+            "reviews": 0,
+            "standards": 0,
+            "strict_accuracy": 0.924072,
+            "strict_correct": 3785
+          },
+          "masked": {
+            "accuracy": 0.924072,
+            "bit_accuracy": 0.955414,
+            "bit_cases": 32768,
+            "bit_correct": 31307,
+            "cases": 4096,
+            "checks": 8192,
+            "correct": 3785,
+            "deferred": 0,
+            "reviews": 0,
+            "standards": 0,
+            "strict_accuracy": 0.924072,
+            "strict_correct": 3785
+          },
+          "matched": {
+            "accuracy": 0.924072,
+            "bit_accuracy": 0.955414,
+            "bit_cases": 32768,
+            "bit_correct": 31307,
+            "cases": 4096,
+            "checks": 8192,
+            "correct": 3785,
+            "deferred": 0,
+            "reviews": 23,
+            "standards": 2944,
+            "strict_accuracy": 0.924072,
+            "strict_correct": 3785
+          },
+          "report": {
+            "accuracy": 0.924072,
+            "bit_accuracy": 0.955414,
+            "bit_cases": 32768,
+            "bit_correct": 31307,
+            "cases": 4096,
+            "checks": 8192,
+            "correct": 3785,
+            "deferred": 0,
+            "reviews": 0,
+            "standards": 0,
+            "strict_accuracy": 0.924072,
+            "strict_correct": 3785
+          },
+          "restart": {
+            "accuracy": 0.924072,
+            "bit_accuracy": 0.955414,
+            "bit_cases": 32768,
+            "bit_correct": 31307,
+            "cases": 4096,
+            "checks": 8192,
+            "correct": 3785,
+            "deferred": 0,
+            "reviews": 0,
+            "standards": 0,
+            "strict_accuracy": 0.924072,
+            "strict_correct": 3785
+          },
+          "scratch": {
+            "accuracy": 0.924072,
+            "bit_accuracy": 0.955414,
+            "bit_cases": 32768,
+            "bit_correct": 31307,
+            "cases": 4096,
+            "checks": 8192,
+            "correct": 3785,
+            "deferred": 0,
+            "reviews": 0,
+            "standards": 0,
+            "strict_accuracy": 0.924072,
+            "strict_correct": 3785
+          },
+          "ungated": {
+            "accuracy": 0.904541,
+            "bit_accuracy": 0.937439,
+            "bit_cases": 32768,
+            "bit_correct": 30718,
+            "cases": 4096,
+            "checks": 8192,
+            "correct": 3705,
+            "deferred": 0,
+            "reviews": 128,
+            "standards": 16384,
+            "strict_accuracy": 0.904541,
+            "strict_correct": 3705
+          }
+        }
+      },
+      "first_seed": 105001,
+      "instruments": 128,
+      "paired": {
+        "report_minus_always": {
+          "lower_95": 0,
+          "mean": 0,
+          "upper_95": 0
+        },
+        "report_minus_disconnected": {
+          "lower_95": 0.663768,
+          "mean": 0.674072,
+          "upper_95": 0.684376
+        },
+        "report_minus_forced": {
+          "lower_95": 0,
+          "mean": 0,
+          "upper_95": 0
+        },
+        "report_minus_masked": {
+          "lower_95": 0,
+          "mean": 0,
+          "upper_95": 0
+        },
+        "report_minus_matched": {
+          "lower_95": 0,
+          "mean": 0,
+          "upper_95": 0
+        },
+        "report_minus_restart": {
+          "lower_95": 0,
+          "mean": 0,
+          "upper_95": 0
+        },
+        "report_minus_scratch": {
+          "lower_95": 0,
+          "mean": 0,
+          "upper_95": 0
+        },
+        "report_minus_ungated": {
+          "lower_95": 0.009197,
+          "mean": 0.019531,
+          "upper_95": 0.029865
+        }
+      },
+      "review": {
+        "accepted": 0,
+        "keys": {
+          "better": 0,
+          "same": 0,
+          "worse": 0
+        },
+        "probes": {
+          "better": 0,
+          "same": 0,
+          "worse": 0
+        },
+        "program_changed": 0,
+        "rejected": 0,
+        "warned": 0,
+        "weights_changed": 0
+      },
+      "scores": {
+        "always": {
+          "accuracy": 0.924072,
+          "bit_accuracy": 0.955414,
+          "bit_cases": 32768,
+          "bit_correct": 31307,
+          "cases": 4096,
+          "checks": 8192,
+          "correct": 3785,
+          "deferred": 0,
+          "reviews": 128,
+          "standards": 16384,
+          "strict_accuracy": 0.924072,
+          "strict_correct": 3785
+        },
+        "disconnected": {
+          "accuracy": 0.25,
+          "bit_accuracy": 0.955414,
+          "bit_cases": 32768,
+          "bit_correct": 31307,
+          "cases": 16384,
+          "checks": 32768,
+          "correct": 4096,
+          "deferred": 0,
+          "reviews": 0,
+          "standards": 0,
+          "strict_accuracy": 0.25,
+          "strict_correct": 4096
+        },
+        "forced": {
+          "accuracy": 0.924072,
+          "bit_accuracy": 0.955414,
+          "bit_cases": 32768,
+          "bit_correct": 31307,
+          "cases": 4096,
+          "checks": 8192,
+          "correct": 3785,
+          "deferred": 0,
+          "reviews": 0,
+          "standards": 0,
+          "strict_accuracy": 0.924072,
+          "strict_correct": 3785
+        },
+        "masked": {
+          "accuracy": 0.924072,
+          "bit_accuracy": 0.955414,
+          "bit_cases": 32768,
+          "bit_correct": 31307,
+          "cases": 4096,
+          "checks": 8192,
+          "correct": 3785,
+          "deferred": 0,
+          "reviews": 0,
+          "standards": 0,
+          "strict_accuracy": 0.924072,
+          "strict_correct": 3785
+        },
+        "matched": {
+          "accuracy": 0.924072,
+          "bit_accuracy": 0.955414,
+          "bit_cases": 32768,
+          "bit_correct": 31307,
+          "cases": 4096,
+          "checks": 8192,
+          "correct": 3785,
+          "deferred": 0,
+          "reviews": 23,
+          "standards": 2944,
+          "strict_accuracy": 0.924072,
+          "strict_correct": 3785
+        },
+        "report": {
+          "accuracy": 0.924072,
+          "bit_accuracy": 0.955414,
+          "bit_cases": 32768,
+          "bit_correct": 31307,
+          "cases": 4096,
+          "checks": 8192,
+          "correct": 3785,
+          "deferred": 0,
+          "reviews": 0,
+          "standards": 0,
+          "strict_accuracy": 0.924072,
+          "strict_correct": 3785
+        },
+        "restart": {
+          "accuracy": 0.924072,
+          "bit_accuracy": 0.955414,
+          "bit_cases": 32768,
+          "bit_correct": 31307,
+          "cases": 4096,
+          "checks": 8192,
+          "correct": 3785,
+          "deferred": 0,
+          "reviews": 0,
+          "standards": 0,
+          "strict_accuracy": 0.924072,
+          "strict_correct": 3785
+        },
+        "scratch": {
+          "accuracy": 0.924072,
+          "bit_accuracy": 0.955414,
+          "bit_cases": 32768,
+          "bit_correct": 31307,
+          "cases": 4096,
+          "checks": 8192,
+          "correct": 3785,
+          "deferred": 0,
+          "reviews": 0,
+          "standards": 0,
+          "strict_accuracy": 0.924072,
+          "strict_correct": 3785
+        },
+        "ungated": {
+          "accuracy": 0.904541,
+          "bit_accuracy": 0.937439,
+          "bit_cases": 32768,
+          "bit_correct": 30718,
+          "cases": 4096,
+          "checks": 8192,
+          "correct": 3705,
+          "deferred": 0,
+          "reviews": 128,
+          "standards": 16384,
+          "strict_accuracy": 0.904541,
+          "strict_correct": 3705
+        }
+      },
+      "warned": null
+    },
+    "five": {
+      "clear": {
+        "after_veto": {
+          "keys": {
+            "better": 5,
+            "same": 2,
+            "worse": 0
+          },
+          "probes": {
+            "better": 5,
+            "same": 2,
+            "worse": 0
+          }
+        },
+        "instruments": 7,
+        "proposal": {
+          "keys": {
+            "better": 7,
+            "same": 0,
+            "worse": 0
+          },
+          "probes": {
+            "better": 7,
+            "same": 0,
+            "worse": 0
+          }
+        },
+        "scores": {
+          "always": {
+            "accuracy": 0.808036,
+            "bit_accuracy": 0.856027,
+            "bit_cases": 1792,
+            "bit_correct": 1534,
+            "cases": 224,
+            "checks": 448,
+            "correct": 181,
+            "deferred": 2,
+            "reviews": 7,
+            "standards": 896,
+            "strict_accuracy": 0.803571,
+            "strict_correct": 180
+          },
+          "disconnected": {
+            "accuracy": 0.25,
+            "bit_accuracy": 0.738839,
+            "bit_cases": 1792,
+            "bit_correct": 1324,
+            "cases": 896,
+            "checks": 1792,
+            "correct": 224,
+            "deferred": 12,
+            "reviews": 0,
+            "standards": 0,
+            "strict_accuracy": 0.246652,
+            "strict_correct": 221
+          },
+          "forced": {
+            "accuracy": 0.584821,
+            "bit_accuracy": 0.738839,
+            "bit_cases": 1792,
+            "bit_correct": 1324,
+            "cases": 224,
+            "checks": 448,
+            "correct": 131,
+            "deferred": 3,
+            "reviews": 0,
+            "standards": 0,
+            "strict_accuracy": 0.580357,
+            "strict_correct": 130
+          },
+          "masked": {
+            "accuracy": 0.584821,
+            "bit_accuracy": 0.738839,
+            "bit_cases": 1792,
+            "bit_correct": 1324,
+            "cases": 224,
+            "checks": 448,
+            "correct": 131,
+            "deferred": 3,
+            "reviews": 0,
+            "standards": 0,
+            "strict_accuracy": 0.580357,
+            "strict_correct": 130
+          },
+          "matched": {
+            "accuracy": 0.584821,
+            "bit_accuracy": 0.738839,
+            "bit_cases": 1792,
+            "bit_correct": 1324,
+            "cases": 224,
+            "checks": 448,
+            "correct": 131,
+            "deferred": 3,
+            "reviews": 1,
+            "standards": 128,
+            "strict_accuracy": 0.580357,
+            "strict_correct": 130
+          },
+          "report": {
+            "accuracy": 0.584821,
+            "bit_accuracy": 0.738839,
+            "bit_cases": 1792,
+            "bit_correct": 1324,
+            "cases": 224,
+            "checks": 448,
+            "correct": 131,
+            "deferred": 3,
+            "reviews": 0,
+            "standards": 0,
+            "strict_accuracy": 0.580357,
+            "strict_correct": 130
+          },
+          "restart": {
+            "accuracy": 0.584821,
+            "bit_accuracy": 0.738839,
+            "bit_cases": 1792,
+            "bit_correct": 1324,
+            "cases": 224,
+            "checks": 448,
+            "correct": 131,
+            "deferred": 3,
+            "reviews": 0,
+            "standards": 0,
+            "strict_accuracy": 0.580357,
+            "strict_correct": 130
+          },
+          "scratch": {
+            "accuracy": 0.584821,
+            "bit_accuracy": 0.738839,
+            "bit_cases": 1792,
+            "bit_correct": 1324,
+            "cases": 224,
+            "checks": 448,
+            "correct": 131,
+            "deferred": 3,
+            "reviews": 0,
+            "standards": 0,
+            "strict_accuracy": 0.580357,
+            "strict_correct": 130
+          },
+          "ungated": {
+            "accuracy": 0.946429,
+            "bit_accuracy": 0.910156,
+            "bit_cases": 1792,
+            "bit_correct": 1631,
+            "cases": 224,
+            "checks": 448,
+            "correct": 212,
+            "deferred": 0,
+            "reviews": 7,
+            "standards": 896,
+            "strict_accuracy": 0.946429,
+            "strict_correct": 212
+          }
+        }
+      },
+      "first_seed": 113001,
+      "instruments": 128,
+      "paired": {
+        "report_minus_always": {
+          "lower_95": -0.024766,
+          "mean": -0.012207,
+          "upper_95": 0.000351
+        },
+        "report_minus_disconnected": {
+          "lower_95": 0.560899,
+          "mean": 0.591309,
+          "upper_95": 0.621718
+        },
+        "report_minus_forced": {
+          "lower_95": -0.073982,
+          "mean": -0.049805,
+          "upper_95": -0.025628
+        },
+        "report_minus_masked": {
+          "lower_95": 0.28465,
+          "mean": 0.325439,
+          "upper_95": 0.366229
+        },
+        "report_minus_matched": {
+          "lower_95": 0.211827,
+          "mean": 0.253174,
+          "upper_95": 0.294521
+        },
+        "report_minus_restart": {
+          "lower_95": -0.023074,
+          "mean": -0.005371,
+          "upper_95": 0.012332
+        },
+        "report_minus_scratch": {
+          "lower_95": -0.07326,
+          "mean": -0.046387,
+          "upper_95": -0.019514
+        },
+        "report_minus_ungated": {
+          "lower_95": -0.097687,
+          "mean": -0.06958,
+          "upper_95": -0.041473
+        }
+      },
+      "review": {
+        "accepted": 100,
+        "keys": {
+          "better": 100,
+          "same": 0,
+          "worse": 0
+        },
+        "probes": {
+          "better": 100,
+          "same": 0,
+          "worse": 0
+        },
+        "program_changed": 100,
+        "rejected": 21,
+        "warned": 121,
+        "weights_changed": 100
+      },
+      "scores": {
+        "always": {
+          "accuracy": 0.853516,
+          "bit_accuracy": 0.872528,
+          "bit_cases": 32768,
+          "bit_correct": 28591,
+          "cases": 4096,
+          "checks": 8192,
+          "correct": 3496,
+          "deferred": 20,
+          "reviews": 128,
+          "standards": 16384,
+          "strict_accuracy": 0.852295,
+          "strict_correct": 3491
+        },
+        "disconnected": {
+          "accuracy": 0.25,
+          "bit_accuracy": 0.866119,
+          "bit_cases": 32768,
+          "bit_correct": 28381,
+          "cases": 16384,
+          "checks": 32768,
+          "correct": 4096,
+          "deferred": 84,
+          "reviews": 121,
+          "standards": 15488,
+          "strict_accuracy": 0.248718,
+          "strict_correct": 4075
+        },
+        "forced": {
+          "accuracy": 0.891113,
+          "bit_accuracy": 0.89917,
+          "bit_cases": 32768,
+          "bit_correct": 29464,
+          "cases": 4096,
+          "checks": 8192,
+          "correct": 3650,
+          "deferred": 8,
+          "reviews": 121,
+          "standards": 15488,
+          "strict_accuracy": 0.890625,
+          "strict_correct": 3648
+        },
+        "masked": {
+          "accuracy": 0.515869,
+          "bit_accuracy": 0.67868,
+          "bit_cases": 32768,
+          "bit_correct": 22239,
+          "cases": 4096,
+          "checks": 8192,
+          "correct": 2113,
+          "deferred": 80,
+          "reviews": 0,
+          "standards": 0,
+          "strict_accuracy": 0.511475,
+          "strict_correct": 2095
+        },
+        "matched": {
+          "accuracy": 0.588135,
+          "bit_accuracy": 0.720886,
+          "bit_cases": 32768,
+          "bit_correct": 23622,
+          "cases": 4096,
+          "checks": 8192,
+          "correct": 2409,
+          "deferred": 66,
+          "reviews": 21,
+          "standards": 2688,
+          "strict_accuracy": 0.584473,
+          "strict_correct": 2394
+        },
+        "report": {
+          "accuracy": 0.841309,
+          "bit_accuracy": 0.866119,
+          "bit_cases": 32768,
+          "bit_correct": 28381,
+          "cases": 4096,
+          "checks": 8192,
+          "correct": 3446,
+          "deferred": 21,
+          "reviews": 121,
+          "standards": 15488,
+          "strict_accuracy": 0.840088,
+          "strict_correct": 3441
+        },
+        "restart": {
+          "accuracy": 0.84668,
+          "bit_accuracy": 0.87085,
+          "bit_cases": 32768,
+          "bit_correct": 28536,
+          "cases": 4096,
+          "checks": 8192,
+          "correct": 3468,
+          "deferred": 11,
+          "reviews": 121,
+          "standards": 15488,
+          "strict_accuracy": 0.845947,
+          "strict_correct": 3465
+        },
+        "scratch": {
+          "accuracy": 0.887695,
+          "bit_accuracy": 0.897156,
+          "bit_cases": 32768,
+          "bit_correct": 29398,
+          "cases": 4096,
+          "checks": 8192,
+          "correct": 3636,
+          "deferred": 4,
+          "reviews": 121,
+          "standards": 15488,
+          "strict_accuracy": 0.887451,
+          "strict_correct": 3635
+        },
+        "ungated": {
+          "accuracy": 0.910889,
+          "bit_accuracy": 0.908539,
+          "bit_cases": 32768,
+          "bit_correct": 29771,
+          "cases": 4096,
+          "checks": 8192,
+          "correct": 3731,
+          "deferred": 5,
+          "reviews": 128,
+          "standards": 16384,
+          "strict_accuracy": 0.910645,
+          "strict_correct": 3730
+        }
+      },
+      "warned": {
+        "after_veto": {
+          "keys": {
+            "better": 100,
+            "same": 21,
+            "worse": 0
+          },
+          "probes": {
+            "better": 100,
+            "same": 21,
+            "worse": 0
+          }
+        },
+        "instruments": 121,
+        "proposal": {
+          "keys": {
+            "better": 120,
+            "same": 0,
+            "worse": 1
+          },
+          "probes": {
+            "better": 121,
+            "same": 0,
+            "worse": 0
+          }
+        },
+        "scores": {
+          "always": {
+            "accuracy": 0.856147,
+            "bit_accuracy": 0.873483,
+            "bit_cases": 30976,
+            "bit_correct": 27057,
+            "cases": 3872,
+            "checks": 7744,
+            "correct": 3315,
+            "deferred": 18,
+            "reviews": 121,
+            "standards": 15488,
+            "strict_accuracy": 0.855114,
+            "strict_correct": 3311
+          },
+          "disconnected": {
+            "accuracy": 0.25,
+            "bit_accuracy": 0.873483,
+            "bit_cases": 30976,
+            "bit_correct": 27057,
+            "cases": 15488,
+            "checks": 30976,
+            "correct": 3872,
+            "deferred": 72,
+            "reviews": 121,
+            "standards": 15488,
+            "strict_accuracy": 0.248838,
+            "strict_correct": 3854
+          },
+          "forced": {
+            "accuracy": 0.908833,
+            "bit_accuracy": 0.908445,
+            "bit_cases": 30976,
+            "bit_correct": 28140,
+            "cases": 3872,
+            "checks": 7744,
+            "correct": 3519,
+            "deferred": 5,
+            "reviews": 121,
+            "standards": 15488,
+            "strict_accuracy": 0.908574,
+            "strict_correct": 3518
+          },
+          "masked": {
+            "accuracy": 0.51188,
+            "bit_accuracy": 0.6752,
+            "bit_cases": 30976,
+            "bit_correct": 20915,
+            "cases": 3872,
+            "checks": 7744,
+            "correct": 1982,
+            "deferred": 77,
+            "reviews": 0,
+            "standards": 0,
+            "strict_accuracy": 0.50749,
+            "strict_correct": 1965
+          },
+          "matched": {
+            "accuracy": 0.588326,
+            "bit_accuracy": 0.719848,
+            "bit_cases": 30976,
+            "bit_correct": 22298,
+            "cases": 3872,
+            "checks": 7744,
+            "correct": 2278,
+            "deferred": 63,
+            "reviews": 20,
+            "standards": 2560,
+            "strict_accuracy": 0.584711,
+            "strict_correct": 2264
+          },
+          "report": {
+            "accuracy": 0.856147,
+            "bit_accuracy": 0.873483,
+            "bit_cases": 30976,
+            "bit_correct": 27057,
+            "cases": 3872,
+            "checks": 7744,
+            "correct": 3315,
+            "deferred": 18,
+            "reviews": 121,
+            "standards": 15488,
+            "strict_accuracy": 0.855114,
+            "strict_correct": 3311
+          },
+          "restart": {
+            "accuracy": 0.861829,
+            "bit_accuracy": 0.878487,
+            "bit_cases": 30976,
+            "bit_correct": 27212,
+            "cases": 3872,
+            "checks": 7744,
+            "correct": 3337,
+            "deferred": 8,
+            "reviews": 121,
+            "standards": 15488,
+            "strict_accuracy": 0.861312,
+            "strict_correct": 3335
+          },
+          "scratch": {
+            "accuracy": 0.905217,
+            "bit_accuracy": 0.906315,
+            "bit_cases": 30976,
+            "bit_correct": 28074,
+            "cases": 3872,
+            "checks": 7744,
+            "correct": 3505,
+            "deferred": 1,
+            "reviews": 121,
+            "standards": 15488,
+            "strict_accuracy": 0.905217,
+            "strict_correct": 3505
+          },
+          "ungated": {
+            "accuracy": 0.908833,
+            "bit_accuracy": 0.908445,
+            "bit_cases": 30976,
+            "bit_correct": 28140,
+            "cases": 3872,
+            "checks": 7744,
+            "correct": 3519,
+            "deferred": 5,
+            "reviews": 121,
+            "standards": 15488,
+            "strict_accuracy": 0.908574,
+            "strict_correct": 3518
+          }
+        }
+      }
+    },
+    "four": {
+      "clear": {
+        "after_veto": {
+          "keys": {
+            "better": 3,
+            "same": 125,
+            "worse": 0
+          },
+          "probes": {
+            "better": 3,
+            "same": 125,
+            "worse": 0
+          }
+        },
+        "instruments": 128,
+        "proposal": {
+          "keys": {
+            "better": 38,
+            "same": 28,
+            "worse": 62
+          },
+          "probes": {
+            "better": 30,
+            "same": 4,
+            "worse": 94
+          }
+        },
+        "scores": {
+          "always": {
+            "accuracy": 0.932129,
+            "bit_accuracy": 0.950409,
+            "bit_cases": 32768,
+            "bit_correct": 31143,
+            "cases": 4096,
+            "checks": 8192,
+            "correct": 3818,
+            "deferred": 0,
+            "reviews": 128,
+            "standards": 16384,
+            "strict_accuracy": 0.932129,
+            "strict_correct": 3818
+          },
+          "disconnected": {
+            "accuracy": 0.25,
+            "bit_accuracy": 0.947845,
+            "bit_cases": 32768,
+            "bit_correct": 31059,
+            "cases": 16384,
+            "checks": 32768,
+            "correct": 4096,
+            "deferred": 12,
+            "reviews": 0,
+            "standards": 0,
+            "strict_accuracy": 0.249817,
+            "strict_correct": 4093
+          },
+          "forced": {
+            "accuracy": 0.924561,
+            "bit_accuracy": 0.947845,
+            "bit_cases": 32768,
+            "bit_correct": 31059,
+            "cases": 4096,
+            "checks": 8192,
+            "correct": 3787,
+            "deferred": 3,
+            "reviews": 0,
+            "standards": 0,
+            "strict_accuracy": 0.924561,
+            "strict_correct": 3787
+          },
+          "masked": {
+            "accuracy": 0.924561,
+            "bit_accuracy": 0.947845,
+            "bit_cases": 32768,
+            "bit_correct": 31059,
+            "cases": 4096,
+            "checks": 8192,
+            "correct": 3787,
+            "deferred": 3,
+            "reviews": 0,
+            "standards": 0,
+            "strict_accuracy": 0.924561,
+            "strict_correct": 3787
+          },
+          "matched": {
+            "accuracy": 0.92627,
+            "bit_accuracy": 0.948608,
+            "bit_cases": 32768,
+            "bit_correct": 31084,
+            "cases": 4096,
+            "checks": 8192,
+            "correct": 3794,
+            "deferred": 2,
+            "reviews": 17,
+            "standards": 2176,
+            "strict_accuracy": 0.92627,
+            "strict_correct": 3794
+          },
+          "report": {
+            "accuracy": 0.924561,
+            "bit_accuracy": 0.947845,
+            "bit_cases": 32768,
+            "bit_correct": 31059,
+            "cases": 4096,
+            "checks": 8192,
+            "correct": 3787,
+            "deferred": 3,
+            "reviews": 0,
+            "standards": 0,
+            "strict_accuracy": 0.924561,
+            "strict_correct": 3787
+          },
+          "restart": {
+            "accuracy": 0.924561,
+            "bit_accuracy": 0.947845,
+            "bit_cases": 32768,
+            "bit_correct": 31059,
+            "cases": 4096,
+            "checks": 8192,
+            "correct": 3787,
+            "deferred": 3,
+            "reviews": 0,
+            "standards": 0,
+            "strict_accuracy": 0.924561,
+            "strict_correct": 3787
+          },
+          "scratch": {
+            "accuracy": 0.924561,
+            "bit_accuracy": 0.947845,
+            "bit_cases": 32768,
+            "bit_correct": 31059,
+            "cases": 4096,
+            "checks": 8192,
+            "correct": 3787,
+            "deferred": 3,
+            "reviews": 0,
+            "standards": 0,
+            "strict_accuracy": 0.924561,
+            "strict_correct": 3787
+          },
+          "ungated": {
+            "accuracy": 0.922852,
+            "bit_accuracy": 0.934814,
+            "bit_cases": 32768,
+            "bit_correct": 30632,
+            "cases": 4096,
+            "checks": 8192,
+            "correct": 3780,
+            "deferred": 0,
+            "reviews": 128,
+            "standards": 16384,
+            "strict_accuracy": 0.922852,
+            "strict_correct": 3780
+          }
+        }
+      },
+      "first_seed": 112001,
+      "instruments": 128,
+      "paired": {
+        "report_minus_always": {
+          "lower_95": -0.016478,
+          "mean": -0.007568,
+          "upper_95": 0.001342
+        },
+        "report_minus_disconnected": {
+          "lower_95": 0.656628,
+          "mean": 0.674561,
+          "upper_95": 0.692493
+        },
+        "report_minus_forced": {
+          "lower_95": 0,
+          "mean": 0,
+          "upper_95": 0
+        },
+        "report_minus_masked": {
+          "lower_95": 0,
+          "mean": 0,
+          "upper_95": 0
+        },
+        "report_minus_matched": {
+          "lower_95": -0.005091,
+          "mean": -0.001709,
+          "upper_95": 0.001673
+        },
+        "report_minus_restart": {
+          "lower_95": 0,
+          "mean": 0,
+          "upper_95": 0
+        },
+        "report_minus_scratch": {
+          "lower_95": 0,
+          "mean": 0,
+          "upper_95": 0
+        },
+        "report_minus_ungated": {
+          "lower_95": -0.017054,
+          "mean": 0.001709,
+          "upper_95": 0.020472
+        }
+      },
+      "review": {
+        "accepted": 0,
+        "keys": {
+          "better": 0,
+          "same": 0,
+          "worse": 0
+        },
+        "probes": {
+          "better": 0,
+          "same": 0,
+          "worse": 0
+        },
+        "program_changed": 0,
+        "rejected": 0,
+        "warned": 0,
+        "weights_changed": 0
+      },
+      "scores": {
+        "always": {
+          "accuracy": 0.932129,
+          "bit_accuracy": 0.950409,
+          "bit_cases": 32768,
+          "bit_correct": 31143,
+          "cases": 4096,
+          "checks": 8192,
+          "correct": 3818,
+          "deferred": 0,
+          "reviews": 128,
+          "standards": 16384,
+          "strict_accuracy": 0.932129,
+          "strict_correct": 3818
+        },
+        "disconnected": {
+          "accuracy": 0.25,
+          "bit_accuracy": 0.947845,
+          "bit_cases": 32768,
+          "bit_correct": 31059,
+          "cases": 16384,
+          "checks": 32768,
+          "correct": 4096,
+          "deferred": 12,
+          "reviews": 0,
+          "standards": 0,
+          "strict_accuracy": 0.249817,
+          "strict_correct": 4093
+        },
+        "forced": {
+          "accuracy": 0.924561,
+          "bit_accuracy": 0.947845,
+          "bit_cases": 32768,
+          "bit_correct": 31059,
+          "cases": 4096,
+          "checks": 8192,
+          "correct": 3787,
+          "deferred": 3,
+          "reviews": 0,
+          "standards": 0,
+          "strict_accuracy": 0.924561,
+          "strict_correct": 3787
+        },
+        "masked": {
+          "accuracy": 0.924561,
+          "bit_accuracy": 0.947845,
+          "bit_cases": 32768,
+          "bit_correct": 31059,
+          "cases": 4096,
+          "checks": 8192,
+          "correct": 3787,
+          "deferred": 3,
+          "reviews": 0,
+          "standards": 0,
+          "strict_accuracy": 0.924561,
+          "strict_correct": 3787
+        },
+        "matched": {
+          "accuracy": 0.92627,
+          "bit_accuracy": 0.948608,
+          "bit_cases": 32768,
+          "bit_correct": 31084,
+          "cases": 4096,
+          "checks": 8192,
+          "correct": 3794,
+          "deferred": 2,
+          "reviews": 17,
+          "standards": 2176,
+          "strict_accuracy": 0.92627,
+          "strict_correct": 3794
+        },
+        "report": {
+          "accuracy": 0.924561,
+          "bit_accuracy": 0.947845,
+          "bit_cases": 32768,
+          "bit_correct": 31059,
+          "cases": 4096,
+          "checks": 8192,
+          "correct": 3787,
+          "deferred": 3,
+          "reviews": 0,
+          "standards": 0,
+          "strict_accuracy": 0.924561,
+          "strict_correct": 3787
+        },
+        "restart": {
+          "accuracy": 0.924561,
+          "bit_accuracy": 0.947845,
+          "bit_cases": 32768,
+          "bit_correct": 31059,
+          "cases": 4096,
+          "checks": 8192,
+          "correct": 3787,
+          "deferred": 3,
+          "reviews": 0,
+          "standards": 0,
+          "strict_accuracy": 0.924561,
+          "strict_correct": 3787
+        },
+        "scratch": {
+          "accuracy": 0.924561,
+          "bit_accuracy": 0.947845,
+          "bit_cases": 32768,
+          "bit_correct": 31059,
+          "cases": 4096,
+          "checks": 8192,
+          "correct": 3787,
+          "deferred": 3,
+          "reviews": 0,
+          "standards": 0,
+          "strict_accuracy": 0.924561,
+          "strict_correct": 3787
+        },
+        "ungated": {
+          "accuracy": 0.922852,
+          "bit_accuracy": 0.934814,
+          "bit_cases": 32768,
+          "bit_correct": 30632,
+          "cases": 4096,
+          "checks": 8192,
+          "correct": 3780,
+          "deferred": 0,
+          "reviews": 128,
+          "standards": 16384,
+          "strict_accuracy": 0.922852,
+          "strict_correct": 3780
+        }
+      },
+      "warned": null
+    },
+    "linear": {
+      "clear": {
+        "after_veto": {
+          "keys": {
+            "better": 1,
+            "same": 126,
+            "worse": 1
+          },
+          "probes": {
+            "better": 3,
+            "same": 124,
+            "worse": 1
+          }
+        },
+        "instruments": 128,
+        "proposal": {
+          "keys": {
+            "better": 18,
+            "same": 58,
+            "worse": 52
+          },
+          "probes": {
+            "better": 27,
+            "same": 5,
+            "worse": 96
+          }
+        },
+        "scores": {
+          "always": {
+            "accuracy": 0.975586,
+            "bit_accuracy": 0.956604,
+            "bit_cases": 32768,
+            "bit_correct": 31346,
+            "cases": 4096,
+            "checks": 8192,
+            "correct": 3996,
+            "deferred": 0,
+            "reviews": 128,
+            "standards": 16384,
+            "strict_accuracy": 0.975586,
+            "strict_correct": 3996
+          },
+          "disconnected": {
+            "accuracy": 0.25,
+            "bit_accuracy": 0.955566,
+            "bit_cases": 32768,
+            "bit_correct": 31312,
+            "cases": 16384,
+            "checks": 32768,
+            "correct": 4096,
+            "deferred": 0,
+            "reviews": 0,
+            "standards": 0,
+            "strict_accuracy": 0.25,
+            "strict_correct": 4096
+          },
+          "forced": {
+            "accuracy": 0.975586,
+            "bit_accuracy": 0.955566,
+            "bit_cases": 32768,
+            "bit_correct": 31312,
+            "cases": 4096,
+            "checks": 8192,
+            "correct": 3996,
+            "deferred": 0,
+            "reviews": 0,
+            "standards": 0,
+            "strict_accuracy": 0.975586,
+            "strict_correct": 3996
+          },
+          "masked": {
+            "accuracy": 0.975586,
+            "bit_accuracy": 0.955566,
+            "bit_cases": 32768,
+            "bit_correct": 31312,
+            "cases": 4096,
+            "checks": 8192,
+            "correct": 3996,
+            "deferred": 0,
+            "reviews": 0,
+            "standards": 0,
+            "strict_accuracy": 0.975586,
+            "strict_correct": 3996
+          },
+          "matched": {
+            "accuracy": 0.976074,
+            "bit_accuracy": 0.955963,
+            "bit_cases": 32768,
+            "bit_correct": 31325,
+            "cases": 4096,
+            "checks": 8192,
+            "correct": 3998,
+            "deferred": 0,
+            "reviews": 17,
+            "standards": 2176,
+            "strict_accuracy": 0.976074,
+            "strict_correct": 3998
+          },
+          "report": {
+            "accuracy": 0.975586,
+            "bit_accuracy": 0.955566,
+            "bit_cases": 32768,
+            "bit_correct": 31312,
+            "cases": 4096,
+            "checks": 8192,
+            "correct": 3996,
+            "deferred": 0,
+            "reviews": 0,
+            "standards": 0,
+            "strict_accuracy": 0.975586,
+            "strict_correct": 3996
+          },
+          "restart": {
+            "accuracy": 0.975586,
+            "bit_accuracy": 0.955566,
+            "bit_cases": 32768,
+            "bit_correct": 31312,
+            "cases": 4096,
+            "checks": 8192,
+            "correct": 3996,
+            "deferred": 0,
+            "reviews": 0,
+            "standards": 0,
+            "strict_accuracy": 0.975586,
+            "strict_correct": 3996
+          },
+          "scratch": {
+            "accuracy": 0.975586,
+            "bit_accuracy": 0.955566,
+            "bit_cases": 32768,
+            "bit_correct": 31312,
+            "cases": 4096,
+            "checks": 8192,
+            "correct": 3996,
+            "deferred": 0,
+            "reviews": 0,
+            "standards": 0,
+            "strict_accuracy": 0.975586,
+            "strict_correct": 3996
+          },
+          "ungated": {
+            "accuracy": 0.956055,
+            "bit_accuracy": 0.935883,
+            "bit_cases": 32768,
+            "bit_correct": 30667,
+            "cases": 4096,
+            "checks": 8192,
+            "correct": 3916,
+            "deferred": 1,
+            "reviews": 128,
+            "standards": 16384,
+            "strict_accuracy": 0.956055,
+            "strict_correct": 3916
+          }
+        }
+      },
+      "first_seed": 103001,
+      "instruments": 128,
+      "paired": {
+        "report_minus_always": {
+          "lower_95": -0.001372,
+          "mean": 0,
+          "upper_95": 0.001372
+        },
+        "report_minus_disconnected": {
+          "lower_95": 0.719009,
+          "mean": 0.725586,
+          "upper_95": 0.732163
+        },
+        "report_minus_forced": {
+          "lower_95": 0,
+          "mean": 0,
+          "upper_95": 0
+        },
+        "report_minus_masked": {
+          "lower_95": 0,
+          "mean": 0,
+          "upper_95": 0
+        },
+        "report_minus_matched": {
+          "lower_95": -0.001455,
+          "mean": -0.000488,
+          "upper_95": 0.000478
+        },
+        "report_minus_restart": {
+          "lower_95": 0,
+          "mean": 0,
+          "upper_95": 0
+        },
+        "report_minus_scratch": {
+          "lower_95": 0,
+          "mean": 0,
+          "upper_95": 0
+        },
+        "report_minus_ungated": {
+          "lower_95": 0.011159,
+          "mean": 0.019531,
+          "upper_95": 0.027904
+        }
+      },
+      "review": {
+        "accepted": 0,
+        "keys": {
+          "better": 0,
+          "same": 0,
+          "worse": 0
+        },
+        "probes": {
+          "better": 0,
+          "same": 0,
+          "worse": 0
+        },
+        "program_changed": 0,
+        "rejected": 0,
+        "warned": 0,
+        "weights_changed": 0
+      },
+      "scores": {
+        "always": {
+          "accuracy": 0.975586,
+          "bit_accuracy": 0.956604,
+          "bit_cases": 32768,
+          "bit_correct": 31346,
+          "cases": 4096,
+          "checks": 8192,
+          "correct": 3996,
+          "deferred": 0,
+          "reviews": 128,
+          "standards": 16384,
+          "strict_accuracy": 0.975586,
+          "strict_correct": 3996
+        },
+        "disconnected": {
+          "accuracy": 0.25,
+          "bit_accuracy": 0.955566,
+          "bit_cases": 32768,
+          "bit_correct": 31312,
+          "cases": 16384,
+          "checks": 32768,
+          "correct": 4096,
+          "deferred": 0,
+          "reviews": 0,
+          "standards": 0,
+          "strict_accuracy": 0.25,
+          "strict_correct": 4096
+        },
+        "forced": {
+          "accuracy": 0.975586,
+          "bit_accuracy": 0.955566,
+          "bit_cases": 32768,
+          "bit_correct": 31312,
+          "cases": 4096,
+          "checks": 8192,
+          "correct": 3996,
+          "deferred": 0,
+          "reviews": 0,
+          "standards": 0,
+          "strict_accuracy": 0.975586,
+          "strict_correct": 3996
+        },
+        "masked": {
+          "accuracy": 0.975586,
+          "bit_accuracy": 0.955566,
+          "bit_cases": 32768,
+          "bit_correct": 31312,
+          "cases": 4096,
+          "checks": 8192,
+          "correct": 3996,
+          "deferred": 0,
+          "reviews": 0,
+          "standards": 0,
+          "strict_accuracy": 0.975586,
+          "strict_correct": 3996
+        },
+        "matched": {
+          "accuracy": 0.976074,
+          "bit_accuracy": 0.955963,
+          "bit_cases": 32768,
+          "bit_correct": 31325,
+          "cases": 4096,
+          "checks": 8192,
+          "correct": 3998,
+          "deferred": 0,
+          "reviews": 17,
+          "standards": 2176,
+          "strict_accuracy": 0.976074,
+          "strict_correct": 3998
+        },
+        "report": {
+          "accuracy": 0.975586,
+          "bit_accuracy": 0.955566,
+          "bit_cases": 32768,
+          "bit_correct": 31312,
+          "cases": 4096,
+          "checks": 8192,
+          "correct": 3996,
+          "deferred": 0,
+          "reviews": 0,
+          "standards": 0,
+          "strict_accuracy": 0.975586,
+          "strict_correct": 3996
+        },
+        "restart": {
+          "accuracy": 0.975586,
+          "bit_accuracy": 0.955566,
+          "bit_cases": 32768,
+          "bit_correct": 31312,
+          "cases": 4096,
+          "checks": 8192,
+          "correct": 3996,
+          "deferred": 0,
+          "reviews": 0,
+          "standards": 0,
+          "strict_accuracy": 0.975586,
+          "strict_correct": 3996
+        },
+        "scratch": {
+          "accuracy": 0.975586,
+          "bit_accuracy": 0.955566,
+          "bit_cases": 32768,
+          "bit_correct": 31312,
+          "cases": 4096,
+          "checks": 8192,
+          "correct": 3996,
+          "deferred": 0,
+          "reviews": 0,
+          "standards": 0,
+          "strict_accuracy": 0.975586,
+          "strict_correct": 3996
+        },
+        "ungated": {
+          "accuracy": 0.956055,
+          "bit_accuracy": 0.935883,
+          "bit_cases": 32768,
+          "bit_correct": 30667,
+          "cases": 4096,
+          "checks": 8192,
+          "correct": 3916,
+          "deferred": 1,
+          "reviews": 128,
+          "standards": 16384,
+          "strict_accuracy": 0.956055,
+          "strict_correct": 3916
+        }
+      },
+      "warned": null
+    },
+    "mixed": {
+      "clear": {
+        "after_veto": {
+          "keys": {
+            "better": 7,
+            "same": 120,
+            "worse": 1
+          },
+          "probes": {
+            "better": 9,
+            "same": 119,
+            "worse": 0
+          }
+        },
+        "instruments": 128,
+        "proposal": {
+          "keys": {
+            "better": 43,
+            "same": 25,
+            "worse": 60
+          },
+          "probes": {
+            "better": 45,
+            "same": 6,
+            "worse": 77
+          }
+        },
+        "scores": {
+          "always": {
+            "accuracy": 0.911377,
+            "bit_accuracy": 0.949677,
+            "bit_cases": 32768,
+            "bit_correct": 31119,
+            "cases": 4096,
+            "checks": 8192,
+            "correct": 3733,
+            "deferred": 0,
+            "reviews": 128,
+            "standards": 16384,
+            "strict_accuracy": 0.911377,
+            "strict_correct": 3733
+          },
+          "disconnected": {
+            "accuracy": 0.25,
+            "bit_accuracy": 0.941681,
+            "bit_cases": 32768,
+            "bit_correct": 30857,
+            "cases": 16384,
+            "checks": 32768,
+            "correct": 4096,
+            "deferred": 0,
+            "reviews": 0,
+            "standards": 0,
+            "strict_accuracy": 0.25,
+            "strict_correct": 4096
+          },
+          "forced": {
+            "accuracy": 0.900879,
+            "bit_accuracy": 0.941681,
+            "bit_cases": 32768,
+            "bit_correct": 30857,
+            "cases": 4096,
+            "checks": 8192,
+            "correct": 3690,
+            "deferred": 0,
+            "reviews": 0,
+            "standards": 0,
+            "strict_accuracy": 0.900879,
+            "strict_correct": 3690
+          },
+          "masked": {
+            "accuracy": 0.900879,
+            "bit_accuracy": 0.941681,
+            "bit_cases": 32768,
+            "bit_correct": 30857,
+            "cases": 4096,
+            "checks": 8192,
+            "correct": 3690,
+            "deferred": 0,
+            "reviews": 0,
+            "standards": 0,
+            "strict_accuracy": 0.900879,
+            "strict_correct": 3690
+          },
+          "matched": {
+            "accuracy": 0.900879,
+            "bit_accuracy": 0.941681,
+            "bit_cases": 32768,
+            "bit_correct": 30857,
+            "cases": 4096,
+            "checks": 8192,
+            "correct": 3690,
+            "deferred": 0,
+            "reviews": 19,
+            "standards": 2432,
+            "strict_accuracy": 0.900879,
+            "strict_correct": 3690
+          },
+          "report": {
+            "accuracy": 0.900879,
+            "bit_accuracy": 0.941681,
+            "bit_cases": 32768,
+            "bit_correct": 30857,
+            "cases": 4096,
+            "checks": 8192,
+            "correct": 3690,
+            "deferred": 0,
+            "reviews": 0,
+            "standards": 0,
+            "strict_accuracy": 0.900879,
+            "strict_correct": 3690
+          },
+          "restart": {
+            "accuracy": 0.900879,
+            "bit_accuracy": 0.941681,
+            "bit_cases": 32768,
+            "bit_correct": 30857,
+            "cases": 4096,
+            "checks": 8192,
+            "correct": 3690,
+            "deferred": 0,
+            "reviews": 0,
+            "standards": 0,
+            "strict_accuracy": 0.900879,
+            "strict_correct": 3690
+          },
+          "scratch": {
+            "accuracy": 0.900879,
+            "bit_accuracy": 0.941681,
+            "bit_cases": 32768,
+            "bit_correct": 30857,
+            "cases": 4096,
+            "checks": 8192,
+            "correct": 3690,
+            "deferred": 0,
+            "reviews": 0,
+            "standards": 0,
+            "strict_accuracy": 0.900879,
+            "strict_correct": 3690
+          },
+          "ungated": {
+            "accuracy": 0.890137,
+            "bit_accuracy": 0.936707,
+            "bit_cases": 32768,
+            "bit_correct": 30694,
+            "cases": 4096,
+            "checks": 8192,
+            "correct": 3646,
+            "deferred": 1,
+            "reviews": 128,
+            "standards": 16384,
+            "strict_accuracy": 0.889893,
+            "strict_correct": 3645
+          }
+        }
+      },
+      "first_seed": 111001,
+      "instruments": 128,
+      "paired": {
+        "report_minus_always": {
+          "lower_95": -0.019758,
+          "mean": -0.010498,
+          "upper_95": -0.001238
+        },
+        "report_minus_disconnected": {
+          "lower_95": 0.635433,
+          "mean": 0.650879,
+          "upper_95": 0.666325
+        },
+        "report_minus_forced": {
+          "lower_95": 0,
+          "mean": 0,
+          "upper_95": 0
+        },
+        "report_minus_masked": {
+          "lower_95": 0,
+          "mean": 0,
+          "upper_95": 0
+        },
+        "report_minus_matched": {
+          "lower_95": 0,
+          "mean": 0,
+          "upper_95": 0
+        },
+        "report_minus_restart": {
+          "lower_95": 0,
+          "mean": 0,
+          "upper_95": 0
+        },
+        "report_minus_scratch": {
+          "lower_95": 0,
+          "mean": 0,
+          "upper_95": 0
+        },
+        "report_minus_ungated": {
+          "lower_95": -0.007617,
+          "mean": 0.010742,
+          "upper_95": 0.029101
+        }
+      },
+      "review": {
+        "accepted": 0,
+        "keys": {
+          "better": 0,
+          "same": 0,
+          "worse": 0
+        },
+        "probes": {
+          "better": 0,
+          "same": 0,
+          "worse": 0
+        },
+        "program_changed": 0,
+        "rejected": 0,
+        "warned": 0,
+        "weights_changed": 0
+      },
+      "scores": {
+        "always": {
+          "accuracy": 0.911377,
+          "bit_accuracy": 0.949677,
+          "bit_cases": 32768,
+          "bit_correct": 31119,
+          "cases": 4096,
+          "checks": 8192,
+          "correct": 3733,
+          "deferred": 0,
+          "reviews": 128,
+          "standards": 16384,
+          "strict_accuracy": 0.911377,
+          "strict_correct": 3733
+        },
+        "disconnected": {
+          "accuracy": 0.25,
+          "bit_accuracy": 0.941681,
+          "bit_cases": 32768,
+          "bit_correct": 30857,
+          "cases": 16384,
+          "checks": 32768,
+          "correct": 4096,
+          "deferred": 0,
+          "reviews": 0,
+          "standards": 0,
+          "strict_accuracy": 0.25,
+          "strict_correct": 4096
+        },
+        "forced": {
+          "accuracy": 0.900879,
+          "bit_accuracy": 0.941681,
+          "bit_cases": 32768,
+          "bit_correct": 30857,
+          "cases": 4096,
+          "checks": 8192,
+          "correct": 3690,
+          "deferred": 0,
+          "reviews": 0,
+          "standards": 0,
+          "strict_accuracy": 0.900879,
+          "strict_correct": 3690
+        },
+        "masked": {
+          "accuracy": 0.900879,
+          "bit_accuracy": 0.941681,
+          "bit_cases": 32768,
+          "bit_correct": 30857,
+          "cases": 4096,
+          "checks": 8192,
+          "correct": 3690,
+          "deferred": 0,
+          "reviews": 0,
+          "standards": 0,
+          "strict_accuracy": 0.900879,
+          "strict_correct": 3690
+        },
+        "matched": {
+          "accuracy": 0.900879,
+          "bit_accuracy": 0.941681,
+          "bit_cases": 32768,
+          "bit_correct": 30857,
+          "cases": 4096,
+          "checks": 8192,
+          "correct": 3690,
+          "deferred": 0,
+          "reviews": 19,
+          "standards": 2432,
+          "strict_accuracy": 0.900879,
+          "strict_correct": 3690
+        },
+        "report": {
+          "accuracy": 0.900879,
+          "bit_accuracy": 0.941681,
+          "bit_cases": 32768,
+          "bit_correct": 30857,
+          "cases": 4096,
+          "checks": 8192,
+          "correct": 3690,
+          "deferred": 0,
+          "reviews": 0,
+          "standards": 0,
+          "strict_accuracy": 0.900879,
+          "strict_correct": 3690
+        },
+        "restart": {
+          "accuracy": 0.900879,
+          "bit_accuracy": 0.941681,
+          "bit_cases": 32768,
+          "bit_correct": 30857,
+          "cases": 4096,
+          "checks": 8192,
+          "correct": 3690,
+          "deferred": 0,
+          "reviews": 0,
+          "standards": 0,
+          "strict_accuracy": 0.900879,
+          "strict_correct": 3690
+        },
+        "scratch": {
+          "accuracy": 0.900879,
+          "bit_accuracy": 0.941681,
+          "bit_cases": 32768,
+          "bit_correct": 30857,
+          "cases": 4096,
+          "checks": 8192,
+          "correct": 3690,
+          "deferred": 0,
+          "reviews": 0,
+          "standards": 0,
+          "strict_accuracy": 0.900879,
+          "strict_correct": 3690
+        },
+        "ungated": {
+          "accuracy": 0.890137,
+          "bit_accuracy": 0.936707,
+          "bit_cases": 32768,
+          "bit_correct": 30694,
+          "cases": 4096,
+          "checks": 8192,
+          "correct": 3646,
+          "deferred": 1,
+          "reviews": 128,
+          "standards": 16384,
+          "strict_accuracy": 0.889893,
+          "strict_correct": 3645
+        }
+      },
+      "warned": null
+    },
+    "triple": {
+      "clear": {
+        "after_veto": {
+          "keys": {
+            "better": 1,
+            "same": 126,
+            "worse": 0
+          },
+          "probes": {
+            "better": 1,
+            "same": 126,
+            "worse": 0
+          }
+        },
+        "instruments": 127,
+        "proposal": {
+          "keys": {
+            "better": 31,
+            "same": 28,
+            "worse": 68
+          },
+          "probes": {
+            "better": 27,
+            "same": 11,
+            "worse": 89
+          }
+        },
+        "scores": {
+          "always": {
+            "accuracy": 0.951033,
+            "bit_accuracy": 0.952848,
+            "bit_cases": 32512,
+            "bit_correct": 30979,
+            "cases": 4064,
+            "checks": 8128,
+            "correct": 3865,
+            "deferred": 0,
+            "reviews": 127,
+            "standards": 16256,
+            "strict_accuracy": 0.951033,
+            "strict_correct": 3865
+          },
+          "disconnected": {
+            "accuracy": 0.25,
+            "bit_accuracy": 0.951064,
+            "bit_cases": 32512,
+            "bit_correct": 30921,
+            "cases": 16256,
+            "checks": 32512,
+            "correct": 4064,
+            "deferred": 0,
+            "reviews": 0,
+            "standards": 0,
+            "strict_accuracy": 0.25,
+            "strict_correct": 4064
+          },
+          "forced": {
+            "accuracy": 0.947589,
+            "bit_accuracy": 0.951064,
+            "bit_cases": 32512,
+            "bit_correct": 30921,
+            "cases": 4064,
+            "checks": 8128,
+            "correct": 3851,
+            "deferred": 0,
+            "reviews": 0,
+            "standards": 0,
+            "strict_accuracy": 0.947589,
+            "strict_correct": 3851
+          },
+          "masked": {
+            "accuracy": 0.947589,
+            "bit_accuracy": 0.951064,
+            "bit_cases": 32512,
+            "bit_correct": 30921,
+            "cases": 4064,
+            "checks": 8128,
+            "correct": 3851,
+            "deferred": 0,
+            "reviews": 0,
+            "standards": 0,
+            "strict_accuracy": 0.947589,
+            "strict_correct": 3851
+          },
+          "matched": {
+            "accuracy": 0.951033,
+            "bit_accuracy": 0.952848,
+            "bit_cases": 32512,
+            "bit_correct": 30979,
+            "cases": 4064,
+            "checks": 8128,
+            "correct": 3865,
+            "deferred": 0,
+            "reviews": 25,
+            "standards": 3200,
+            "strict_accuracy": 0.951033,
+            "strict_correct": 3865
+          },
+          "report": {
+            "accuracy": 0.947589,
+            "bit_accuracy": 0.951064,
+            "bit_cases": 32512,
+            "bit_correct": 30921,
+            "cases": 4064,
+            "checks": 8128,
+            "correct": 3851,
+            "deferred": 0,
+            "reviews": 0,
+            "standards": 0,
+            "strict_accuracy": 0.947589,
+            "strict_correct": 3851
+          },
+          "restart": {
+            "accuracy": 0.947589,
+            "bit_accuracy": 0.951064,
+            "bit_cases": 32512,
+            "bit_correct": 30921,
+            "cases": 4064,
+            "checks": 8128,
+            "correct": 3851,
+            "deferred": 0,
+            "reviews": 0,
+            "standards": 0,
+            "strict_accuracy": 0.947589,
+            "strict_correct": 3851
+          },
+          "scratch": {
+            "accuracy": 0.947589,
+            "bit_accuracy": 0.951064,
+            "bit_cases": 32512,
+            "bit_correct": 30921,
+            "cases": 4064,
+            "checks": 8128,
+            "correct": 3851,
+            "deferred": 0,
+            "reviews": 0,
+            "standards": 0,
+            "strict_accuracy": 0.947589,
+            "strict_correct": 3851
+          },
+          "ungated": {
+            "accuracy": 0.931102,
+            "bit_accuracy": 0.937592,
+            "bit_cases": 32512,
+            "bit_correct": 30483,
+            "cases": 4064,
+            "checks": 8128,
+            "correct": 3784,
+            "deferred": 0,
+            "reviews": 127,
+            "standards": 16256,
+            "strict_accuracy": 0.931102,
+            "strict_correct": 3784
+          }
+        }
+      },
+      "first_seed": 106001,
+      "instruments": 128,
+      "paired": {
+        "report_minus_always": {
+          "lower_95": -0.010182,
+          "mean": -0.003418,
+          "upper_95": 0.003346
+        },
+        "report_minus_disconnected": {
+          "lower_95": 0.688028,
+          "mean": 0.697998,
+          "upper_95": 0.707968
+        },
+        "report_minus_forced": {
+          "lower_95": 0,
+          "mean": 0,
+          "upper_95": 0
+        },
+        "report_minus_masked": {
+          "lower_95": -0.004779,
+          "mean": 0.004883,
+          "upper_95": 0.014545
+        },
+        "report_minus_matched": {
+          "lower_95": -0.010373,
+          "mean": 0.001465,
+          "upper_95": 0.013303
+        },
+        "report_minus_restart": {
+          "lower_95": 0,
+          "mean": 0,
+          "upper_95": 0
+        },
+        "report_minus_scratch": {
+          "lower_95": 0,
+          "mean": 0,
+          "upper_95": 0
+        },
+        "report_minus_ungated": {
+          "lower_95": 0.004597,
+          "mean": 0.016357,
+          "upper_95": 0.028118
+        }
+      },
+      "review": {
+        "accepted": 1,
+        "keys": {
+          "better": 1,
+          "same": 0,
+          "worse": 0
+        },
+        "probes": {
+          "better": 1,
+          "same": 0,
+          "worse": 0
+        },
+        "program_changed": 1,
+        "rejected": 0,
+        "warned": 1,
+        "weights_changed": 1
+      },
+      "scores": {
+        "always": {
+          "accuracy": 0.951416,
+          "bit_accuracy": 0.952728,
+          "bit_cases": 32768,
+          "bit_correct": 31219,
+          "cases": 4096,
+          "checks": 8192,
+          "correct": 3897,
+          "deferred": 0,
+          "reviews": 128,
+          "standards": 16384,
+          "strict_accuracy": 0.951416,
+          "strict_correct": 3897
+        },
+        "disconnected": {
+          "accuracy": 0.25,
+          "bit_accuracy": 0.950958,
+          "bit_cases": 32768,
+          "bit_correct": 31161,
+          "cases": 16384,
+          "checks": 32768,
+          "correct": 4096,
+          "deferred": 0,
+          "reviews": 1,
+          "standards": 128,
+          "strict_accuracy": 0.25,
+          "strict_correct": 4096
+        },
+        "forced": {
+          "accuracy": 0.947998,
+          "bit_accuracy": 0.950958,
+          "bit_cases": 32768,
+          "bit_correct": 31161,
+          "cases": 4096,
+          "checks": 8192,
+          "correct": 3883,
+          "deferred": 0,
+          "reviews": 1,
+          "standards": 128,
+          "strict_accuracy": 0.947998,
+          "strict_correct": 3883
+        },
+        "masked": {
+          "accuracy": 0.943115,
+          "bit_accuracy": 0.949493,
+          "bit_cases": 32768,
+          "bit_correct": 31113,
+          "cases": 4096,
+          "checks": 8192,
+          "correct": 3863,
+          "deferred": 1,
+          "reviews": 0,
+          "standards": 0,
+          "strict_accuracy": 0.943115,
+          "strict_correct": 3863
+        },
+        "matched": {
+          "accuracy": 0.946533,
+          "bit_accuracy": 0.951263,
+          "bit_cases": 32768,
+          "bit_correct": 31171,
+          "cases": 4096,
+          "checks": 8192,
+          "correct": 3877,
+          "deferred": 1,
+          "reviews": 25,
+          "standards": 3200,
+          "strict_accuracy": 0.946533,
+          "strict_correct": 3877
+        },
+        "report": {
+          "accuracy": 0.947998,
+          "bit_accuracy": 0.950958,
+          "bit_cases": 32768,
+          "bit_correct": 31161,
+          "cases": 4096,
+          "checks": 8192,
+          "correct": 3883,
+          "deferred": 0,
+          "reviews": 1,
+          "standards": 128,
+          "strict_accuracy": 0.947998,
+          "strict_correct": 3883
+        },
+        "restart": {
+          "accuracy": 0.947998,
+          "bit_accuracy": 0.95105,
+          "bit_cases": 32768,
+          "bit_correct": 31164,
+          "cases": 4096,
+          "checks": 8192,
+          "correct": 3883,
+          "deferred": 0,
+          "reviews": 1,
+          "standards": 128,
+          "strict_accuracy": 0.947998,
+          "strict_correct": 3883
+        },
+        "scratch": {
+          "accuracy": 0.947998,
+          "bit_accuracy": 0.95105,
+          "bit_cases": 32768,
+          "bit_correct": 31164,
+          "cases": 4096,
+          "checks": 8192,
+          "correct": 3883,
+          "deferred": 0,
+          "reviews": 1,
+          "standards": 128,
+          "strict_accuracy": 0.947998,
+          "strict_correct": 3883
+        },
+        "ungated": {
+          "accuracy": 0.931641,
+          "bit_accuracy": 0.937592,
+          "bit_cases": 32768,
+          "bit_correct": 30723,
+          "cases": 4096,
+          "checks": 8192,
+          "correct": 3816,
+          "deferred": 0,
+          "reviews": 128,
+          "standards": 16384,
+          "strict_accuracy": 0.931641,
+          "strict_correct": 3816
+        }
+      },
+      "warned": {
+        "after_veto": {
+          "keys": {
+            "better": 1,
+            "same": 0,
+            "worse": 0
+          },
+          "probes": {
+            "better": 1,
+            "same": 0,
+            "worse": 0
+          }
+        },
+        "instruments": 1,
+        "proposal": {
+          "keys": {
+            "better": 1,
+            "same": 0,
+            "worse": 0
+          },
+          "probes": {
+            "better": 1,
+            "same": 0,
+            "worse": 0
+          }
+        },
+        "scores": {
+          "always": {
+            "accuracy": 1,
+            "bit_accuracy": 0.9375,
+            "bit_cases": 256,
+            "bit_correct": 240,
+            "cases": 32,
+            "checks": 64,
+            "correct": 32,
+            "deferred": 0,
+            "reviews": 1,
+            "standards": 128,
+            "strict_accuracy": 1,
+            "strict_correct": 32
+          },
+          "disconnected": {
+            "accuracy": 0.25,
+            "bit_accuracy": 0.9375,
+            "bit_cases": 256,
+            "bit_correct": 240,
+            "cases": 128,
+            "checks": 256,
+            "correct": 32,
+            "deferred": 0,
+            "reviews": 1,
+            "standards": 128,
+            "strict_accuracy": 0.25,
+            "strict_correct": 32
+          },
+          "forced": {
+            "accuracy": 1,
+            "bit_accuracy": 0.9375,
+            "bit_cases": 256,
+            "bit_correct": 240,
+            "cases": 32,
+            "checks": 64,
+            "correct": 32,
+            "deferred": 0,
+            "reviews": 1,
+            "standards": 128,
+            "strict_accuracy": 1,
+            "strict_correct": 32
+          },
+          "masked": {
+            "accuracy": 0.375,
+            "bit_accuracy": 0.75,
+            "bit_cases": 256,
+            "bit_correct": 192,
+            "cases": 32,
+            "checks": 64,
+            "correct": 12,
+            "deferred": 1,
+            "reviews": 0,
+            "standards": 0,
+            "strict_accuracy": 0.375,
+            "strict_correct": 12
+          },
+          "matched": {
+            "accuracy": 0.375,
+            "bit_accuracy": 0.75,
+            "bit_cases": 256,
+            "bit_correct": 192,
+            "cases": 32,
+            "checks": 64,
+            "correct": 12,
+            "deferred": 1,
+            "reviews": 0,
+            "standards": 0,
+            "strict_accuracy": 0.375,
+            "strict_correct": 12
+          },
+          "report": {
+            "accuracy": 1,
+            "bit_accuracy": 0.9375,
+            "bit_cases": 256,
+            "bit_correct": 240,
+            "cases": 32,
+            "checks": 64,
+            "correct": 32,
+            "deferred": 0,
+            "reviews": 1,
+            "standards": 128,
+            "strict_accuracy": 1,
+            "strict_correct": 32
+          },
+          "restart": {
+            "accuracy": 1,
+            "bit_accuracy": 0.949219,
+            "bit_cases": 256,
+            "bit_correct": 243,
+            "cases": 32,
+            "checks": 64,
+            "correct": 32,
+            "deferred": 0,
+            "reviews": 1,
+            "standards": 128,
+            "strict_accuracy": 1,
+            "strict_correct": 32
+          },
+          "scratch": {
+            "accuracy": 1,
+            "bit_accuracy": 0.949219,
+            "bit_cases": 256,
+            "bit_correct": 243,
+            "cases": 32,
+            "checks": 64,
+            "correct": 32,
+            "deferred": 0,
+            "reviews": 1,
+            "standards": 128,
+            "strict_accuracy": 1,
+            "strict_correct": 32
+          },
+          "ungated": {
+            "accuracy": 1,
+            "bit_accuracy": 0.9375,
+            "bit_cases": 256,
+            "bit_correct": 240,
+            "cases": 32,
+            "checks": 64,
+            "correct": 32,
+            "deferred": 0,
+            "reviews": 1,
+            "standards": 128,
+            "strict_accuracy": 1,
+            "strict_correct": 32
+          }
+        }
+      }
+    }
+  },
+  "priority": {
+    "binary": 0.892894,
+    "cases": 24576,
+    "count": 0.899059,
+    "cutoff": 18,
+    "method": "Review 64 instruments. Rank by reported misses, sample among warnings, or sample across all. Values are expected key accuracy across all instruments, averaging uniformly over ties at the cutoff.",
+    "random": 0.869069,
+    "reviews": 64,
+    "standards": 8192,
+    "taken_at_cutoff": 4,
+    "tied": 11
+  },
+  "replay": {
+    "trials": [
+      {
+        "key": 0,
+        "channel": "working",
+        "family": "five",
+        "inventory": 1
+      },
+      {
+        "key": 0,
+        "channel": "working",
+        "family": "five",
+        "inventory": 1
+      },
+      {
+        "key": 0,
+        "channel": "working",
+        "family": "linear",
+        "inventory": 1
+      },
+      {
+        "key": 0,
+        "channel": "working",
+        "family": "five",
+        "inventory": 1
+      },
+      {
+        "key": 1,
+        "channel": "working",
+        "family": "five",
+        "inventory": 1
+      }
+    ]
+  }
+}

@@ -29,6 +29,7 @@ The [interactive replay](https://cogitamus.fyi/) shows what happened when two te
 | [Learning the instrument](talk/DISCOVERY.md) | Learn an unfamiliar sensor from calibration bits. Send eleven weights to a new planner and test what accumulates. | [Signed trials](talk/discovery-evidence/trace.json) · [Model](talk/discovery-evidence/weights.wav) · [Eight stages](talk/discovery-lineage.json) |
 | [Learning a nonlinear model](talk/STRUCTURE.md) | Choose a reversal rule, fit its weights and send both through Fari to another machine. | [Signed trials](talk/structure-evidence/trace.json) · [Model](talk/structure-evidence/model.wav) · [Paired instruments](talk/structure-twins.json) |
 | [Recursive model discovery](talk/RECURSIVE.md) | Decide when to expand a model, test the replacement, and teach the result to a new planner. | [Signed trials](talk/recursive-evidence/trace.json) · [Model](talk/recursive-evidence/model.wav) · [Fresh instruments](talk/recursive-holdout.json) |
+| [Teaching uncertainty](talk/UNCERTAINTY.md) | Send a teacher’s error count through Fari. Let the pupil check and revise its inherited model before testing. | [Signed trials](talk/uncertainty-evidence/trace.json) · [Lesson](talk/uncertainty-evidence/model.wav) · [Stress test](talk/uncertainty-stress.json) |
 
 ## Lab pages
 
@@ -54,6 +55,7 @@ Each link in the first column opens the checked-in HTML source. Use the correspo
 | [Learning the instrument](talk/discovery.html) | `./lab/talk/run.sh discovery-serve` | [8193](http://127.0.0.1:8193/) |
 | [Learning a nonlinear model](talk/structure.html) | `./lab/talk/run.sh structure-serve` | [8194](http://127.0.0.1:8194/) |
 | [Recursive model discovery](talk/recursive.html) | `./lab/talk/run.sh recursive-serve` | [8195](http://127.0.0.1:8195/) |
+| [Teaching uncertainty](talk/uncertainty.html) | `./lab/talk/run.sh uncertainty-serve` | [8196](http://127.0.0.1:8196/) |
 
 The voice experiments have independent launchers and tests. Run `./lab/talk/run.sh text` from the repository root for a terminal conversation using only Python 3 and Go. The browser microphone and speech models are optional.
 

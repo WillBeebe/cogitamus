@@ -41,7 +41,7 @@ def evidence():
 def command(args, i, role='--revision-peer'):
     assert role in ('--revision-peer', '--verify-reference', '--humility-reference',
                     '--verifier-primary', '--verifier-third', '--invention-scale', '--discovery-scale',
-                    '--structure-atlas', '--recursive-atlas')
+                    '--structure-atlas', '--recursive-atlas', '--uncertainty-atlas')
     if args.mode != 'demo' or i != 2:
         return [os.environ['TALK_MIND'], role]
     ssh = ['ssh', '-T', '-o', 'BatchMode=yes', '-o', 'StrictHostKeyChecking=yes',

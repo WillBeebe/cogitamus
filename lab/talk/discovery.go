@@ -167,21 +167,9 @@ func unpackSamples(t words) ([]d.Sample, error) {
 	if (len(t) != 1+32*width && len(t) != 1+256*width) || t[0] != showCalibration {
 		return nil, errInquiry
 	}
-	rows := make([]d.Sample, (len(t)-1)/width)
-	for i := range rows {
-		row := t[1+i*width:]
-		s := &rows[i]
-		for j := range s.Mass {
-			m := int(row[j])
-			if (j < 4 && (m < 8 || m > 24)) || (j == 4 && (m < 1 || m > 6)) {
-				return nil, errInquiry
-			}
-			s.Mass[j], s.Action[j] = m, int(row[j+5])-2
-		}
-		s.Bit = int(row[10]) - 1
-		if !inv.Valid(s.Action) || s.Bit < 0 || s.Bit > 1 {
-			return nil, errInquiry
-		}
+	rows, err := d.DecodeRows(t[1:])
+	if err != nil {
+		return nil, errInquiry
 	}
 	return rows, nil
 }

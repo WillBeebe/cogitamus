@@ -1,0 +1,438 @@
+{
+  "conditions": {
+    "clean": {
+      "flipped": 0,
+      "instruments": 128,
+      "paired": {
+        "report_minus_always": {
+          "lower_95": -0.031554,
+          "mean": -0.017334,
+          "upper_95": -0.003114
+        },
+        "report_minus_masked": {
+          "lower_95": 0,
+          "mean": 0,
+          "upper_95": 0
+        }
+      },
+      "random": {
+        "accuracy": 0.92494,
+        "bit_accuracy": 0.945755,
+        "reviews": 1,
+        "standards": 128
+      },
+      "review": {
+        "accepted": 0,
+        "keys": {
+          "better": 0,
+          "same": 0,
+          "worse": 0
+        },
+        "probes": {
+          "better": 0,
+          "same": 0,
+          "worse": 0
+        },
+        "program_changed": 0,
+        "rejected": 1,
+        "warned": 1,
+        "weights_changed": 0
+      },
+      "scores": {
+        "always": {
+          "accuracy": 0.942139,
+          "bit_accuracy": 0.95163,
+          "bit_cases": 32768,
+          "bit_correct": 31183,
+          "cases": 4096,
+          "checks": 8192,
+          "correct": 3859,
+          "deferred": 0,
+          "reviews": 128,
+          "standards": 16384,
+          "strict_accuracy": 0.942139,
+          "strict_correct": 3859
+        },
+        "masked": {
+          "accuracy": 0.924805,
+          "bit_accuracy": 0.945709,
+          "bit_cases": 32768,
+          "bit_correct": 30989,
+          "cases": 4096,
+          "checks": 8192,
+          "correct": 3788,
+          "deferred": 3,
+          "reviews": 0,
+          "standards": 0,
+          "strict_accuracy": 0.924805,
+          "strict_correct": 3788
+        },
+        "report": {
+          "accuracy": 0.924805,
+          "bit_accuracy": 0.945709,
+          "bit_cases": 32768,
+          "bit_correct": 30989,
+          "cases": 4096,
+          "checks": 8192,
+          "correct": 3788,
+          "deferred": 3,
+          "reviews": 1,
+          "standards": 128,
+          "strict_accuracy": 0.924805,
+          "strict_correct": 3788
+        }
+      },
+      "total_bits": 32768
+    },
+    "inverted": {
+      "flipped": 32768,
+      "instruments": 128,
+      "paired": {
+        "report_minus_always": {
+          "lower_95": -0.688254,
+          "mean": -0.655762,
+          "upper_95": -0.62327
+        },
+        "report_minus_masked": {
+          "lower_95": -0.005735,
+          "mean": 0.005859,
+          "upper_95": 0.017454
+        }
+      },
+      "random": {
+        "accuracy": 0.014202,
+        "bit_accuracy": 0.059938,
+        "reviews": 1,
+        "standards": 128
+      },
+      "review": {
+        "accepted": 1,
+        "keys": {
+          "better": 1,
+          "same": 0,
+          "worse": 0
+        },
+        "probes": {
+          "better": 1,
+          "same": 0,
+          "worse": 0
+        },
+        "program_changed": 1,
+        "rejected": 0,
+        "warned": 1,
+        "weights_changed": 1
+      },
+      "scores": {
+        "always": {
+          "accuracy": 0.670654,
+          "bit_accuracy": 0.765503,
+          "bit_cases": 32768,
+          "bit_correct": 25084,
+          "cases": 4096,
+          "checks": 8192,
+          "correct": 2747,
+          "deferred": 25,
+          "reviews": 128,
+          "standards": 16384,
+          "strict_accuracy": 0.668701,
+          "strict_correct": 2739
+        },
+        "masked": {
+          "accuracy": 0.009033,
+          "bit_accuracy": 0.054382,
+          "bit_cases": 32768,
+          "bit_correct": 1782,
+          "cases": 4096,
+          "checks": 8192,
+          "correct": 37,
+          "deferred": 19,
+          "reviews": 0,
+          "standards": 0,
+          "strict_accuracy": 0.007813,
+          "strict_correct": 32
+        },
+        "report": {
+          "accuracy": 0.014893,
+          "bit_accuracy": 0.058838,
+          "bit_cases": 32768,
+          "bit_correct": 1928,
+          "cases": 4096,
+          "checks": 8192,
+          "correct": 61,
+          "deferred": 19,
+          "reviews": 1,
+          "standards": 128,
+          "strict_accuracy": 0.013672,
+          "strict_correct": 56
+        }
+      },
+      "total_bits": 32768
+    },
+    "noise10": {
+      "flipped": 3353,
+      "instruments": 128,
+      "paired": {
+        "report_minus_always": {
+          "lower_95": -0.000239,
+          "mean": 0.000244,
+          "upper_95": 0.000727
+        },
+        "report_minus_masked": {
+          "lower_95": 0.009638,
+          "mean": 0.029053,
+          "upper_95": 0.048467
+        }
+      },
+      "random": {
+        "accuracy": 0.889492,
+        "bit_accuracy": 0.915224,
+        "reviews": 85,
+        "standards": 10880
+      },
+      "review": {
+        "accepted": 14,
+        "keys": {
+          "better": 11,
+          "same": 2,
+          "worse": 1
+        },
+        "probes": {
+          "better": 13,
+          "same": 0,
+          "worse": 1
+        },
+        "program_changed": 10,
+        "rejected": 71,
+        "warned": 85,
+        "weights_changed": 14
+      },
+      "scores": {
+        "always": {
+          "accuracy": 0.89917,
+          "bit_accuracy": 0.920227,
+          "bit_cases": 32768,
+          "bit_correct": 30154,
+          "cases": 4096,
+          "checks": 8192,
+          "correct": 3683,
+          "deferred": 1,
+          "reviews": 128,
+          "standards": 16384,
+          "strict_accuracy": 0.89917,
+          "strict_correct": 3683
+        },
+        "masked": {
+          "accuracy": 0.870361,
+          "bit_accuracy": 0.905334,
+          "bit_cases": 32768,
+          "bit_correct": 29666,
+          "cases": 4096,
+          "checks": 8192,
+          "correct": 3565,
+          "deferred": 10,
+          "reviews": 0,
+          "standards": 0,
+          "strict_accuracy": 0.870361,
+          "strict_correct": 3565
+        },
+        "report": {
+          "accuracy": 0.899414,
+          "bit_accuracy": 0.920258,
+          "bit_cases": 32768,
+          "bit_correct": 30155,
+          "cases": 4096,
+          "checks": 8192,
+          "correct": 3684,
+          "deferred": 1,
+          "reviews": 85,
+          "standards": 10880,
+          "strict_accuracy": 0.899414,
+          "strict_correct": 3684
+        }
+      },
+      "total_bits": 32768
+    },
+    "noise20": {
+      "flipped": 6635,
+      "instruments": 128,
+      "paired": {
+        "report_minus_always": {
+          "lower_95": 0,
+          "mean": 0,
+          "upper_95": 0
+        },
+        "report_minus_masked": {
+          "lower_95": 0.136586,
+          "mean": 0.181641,
+          "upper_95": 0.226696
+        }
+      },
+      "random": {
+        "accuracy": 0.865524,
+        "bit_accuracy": 0.88478,
+        "reviews": 127,
+        "standards": 16256
+      },
+      "review": {
+        "accepted": 59,
+        "keys": {
+          "better": 53,
+          "same": 3,
+          "worse": 3
+        },
+        "probes": {
+          "better": 59,
+          "same": 0,
+          "worse": 0
+        },
+        "program_changed": 48,
+        "rejected": 68,
+        "warned": 127,
+        "weights_changed": 59
+      },
+      "scores": {
+        "always": {
+          "accuracy": 0.866943,
+          "bit_accuracy": 0.88559,
+          "bit_cases": 32768,
+          "bit_correct": 29019,
+          "cases": 4096,
+          "checks": 8192,
+          "correct": 3551,
+          "deferred": 1,
+          "reviews": 128,
+          "standards": 16384,
+          "strict_accuracy": 0.866943,
+          "strict_correct": 3551
+        },
+        "masked": {
+          "accuracy": 0.685303,
+          "bit_accuracy": 0.781982,
+          "bit_cases": 32768,
+          "bit_correct": 25624,
+          "cases": 4096,
+          "checks": 8192,
+          "correct": 2807,
+          "deferred": 24,
+          "reviews": 0,
+          "standards": 0,
+          "strict_accuracy": 0.684326,
+          "strict_correct": 2803
+        },
+        "report": {
+          "accuracy": 0.866943,
+          "bit_accuracy": 0.88559,
+          "bit_cases": 32768,
+          "bit_correct": 29019,
+          "cases": 4096,
+          "checks": 8192,
+          "correct": 3551,
+          "deferred": 1,
+          "reviews": 127,
+          "standards": 16256,
+          "strict_accuracy": 0.866943,
+          "strict_correct": 3551
+        }
+      },
+      "total_bits": 32768
+    },
+    "noise30": {
+      "flipped": 9935,
+      "instruments": 128,
+      "paired": {
+        "report_minus_always": {
+          "lower_95": 0,
+          "mean": 0,
+          "upper_95": 0
+        },
+        "report_minus_masked": {
+          "lower_95": 0.519837,
+          "mean": 0.553711,
+          "upper_95": 0.587585
+        }
+      },
+      "random": {
+        "accuracy": 0.880615,
+        "bit_accuracy": 0.895691,
+        "reviews": 128,
+        "standards": 16384
+      },
+      "review": {
+        "accepted": 125,
+        "keys": {
+          "better": 124,
+          "same": 0,
+          "worse": 1
+        },
+        "probes": {
+          "better": 125,
+          "same": 0,
+          "worse": 0
+        },
+        "program_changed": 120,
+        "rejected": 3,
+        "warned": 128,
+        "weights_changed": 125
+      },
+      "scores": {
+        "always": {
+          "accuracy": 0.880615,
+          "bit_accuracy": 0.895691,
+          "bit_cases": 32768,
+          "bit_correct": 29350,
+          "cases": 4096,
+          "checks": 8192,
+          "correct": 3607,
+          "deferred": 0,
+          "reviews": 128,
+          "standards": 16384,
+          "strict_accuracy": 0.880615,
+          "strict_correct": 3607
+        },
+        "masked": {
+          "accuracy": 0.326904,
+          "bit_accuracy": 0.569153,
+          "bit_cases": 32768,
+          "bit_correct": 18650,
+          "cases": 4096,
+          "checks": 8192,
+          "correct": 1339,
+          "deferred": 138,
+          "reviews": 0,
+          "standards": 0,
+          "strict_accuracy": 0.317627,
+          "strict_correct": 1301
+        },
+        "report": {
+          "accuracy": 0.880615,
+          "bit_accuracy": 0.895691,
+          "bit_cases": 32768,
+          "bit_correct": 29350,
+          "cases": 4096,
+          "checks": 8192,
+          "correct": 3607,
+          "deferred": 0,
+          "reviews": 128,
+          "standards": 16384,
+          "strict_accuracy": 0.880615,
+          "strict_correct": 3607
+        }
+      },
+      "total_bits": 32768
+    }
+  },
+  "design": {
+    "bit_probes": 256,
+    "budget": 2,
+    "calibration": 256,
+    "controls": "Both minds can use at most four slots. Masked never reviews. Report reviews on more than ten misses. Always reviews all instruments. Random averages exactly over uniform subsets matching the number of report reviews in that condition.",
+    "corruption": "For each teacher calibration row draw PCG(seed,37).IntN(100). Flip that bit below the specified rate in percent. Clean flips none. Inverted flips all 256, including the 64 monitor labels. All other streams stay clean.",
+    "family": "four",
+    "first_seed": 2112001,
+    "kits_per_seed": 8,
+    "max_slots": 4,
+    "scoring": "Two checks per unknown key. Accuracy retains the public claim on deferral. Strict accuracy counts deferral as failure. Each accepted instrument contributes one comparison with its own inherited model on probes and keys.",
+    "seeds": 128,
+    "standards": 128
+  }
+}

@@ -96,6 +96,12 @@ jobs:
           ./lab/talk/run.sh recursive-holdout | diff - lab/talk/recursive-holdout.json
           ./lab/talk/run.sh recursive-check
           go run -mod=readonly ./lab/recursive/export -trial 3 < lab/talk/recursive-evidence/trace.json | cmp - lab/talk/recursive-evidence/model.wav
+          ./lab/talk/run.sh uncertainty-fixture | diff - lab/talk/uncertainty-observations.json
+          ./lab/talk/run.sh uncertainty-bench | diff - lab/talk/uncertainty-results.json
+          ./lab/talk/run.sh uncertainty-holdout | diff - lab/talk/uncertainty-holdout.json
+          ./lab/talk/run.sh uncertainty-stress | diff - lab/talk/uncertainty-stress.json
+          ./lab/talk/run.sh uncertainty-check
+          go run -mod=readonly ./lab/uncertainty/export -trial 2 < lab/talk/uncertainty-evidence/trace.json | cmp - lab/talk/uncertainty-evidence/model.wav
       - name: Check the tracked lab pages and their scripts
         run: |
           node <<'JS'

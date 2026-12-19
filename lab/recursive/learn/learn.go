@@ -75,7 +75,7 @@ func search(rows []d.Sample, limit int, stop bool) []Stage {
 		panic("expected 256 calibration rows")
 	}
 	dev := rows[:development:development]
-	tab := projections(dev)
+	tab := projections(dev[:train])
 	var mask []flips
 	var stages []Stage
 	incumbent := Calibration
@@ -84,7 +84,7 @@ func search(rows []d.Sample, limit int, stop bool) []Stage {
 		g := grammar(n)
 		var best []candidate
 		start := len(mask)
-		best, mask = shortlist(g, mask, tab, dev)
+		best, mask = shortlist(g, mask, tab, dev[:train])
 		m := propose(g, best, dev)
 		correct(monitor[:], rows[development:], m.Program)
 		misses := errors(m.Weights, monitor[:])

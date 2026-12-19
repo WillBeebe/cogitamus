@@ -44,6 +44,8 @@ The [collective conversation experiment](COLLECTIVE.md) extends this lab to two 
 
 [Recursive model discovery](RECURSIVE.md) follows a learner through two model revisions. Run `./lab/talk/run.sh recursive-serve` to [follow the handoff](http://127.0.0.1:8195/#run-3), [change the stopping rule](http://127.0.0.1:8195/#workbench) or [test the warning on new instruments](http://127.0.0.1:8195/#holdout).
 
+[Teaching uncertainty](UNCERTAINTY.md) lets the receiver decide whether to investigate and revise a lesson. Run `./lab/talk/run.sh uncertainty-serve` to [compare two messages](http://127.0.0.1:8196/#run-2), [try a different threshold](http://127.0.0.1:8196/#workbench) or [reverse the teacher’s calibration](http://127.0.0.1:8196/#noise).
+
 ## Try a conversation
 
 Choose **Try a conversation** to run six spoken turns with two synthetic voices. The recognizer receives a recording on every turn. The third and fifth prompts are identical WAV files. Try continuing the conversation yourself.

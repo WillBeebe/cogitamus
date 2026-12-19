@@ -27,7 +27,7 @@ type layer struct {
 	start int
 }
 
-var layers [r.MaxAtoms + 1]struct {
+var layers [r.Slots + 1]struct {
 	once sync.Once
 	layer
 }
@@ -80,11 +80,14 @@ func grammar(n int) layer {
 const train = 144
 
 type block [11]int32
-type screen [train / 8][256]block
+type screen [][256]block
 
-func projections(rows []d.Sample) *screen {
+func projections(rows []d.Sample) screen {
+	if len(rows) == 0 || len(rows) > train || len(rows)%8 != 0 {
+		panic("expected complete blocks of up to 144 standards")
+	}
 	var q [11][train]float64
-	for i, x := range rows[:train] {
+	for i, x := range rows {
 		for j, v := range x.Action {
 			if v == 1 {
 				q[2*j][i] = float64(x.Mass[j])
@@ -95,7 +98,7 @@ func projections(rows []d.Sample) *screen {
 		}
 		q[10][i] = 10
 	}
-	tab := new(screen)
+	tab := make(screen, len(rows)/8)
 	for j := range q {
 		for k := 0; k < j; k++ {
 			dot := 0.0
@@ -135,7 +138,7 @@ func projections(rows []d.Sample) *screen {
 
 type flips [3]uint64
 
-func (tab *screen) score(f flips) int64 {
+func (tab screen) score(f flips) int64 {
 	var sums block
 	for i := range tab {
 		terms := &tab[i][byte(f[i/8]>>(8*(i%8)))]
@@ -159,7 +162,7 @@ const finalists = 40
 
 // Reuse the truth vectors of the two smaller subtrees. The shortlist
 // keeps earlier candidates on ties. Every stage is opened on demand.
-func shortlist(g layer, mask []flips, tab *screen, rows []d.Sample) ([]candidate, []flips) {
+func shortlist(g layer, mask []flips, tab screen, rows []d.Sample) ([]candidate, []flips) {
 	start := len(mask)
 	mask = append(mask, make([]flips, len(g.nodes)-start)...)
 	best := make([]candidate, 0, finalists)
@@ -169,7 +172,7 @@ func shortlist(g layer, mask []flips, tab *screen, rows []d.Sample) ([]candidate
 		switch x.op {
 		case r.Test:
 			m := r.Model{Program: x.code}
-			for j, s := range rows[:train] {
+			for j, s := range rows {
 				if m.Active(s.Mass, s.Action) {
 					f[j/64] |= 1 << (j % 64)
 				}
@@ -197,4 +200,25 @@ func shortlist(g layer, mask []flips, tab *screen, rows []d.Sample) ([]candidate
 		best = slices.Insert(best, j, candidate{i, score})
 	}
 	return best, mask
+}
+
+// Programs returns the top forty reversal expressions in each size band.
+// The independent receiver can use all five slots locally. The original
+// four-slot teacher and its version 2 payload retain their existing limit.
+func Programs(rows []d.Sample, limit int) [][]uint16 {
+	if limit < 2 || limit > r.Slots {
+		panic("unsupported expression size")
+	}
+	tab := projections(rows)
+	masks := make([]flips, 0, len(grammar(limit).nodes))
+	out := make([][]uint16, 0, (limit-1)*finalists)
+	for n := 2; n <= limit; n++ {
+		g := grammar(n)
+		best, next := shortlist(g, masks, tab, rows)
+		masks = next
+		for _, c := range best {
+			out = append(out, slices.Clone(g.nodes[c.index].code))
+		}
+	}
+	return out
 }

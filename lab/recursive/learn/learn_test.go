@@ -18,7 +18,7 @@ func standards() []d.Sample {
 
 func TestRecursiveGrammar(t *testing.T) {
 	rows := standards()
-	tab := projections(rows)
+	tab := projections(rows[:train])
 	var masks []flips
 	seen := map[string]bool{}
 	for n, count := range []int{242, 2816, 26624} {
@@ -27,7 +27,7 @@ func TestRecursiveGrammar(t *testing.T) {
 		if len(g.nodes)-start != count {
 			t.Fatal("incorrect new layer size", n+2)
 		}
-		best, next := shortlist(g, masks, tab, rows)
+		best, next := shortlist(g, masks, tab, rows[:train])
 		masks = next
 		if len(best) != finalists {
 			t.Fatal(len(best))

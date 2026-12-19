@@ -13,7 +13,8 @@ import (
 
 const (
 	Version         = 2
-	MaxAtoms        = 4
+	MaxAtoms        = 4 // version 2 wire limit
+	Slots           = 5 // including the loose weight
 	Off      uint16 = 1
 	Test     uint16 = 2
 	And      uint16 = 3
@@ -63,7 +64,7 @@ func valid(p []uint16) bool {
 // Active executes a previously checked expression. The fixed stack is
 // large enough even for a completely right-nested tree.
 func (m Model) Active(mass [5]int, a inv.Action) bool {
-	var stack [MaxAtoms]bool
+	var stack [Slots]bool
 	top := 0
 	p := m.Program
 	for i := 0; i < len(p); i++ {

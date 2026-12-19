@@ -1,5 +1,7 @@
 # Can Atlas tell when its model falls short?
 
+[Next experiment](UNCERTAINTY.md) · What if the teacher sends its warning and the pupil decides whether to revise the model?
+
 [Watch the two revisions](http://127.0.0.1:8195/#run-3) · [Stop early](http://127.0.0.1:8195/#workbench) · [Compare budgets](http://127.0.0.1:8195/#budget-study) · [Hear the handoff](recursive-evidence/3.wav) · [Inspect the trace](recursive-evidence/trace.json)
 
 In the [previous study](STRUCTURE.md), a balance that reversed its readings under three interacting conditions defeated a learner that could express only two. On those same 4,096 cases, the previous model found 1,782 keys. A new learner with its search frozen at two conditions found 2,042. **Letting the new learner expand when it made too many errors raised that to 3,863 (94.31%).**

@@ -16,6 +16,12 @@
   <a href="LICENSE">Apache 2.0</a>
 </p>
 
+## Can Atlas teach another mind when to doubt a model?
+
+The same lesson crosses two computers twice. One Fari token changes. When it carries the teacher’s error count, the pupil requests new observations, proposes its own revision and tests it on 32 reserved readings. Follow the handoff, change the acceptance threshold and see when a confident teacher can still mislead the pupil.
+
+[Explore teaching uncertainty](lab/talk/UNCERTAINTY.md) · [Hear the pupil](lab/talk/uncertainty-evidence/2.wav) · [Compare the controls](lab/talk/uncertainty-results.json) · [Check the replication](lab/talk/uncertainty-holdout.json)
+
 ## Can Atlas tell when its model falls short?
 
 Atlas misses 26 of 64 checks. It tries a larger rule and misses 18. One more expansion leaves a single miss. The learner sends its rule and eleven weights through Fari to a fresh planner on a second machine. Try stopping a round early and watch the planner change its tests.

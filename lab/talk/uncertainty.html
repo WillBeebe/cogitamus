@@ -1,0 +1,1345 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Can Atlas teach uncertainty? · Cogitamus</title>
+<link rel="icon" href="data:,">
+<style>
+:root {
+  color-scheme:light dark;
+  --paper:light-dark(#f4f3ed,#181917);
+  --ink:light-dark(#20211e,#f3f2e9);
+  --muted:light-dark(#555750,#bbbdb5);
+  --rule:light-dark(#b3b5ab,#585951);
+  --quiet:light-dark(#e6e6df,#2c2e29);
+  --accent:light-dark(#b73c12,#ff8e55);
+  --hot:light-dark(#d6450b,#ff905a);
+  --cool:light-dark(#406573,#9cbac5);
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  background:var(--paper);
+  color:var(--ink);
+  font:400 15px/1.45 "Helvetica Neue",Helvetica,Arial,sans-serif;
+  letter-spacing:-.015em;
+}
+* { box-sizing:border-box; min-width:0 }
+body,h1,h2,h3,p,figure,ol,dl,dd,fieldset { margin:0; padding:0 }
+[hidden] { display:none!important }
+button,select,a { color:inherit; background:transparent; font:inherit; letter-spacing:inherit }
+button,select,summary,a { cursor:pointer; touch-action:manipulation }
+button,select { border:0; border-radius:0; padding:0; min-height:42px; font-weight:550 }
+select { background-color:var(--paper); text-overflow:ellipsis; max-width:100%; border-bottom:1px solid var(--rule) }
+a { text-decoration:none }
+button:enabled:hover,select:hover,a:hover,summary:hover { color:var(--accent) }
+button:disabled { opacity:.38; cursor:default }
+:focus-visible { outline:2px solid var(--accent); outline-offset:4px }
+.skip { position:absolute; top:10px; left:10px; padding:10px; background:var(--paper); z-index:2 }
+.skip:not(:focus) { clip-path:inset(50%) }
+main { width:min(91.2%,1160px); margin:auto }
+p { text-wrap:pretty }
+strong,b { font-weight:550 }
+small,.note { color:var(--muted) }
+.note { font-size:14px; max-width:74ch; margin:8px 0 14px }
+.hot { color:var(--accent) }
+.cool { color:var(--cool) }
+header,.brand,nav,.line,.group,footer,.eyebrow { display:flex; align-items:center }
+header,.line,footer { justify-content:space-between; gap:12px }
+.line,footer { flex-wrap:wrap; row-gap:6px }
+header { min-height:69px; border-bottom:1.5px solid }
+.brand { font-weight:700; font-size:24px; letter-spacing:-.067em; gap:8px }
+nav { gap:26px; font-weight:530; font-size:14px }
+nav a:last-child { color:var(--accent) }
+.mono,small,.eyebrow,td { font:500 12px/1.4 var(--mono); letter-spacing:0; font-variant-numeric:tabular-nums }
+.eyebrow { text-transform:uppercase; letter-spacing:.1em; gap:9px; color:var(--accent); font-weight:650 }
+.eyebrow::before { content:""; flex:none; width:9px; height:9px; border-radius:50%; background:currentColor }
+.split { display:grid; grid-template-columns:1fr 1fr; gap:6% }
+.hero { padding:clamp(26px,4.5vh,50px) 0; align-items:center }
+h1 { font-size:clamp(40px,4.78vw,62px); line-height:.98; letter-spacing:-.069em; font-weight:600; margin-top:14px }
+h2 { font-size:clamp(26px,2.6vw,34px); letter-spacing:-.052em; line-height:1.15; font-weight:600; text-wrap:balance }
+h3 { font-size:22px; letter-spacing:-.04em; line-height:1.18; font-weight:550 }
+.lead { max-width:49ch; font-size:clamp(16px,1.47vw,19px); line-height:1.42; color:var(--muted) }
+.lead strong { color:var(--ink) }
+section { border-top:1.5px solid; padding:22px 0 }
+button[aria-pressed=true] { color:var(--accent) }
+summary { padding:15px 0; font-size:17px; letter-spacing:-.025em; font-weight:550 }
+button,select { font-variant-numeric:tabular-nums }
+#retry,footer a { color:var(--accent); text-decoration:underline; text-underline-offset:4px }
+#retry:hover,footer a:hover { color:var(--ink) }
+
+#chapters { display:grid; grid-auto-columns:1fr; grid-auto-flow:column; gap:14px; margin:0 0 16px }
+#chapters button { display:flex; align-items:center; gap:10px; text-align:left; line-height:1.2; border-bottom:2px solid var(--rule); padding:4px 0 8px; text-wrap:pretty }
+#chapters button[aria-pressed=true],#chapters button:hover { color:var(--accent); border-color:var(--hot) }
+#chapters .mono { font-weight:650; color:var(--muted) }
+#chapters button[aria-pressed=true] .mono { color:inherit }
+#sound { gap:14px }
+#audio-status:empty { display:none }
+#listen { background:var(--accent); color:var(--paper); padding:0 16px; border-radius:24px; display:flex; gap:9px; align-items:center; justify-content:center; min-width:158px }
+#listen::before { content:""; display:inline-block; border-block:6px solid transparent; border-left:10px solid currentColor }
+#listen[aria-pressed=true]::before { border:0; background:currentColor; width:10px; height:10px }
+#listen:hover { background:var(--ink); color:var(--paper) }
+details { border-top:1px solid var(--rule) }
+details p,dl { color:var(--muted); max-width:78ch; margin-bottom:16px }
+dt { margin-top:10px; font-weight:550; color:var(--ink) }
+table { width:100%; border-collapse:collapse; font-size:14px; text-align:right; margin-bottom:14px }
+th,td { border-bottom:1px solid var(--rule); padding:8px 0 }
+th { color:var(--muted); font-weight:500 }
+th:first-child { text-align:left }
+td { font-size:13px }
+#benchmarks { padding-top:28px }
+#settings { display:flex; flex-wrap:wrap; align-items:center; gap:8px 22px; margin:8px 0 }
+label { font-size:14px; color:var(--muted) }
+label select { margin-left:5px; color:var(--ink); font-size:16px }
+#comparison { margin:22px 0; align-items:start }
+#comparison h3 { margin-bottom:14px }
+#scores { list-style:none }
+#scores li { display:grid; grid-template-columns:minmax(133px,38%) 1fr 7ch; gap:12px; align-items:center; min-height:42px; border-top:1px solid var(--rule) }
+#scores li:last-child { border-bottom:1px solid var(--rule) }
+#scores .mono { text-align:right; font-size:14px }
+.bar { background:var(--quiet); height:10px; display:block }
+.bar i { display:block; height:100%; background:var(--cool) }
+.hot .bar i { background:var(--hot) }
+#delta { font-size:clamp(30px,3.2vw,43px); line-height:1.15; font-weight:550; letter-spacing:-.055em; margin:8px 0 }
+footer { border-top:1.5px solid; padding:20px 0 30px; color:var(--muted); font-size:14px }
+#replay { padding:14px 0 0 }
+#lead { margin-bottom:14px }
+#episode-title { font-size:clamp(22px,2.5vw,30px) }
+#steps { display:grid; grid-template-columns:repeat(5,1fr); gap:2px }
+#steps button { background:var(--quiet); min-height:42px; font-size:14px; padding:6px 4px }
+#steps button[aria-pressed=true] { background:var(--ink); color:var(--paper) }
+#steps button[aria-pressed=false]:hover { color:var(--accent) }
+
+#replay { padding-bottom:8px }
+#scene { display:grid; grid-template-columns:1.16fr 1fr; gap:4%; align-items:center; margin:20px 0 }
+#device { background:var(--quiet); padding:16px 18px 14px }
+#device h3 { font-size:18px; letter-spacing:-.03em }
+#device svg { width:100%; display:block; max-height:254px }
+svg text { font-family:var(--mono); font-weight:550; letter-spacing:0; text-anchor:middle }
+#readout { color:var(--accent); font-size:14px }
+#device figcaption { text-align:center; color:var(--muted); font-size:14px; line-height:1.35 }
+#headline { font-size:clamp(23px,2.25vw,29px) }
+#story { font-size:16px; line-height:1.42; margin:8px 0 12px; max-width:58ch }
+#forward,details a { display:inline-block; color:var(--accent); text-decoration:underline; text-underline-offset:4px }
+#forward { margin-top:4px; min-height:36px }
+#forward:hover,details a:hover { color:var(--ink) }
+#predictions { margin:0; table-layout:fixed }
+#predictions th,#predictions td { padding:6px 0; line-height:1.2 }
+#predictions th:first-child { width:26% }
+#predictions th:last-child { width:24% }
+#predictions td { font-size:14px }
+#predictions th[scope=row] { color:var(--ink); font-weight:550 }
+#predictions small { padding-left:7px }
+#predictions .off { color:var(--muted) }
+#reveal { margin-bottom:16px; background:var(--quiet); padding:16px 20px; border-left:3px solid var(--accent) }
+#reveal p { max-width:77ch; margin:6px 0 0 }
+#handoff { border-top:1px solid var(--rule); padding:14px 0; display:grid; grid-template-columns:1fr auto 1fr auto 1fr; gap:24px; align-items:center }
+#handoff h3 { font-size:18px; margin-bottom:4px }
+#handoff p { font-size:14px; color:var(--muted) }
+#handoff .arrow { color:var(--accent); font-size:22px }
+#packet { margin:5px 0 14px; font-size:14px; font-weight:600; display:flex; flex-wrap:wrap; gap:6px; font-family:var(--mono) }
+#packet span { padding:7px 8px; background:var(--quiet) }
+#packet b { font-size:12px; color:var(--muted); margin-right:6px }
+#workbench h2,#benchmarks h2 { margin:6px 0 10px }
+#workbench p { margin-bottom:10px; max-width:70ch }
+#sandbox { align-items:start; margin:22px 0 }
+#sandbox h3 { font-size:21px; margin-bottom:8px }
+#sandbox .line { min-height:36px }
+#sandbox strong { font-size:19px; letter-spacing:-.03em }
+input[type=range] { accent-color:var(--accent); width:100%; margin:0; cursor:pointer; height:30px }
+#sandbox label { font-size:16px; color:var(--ink) }
+#presets { display:flex; gap:4px; margin:0 0 14px }
+#presets button { flex:1; font-size:14px; background:var(--quiet); min-height:38px }
+#presets button[aria-pressed=true] { background:var(--ink); color:var(--paper) }
+#decision-table { table-layout:fixed }
+#decision-table th { line-height:1.1 }
+#decision-table td { font-size:14px }
+#decision-table th:first-child { width:17% }
+#decision-table th:nth-child(3) { width:40% }
+#decision-table td:nth-child(3) { font-family:inherit; letter-spacing:-.01em }
+#budget-study,#conditions,#recovery,#holdout,#priority,#restart { border-top:1px solid var(--rule); padding:21px 0 }
+:is(#budget-study,#conditions,#recovery,#holdout,#priority,#restart,#noise) h3 { margin-bottom:10px }
+:is(#budget-study,#conditions,#recovery,#holdout,#priority,#restart,#noise) p { margin:10px 0 0; max-width:66ch }
+:is(#budget-study,#conditions,#recovery,#holdout,#priority,#restart,#noise) td { font-size:14px }
+:is(#budget-study,#conditions,#recovery,#holdout,#priority,#restart,#noise) th:first-child { width:38% }
+#finding { max-width:76ch }
+#example { display:flex; align-items:center; justify-content:space-between; gap:8px; padding-top:8px; border-top:1px solid var(--rule); margin-top:10px }
+#example button { min-height:34px; font-size:14px; white-space:nowrap }
+#example .mono { font-size:13px; color:var(--muted); white-space:nowrap }
+#example div { display:flex; align-items:center; gap:14px }
+#example button:last-child { color:var(--accent) }
+#example button:last-child:hover { color:var(--ink) }
+#device:has(#example:not([hidden])) figcaption { margin:2px 0 0; font:500 13px/1.4 var(--mono) }
+#packet { gap:5px }
+#packet .gate { color:var(--accent) }
+#packet .model { color:var(--cool) }
+#presets { margin:14px 0 }
+#presets button { padding:4px 6px; line-height:1.25 }
+details table { max-width:742px }
+#search-table { margin:0 0 14px }
+#search-table th:first-child { text-align:left; width:48% }
+#search-table .mono { letter-spacing:-.2px }
+#search-table tbody th { color:var(--ink) }
+#search-table tbody .hot { color:var(--accent) }
+#recovery { padding-bottom:12px }
+#compare-wrap { display:flex; gap:8px; align-items:center }
+@media(max-width:520px) {
+  #example .mono { font-size:11px }
+  #example div { gap:8px }
+  #example button { font-size:13px }
+  #search-table th { font-size:13px }
+  #search-table th:first-child { width:40% }
+  #packet { font-size:13px }
+  #packet span { padding:6px }
+  #compare-wrap { display:block }
+}
+@media(max-width:960px) {
+  .split { gap:4% }
+  #scene { gap:3%; grid-template-columns:1fr 1fr }
+  #device { padding:12px }
+  #story { font-size:15px }
+  #chapters { gap:10px }
+  #chapters button { gap:6px; font-size:14px }
+  #handoff { gap:15px }
+}
+@media(max-width:800px) {
+  .split,#scene { grid-template-columns:1fr; gap:18px }
+  .hero { gap:12px; padding:28px 0 }
+  .hero h1 { font-size:clamp(40px,8vw,54px); margin-top:8px }
+  .lead { max-width:64ch }
+  #scene { margin:12px 0 }
+  #chapters { gap:8px; margin:0 0 12px }
+  #chapters button { flex-direction:column; gap:2px; justify-content:end; align-items:start; font-size:13px }
+  #story { margin:6px 0; font-size:16px }
+  #steps button span { display:none }
+  :is(#budget-study,#conditions,#recovery,#holdout,#priority,#restart,#noise) { gap:8px }
+  #comparison { margin:14px 0 18px; gap:4px }
+  #sandbox { margin:12px 0 }
+  #decision-table { margin-bottom:8px }
+}
+@media(max-width:570px) {
+  header { min-height:58px }
+  .brand { font-size:21px; gap:5px }
+  .brand svg { width:29px }
+  nav { gap:16px; font-size:13px }
+  nav a:first-child { display:none }
+  .hero { padding:22px 0 }
+  .hero h1 { font-size:clamp(30px,9.65vw,47px) }
+  .lead { font-size:16px }
+  #replay { padding-top:8px }
+  #chapters { gap:5px }
+  #chapters button { font-size:12px; align-self:stretch; justify-content:start; text-wrap:balance; letter-spacing:-.025em }
+  #chapters .mono { font-size:10px }
+  #lead { gap:6px; flex-wrap:nowrap; margin-bottom:12px }
+  #episode-title { font-size:20px; max-width:17ch }
+  #sound { gap:0; flex-direction:column-reverse; align-items:end }
+  #audio-status { font-size:10px; max-width:14ch }
+  #listen { font-size:13px; min-width:0; padding:0 12px; white-space:nowrap; min-height:38px }
+  #steps button { font-size:13px }
+  #device h3 { font-size:16px }
+  #readout { font-size:12px }
+  #device figcaption { font-size:13px }
+  #predictions th:first-child { width:28% }
+  #predictions small { font-size:11px }
+  #handoff { grid-template-columns:1fr; gap:12px }
+  #handoff .arrow { display:none }
+  #scores li { gap:7px; grid-template-columns:minmax(118px,37%) 1fr 7.4ch; font-size:14px }
+  #scores .mono { font-size:13px }
+  #settings { gap:6px; margin:0 }
+  #settings label { display:grid; align-items:center; grid-template-columns:83px 1fr }
+  :is(#recovery) td,#conditions td { font-size:13px }
+  #decision-table th,#decision-table td { font-size:13px }
+  #budget-study th,#budget-study td { font-size:12px }
+  #search-table th:first-child { width:auto }
+  #presets button { font-size:13px }
+  footer { font-size:13px }
+}
+@media(max-width:369px) {
+  nav a:nth-child(2) { display:none }
+  #listen { padding:0 10px; font-size:12px }
+  #chapters { grid-auto-flow:row; grid-template-columns:repeat(3,1fr) }
+  #chapters button { flex-direction:row; gap:6px; align-items:center; font-size:13px; padding:4px 0 }
+  #chapters button:last-child { grid-column:span 2 }
+  #episode-title { font-size:18px }
+  #steps button { font-size:12px }
+  #device .line { gap:3px }
+  #device h3 { font-size:15px }
+  #presets button { font-size:12px }
+}
+@media(forced-colors:active) {
+  .bar i { background:CanvasText }
+  button[aria-pressed=true] { outline:2px solid Highlight }
+}
+
+#signals { display:flex; flex-wrap:wrap; gap:4px; margin:10px 0 6px }
+#signals button { background:var(--quiet); font-size:14px; padding:8px 14px }
+#signals button[aria-pressed=true] { background:var(--ink); color:var(--paper) }
+#rule,#chosen { font:550 14px/1.55 var(--mono); color:var(--accent); overflow-wrap:anywhere }
+#rule { margin:10px 0 4px }
+#sandbox output { font:600 17px/1.3 var(--mono); color:var(--accent) }
+#headline { text-wrap:pretty }
+#overall-result { max-width:78ch; border-left:3px solid var(--accent); margin:14px 0; padding:12px 16px; background:var(--quiet); font-size:16px }
+#priority th:first-child,#restart th:first-child { width:34% }
+#open-case { text-decoration:underline; text-underline-offset:4px; font-size:14px }
+#record { margin:14px 0; display:flex; gap:4px }
+#record div { flex:1; font-weight:550; font-size:14px; background:var(--quiet); text-align:center; padding:12px 3px }
+#record div.adopt { background:var(--ink); color:var(--paper) }
+#record span { display:block; font:550 13px/1.4 var(--mono); margin-top:4px }
+#record div.skipped { color:var(--muted) }
+#workbench #chosen { min-height:3.2em }
+#episode-pick { max-width:100%; margin-left:8px }
+#packet .signal { background:var(--accent); color:var(--paper) }
+#packet .signal b { color:inherit }
+#programs { display:grid; gap:0 24px; grid-template-columns:1fr 1fr }
+#programs .mono { font-size:14px; overflow-wrap:anywhere }
+#device:has(#example:not([hidden])) figcaption { line-height:1.55; min-height:3.1em; text-wrap:balance }
+#review-link { text-decoration:underline; text-underline-offset:4px; color:var(--accent) }
+#review-link:hover { color:var(--ink) }
+:is(#budget-study,#conditions,#recovery,#holdout,#priority,#restart,#noise) { align-items:start }
+@media(max-width:520px) {
+  #steps button { padding:6px 2px }
+  #steps { grid-template-columns:1fr 1.22fr 1fr 1fr 1.32fr }
+  #packet span { font-size:12px }
+  :is(#conditions,#holdout,#recovery,#noise) table { table-layout:fixed }
+  :is(#recovery,#conditions,#holdout,#noise) th:first-child { width:28% }
+  :is(#recovery,#conditions,#holdout,#noise) th { font-size:clamp(10px,3.2vw,13px); overflow-wrap:anywhere }
+  :is(#recovery,#conditions,#holdout,#noise) td { font-size:clamp(10px,3vw,12px) }
+  #rule,#chosen { font-size:13px }
+  #programs { grid-template-columns:1fr }
+  #episode-pick { max-width:58% }
+  #sandbox .line { flex-wrap:nowrap }
+  #sandbox .line output { flex:none }
+  #signals button { font-size:13px; padding:8px 10px }
+  #record div { font-size:13px }
+}
+</style>
+</head>
+<body>
+<a href="#replay" class="skip">Skip to the replay</a>
+<main>
+  <header>
+    <div class="brand">
+      <svg width="35" height="35" viewBox="-18 -18 36 36" fill="none" stroke="currentColor" stroke-width="2.7" aria-hidden="true">
+        <path d="M12 -10a15.5 15.5 0 1 0 0 20 M8 -6a10 10 0 1 0 0 12"/>
+        <circle r="3.9" fill="var(--accent)" stroke="none"/>
+      </svg>cogitamus
+    </div>
+    <nav><a href="#replay">Replay</a><a href="#workbench">Try it</a><a href="#checkpoint">Fari</a><a href="#benchmarks">Benchmarks ↓</a></nav>
+  </header>
+  <div class="split hero">
+    <div>
+      <div class="eyebrow">Teaching uncertainty</div>
+      <h1>Can Atlas teach<br>uncertainty?</h1>
+    </div>
+    <p class="lead">One Atlas sends a model and <strong>one number</strong> about how often it failed. Can another Atlas use that warning to <strong>improve the model</strong> on its own and find a hidden key?</p>
+  </div>
+  <section id="loading">
+    <p id="message" role="status">Loading the signed replay…</p>
+    <button id="retry" hidden>Retry replay</button>
+    <noscript>Enable JavaScript to explore the investigation.</noscript>
+  </section>
+  <div id="lab" hidden>
+    <section id="replay" aria-labelledby="episode-title">
+      <div id="chapters" role="group" aria-label="Signed trials"></div>
+      <div class="line" id="lead">
+        <h2 id="episode-title"></h2>
+        <div id="sound" class="group">
+          <small id="audio-status" role="status"></small>
+          <button id="listen" aria-pressed="false">Play narration</button>
+        </div>
+      </div>
+      <div id="steps" role="group" aria-label="Replay steps">
+        <button><span>01 · </span>Send</button>
+        <button><span>02 · </span>Review</button>
+        <button><span>03 · </span>Test 1</button>
+        <button><span>04 · </span>Test 2</button>
+        <button><span>05 · </span>Decision</button>
+      </div>
+      <div id="scene">
+        <figure id="device">
+          <div class="line">
+            <h3 id="phase"></h3>
+            <small id="readout"></small>
+          </div>
+
+          <div id="machine"></div>
+          <figcaption id="placement"></figcaption>
+          <div id="example">
+            <span class="mono" id="sample-no"></span>
+            <div><button id="prev" aria-label="Previous validation reading">← Prev</button><button id="next" aria-label="Next validation reading">Next →</button></div>
+          </div>
+        </figure>
+        <div>
+          <div role="status" aria-atomic="true">
+            <h2 id="headline"></h2>
+            <p id="story"></p>
+          </div>
+          <div id="notes">
+            <div id="signals" role="group" aria-label="Compare these two recorded handoffs">
+              <button id="without">01 · Hide the count</button>
+              <button id="with">02 · Send the count</button>
+            </div>
+            <p class="note" id="reason"></p>
+            <p id="rule"></p>
+            <p class="note" id="stage-info"></p>
+          </div>
+          <table id="predictions" aria-label="Predicted readings with the key in each parcel" hidden>
+            <thead><tr><th scope="col">Empty</th><th scope="col">Test 1</th><th scope="col">Test 2</th><th scope="col">Fits?</th></tr></thead>
+            <tbody id="guesses"></tbody>
+          </table>
+          <button id="forward"></button>
+        </div>
+      </div>
+      <div id="reveal" hidden role="status" aria-atomic="true">
+        <h3 id="truth"></h3>
+        <p id="explanation"></p>
+      </div>
+      <div id="handoff">
+        <div><h3>Teacher · Mac</h3><p id="teacher"></p></div>
+        <span class="arrow" aria-hidden="true">→</span>
+        <div><h3>Signed Fari</h3><p id="edits"></p></div>
+        <span class="arrow" aria-hidden="true">→</span>
+        <div><h3>Pupil · Elora</h3><p id="search"></p></div>
+      </div>
+      <details id="checkpoint">
+        <summary>Read the Fari message</summary>
+        <p id="packet-note"></p>
+        <div id="packet" aria-label="Lesson tokens in transmission order"></div>
+        <p>526 marks a lesson, followed by version 1. The <strong class="hot">third token</strong> carries the error count plus two. A 1 withholds the count. A 2 reports zero misses. The original model follows unchanged.</p>
+        <p>524 marks a model reply. Version 2 comes next. The <strong class="hot">orange instructions</strong> tell the receiver when to reverse the weighted prediction. A 5 ends the instructions. The <strong class="cool">blue numbers</strong> encode the weights. Subtract 30,001 from each to recover its signed value.</p>
+        <p>Instruction 1 means never reverse. Instruction 2 reads an object number (A, B, C, D and W use 1 through 5) and a minimum mass plus one. The object must be on a pad. A minimum of zero means any mass. Each 3 combines the two most recent results with AND. Each 4 combines them with XOR, which is true when exactly one input holds. A result can feed the next operation.</p>
+        <p>Each object has a left and a right coefficient. W is the loose weight. The receiver multiplies each mass on a pad by the corresponding coefficient, adds ten times the final bias and predicts 1 for a positive score. If the rule fires, 0 becomes 1 and 1 becomes 0.</p>
+        <p><a href="/model.wav" download="model.wav">Download the Fari lesson from trial 02 ↓</a> · The WAV carries machine-readable tokens. The signature stays in the <a href="/trace.json" download="uncertainty-trace.json">signed trace ↓</a>.</p>
+      </details>
+      <details id="selection">
+        <summary>Compare the rules and all eleven weights</summary>
+        <div id="programs">
+          <div><h3>Inherited</h3><p class="mono" id="old-rule"></p></div>
+          <div><h3>Proposed</h3><p class="mono" id="new-rule"></p></div>
+        </div>
+        <table id="search-table" aria-label="Received, proposed and final coefficients">
+          <thead><tr><th>Feature</th><th>Received</th><th>Proposed</th><th>Used</th></tr></thead>
+          <tbody id="finalists"></tbody>
+        </table>
+        <p id="update-note"></p>
+        <p>At each search size the teacher fits one finalist on 192 known loads, counts its mistakes on 64 more and decides whether to keep the rule. The reported count comes from the selected rule before the teacher refits the weights on all 256 loads. It estimates how well the rule fit those checks. It cannot tell you the probability of finding the key.</p>
+        <p>Elora requests its own 128 readings of known loads if the teacher reports more than ten misses. It can reuse the original rule and weights, or combine up to five conditions using AND and XOR. The teacher can combine at most four. Only the first 96 of Elora’s new readings enter its search. To replace the original, the proposal has to save at least four errors on the remaining 32 readings.</p>
+        <p>Both minds know the operations, the update procedure and the decision thresholds. Elora fits the inherited rule and up to 40 screened candidates from each size band (0–2, 3, 4 and 5) starting with the inherited weights. Each condition costs one point and each training miss costs two. Lowest cost wins. The lesson contains no instrument settings, calibration examples, inventory or key location.</p>
+      </details>
+      <details>
+        <summary>How does a model become a test?</summary>
+        <p>The planner knows the empty masses and that one key adds 6 g to one parcel. It predicts the instrument’s response for each possible key location. A conditional rule can flip the bit for just one of those locations.</p>
+        <p>Each pad must hold the same number of parcels, either one or two. The loose weight can go on either pad or stay off. Atlas considers 54 openings and 53 follow-ups for each first reply. It favors plans that distinguish the most locations. Ties favor predictions farther from the decision boundary.</p>
+        <p>Atlas drops locations that disagree with the readings. A tie favors the reported parcel if it still fits, then the first remaining parcel alphabetically. If every prediction fails, Atlas defers and the public claim stands.</p>
+      </details>
+      <details>
+        <summary>Inspect the signed trials and narration</summary>
+        <p id="source"></p>
+        <p>The Mac runs a simulated instrument, a learner and a board with the public inventory. A separate planner starts on Elora, a Linux machine. The pupil finishes any review before it receives the inventory and before the instrument takes the hidden load. It can then request exactly two measurements. Speech comes afterwards. These five trials illustrate selected outcomes. The <a href="#benchmarks">benchmark</a> covers the full sample.</p>
+        <dl id="transcript"></dl>
+        <p><a href="/trace.json" download="uncertainty-trace.json">Download the signed trace ↓</a></p>
+      </details>
+    </section>
+    <section id="workbench" aria-labelledby="designer-title">
+      <div class="eyebrow">Try it · Independent review</div>
+      <h2 id="designer-title">When should Elora change its mind?</h2>
+      <p>Change the rules for opening a review and accepting an update. The simulation uses the recorded candidate, replans both tests and tries every hiding place on the same inventory.</p>
+      <label>Recorded case <select id="episode-pick"></select></label>
+      <div id="sandbox" class="split">
+        <div>
+          <div class="line">
+            <label for="limit">Review above this many misses out of 64</label>
+            <output id="amount" for="limit"></output>
+          </div>
+          <input type="range" id="limit" min="0" max="64" value="10">
+          <div class="line">
+            <label for="gain">Minimum errors saved out of 32</label>
+            <output id="needed" for="gain"></output>
+          </div>
+          <input type="range" id="gain" min="0" max="32" value="4">
+          <div id="presets">
+            <button id="restore">Recorded</button>
+            <button id="middle">Skip review</button>
+            <button id="early">Require more</button>
+          </div>
+          <div id="record"></div>
+          <p id="chosen"></p>
+          <p class="note" id="cost"></p>
+          <a href="#run-2" id="open-case">Return to trial 02 ↑</a>
+        </div>
+        <div>
+          <div role="status" aria-atomic="true">
+            <h3 id="accuracy"></h3>
+            <p id="opening"></p>
+          </div>
+          <table id="decision-table" aria-label="Both tests for all four possible key locations">
+            <thead><tr><th>Key</th><th>Bit 1</th><th>Second test</th><th>Bit 2</th><th>Pick</th></tr></thead>
+            <tbody id="target"></tbody>
+          </table>
+          <p class="note" id="outcome"></p>
+          <p class="note" id="inventory"></p>
+        </div>
+      </div>
+    </section>
+    <section id="benchmarks" aria-labelledby="benchmark-title">
+      <div class="eyebrow" id="sample"></div>
+      <h2 id="benchmark-title">Does sharing uncertainty help?</h2>
+      <p id="overall-result"></p>
+      <p class="lead" id="finding"></p>
+      <div id="settings">
+        <label>Sample <select id="sample-set"><option value="results">Original</option><option value="holdout">Replication</option></select></label>
+        <label>Instrument <select id="family">
+        </select></label>
+        <label>Measure <select id="metric">
+          <option value="accuracy">Find the key</option>
+          <option value="strict_accuracy">Count deferrals as misses</option>
+          <option value="bit_accuracy">Predict a reading</option>
+        </select></label>
+      </div>
+      <div class="split" id="comparison">
+        <div>
+          <h3 id="results-title"></h3>
+          <ol id="scores"></ol>
+          <p class="note" id="meaning"></p>
+        </div>
+        <div>
+          <h3>Difference in key accuracy</h3>
+          <label id="compare-wrap">Compare with <select id="other"></select></label>
+          <p class="note" id="method"></p>
+          <div role="status" aria-atomic="true">
+            <div id="delta" class="hot"></div>
+            <p id="interval"></p>
+            <p class="note" id="budget"></p>
+          </div>
+        </div>
+      </div>
+      <div class="split" id="budget-study">
+        <div>
+          <h3>Does the warning direct checks to the right places?</h3>
+          <p id="allocation"></p>
+          <p class="note" id="shuffle"></p>
+        </div>
+        <table aria-label="Pooled key accuracy by review policy">
+          <thead><tr><th>Policy</th><th>Reviews</th><th>New loads</th><th>Keys</th></tr></thead>
+          <tbody id="pool"></tbody>
+        </table>
+      </div>
+      <div class="split" id="priority">
+        <div>
+          <h3>What if Elora can only afford 64 reviews?</h3>
+          <p id="scarce"></p>
+          <p class="note" id="ties"></p>
+        </div>
+        <table aria-label="Expected accuracy across all instruments given 64 reviews">
+          <thead><tr><th>Priority</th><th>Reviews</th><th>Expected accuracy</th></tr></thead>
+          <tbody id="ranking"></tbody>
+        </table>
+      </div>
+      <div class="split" id="restart">
+        <div>
+          <h3>Did the inherited weights give Elora a head start?</h3>
+          <p id="value"></p>
+          <p class="note" id="caution"></p>
+        </div>
+        <table aria-label="Key accuracy among warned instruments, with and without a validation requirement">
+          <thead><tr><th>When warned</th><th>Start with model</th><th>Start fresh</th></tr></thead>
+          <tbody id="starts"></tbody>
+        </table>
+      </div>
+      <div class="split" id="recovery">
+        <div>
+          <h3>Did the revisions hold up on new evidence?</h3>
+          <p id="growth-count"></p>
+          <p class="note" id="effort"></p>
+        </div>
+        <table aria-label="Changes in accuracy on instruments with accepted updates">
+          <thead><tr><th>After revision</th><th>Better</th><th>Same</th><th>Worse</th></tr></thead>
+          <tbody id="growth-table"></tbody>
+        </table>
+      </div>
+      <div class="split" id="conditions">
+        <div>
+          <h3>Who needed a review?</h3>
+          <p id="failure"></p>
+          <p class="note">The count is a record of earlier mistakes. A warning can be unnecessary, an absent warning can hide a problem, and a promising update can still fail.</p>
+          <a id="review-link" href="#run-5-step-5">See the last trial ↑</a>
+        </div>
+        <table aria-label="Reviews, accepted revisions and key accuracy by family">
+          <thead><tr><th>Instrument</th><th>Reviewed</th><th>Adopted</th><th>Masked</th><th>Shared</th></tr></thead>
+          <tbody id="stress"></tbody>
+        </table>
+      </div>
+      <div class="split" id="holdout">
+        <div>
+          <h3>What happens on a fresh set of instruments?</h3>
+          <p id="fresh"></p>
+          <p class="note" id="warning"></p>
+        </div>
+        <table aria-label="Independent replication of the warning policy">
+          <thead><tr><th>Sample</th><th>Reviews</th><th>Masked</th><th>Shared</th></tr></thead>
+          <tbody id="warning-results"></tbody>
+        </table>
+      </div>
+      <div class="split" id="noise">
+        <div>
+          <h3>What if the teacher is consistently wrong?</h3>
+          <p>Give both minds the same four-condition limit. Corrupt only the teacher’s calibration bits, including its monitor. Elora can still request clean readings.</p>
+          <p id="inversion"></p>
+          <p class="note">This separate test reuses 128 new instruments at each noise level. “All” pays for independent review on every instrument. All scores measure key accuracy.</p>
+        </div>
+        <table aria-label="Key accuracy when only the teacher sees corrupted calibration readings">
+          <thead><tr><th>Bits flipped</th><th>Reviews</th><th>Masked</th><th>Shared</th><th>All</th></tr></thead>
+          <tbody id="noise-rows"></tbody>
+        </table>
+      </div>
+      <details>
+        <summary>Inspect the controls and sample sizes</summary>
+        <p id="design"></p>
+        <dl id="policies"></dl>
+        <p>These benchmark trials use simulated instruments. The five signed trials above ran on two computers. Intervals compare differences in key accuracy across matched instruments. The highlighted family follows your selection. The budget comparison always covers the entire selected sample.</p>
+      </details>
+    </section>
+  </div>
+  <footer>
+    <span>Cogitamus · Teaching uncertainty</span>
+    <a href="#replay">Back to the replay ↑</a>
+  </footer>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const el=(tag,text,cls)=>{
+  const node=document.createElement(tag);
+  if (text!==undefined) node.textContent=text;
+  if (cls) node.className=cls;
+  return node;
+};
+const pad=n=>String(n).padStart(2,'0');
+const count=x=>x.toLocaleString('en-US');
+const pct=(x,d=1)=>(100*x).toFixed(d)+'%';
+const letter=i=>'ABCD'[i];
+const positions=[1,0,-1];
+const legal=a=>a.length===5 && a.every(x=>positions.includes(x)) &&
+  a.slice(0,4).some(Boolean) && !a.slice(0,4).reduce((x,y)=>x+y,0);
+const same=(a,b)=>a.length===b.length&&a.every((v,i)=>v===b[i]);
+const choices=Array.from({length:243},(_,code)=>
+  Array.from({length:5},(_,i)=>Math.floor(code/3**i)%3-1)).filter(legal);
+const names=(kit,p,side)=>p.flatMap((x,i)=>x===side?[i===4?kit.weight+' g':letter(i)]:[]).join(' + ');
+const caption=(kit,p)=>names(kit,p,1)+' vs '+names(kit,p,-1);
+const signed=n=>n<0?'−'+Math.abs(n):n>0?'+'+n:'0';
+const keys=[0,1,2,3], labels=['A','B','C','D','W'];
+const channels=labels.flatMap(name=>[name+' left',name+' right']).concat('Bias');
+let data,runIndex=-1,step=1,clip=null,example=0;
+const atomName=x=>labels[x.slot]+(x.min?' ≥ '+x.min+' g':' on pad');
+const active=(x,m,a)=>a[x.slot]!==0 && m[x.slot]>=x.min;
+function parse(program,limit=4) {
+  const used=new Set(),stack=[],blocks=[];
+  for (let i=0;i<program.length;) {
+    const code=program[i++];
+    if (code===1&&program.length===1) {
+      stack.push({off:true,label:'Never reverse'});
+      blocks.push(['Never',[1],'gate']);
+    } else if (code===2) {
+      const slot=program[i++]-1,min=program[i++]-1;
+      if (!labels[slot]||used.has(slot)||![0,12,16,20].includes(min)||(slot===4&&min)) throw Error();
+      used.add(slot);
+      const atom={slot,min,label:atomName({slot,min})};
+      stack.push(atom);
+      blocks.push([atom.label,[code,slot+1,min+1],'gate']);
+    } else if ((code===3||code===4)&&stack.length>=2) {
+      const b=stack.pop(),a=stack.pop(),op=code===3?'AND':'XOR';
+      stack.push({a,b,op,label:'('+a.label+' '+op+' '+b.label+')'});
+      blocks.push([op,[code],'gate']);
+    } else throw Error();
+  }
+  if (stack.length!==1||used.size>limit) throw Error();
+  return {root:stack[0],blocks,size:used.size};
+}
+function fires(g,m,a) {
+  if (g.off) return false;
+  if (!g.op) return active(g,m,a);
+  const left=fires(g.a,m,a),right=fires(g.b,m,a);
+  return g.op==='AND'?left&&right:left!==right;
+}
+function encode(m) {
+  return [524,2,...m.program,5,...m.weights.map(v=>v+30001)];
+}
+// Refit a particular candidate from the recorded calibration readings.
+// The teacher starts at zero. The pupil starts at the inherited weights.
+function fit(rows,gate,n,start=Array(11).fill(0)) {
+  const weights=start.slice(),total=Array(11).fill(0);
+  const samples=rows.slice(0,n).map(({mass,action,bit})=>{
+    const x=mass.flatMap((g,i)=>[action[i]===1?g:0,action[i]===-1?g:0]).concat(10);
+    const y=(bit^Number(fires(gate,mass,action)))?1:-1;
+    return {x,y};
+  });
+  for (let pass=0;pass<8;pass++) {
+    for (const {x,y} of samples) {
+      const margin=x.reduce((s,v,i)=>s+v*weights[i],0);
+      if (y*margin<=512) for (let i=0;i<11;i++) weights[i]+=y*x[i];
+      if (pass>=4) for (let i=0;i<11;i++) total[i]+=weights[i];
+    }
+  }
+  return total.map(v=>Math.trunc(v/(4*n)));
+}
+function base(weights,m,a) {
+  return m.reduce((sum,mass,i)=>a[i]?sum+mass*weights[2*i+Number(a[i]===-1)]:sum,10*weights[10]);
+}
+const gross=(kit,key)=>kit.tare.map((t,j)=>t+(key===j?6:0)).concat(kit.weight);
+const scores=(kit,model,a)=>keys.map(k=>{
+  const m=gross(kit,k),z=base(model.weights,m,a);
+  return fires(model.gate,m,a)?1-z:z;
+});
+const predict=(kit,w,a)=>scores(kit,w,a).map(s=>Number(s>0));
+function design(kit,w) {
+  const table=choices.map(a=>scores(kit,w,a));
+  const better=(a,b)=>!b||a.score>b.score||a.score===b.score&&a.margin>b.margin;
+  let best;
+  for (const [i,first] of table.entries()) {
+    const groups=[0,1].map(b=>keys.filter(k=>Number(first[k]>0)===b));
+    const branches=groups.map(group=>{
+      let top;
+      for (const [j,second] of table.entries()) {
+        if (i===j) continue;
+        const score=new Set(group.map(k=>second[k]>0)).size;
+        const margin=group.reduce((n,k)=>n+Math.min(Math.abs(first[k]),Math.abs(second[k])),0);
+        const item={score,margin,action:choices[j]};
+        if (better(item,top)) top=item;
+      }
+      return top;
+    });
+    const [a,b]=branches;
+    const plan={first:choices[i],next:[a.action,b.action],score:a.score+b.score,margin:a.margin+b.margin};
+    if (better(plan,best)) best=plan;
+  }
+  return best;
+}
+function evaluate(kit,w,tree,bits) {
+  const counts=[[1,1,1,1]];
+  const guesses=[tree.first,tree.next[bits[0]]].map(a=>predict(kit,w,a));
+  guesses.forEach((g,i)=>counts.push(g.map((bit,k)=>bit===bits[i]?counts[i][k]:0)));
+  const last=counts[2],pick=last[kit.claim]?kit.claim:last.indexOf(1);
+  return {counts,pick,guesses};
+}
+// Only the workbench's instrument and the post-trial audit see the simulator.
+function read(sensor,mass,action) {
+  const sum=mass.reduce((s,g,i)=>s+g*(action[i]===1?sensor.left[i]:action[i]===-1?sensor.right[i]:0),sensor.offset);
+  return Number(sum>0)^Number(fires(sensor.gate,mass,action));
+}
+function test(sensor,kit,key,t) {
+  const mass=gross(kit,key);
+  const first=read(sensor,mass,t.first);
+  return [first,read(sensor,mass,t.next[first])];
+}
+
+function bit(m,{mass,action}) {
+  return Number(base(m.weights,mass,action)>0)^Number(fires(m.gate,mass,action));
+}
+const equalModel=(a,b)=>same(a.program,b.program)&&same(a.weights,b.weights);
+const wrong=(m,rows)=>rows.map(x=>bit(m,x)!==x.bit);
+const total=misses=>misses.filter(Boolean).length;
+
+// Independently reconstruct the teacher's diagnostic and the pupil's
+// validation, including the refit from the inherited starting weights.
+function validate(d) {
+  if (d.runs.length!==5||choices.length!==54) throw Error();
+  for (const r of d.runs) {
+    const {kit,tree,weights,bits,verdict,lesson,review,calibration,standards,sensor}=r;
+    const original=lesson.model;
+    sensor.gate=parse(sensor.switch,5).root;
+    original.gate=parse(original.program,4).root;
+    r.gate=parse(r.program,5).root;
+    if (calibration.length!==256||standards.length!==(review?128:0)||
+        [...calibration,...standards].some(s=>!legal(s.action)||read(sensor,s.mass,s.action)!==s.bit)) throw Error();
+    if (!r.narration||!letter(r.key)||!letter(kit.claim)||weights.length!==11||
+        bits.length!==2||bits.some(x=>x!==0&&x!==1)||
+        !same([526,1,lesson.misses+2,...encode(original)],r.checkpoint)) throw Error();
+    const initial={gate:original.gate,weights:fit(calibration,original.gate,192)};
+    r.monitor=wrong(initial,calibration.slice(192));
+    if (lesson.misses!==(r.mode==='masked'?-1:total(r.monitor))||
+        !same(fit(calibration,original.gate,256),original.weights)||
+        Boolean(review)!==(lesson.misses>10)) throw Error();
+    if (review) {
+      const {proposal,before,after,accepted}=review;
+      proposal.gate=parse(proposal.program,5).root;
+      if (!same(fit(standards,proposal.gate,96,original.weights),proposal.weights)) throw Error();
+      r.validation=standards.slice(96);
+      r.incoming=wrong(original,r.validation);
+      r.proposed=wrong(proposal,r.validation);
+      if (total(r.incoming)!==before||total(r.proposed)!==after||accepted!==(before-after>=4)||
+          !equalModel(r,accepted?proposal:original)||!equalModel(r,review.model)) throw Error();
+    } else if (!equalModel(r,original)) throw Error();
+    const t=design(kit,r);
+    if (!same(t.first,tree.first)||!t.next.every((a,i)=>same(a,tree.next[i]))||t.score!==tree.score) throw Error();
+    const v=evaluate(kit,r,t,bits);
+    if (v.pick!==verdict.pick||v.counts.some((n,i)=>!same(n,verdict.counts[i]))) throw Error();
+    if (r.channel==='working'&&!same(test(sensor,kit,r.key,t),bits)) throw Error();
+  }
+  const [masked,reported]=d.runs;
+  if (masked.lesson.misses!==-1||!reported.review||!same(masked.checkpoint.slice(3),reported.checkpoint.slice(3))||
+      !same(masked.monitor,reported.monitor)||masked.key!==reported.key) throw Error();
+}
+
+function canvas(width,height,name) {
+  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+  svg.setAttribute('viewBox','0 0 '+width+' '+height);
+  svg.setAttribute('role','img');
+  svg.setAttribute('aria-label',name);
+  function mark(tag,attrs,txt) {
+    const node=document.createElementNS(svg.namespaceURI,tag);
+    for (const [k,v] of Object.entries(attrs)) node.setAttribute(k,v);
+    if (txt!==undefined) node.textContent=txt;
+    svg.append(node);
+    return node;
+  }
+  const path=(d,stroke='none',sw=1.6,fill='none',opts={})=>mark('path',{d,stroke,'stroke-width':sw,fill,'stroke-linejoin':'round',...opts});
+  const rect=(x,y,width,height,fill,rx=0,stroke='none',sw=1.6)=>mark('rect',{x,y,width,height,rx,fill,stroke,'stroke-width':sw});
+  const text=(x,y,size,fill,label)=>mark('text',{x,y,fill,'font-size':size},label);
+  const dot=(cx,cy,r,fill)=>mark('circle',{cx,cy,r,fill});
+  return {svg,path,rect,text,dot};
+}
+const ink='var(--ink)',paper='var(--paper)',bg='var(--quiet)',warm='var(--accent)',cool='var(--cool)',rule='var(--rule)';
+function chart(id,w) {
+  const {svg,path,rect,text}=canvas(520,153,channels.map((x,i)=>x+' '+signed(w[i])).join(', '));
+  const span=Math.max(...w.map(Math.abs),1);
+  for (const y of [30,63,96]) path('M3 '+y+' H517',y===63?ink:rule,1,'none',{'stroke-dasharray':y===63?'none':'3 5'});
+  for (const [i,z] of w.entries()) {
+    const x=26+Math.floor(i/2)*93+(i%2)*37;
+    const h=Math.abs(z)*40/span,y=z<0?63:63-h,c=i===10?ink:i%2?cool:warm;
+    rect(x-12,y,24,Math.max(h,1),c,1);
+    text(x,z<0?80+h:56-h,15,c,signed(z));
+    if (i%2===0) text(i===10?x:x+18.5,147,17,ink,i===10?'Bias':labels[i/2]);
+  }
+  $(id).replaceChildren(svg);
+}
+function instrument(action,bit,mass) {
+  const {svg,path,rect,text,dot}=canvas(530,226,$('placement').textContent+'. Reading '+bit+'.');
+  // A fixed deck with one digital output. There is no angle or extra magnitude cue.
+  for (let y=15;y<213;y+=15) for (let x=10;x<530;x+=15) dot(x,y,.85,rule);
+  path('M12 209 H517',rule,1.5);
+  for (const x of [46,428]) rect(x,194,56,15,ink,3);
+  rect(23,134,484,65,ink,8);
+  path('M23 140 L32 119 H498 L507 140 Z',ink,2,paper);
+  rect(23,135,484,59,paper,7,ink,2.4);
+  for (const x of [36,494]) for (const y of [148,182]) {
+    dot(x,y,4,rule);
+    path('M'+(x-2)+' '+(y+2)+' l4 -4',ink,1.2);
+  }
+  for (const side of [1,-1]) {
+    const cx=265-137*side,c=side===1?warm:cool;
+    rect(cx-18,100,36,25,ink,2);
+    rect(cx-12,109,24,11,paper);
+    path('M'+(cx-103)+' 91 l9 -12 h188 l9 12 Z',ink,1.9,paper);
+    rect(cx-103,91,206,12,c,1,ink,2);
+    const items=action.flatMap((v,i)=>v===side?[i]:[]);
+    const step=62,left=cx-items.length*step/2;
+    for (const [idx,i] of items.entries()) {
+      const x=left+step*idx+step/2;
+      if (i===4) {
+        dot(x,50,9,ink);
+        dot(x,50,5,bg);
+        path('M'+(x-26)+' 87 l6 -30 h40 l6 30 Z',ink,2,ink);
+        text(x,79,18,paper,mass[4]+'g');
+      } else {
+        const h=56,y=87-h;
+        path('M'+(x-28)+' '+y+' l6 -9 h49 l-6 9 Z',ink,1.7,paper);
+        path('M'+(x+21)+' '+y+' l6 -9 v'+h+' l-6 9 Z',ink,1.7,c);
+        rect(x-28,y,49,h,paper,0,ink,1.8);
+        path('M'+(x-10)+' '+(y+11)+' v-11 l6 -9 h13 l-6 9 v11 Z',ink,1,ink);
+        text(x-3,74,27,c,letter(i));
+      }
+    }
+    text(cx,165,17,c,side===1?'LEFT':'RIGHT');
+    for (let j=-4;j<=4;j++) rect(cx+j*9-2.5,174,5,5,rule,1);
+  }
+  rect(206,116,118,78,ink,7,ink,2);
+  rect(211,121,108,68,'#191c1b',4,rule,1.4);
+  rect(238,128,54,54,'#2a221d',4);
+  // Seven-segment display with dim inactive segments.
+  const display=['M252 136 l3 -3 h20 l3 3 -3 3 h-20 Z','M279 137 l3 3 v11 l-3 3 -3 -3 v-11 Z',
+    'M279 156 l3 3 v11 l-3 3 -3 -3 v-11 Z','M252 174 l3 -3 h20 l3 3 -3 3 h-20 Z',
+    'M251 156 l3 3 v11 l-3 3 -3 -3 v-11 Z','M251 137 l3 3 v11 l-3 3 -3 -3 v-11 Z','M252 155 l3 -3 h20 l3 3 -3 3 h-20 Z'];
+  display.forEach((d,i)=>path(d,'none',0,(bit?i===1||i===2:i!==6)?'#ff8e55':'#473128'));
+  for (const x of [224,306]) for (const y of [136,145,154,163,172]) dot(x,y,1.7,'#8b8d7f');
+  $('machine').replaceChildren(svg);
+}
+
+const misses=n=>n+(n===1?' miss':' misses');
+const titles=['Masked','Shared','Trusted','Rejected','A miss'];
+const headers=['The count stays on the Mac','One token changes the plan','A model Elora can keep','A proposal falls short','A better fit can still fail'];
+
+// Each mark comes from a specific held-out reading, in transmission order.
+function tiles(c,values,columns,x,y,pitch) {
+  for (const [i,miss] of values.entries()) {
+    const cx=x+pitch*(i%columns),cy=y+pitch*Math.floor(i/columns);
+    if (miss) c.rect(cx-pitch*.37,cy-pitch*.37,pitch*.74,pitch*.74,warm,1);
+    else c.dot(cx,cy,pitch*.34,cool).setAttribute('opacity','.64');
+  }
+}
+function send(r) {
+  const {lesson,monitor,checkpoint,review}=r;
+  const masked=lesson.misses<0,n=total(monitor);
+  $('phase').textContent='Teacher → pupil';
+  $('readout').textContent=checkpoint.length+' Fari tokens';
+  $('placement').textContent='Orange squares mark the teacher’s errors. The third token '+(masked?'withholds their count.':'carries their count plus two.');
+  const c=canvas(538,230,'The teacher missed '+n+' of 64 checks. The third token was '+checkpoint[2]+'. '+(review?'Elora requests a review.':'Elora keeps the original model.'));
+  const {path,dot,text,rect}=c;
+  const accent=review?warm:cool;
+  for (const [x,name] of [[74,'MAC'],[264,'FARI'],[453,'ELORA']]) text(x,25,17,ink,name);
+  tiles(c,monitor,8,14,56,17);
+  text(74,210,19,warm,n+' / 64');
+  const line=(start,end)=>{
+    path('M'+start+' 116 H'+end,accent,2.5);
+    dot(start,116,4,accent);
+    path('M'+(end-9)+' 108 l9 8 -9 8',accent,2.5);
+  };
+  line(151,210); line(318,371);
+  rect(217,69,94,94,paper,9,accent,2.2);
+  text(264,132,48,accent,checkpoint[2]);
+  text(264,55,17,accent,'TOKEN 03');
+  text(264,210,17,ink,masked?'Masked':n+' + 2');
+  rect(378,54,150,124,paper,9,rule,1.5);
+  text(453,93,masked?19:23,ink,masked?'No count':lesson.misses+(review?' > ':' ≤ ')+'10');
+  path('M379 116 H527',rule,1.5);
+  text(453,155,22,accent,review?'REVIEW':'KEEP');
+  text(453,210,17,ink,review?'128 loads':'0 loads');
+  $('machine').replaceChildren(c.svg);
+
+  $('headline').textContent=masked?'Elora receives no warning':n+' of 64 checks missed';
+  $('story').textContent=masked?
+    'Before the final refit, the teacher’s rule missed '+n+' checks. It sends the model, but replaces the error count with a 1. Elora has no reason to open a review under this policy.':
+    'The teacher sends its error count from before the final refit alongside the rule and eleven weights. Elora decodes '+checkpoint[2]+' as '+n+' misses. '+(review?'That exceeds the limit of ten, so Elora asks the balance for 128 fresh readings.':'That is within the limit of ten, so Elora uses the model as received.');
+  $('reason').textContent=runIndex<2?'Switch between the paired recordings. The model, instrument and hidden load are identical. Only the third lesson token changes.':
+    'The teacher checked its rule on 64 readings before refitting the weights on all 256. No examples travel in the lesson.';
+  $('rule').textContent='';
+  $('stage-info').textContent='';
+}
+function inspectReading(r) {
+  const x=r.validation[example],a=bit(r.lesson.model,x),b=bit(r.review.proposal,x);
+  $('sample-no').textContent='Check '+(example+1)+' of 32';
+  $('placement').replaceChildren(el('span',caption({weight:x.mass[4]},x.action)+' · Reading '+x.bit),el('br'),
+    el('span','Inherited '+a+(a===x.bit?' ✓':' ×')+'  ·  Proposed '+b+(b===x.bit?' ✓':' ×')));
+  const c=canvas(530,201,'Validation errors on 32 fresh loads. Received model '+r.review.before+', proposed model '+r.review.after+'.');
+  for (const [name,x,y] of [['Inherited',r.incoming,55],['Proposed',r.proposed,137]]) {
+    c.text(61,y+18,18,ink,name);
+    tiles(c,x,16,137,y,20);
+    c.rect(127+20*(example%16),y-10+20*Math.floor(example/16),20,20,'none',1,ink,1.7);
+    c.text(490,y+20,29,total(x)?warm:ink,total(x));
+  }
+  c.path('M6 96 H524',rule,1);
+  c.text(289,24,15,ink,'32 VALIDATION READINGS');
+  c.text(490,24,15,ink,'MISSES');
+  $('machine').replaceChildren(c.svg);
+}
+function reviewModel(r) {
+  const {review,lesson}=r;
+  $('phase').textContent=review?'Same 32 checks':'Inherited weights';
+  $('readout').textContent=review?(review.accepted?'Update accepted':'Update rejected'):'No review';
+  $('stage-info').textContent=review?'Proposed reversal rule · '+(review.accepted?'adopted':'rejected'):'Received reversal rule';
+  $('rule').textContent=(review?review.proposal.gate:lesson.model.gate).label;
+  if (!review) {
+    chart('machine',r.weights);
+    $('placement').textContent='Eleven weights arrive unchanged. Orange marks the left pad and blue the right. The last weight is the bias.';
+    $('headline').textContent='The original model stands';
+    $('story').textContent=(lesson.misses<0?'The count was withheld.':'The teacher reported '+misses(lesson.misses)+'.')+' Elora requests no fresh standards. It uses the received model to predict how the instrument will react.';
+    $('reason').textContent='Elora still gets two measurements of the unknown load.';
+    return;
+  }
+  inspectReading(r);
+  const {before,after,accepted}=review,saved=before-after;
+  $('headline').textContent=misses(before)+' → '+misses(after);
+  $('story').textContent='Elora trains on 96 fresh readings, starting with the teacher’s weights. It tests the old and new models on the other 32. '+
+    (saved>0?'The new model saves '+saved+(saved===1?' mistake.':' mistakes.'):saved===0?'The models tie.':'The new model makes '+(-saved)+' more errors than the original.');
+  $('reason').textContent=(accepted?'That clears the four-error requirement. Elora adopts the proposal.':'Elora requires four fewer errors. It keeps the teacher’s model.')+' Step through the checks to compare predictions.';
+}
+function transition(list) {
+  return list.length>1?list.slice(0,-1).join(', ')+' and '+list.at(-1):list[0];
+}
+
+function describe(r) {
+  const {kit,gate,tree,bits,verdict,checkpoint,lesson,review}=r;
+  const model=lesson.model,searching=!gate.off;
+  $('episode-title').textContent=step<=2?headers[runIndex]:'The report names parcel '+letter(kit.claim);
+  $('example').hidden=step!==2||!review;
+  $('predictions').hidden=step<=2;
+  $('notes').hidden=step>2;
+  $('signals').hidden=step!==1||runIndex>1;
+  $('without').setAttribute('aria-pressed',String(runIndex===0));
+  $('with').setAttribute('aria-pressed',String(runIndex===1));
+  $('reveal').hidden=true;
+  $('teacher').textContent=misses(total(r.monitor))+' on 64 checks before the final refit.';
+  $('edits').textContent=checkpoint.length+' tokens. '+(lesson.misses<0?'Error count withheld.':'Error count included.');
+  $('search').textContent=(review?(review.accepted?'128 new loads. Model revised.':'128 new loads. Revision rejected.'):'No new loads. Original model kept.')+' Two tests.';
+  $('old-rule').textContent=model.gate.label;
+  $('new-rule').textContent=review?review.proposal.gate.label:'No review';
+  $('finalists').replaceChildren(...channels.map((name,i)=>row(name,[signed(model.weights[i]),review?signed(review.proposal.weights[i]):'—',signed(r.weights[i])],model.weights[i]!==r.weights[i])));
+  $('update-note').textContent=review?(review.accepted?'Elora accepted the revision. Changed coefficients appear in orange.':'Elora rejected the proposal and kept the rule and weights it received.'):'Elora kept the received model without a review.';
+  $('packet-note').textContent='Trial '+pad(runIndex+1)+' · '+checkpoint.length+' tokens. '+(lesson.misses<0?'The error count was masked.':checkpoint[2]+' encodes '+misses(lesson.misses)+' on 64 checks.')+' Only the teacher’s model appears here. Any revision happens on Elora.';
+  const blocks=[['Lesson',[526]],['Version',[1]],['Count',[checkpoint[2]],'signal'],['Model',[524]],['Version',[2]],...parse(model.program).blocks];
+  blocks.push(['End',[5]]);
+  model.weights.forEach((v,i)=>blocks.push([i===10?'Bias':labels[Math.floor(i/2)]+(i%2?'R':'L'),[v+30001],'model']));
+  $('packet').replaceChildren(...blocks.map(([label,tokens,cls])=>{
+    const token=el('span',undefined,cls);
+    token.append(el('b',label),tokens.join(' '));
+    return token;
+  }));
+  if (step===1) send(r);
+  else if (step===2) reviewModel(r);
+  else {
+    const n=step===3?1:2,a=n===1?tree.first:tree.next[bits[0]];
+    $('phase').textContent='Test '+n+' of 2';
+    $('readout').textContent='Reading '+bits[n-1];
+    $('placement').textContent=caption(kit,a)+' · Sealed parcels';
+    instrument(a,bits[n-1],[...kit.tare,kit.weight]);
+    const v=evaluate(kit,r,tree,bits);
+    const remain=v.counts[n].flatMap((c,i)=>c?[letter(i)]:[]);
+    const left=remain.length===0?'No parcel fits.':remain.length===1?'Only '+remain[0]+' still fits.':transition(remain)+' still fit.';
+    const claim=letter(kit.claim);
+    if (step===3) {
+      $('headline').textContent='Four possible hiding places';
+      $('story').textContent='The key adds 6 g. '+(searching?'A ↻ marks a prediction the rule reverses. ':'')+'The first test returns '+bits[0]+'. '+left;
+    } else if (step===4) {
+      $('headline').textContent='The first bit chooses the test';
+      $('story').textContent=(same(...tree.next)?'Both paths use the same follow-up.':
+        'A '+(1-bits[0])+' would have led to '+caption(kit,tree.next[1-bits[0]])+'. Instead, Atlas tries '+caption(kit,a)+'.')+' The instrument returns '+bits[1]+'. '+left;
+    } else {
+      const pick=letter(verdict.pick);
+      $('headline').textContent=pick?'Atlas chooses '+pick:'Atlas defers';
+      $('story').textContent=pick?'The pair '+bits.join(' then ')+' matches '+transition(remain)+'. Atlas '+(pick===claim?'keeps the original claim.':'overrides the report of '+claim+'.')+
+        ' The model can still be wrong.':'No parcel fits both readings. The public claim stands.';
+    }
+    $('guesses').replaceChildren(...keys.map(k=>{
+      const tr=el('tr'),th=el('th',letter(k));
+      th.scope='row';
+      th.append(el('small',kit.tare[k]+' g'));
+      tr.append(th);
+      for (const i of [0,1]) {
+        const show=i<n&&v.counts[i][k];
+        const flip=show&&fires(gate,gross(kit,k),i?tree.next[bits[0]]:tree.first);
+        const td=el('td',show?(flip?'↻ ':'')+v.guesses[i][k]:'—',show&&v.counts[i+1][k]?'hot':'off');
+        const title=show?(flip?'Reversed. ':'')+'Predicted '+v.guesses[i][k]+' for reading '+bits[i]:i>=n?'Test pending':'Eliminated on first test';
+        td.setAttribute('aria-label',title);
+        td.title=title;
+        tr.append(td);
+      }
+      tr.append(el('td',v.counts[n][k]?'Yes':'No',v.counts[n][k]?'hot':'off'));
+      return tr;
+    }));
+  }
+  $('forward').textContent=['',review?'See Elora’s review →':'See what Elora keeps →','See the first test →','See the second test →','See the decision →','Reveal the key →'][step];
+}
+function reveal() {
+  const r=data.runs[runIndex];
+  const actual=r.verdict.pick<0?r.kit.claim:r.verdict.pick;
+  $('truth').textContent='The key was in '+letter(r.key)+'. Atlas '+(actual===r.key?'got it right.':'missed it.');
+  const findings=[
+    'Elora kept the teacher’s model. Trial 02 uses the same balance and key with one change to the lesson.',
+    'Trial 01 kept the same key hidden in the same parcel. This time the teacher sent its error count. Elora learned a new rule from the instrument before either test.',
+    'Elora spent no readings on a review. The two measurements were enough here.',
+    'Elora did collect new evidence. The proposed model failed to save four errors on the 32 validation checks, so Elora kept the original.',
+    'Elora improved on the validation checks. This hidden load still produced the wrong decision. Better average predictions can leave individual mistakes.'
+  ];
+  $('explanation').textContent=findings[runIndex];
+  $('reveal').hidden=!$('reveal').hidden;
+  $('forward').textContent=$('reveal').hidden?'Reveal the key →':'Hide the key ↑';
+}
+function show(index,stage,save=true) {
+  if (!data.runs[index]||![1,2,3,4,5].includes(stage)) return;
+  const changed=index!==runIndex;
+  if (changed) stopAudio();
+  runIndex=index;
+  step=stage;
+  [...$('chapters').children].forEach((b,i)=>b.setAttribute('aria-pressed',String(i===index)));
+  [...$('steps').children].forEach((b,i)=>b.setAttribute('aria-pressed',String(i+1===stage)));
+  if (changed) {
+    const r=data.runs[index];
+    example=r.review?Math.max(0,r.incoming.findIndex((v,i)=>v!==r.proposed[i])):0;
+  }
+  describe(data.runs[index]);
+  if (save) history.replaceState(null,'','#run-'+(index+1)+(stage===1?'':'-step-'+stage));
+}
+function episodes() {
+  $('chapters').replaceChildren(...titles.map((name,i)=>{
+    const button=el('button');
+    button.setAttribute('aria-label','Trial '+(i+1)+', '+name);
+    button.append(el('span',pad(i+1),'mono'),name);
+    button.onclick=()=>show(i,1);
+    return button;
+  }));
+  [...$('steps').children].forEach((button,i)=>button.onclick=()=>show(runIndex,i+1));
+  $('forward').onclick=()=>step===5?reveal():show(runIndex,step+1);
+  $('listen').onclick=listen;
+  $('without').onclick=()=>show(0,1);
+  $('with').onclick=()=>show(1,1);
+  const picker=$('episode-pick');
+  picker.replaceChildren(...data.runs.flatMap((run,i)=>{
+    if (!run.review) return [];
+    const option=el('option',pad(i+1)+' · '+headers[i]);
+    option.value=i;
+    return [option];
+  }));
+  picker.value='1';
+  picker.onchange=()=>{
+    $('limit').value=10;
+    $('gain').value=4;
+    workbench();
+  };
+  for (const [id,d] of [['prev',-1],['next',1]]) $(id).onclick=()=>{
+    example=(example+32+d)%32;
+    inspectReading(data.runs[runIndex]);
+  };
+  $('source').textContent='Across '+data.runs.length+' trials the participants exchanged '+data.frames+' signed Fari messages on '+data.streams+' streams. Each trial has fresh identities.';
+  $('transcript').replaceChildren(...data.runs.flatMap((r,i)=>[el('dt',pad(i+1)+' · '+titles[i]),el('dd',r.narration)]));
+}
+
+function workbench() {
+  const index=Number($('episode-pick').value);
+  const {kit,lesson,review,sensor}=data.runs[index];
+  const limit=+$('limit').value,need=+$('gain').value,saved=review.before-review.after;
+  const open=lesson.misses>limit,replace=open&&saved>=need;
+  const draft=replace?review.proposal:lesson.model;
+  $('amount').textContent=limit;
+  $('needed').textContent=need;
+  const status=[
+    ['Warning',lesson.misses+' / 64',false],
+    ['Review',open?'128 loads':'Skipped',!open],
+    ['Model',replace?'Proposed':'Original',false]
+  ];
+  $('record').replaceChildren(...status.map(([name,value,skip],i)=>{
+    const box=el('div',name,skip?'skipped':i===2?'adopt':'');
+    box.append(el('span',value));
+    return box;
+  }));
+  $('chosen').textContent=draft.gate.label;
+  $('cost').textContent=!open?'The teacher’s count is within your limit. Elora uses the original model without spending any new readings.':
+    'On 32 validation checks the teacher missed '+review.before+' and Elora’s candidate missed '+review.after+'. The proposal saves '+saved+' errors. '+(replace?'That meets your requirement.':'That falls short of your requirement.');
+  $('early').textContent=review.accepted?'Require more':'Allow update';
+  const choices=[['restore',10,4],['middle',lesson.misses,4],['early',10,review.accepted?Math.min(32,saved+1):Math.max(saved,0)]];
+  for (const [id,n,g] of choices) {
+    $(id).setAttribute('aria-pressed',String(n===limit&&g===need));
+    $(id).onclick=()=>{ $('limit').value=n; $('gain').value=g; workbench(); };
+  }
+  $('open-case').href='#run-'+(index+1);
+  $('open-case').textContent='Return to trial '+pad(index+1)+' ↑';
+  $('inventory').textContent='Empty masses '+kit.tare.map((m,i)=>letter(i)+' '+m+' g').join(', ')+'. Loose weight '+kit.weight+' g. Reported parcel '+letter(kit.claim)+'.';
+  const t=design(kit,draft);
+  $('opening').textContent='First test · '+caption(kit,t.first);
+  let correct=0,deferred=0,changed=0;
+  $('target').replaceChildren(...keys.map(k=>{
+    const bits=test(sensor,kit,k,t);
+    const {pick,guesses}=evaluate(kit,draft,t,bits);
+    const actual=pick<0?kit.claim:pick;
+    if (pick<0) deferred++;
+    const hit=actual===k;
+    if (hit) correct++;
+    const tr=el('tr'),th=el('th',letter(k));
+    th.scope='row';
+    const bit=i=>{
+      const guess=guesses[i][k],b=bits[i];
+      if (guess!==b) changed++;
+      const td=el('td',guess===b?b:guess+'→'+b,guess===b?'':'hot');
+      td.title='Predicted '+guess+', measured '+b;
+      td.setAttribute('aria-label',td.title);
+      return td;
+    };
+    tr.append(th,bit(0),el('td',caption(kit,t.next[bits[0]])),bit(1),
+      el('td',letter(actual)+(pick<0?'*':'')+(hit?' ✓':' ×'),hit?'hot':''));
+    return tr;
+  }));
+  $('accuracy').textContent=correct+' of 4 final choices correct';
+  $('outcome').textContent=(changed?'An arrow marks a mismatch between the predicted and observed bit.':'All eight predictions match the readings.')+
+    (deferred?' *Atlas deferred, so the claim stood.':'');
+}
+function stopAudio() {
+  $('audio-status').textContent='';
+  if (!clip) return;
+  const old=clip;
+  clip=null;
+  old.abort.abort();
+  old.player?.pause();
+  if (old.url) URL.revokeObjectURL(old.url);
+  $('listen').setAttribute('aria-pressed','false');
+  $('listen').textContent='Play narration';
+}
+async function listen() {
+  if (clip) return stopAudio();
+  const active={abort:new AbortController()};
+  clip=active;
+  $('listen').setAttribute('aria-pressed','true');
+  $('listen').textContent='Stop audio';
+  $('audio-status').textContent='Loading…';
+  function failed() {
+    if (active!==clip) return;
+    stopAudio();
+    $('audio-status').textContent='Audio unavailable. Try again.';
+  }
+  try {
+    const response=await fetch('/audio/'+(runIndex+1)+'.wav',{mode:'same-origin',redirect:'error',signal:active.abort.signal});
+    if (!response.ok) throw Error();
+    const blob=await response.blob();
+    if (active!==clip) return;
+    active.url=URL.createObjectURL(blob);
+    const player=active.player=new Audio(active.url);
+    player.onended=()=>{ if (active===clip) stopAudio(); };
+    player.onerror=failed;
+    $('audio-status').textContent='';
+    await player.play();
+  } catch { failed(); }
+}
+
+
+const points=x=>signed(+(x*100).toFixed(2));
+const interval=d=>points(d.lower_95)+' to '+points(d.upper_95)+' percentage points';
+function row(name,values,highlight=false) {
+  const tr=el('tr'),th=el('th',name);
+  th.scope='row';
+  if (highlight) th.className='hot';
+  tr.append(th,...values.map(x=>el('td',x,highlight?'hot':'')));
+  return tr;
+}
+
+const instruments={
+  aggregate:['All instruments','The same instruments and inventories appear under every policy. Each review costs 128 fresh readings. Each hidden key still gets two tests.'],
+  linear:['Linear','The weighted comparison always determines the output.'],
+  composite:['Two conditions','The balance checks two conditions. Half require both, the rest require exactly one.'],
+  triple:['Three · XOR','An odd number of three parcels on the pads at 16 g or more reverses the reading.'],
+  mixed:['Three · mixed','Three objects interact through nested AND and XOR operations. Thresholds, order and grouping vary.'],
+  four:['Four conditions','The balance checks four loaded masses. Some instruments combine all four tests with XOR, while others use an AND inside that rule.'],
+  five:['Five conditions','All four parcels and the loose weight affect the reversal. The teacher can combine only four conditions. The pupil can combine five.']
+};
+const policies={
+  report:['Shared count','Send the teacher’s count. Above ten misses, review the model and require four fewer errors to replace it.'],
+  masked:['Masked count','Keep the inherited model. Withhold the count and skip all reviews.'],
+  matched:['Reassigned','Shuffle the reviews across all instruments. The sample spends the same number of readings, distributed differently. This row shows one shuffle.'],
+  always:['Review all','Review every model and require four fewer errors before adopting a revision.'],
+  restart:['Start fresh','When warned, fit a new model starting from zero, without entering the received program as a privileged candidate. Keep the same four-error requirement.'],
+  forced:['Always adopt','When warned, start from the inherited model and adopt every proposal without the validation requirement.'],
+  scratch:['Fresh, adopt','When warned, start from zero and adopt every new proposal.'],
+  ungated:['Replace all','Start from the received model, review every instrument and adopt every proposal.']
+};
+const keyRate=x=>x.correct/x.cases;
+const rate=x=>pct(keyRate(x),2);
+const familyEntries=()=>Object.entries(instruments).slice(1);
+function compare() {
+  const set=data[$('sample-set').value],family=$('family').value;
+  const {scores,paired,review:g, instruments:n}=family==='aggregate'?set.aggregate:set.families[family];
+  const atlas=scores.report,metric=$('metric').value,keys=metric!=='bit_accuracy';
+  $('finding').textContent=instruments[family][1];
+  $('results-title').textContent=keys?'Key location · '+count(atlas.cases)+' trials':'Single reading · '+count(atlas.bit_cases)+' probes';
+  $('scores').replaceChildren(...Object.entries(policies).map(([id,[title]])=>{
+    const x=scores[id],value=!keys?x.bit_correct/x.bit_cases:metric==='strict_accuracy'?x.strict_correct/x.cases:keyRate(x);
+    const li=el('li',undefined,id==='report'?'hot':'');
+    const bar=el('span',undefined,'bar'),fill=el('i');
+    bar.setAttribute('aria-hidden','true');
+    fill.style.width=pct(value,3);
+    bar.append(fill);
+    li.append(el('span',title),bar,el('span',pct(value,2),'mono'));
+    return li;
+  }));
+  $('meaning').textContent=!keys?'Predict the bit on independent placements of known masses. No probe updates the model.':
+    metric==='strict_accuracy'?'Two tests per key. Each deferral counts as a miss.':'Two tests per key. If Elora defers, the public claim stands.';
+  const other=$('other').value,d=paired['report_minus_'+other];
+  $('method').textContent=policies[other][1];
+  $('delta').textContent=points(d.mean)+' points';
+  $('interval').textContent='Paired 95% interval from '+interval(d)+'. This comparison always counts the original claim on deferral.';
+  $('budget').textContent='With the count, Elora found '+count(atlas.correct)+' of '+count(atlas.cases)+' keys. It reviewed '+g.warned+' of '+n+' models and adopted '+g.accepted+' revisions.';
+  $('growth-count').textContent=instruments[family][0]+' · '+g.accepted+' revisions accepted and '+g.rejected+' rejected. '+(g.accepted?
+    'Of the accepted revisions, '+g.program_changed+' changed the program and '+g.weights_changed+' changed the weights.':
+    'No revised models to score here.');
+  $('effort').textContent='Each entry counts instruments with accepted revisions. Compare performance against the same model before review on 32 key cases and 256 separate probes per instrument.';
+  $('growth-table').replaceChildren(...[['Keys','keys'],['Probes','probes']].map(([title,id])=>{
+    const x=g[id];
+    return row(title,g.accepted?[x.better,x.same,x.worse]:['—','—','—']);
+  }));
+  $('stress').replaceChildren(...familyEntries().map(([name,[title]])=>{
+    const {review:x,scores:s}=set.families[name];
+    return row(title,[x.warned,x.accepted,rate(s.masked),rate(s.report)],name===family);
+  }));
+
+  const {aggregate:a,budget:b,priority:p,design, families:f}=set;
+  const x=a.warned.scores,w=a.review.warned;
+  $('sample').textContent=familyEntries().length+' families · '+design.seeds+' instruments each';
+  $('overall-result').textContent='Among the '+w+' warnings, sharing the count raised key accuracy from '+rate(x.masked)+' to '+rate(x.report)+'. Across all '+a.instruments+' instruments, accuracy moved from '+rate(a.scores.masked)+' to '+rate(a.scores.report)+'.';
+  $('failure').textContent='Five-condition instruments accounted for '+f.five.review.warned+' of the '+w+' warnings. The pupil has an extra condition available and can use more data. A warning on its own never changes a weight.';
+  $('design').textContent='Each instrument has '+design.calibration+' teacher readings, '+design.bit_probes+' separate probes and '+design.kits_per_seed+' inventories. The lab tries all four key locations. Measuring unrelated loads instead of the test parcels leaves the shared-count policy at '+rate(a.scores.disconnected)+' key accuracy.';
+  $('allocation').textContent='We reassigned the '+b.reviews+' reviews across all '+a.instruments+' instruments, spending the same '+count(b.standards)+' fresh readings. Across '+count(b.permutations)+' shuffles, key accuracy averaged '+pct(b.mean_permuted_accuracy,2)+'.';
+  $('shuffle').textContent='The middle 95% of shuffled results ran from '+pct(b.interval_95[0],2)+' to '+pct(b.interval_95[1],2)+'. This range describes random assignments.';
+  $('pool').replaceChildren(...[['Shared count','report'],['Shuffled mean','matched'],['Review all','always']].map(([title,id])=>{
+    const s=a.scores[id];
+    return row(title,[s.reviews,count(s.standards),id==='matched'?pct(b.mean_permuted_accuracy,2):rate(s)],id==='report');
+  }));
+  $('scarce').textContent='Rank instruments by misses, choose randomly from the warnings or choose randomly from everyone. Each policy gets '+count(p.standards)+' new readings. The scores cover all '+count(p.cases)+' key locations.';
+  $('ties').textContent='The last '+p.taken_at_cutoff+' slots are tied among '+p.tied+' instruments with '+p.cutoff+' misses. The calculation averages uniformly over ties and random selections.';
+  $('ranking').replaceChildren(...[['Most misses','count'],['Any warning','binary'],['Random','random']].map(([name,id])=>row(name,[p.reviews,pct(p[id],2)],id==='count')));
+  $('value').textContent='The starting point made little difference here. On the '+w+' warned instruments, fitting from the received model reached '+rate(x.report)+' with the validation rule. Fitting from zero with the same checks reached '+rate(x.restart)+'.';
+  $('caution').textContent='Both approaches fall back to the received model if a proposal fails. On these instruments, accepting every proposal actually found more keys. The four-error threshold can reject useful changes.';
+  $('starts').replaceChildren(row('Require gain',[rate(x.report),rate(x.restart)],true),row('Adopt all',[rate(x.forced),rate(x.scratch)]));
+}
+function benchmarks() {
+  const options=(id,items)=>$(id).replaceChildren(...Object.entries(items).filter(([key])=>key!=='report').map(([key,[name]])=>{
+    const option=el('option',name);
+    option.value=key;
+    return option;
+  }));
+  options('family',instruments);
+  $('family').value='aggregate';
+  options('other',policies);
+  $('other').value='masked';
+  $('sample-set').onchange=$('metric').onchange=$('family').onchange=$('other').onchange=compare;
+  compare();
+  $('policies').replaceChildren(...Object.values(policies).flatMap(([name,note])=>[el('dt',name),el('dd',note)]));
+  const levels=data.stress.conditions, inv=levels.inverted;
+  $('inversion').textContent='When every bit flipped, the teacher flagged just '+inv.review.warned+' of '+inv.instruments+' models. The shared count led to '+rate(inv.scores.report)+' accuracy. Reviewing every model reached '+rate(inv.scores.always)+'.';
+  $('noise-rows').replaceChildren(...[['Clean','clean'],['10%','noise10'],['20%','noise20'],['30%','noise30'],['Inverted','inverted']].map(([label,key])=>{
+    const s=levels[key].scores;
+    return row(label,[s.report.reviews,rate(s.masked),rate(s.report),rate(s.always)],key==='inverted');
+  }));
+  const h=data.holdout.aggregate, g=h.review;
+  $('fresh').textContent='The same procedure on '+h.instruments+' fresh instruments raised key accuracy from '+rate(h.scores.masked)+' to '+rate(h.scores.report)+'. The pupil adopted '+g.accepted+' of '+g.warned+' proposals.';
+  $('warning').textContent='Of the accepted revisions, '+g.probes.better+' improved prediction on independent probes. On actual key choices, '+g.keys.better+' improved, '+g.keys.same+' tied and '+g.keys.worse+' got worse. Select Replication above to inspect the sample.';
+  $('warning-results').replaceChildren(...[['Original',data.results.aggregate],['Replication',h]].map(([name,x])=>row(name,[x.review.warned,rate(x.scores.masked),rate(x.scores.report)],x===h)));
+}
+function linked() {
+  const match=/^#run-(\d+)(?:-step-([1-5]))?$/.exec(location.hash);
+  if (!match || !data.runs[+match[1]-1]) return false;
+  show(+match[1]-1,+(match[2]||1),false);
+  $('replay').scrollIntoView();
+  return true;
+}
+function sectionLink() {
+  if (!['#replay','#benchmarks','#budget-study','#priority','#restart','#recovery','#conditions','#noise','#holdout','#checkpoint','#selection','#workbench'].includes(location.hash)) return;
+  const section=$(location.hash.slice(1));
+  if (!section) return;
+  if (section.tagName==='DETAILS') section.open=true;
+  section.scrollIntoView();
+}
+async function load() {
+  $('retry').hidden=true;
+  $('message').textContent='Loading the signed replay…';
+  try {
+    const response=await fetch('/replay',{mode:'same-origin',cache:'no-store',redirect:'error'});
+    if (!response.ok) throw Error();
+    data=await response.json();
+    validate(data);
+    episodes();
+    $('limit').oninput=$('gain').oninput=workbench;
+    workbench();
+    benchmarks();
+    show(1,1,false);
+    $('lab').hidden=false;
+    $('loading').hidden=true;
+    if (!linked()) sectionLink();
+  } catch {
+    $('lab').hidden=true;
+    $('loading').hidden=false;
+    $('message').textContent='Could not load a complete run. Check the local lab server and try again.';
+    $('retry').hidden=false;
+  }
+}
+$('retry').onclick=load;
+window.addEventListener('hashchange',()=>{if (!$('lab').hidden&&!linked()) sectionLink();});
+document.addEventListener('visibilitychange',()=>{if (document.hidden) stopAudio();});
+window.addEventListener('pagehide',stopAudio);
+load();
+</script>
+</body>
+</html>

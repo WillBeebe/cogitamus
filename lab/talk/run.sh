@@ -37,6 +37,11 @@ case "${1:-}" in
   trust-text) python3 -B trust.py text; exit ;;
   trust-serve) shift; python3 -B trust.py serve "$@"; exit ;;
   revision-bench) go run -mod=readonly ../revision/bench; exit ;;
+  uncertainty-stress) go run -mod=readonly ../uncertainty/bench -stress; exit ;;
+  uncertainty-holdout) go run -mod=readonly ../uncertainty/bench -holdout; exit ;;
+  uncertainty-bench) go run -mod=readonly ../uncertainty/bench; exit ;;
+  uncertainty-fixture) go run -mod=readonly ../uncertainty/bench -fixture; exit ;;
+  uncertainty-audit|uncertainty-text|uncertainty-check|uncertainty-serve) mode=${1#uncertainty-}; shift; python3 -B uncertainty.py "$mode" "$@"; exit ;;
   recursive-holdout) go run -mod=readonly ../recursive/bench -holdout; exit ;;
   recursive-bench) go run -mod=readonly ../recursive/bench; exit ;;
   recursive-fixture) go run -mod=readonly ../recursive/bench -fixture; exit ;;
@@ -105,6 +110,7 @@ case "${1:-}" in
   adaptive-demo) shift; voice adaptive.py demo "$@" ;;
   trust-demo) shift; voice trust.py demo "$@" ;;
   revision-demo) shift; voice revision.py demo "$@" ;;
+  uncertainty-demo) shift; voice uncertainty.py demo "$@" ;;
   recursive-demo) shift; voice recursive.py demo "$@" ;;
   structure-demo) shift; voice structure.py demo "$@" ;;
   discovery-demo) shift; voice discovery.py demo "$@" ;;
