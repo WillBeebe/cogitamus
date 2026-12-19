@@ -16,6 +16,12 @@
   <a href="LICENSE">Apache 2.0</a>
 </p>
 
+## Who checks the verifier?
+
+When a verifier starts repeating the original instrument’s mistakes, Atlas can spend both checks on one station to hear a third opinion. See when it switches, how it handles genuine agreement and what happens if all three sources share the error.
+
+[Follow the investigation](lab/talk/VERIFIER.md) · [Hear the second conflict](lab/talk/verifier-evidence/3.wav) · [Compare the stricter rule](lab/talk/verifier-holdout.json)
+
 ## What would make Atlas doubt itself?
 
 Four matching replies convinced Atlas to stop checking an unreliable observation. Replay the next 56 shifts and see what happens if Atlas asks whether one dissenting reply would have changed the value of another check.

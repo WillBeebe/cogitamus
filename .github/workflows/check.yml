@@ -75,6 +75,10 @@ jobs:
           ./lab/talk/run.sh humility-bench | diff - lab/talk/humility-results.json
           ./lab/talk/run.sh humility-check
           (cd lab/talk && python3 -B -c 'import humility; data = humility.replay(); assert len(data["runs"]) == 5 and len(data["results"]["replay"]["shifts"]) == 64 and all(len(r["order"]) <= 2 for r in data["runs"])')
+          ./lab/talk/run.sh verifier-fixture | diff - lab/talk/verifier-observations.json
+          ./lab/talk/run.sh verifier-bench | diff - lab/talk/verifier-results.json
+          ./lab/talk/run.sh verifier-holdout | diff - lab/talk/verifier-holdout.json
+          ./lab/talk/run.sh verifier-check
       - name: Check the tracked lab pages and their scripts
         run: |
           node <<'JS'

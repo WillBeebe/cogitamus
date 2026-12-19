@@ -37,6 +37,10 @@ case "${1:-}" in
   trust-text) python3 -B trust.py text; exit ;;
   trust-serve) shift; python3 -B trust.py serve "$@"; exit ;;
   revision-bench) go run -mod=readonly ../revision/bench; exit ;;
+  verifier-bench) go run -mod=readonly ../verification/bench -verifier; exit ;;
+  verifier-holdout) go run -mod=readonly ../verification/bench -verifier-holdout; exit ;;
+  verifier-fixture) go run -mod=readonly ../verification/bench -verifier-fixture; exit ;;
+  verifier-audit|verifier-text|verifier-check|verifier-serve) mode=${1#verifier-}; shift; python3 -B verifier.py "$mode" "$@"; exit ;;
   humility-bench) go run -mod=readonly ../verification/bench -humility; exit ;;
   humility-fixture) go run -mod=readonly ../verification/bench -humility-fixture; exit ;;
   humility-audit|humility-text|humility-check|humility-serve) mode=${1#humility-}; shift; python3 -B humility.py "$mode" "$@"; exit ;;
@@ -86,6 +90,7 @@ case "${1:-}" in
   adaptive-demo) shift; voice adaptive.py demo "$@" ;;
   trust-demo) shift; voice trust.py demo "$@" ;;
   revision-demo) shift; voice revision.py demo "$@" ;;
+  verifier-demo) shift; voice verifier.py demo "$@" ;;
   humility-demo) shift; voice humility.py demo "$@" ;;
   verification-demo) shift; voice verification.py demo "$@" ;;
   intervention-demo) shift; voice intervention.py demo "$@" ;;

@@ -75,7 +75,7 @@ With equal budgets, shortening history alone improved on the fill control by **7
 
 When the reference started copying the original measurement, the combined policy lost **1.99 points** against the original rule (−2.33 to −1.65). In the final eight shifts its confident mistakes reached 44.92% of all stations. Forgetting older independent evidence made repeated agreement especially persuasive.
 
-The next unresolved question is whether Atlas can test the independence of its reference. It would need a source of evidence that can disagree with both a faulty original and its copy.
+In the [next experiment](VERIFIER.md), Atlas tests its reference by spending one of the two checks on a third source that can disagree with both the original and its copy.
 
 ## Five signed trials on two machines
 

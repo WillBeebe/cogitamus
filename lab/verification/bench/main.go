@@ -213,9 +213,18 @@ func simulate(scenario string) map[string]any {
 }
 
 func main() {
+	withVerifier := flag.Bool("verifier", false, "compare verifier audits under a shared two-check allowance")
+	holdout := flag.Bool("verifier-holdout", false, "evaluate a guarded switch on fresh seeds")
+	verifierInputs := flag.Bool("verifier-fixture", false, "emit instrument and source tapes for the verifier replay")
 	withHumility := flag.Bool("humility", false, "run the intellectual humility comparison")
 	fixtureOnly := flag.Bool("humility-fixture", false, "emit the ninth shift instrument and reference inputs")
 	flag.Parse()
+	if *verifierInputs {
+		if err := json.NewEncoder(os.Stdout).Encode(verifierFixture()); err != nil {
+			panic(err)
+		}
+		return
+	}
 	if *fixtureOnly {
 		if err := json.NewEncoder(os.Stdout).Encode(ninthShift()); err != nil {
 			panic(err)
@@ -224,6 +233,12 @@ func main() {
 	}
 	enc := json.NewEncoder(os.Stdout)
 	enc.SetIndent("", "  ")
+	if *withVerifier || *holdout {
+		if err := enc.Encode(verifier(*holdout)); err != nil {
+			panic(err)
+		}
+		return
+	}
 	if *withHumility {
 		if err := enc.Encode(humility()); err != nil {
 			panic(err)
