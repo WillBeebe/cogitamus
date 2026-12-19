@@ -124,7 +124,7 @@ func TestFailedArchivePassChangesLocalSearch(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, mode := range []p.Strategy{p.Responsive, p.ResponsiveCouncil} {
+	for _, mode := range []p.Strategy{p.Responsive, p.ResponsiveCouncil, p.CachedCouncil, p.LearnedCouncil, p.ConfirmedCouncil} {
 		mem, err := p.New(model, 51, mode)
 		if err != nil {
 			t.Fatal(err)
@@ -168,6 +168,70 @@ func TestFailedArchivePassChangesLocalSearch(t *testing.T) {
 		idle, err := mem.Preference(1)
 		if err != nil || idle.Score != 2 || idle.Searches != 0 {
 			t.Fatal("updated idle group", idle, err)
+		}
+	}
+}
+
+func TestConsultationCostsOnlyPractice(t *testing.T) {
+	room := n.NewRoom()
+	for i := range room.Counts {
+		room.Counts[i][0][1] = 128
+		room.Counts[i][1][7] = 128
+	}
+	model, err := room.Freeze()
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, mode := range []p.Strategy{p.CachedCouncil, p.LearnedCouncil, p.ConfirmedCouncil} {
+		mem, err := p.New(model, 37, mode)
+		if err != nil {
+			t.Fatal(err)
+		}
+		r, err := NewAdaptive(model, mem)
+		if err != nil {
+			t.Fatal(err)
+		}
+		// A/B/A follows the first two peers of seed 37. The return is
+		// previewed once on a frozen evaluation, then used in practice.
+		for tick := uint64(1); tick <= 55; tick++ {
+			peer := 16
+			if tick > 20 && tick <= 40 {
+				peer = 84
+			}
+			if err := r.Begin(tick); err != nil {
+				t.Fatal(err)
+			}
+			for i := range n.Leaves {
+				var late uint8
+				if i == 0 || i == peer*n.Branch {
+					late = n.Nodes
+				}
+				if _, err := r.Offer(Report{tick, i, late}); err != nil {
+					t.Fatal(err)
+				}
+			}
+			if tick == 49 {
+				_, before, err := mem.Advice(0)
+				if err != nil {
+					t.Fatal(err)
+				}
+				if _, err := r.Resolve(nil, nil); err != nil {
+					t.Fatal(err)
+				}
+				_, after, err := mem.Advice(0)
+				if err != nil || before != after || mem.Last() != 48 {
+					t.Fatal("graded a probe", mode)
+				}
+			} else if _, err := r.Practice(nil); err != nil {
+				t.Fatal(err)
+			}
+		}
+		_, h, err := mem.Advice(0)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if count, calls := h.Totals(); count != 1 || calls > count || h.Pending {
+			t.Fatal(mode, h)
 		}
 	}
 }
