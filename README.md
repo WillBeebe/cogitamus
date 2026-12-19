@@ -16,6 +16,12 @@
   <a href="LICENSE">Apache 2.0</a>
 </p>
 
+## Can a mind tell when its instruments fail?
+
+Three of six readers quietly become unreliable. Atlas compares how often pairs of readers agree on targets with no answer key. Watch its choice of questions change, follow a correction from Atlas to Elora to Piper, and see why a fault shared by every reader escapes detection.
+
+[Run the calibration lab](lab/talk/CALIBRATION.md) · [Hear Atlas change course](lab/talk/calibration-evidence/3.wav) · [Inspect the paired results](lab/talk/calibration-results.json)
+
 ## Can a mind investigate a mistake?
 
 Grace’s cousin should get the spare key. One report names Mae and another names Ivy. Atlas has three chances to inspect an anonymous pickup slip. It chooses each test from the evidence so far, then decides whether to correct two other minds. In one trial, its evidence points to Ella, whom neither report mentioned.

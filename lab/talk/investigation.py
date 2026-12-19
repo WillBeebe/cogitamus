@@ -25,14 +25,20 @@ NAMES = ['Reports', 'Atlas', 'Elora', 'Piper', 'Instrument']
 PAIRS = [(0, 1), (1, 2), (2, 3), (1, 4)]
 
 
-def connect(peers):
+def connect(peers, calibration):
     links = []
     for a, b in PAIRS:
         call = uuid.uuid4().hex
         pins = [peers[a].public, peers[b].public]
-        peers[a].command('connect' if b == 4 else 'join', index=b, call=call, peers=pins)
+        start = peers[a].command('connect' if b == 4 else 'join', index=b, call=call, peers=pins)
         peers[b].command('join', index=a, call=call, peers=pins)
         links.append(dict(circuit=dict(call=call, pins=pins), transfers=[]))
+        if b == 4 and calibration is not None:
+            sent = start['question']
+            log = peers[b].command('receive', packet=sent['packet'])
+            response = peers[a].command('calibrate', packet=log['packet'])
+            transfer(links[-1], sent, log, response)
+            calibration['ratings'] = response['ratings']
     return links
 
 
@@ -44,19 +50,24 @@ def transfer(link, sent, response, ack):
         matching_root=ack['root']))
 
 
-def trial(args, readings):
+def trial(args, readings, panels=None):
     with ExitStack() as stack:
         programs = [command(args, i) for i in range(5)]
         programs[1] = [os.environ['TALK_MIND'], '--investigator']
         programs[4] = [os.environ['TALK_MIND'], '--instrument']
+        calibration = None
+        if panels is not None:
+            programs[1][-1] = '--calibrating-investigator'
+            programs[4][-1] = '--calibration-instrument'
+            calibration = dict(rows=len(panels))
         peers = [stack.enter_context(Device(name, cmd)) for name, cmd in zip(NAMES, programs)]
         reports, atlas, elora, piper, instrument = peers
         for i in (0, 2, 3):
             peers[i].command('setup', index=i)
         # Load a complete immutable tape into the instrument BEFORE any
         # reports. The Atlas process sees only its selected signed readings.
-        instrument.command('load', readings=readings)
-        links = connect(peers)
+        instrument.command('load', readings=readings, panels=panels)
+        links = connect(peers, calibration)
 
         def forward(index, packet):
             arrival = peers[index+1].command('receive', packet=packet['packet'])
@@ -97,7 +108,7 @@ def trial(args, readings):
         relay(state.get('send'))
         after = snapshots()
         return dict(peers=[p.info for p in peers], links=links, steps=steps,
-                    before=before, after=after, result=state['result'])
+                    before=before, after=after, result=state['result'], **(calibration or {}))
 
 
 def collect(args):
@@ -111,7 +122,7 @@ def collect(args):
     return dict(observations_sha256=sha(raw), runs=runs)
 
 
-def verify_inference(run):
+def verify_inference(run, tests):
     """Independent calculation using integer likelihoods and posterior entropy."""
     def distribution(weights):
         return [x / sum(weights) for x in weights]
@@ -139,7 +150,7 @@ def verify_inference(run):
         assert pick < 0
         close(step['before'], distribution(weights))
         gains = []
-        for test in MODEL['tests']:
+        for test in tests:
             expected = 0
             for outcome in (0, 1):
                 posterior = update(weights, test, outcome)
@@ -149,7 +160,7 @@ def verify_inference(run):
         close(step['gains'], gains)
         assert max(gains) > 1e-12
         assert step['index'] == next(i for i,g in enumerate(gains) if g >= max(gains)-1e-12)
-        test = MODEL['tests'][step['index']]
+        test = tests[step['index']]
         weights = update(weights, test, step['answer'])
         seen[test['origin']] = (test['yes'], step['answer'])
         close(step['after'], distribution(weights))
@@ -169,15 +180,20 @@ def audit(data):
     raw = OBSERVATIONS.read_bytes()
     assert data['observations_sha256'] == sha(raw)
     tapes = json.loads(raw)
+    audit_runs(data, tapes)
+
+
+def audit_runs(data, tapes, verify_log=None):
     assert len(data['runs']) == len(tapes) == 4
+    mode_sensor = '--investigation-audit' if verify_log is None else '--calibration-audit'
     count = 0
-    for run, tape in zip(data['runs'], tapes):
+    for index, (run, tape) in enumerate(zip(data['runs'], tapes)):
         peers, links = run['peers'], run['links']
         assert len(peers) == len({p['author'] for p in peers}) == 5
         assert len(links) == len(PAIRS)
         for i, (a, b) in enumerate(PAIRS):
             link = links[i]
-            mode = '--investigation-audit' if i == 3 else '--revision-audit'
+            mode = mode_sensor if i == 3 else '--revision-audit'
             subprocess.run([os.environ['TALK_MIND'], mode], input=json.dumps(link),
                            text=True, stdout=subprocess.PIPE, check=True)
             assert link['circuit']['pins'] == [peers[a]['public'], peers[b]['public']]
@@ -192,6 +208,10 @@ def audit(data):
         assert [x['request']['tokens'] for x in links[0]['transfers']] == [
             record_tokens(1, MODEL['original']+1), record_tokens(2, MODEL['rival']+1)]
         evidence = links[3]['transfers']
+        tests = MODEL['tests']
+        if verify_log is not None:
+            tests = verify_log(index, run, evidence[0])
+            evidence = evidence[1:]
         assert 0 < len(evidence) == len(run['steps']) == run['result']['spent'] <= MODEL['budget']
         origins = set()
         for s, tx in zip(run['steps'], evidence):
@@ -202,7 +222,7 @@ def audit(data):
             origins.add(origin)
             assert tx['request']['tokens'] == [471, j+1, origin]
             assert tx['response']['tokens'] == [472, j+1, origin, tape[j]+2]
-        verify_inference(run)
+        verify_inference(run, tests)
         for i in (1, 2):
             scope = set(WORLD['minds'][i-1]['scope'])
             old = set(run['before'][i-1]['held']) & scope
@@ -221,15 +241,16 @@ def audit(data):
     print('Verified', count, 'signed frames across', len(PAIRS)*len(tapes), 'streams.')
 
 
-def blind_replay():
+def blind_replay(lab='investigation'):
     """Rebuild the device trials with no scorecard or previous run in the lab directory."""
     with tempfile.TemporaryDirectory() as directory:
         for source in ROOT.glob('*.py'):
-            shutil.copyfile(source, Path(directory)/source.name)
+            if source.name != 'calibration_fixture.py':
+                shutil.copyfile(source, Path(directory)/source.name)
         for name in ('collective-vocabulary', 'trust-vocabulary', 'revision-world',
-                     'investigation-model', 'investigation-observations'):
+                     'investigation-model', lab+'-observations'):
             shutil.copyfile(ROOT/(name+'.json'), Path(directory)/(name+'.json'))
-        subprocess.run([sys.executable, '-B', 'investigation.py', 'blind'], cwd=directory,
+        subprocess.run([sys.executable, '-B', lab+'.py', 'blind'], cwd=directory,
                        check=True, env=dict(os.environ, TALK_MIND=str(Path(os.environ['TALK_MIND']).resolve())))
         return json.loads((Path(directory)/'blind.json').read_text())
 
@@ -288,14 +309,14 @@ def replay():
                 results=json.loads((ROOT/'investigation-results.json').read_text()))
 
 
-def save(data, folder):
+def save(data, folder, introduction=None):
     from speech import Speech
     folder.mkdir(parents=True, exist_ok=False)
     trace = folder/'trace.json'
     trace.write_text(json.dumps(data, indent=2)+'\n')
     voice = Speech()
     for i, run in enumerate(data['runs'], 1):
-        lines = ['I heard Mae, then Ivy.']
+        lines = [introduction(run) if introduction else 'I heard Mae, then Ivy.']
         for step in run['steps']:
             question = MODEL['tests'][step['index']]['question']
             lines.append(question+' '+{0:'No.', 1:'Yes.', -1:'No reading.'}[step['answer']])
@@ -313,13 +334,16 @@ def save(data, folder):
 
 
 class Replay(Handler):
+    page = ROOT/'investigation.html'
+    payload = staticmethod(replay)
+
     def do_GET(self):
         if not self.allowed():
             return self.respond({}, 403)
         if self.path == '/':
-            return self.respond((ROOT/'investigation.html').read_bytes())
+            return self.respond(self.page.read_bytes())
         if self.path == '/replay':
-            return self.respond(replay())
+            return self.respond(self.payload())
         if self.path in self.server.clips:
             raw = self.server.clips[self.path].read_bytes()
             self.send_response(200)

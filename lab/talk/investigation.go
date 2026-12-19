@@ -53,8 +53,9 @@ func (e experiment) question(i int) words {
 
 type investigationCommand struct {
 	revisionCommand
-	Readings    []int `json:"readings,omitempty"`
-	ExpectError bool  `json:"expect_error,omitempty"`
+	Panels      [][]int `json:"panels,omitempty"`
+	Readings    []int   `json:"readings,omitempty"`
+	ExpectError bool    `json:"expect_error,omitempty"`
 }
 
 type investigationStep struct {
@@ -67,6 +68,7 @@ type investigationStep struct {
 }
 type investigationReply struct {
 	revisionReply
+	Ratings  []int              `json:"ratings,omitempty"`
 	Question *collectiveReply   `json:"question,omitempty"`
 	Step     *investigationStep `json:"step,omitempty"`
 	Result   *q.Result          `json:"result,omitempty"`
@@ -76,12 +78,17 @@ type investigationReply struct {
 // discloses only the selected reading, once per independent origin.
 type instrument struct {
 	*collectivePeer
-	model experiment
-	tape  []int
-	used  map[int]bool
+	model     experiment
+	tape      []int
+	used      map[int]bool
+	calibrate bool
+	log       words
 }
 
 func (s *instrument) handle(c investigationCommand, out *investigationReply) error {
+	if c.Panels != nil && (!s.calibrate || c.Op != "load") {
+		return errInquiry
+	}
 	switch c.Op {
 	case "load":
 		if s.tape != nil || len(c.Readings) != len(s.model.Tests) {
@@ -97,6 +104,13 @@ func (s *instrument) handle(c investigationCommand, out *investigationReply) err
 				}
 			}
 		}
+		if s.calibrate {
+			log, err := encodePanels(c.Panels)
+			if err != nil {
+				return err
+			}
+			s.log = log
+		}
 		s.tape = slices.Clone(c.Readings)
 		s.used = map[int]bool{}
 		return nil
@@ -104,7 +118,7 @@ func (s *instrument) handle(c investigationCommand, out *investigationReply) err
 		if s.tape == nil || c.Peers[1].ID() != s.public.ID() {
 			return errInquiry
 		}
-		return s.joinBundle(c.collectiveCommand, investigationBundle())
+		return s.joinBundle(c.collectiveCommand, sensorBundle(s.calibrate))
 	case "receive":
 		if s.stream == nil || c.Readings != nil {
 			return errInquiry
@@ -113,7 +127,13 @@ func (s *instrument) handle(c investigationCommand, out *investigationReply) err
 		if err != nil {
 			return err
 		}
-		if f.Kind != "say" || f.ReplyTo != "" || len(f.Tokens) != 3 {
+		if f.Kind != "say" || f.ReplyTo != "" {
+			return errInquiry
+		}
+		if s.log != nil {
+			return s.sendLog(f, out)
+		}
+		if len(f.Tokens) != 3 {
 			return errInquiry
 		}
 		i := int(f.Tokens[1]) - 1
@@ -138,10 +158,11 @@ func (s *instrument) handle(c investigationCommand, out *investigationReply) err
 
 type investigator struct {
 	revisionPeer
-	model    experiment
-	sensor   *collectivePeer
-	inquiry  *q.Inquiry
-	awaiting *stream.Frame
+	model     experiment
+	sensor    *collectivePeer
+	inquiry   *q.Inquiry
+	awaiting  *stream.Frame
+	calibrate bool
 }
 
 func (p *investigator) ask(out *investigationReply) error {
@@ -161,7 +182,7 @@ func (p *investigator) ask(out *investigationReply) error {
 // Require precisely the same conflicting reports in every run. There is
 // no confirmed-record path in this command handler, even from the registry.
 func (p *investigator) report(packet []byte, out *investigationReply) error {
-	if p.inquiry != nil || p.upstream == nil || p.downstream == nil || p.sensor == nil || p.pending != nil {
+	if p.inquiry != nil || p.awaiting != nil || p.upstream == nil || p.downstream == nil || p.sensor == nil || p.pending != nil {
 		return errInquiry
 	}
 	f, err := p.upstream.stream.Open(p.upstream.remote, packet)
@@ -204,7 +225,7 @@ func (p *investigator) report(packet []byte, out *investigationReply) error {
 }
 
 func (p *investigator) reading(packet []byte, out *investigationReply) error {
-	if p.awaiting == nil {
+	if p.awaiting == nil || p.inquiry == nil {
 		return errInquiry
 	}
 	f, err := p.sensor.stream.Open(p.sensor.remote, packet)
@@ -244,7 +265,7 @@ func (p *investigator) reading(packet []byte, out *investigationReply) error {
 }
 
 func (p *investigator) handle(c investigationCommand, out *investigationReply) error {
-	if c.Readings != nil || len(c.Tokens) != 0 {
+	if c.Readings != nil || c.Panels != nil || len(c.Tokens) != 0 {
 		return errInquiry
 	}
 	switch c.Op {
@@ -259,11 +280,20 @@ func (p *investigator) handle(c investigationCommand, out *investigationReply) e
 			return errInquiry
 		}
 		link := *p.core
-		if err := link.joinBundle(c.collectiveCommand, investigationBundle()); err != nil {
+		if err := link.joinBundle(c.collectiveCommand, sensorBundle(p.calibrate)); err != nil {
 			return err
 		}
 		p.sensor = &link
+		if p.calibrate {
+			out.Question = new(collectiveReply)
+			if err := p.sensor.sign("say", words{askLog}, "", out.Question); err != nil {
+				return err
+			}
+			p.awaiting = out.Question.Frame
+		}
 		return nil
+	case "calibrate":
+		return p.calibrateFrom(c.Packet, out)
 	case "ack", "retry", "status":
 		return p.revisionPeer.handle(c.revisionCommand, &out.revisionReply)
 	case "receive":
@@ -274,14 +304,14 @@ func (p *investigator) handle(c investigationCommand, out *investigationReply) e
 	return errInquiry
 }
 
-func runInvestigation(isSensor bool) {
+func runInvestigation(isSensor, calibrate bool) {
 	core, err := newCollectivePeer()
 	var model experiment
 	if err != nil || json.Unmarshal(investigationModel, &model) != nil {
 		return
 	}
-	sensor := instrument{collectivePeer: core, model: model}
-	atlas := investigator{revisionPeer: revisionPeer{id: -1, core: core}, model: model}
+	sensor := instrument{calibrate: calibrate, collectivePeer: core, model: model}
+	atlas := investigator{calibrate: calibrate, revisionPeer: revisionPeer{id: -1, core: core}, model: model}
 	if !isSensor && (json.Unmarshal(revisionWorld, &atlas.world) != nil || atlas.setup(1) != nil) {
 		return
 	}

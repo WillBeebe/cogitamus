@@ -1,0 +1,674 @@
+{
+  "design": {
+    "advertised": [
+      95,
+      90,
+      90,
+      85,
+      80,
+      80
+    ],
+    "blocks": "Baseline, late and restored cover the last 96 cases of their phase. Early and repair_early cover the first 96. Failure covers all 192 affected cases.",
+    "budget": 3,
+    "cases_per_scenario": 73728,
+    "conditions": "Middle phase only. Drift drops the top three to 55%. Degraded sets all to 60%. Shared flips all channels together on 40% of targets. Healthy is unchanged. Oracle uses true marginal accuracies only.",
+    "cost": "All policies spend three distinct case probes. One extra anonymous target per case costs six readings. Advertised and oracle ignore this calibration stream.",
+    "first_seed": 60001,
+    "metrics": "Final accuracy includes holds. Precision is null without changes. Brier is summed over three candidates per case. MAE averages absolute rating errors across readers. Top three share counts probes of origins 1–3. Paired 95% t intervals use seed means.",
+    "phase_length": 192,
+    "readers": 6,
+    "seeds": 128,
+    "stream": "Three phases of 192 disputes per seed, no resets. Each dispute shuffles identities with prior 45/45/10, six binary probes (two per split) and one exact alias. Prior observations only.",
+    "window": 96
+  },
+  "drift_stream": {
+    "advertised_accuracy": 0.713786,
+    "cases": 73728,
+    "rolling_accuracy": 0.723117,
+    "rolling_minus_advertised": {
+      "lower_95": 0.006205,
+      "mean": 0.009332,
+      "upper_95": 0.012458
+    }
+  },
+  "scenarios": {
+    "degraded": {
+      "late": {
+        "actual": [
+          60,
+          60,
+          60,
+          60,
+          60,
+          60
+        ],
+        "cases": 12288,
+        "learned": [
+          62.471354,
+          61.655111,
+          61.316162,
+          62.218913,
+          62.496826,
+          61.921875
+        ],
+        "rolling_minus_advertised": {
+          "lower_95": -0.056446,
+          "mean": -0.047933,
+          "upper_95": -0.03942
+        },
+        "scores": {
+          "advertised": {
+            "accuracy": 0.503906,
+            "brier": 0.752432,
+            "correct_changes": 1598,
+            "deferrals": 0.583333,
+            "false_changes": 1459,
+            "harms": 954,
+            "mae": 0.266667,
+            "precision": 0.522735,
+            "top_three_share": 0.813856
+          },
+          "oracle": {
+            "accuracy": 0.451497,
+            "brier": 0.53956,
+            "correct_changes": 0,
+            "deferrals": 1,
+            "false_changes": 0,
+            "harms": 0,
+            "mae": 0,
+            "precision": null,
+            "top_three_share": 0.501628
+          },
+          "rolling": {
+            "accuracy": 0.455973,
+            "brier": 0.587501,
+            "correct_changes": 83,
+            "deferrals": 0.980062,
+            "false_changes": 33,
+            "harms": 28,
+            "mae": 0.075832,
+            "precision": 0.715517,
+            "top_three_share": 0.484863
+          },
+          "shuffled": {
+            "accuracy": 0.455404,
+            "brier": 0.595474,
+            "correct_changes": 74,
+            "deferrals": 0.981852,
+            "false_changes": 31,
+            "harms": 26,
+            "mae": 0.075832,
+            "precision": 0.704762,
+            "top_three_share": 0.500488
+          }
+        }
+      }
+    },
+    "drift": {
+      "baseline": {
+        "actual": [
+          95,
+          90,
+          90,
+          85,
+          80,
+          80
+        ],
+        "cases": 12288,
+        "learned": [
+          94.48348,
+          90.128581,
+          89.781087,
+          84.85262,
+          79.833822,
+          79.799398
+        ],
+        "rolling_minus_advertised": {
+          "lower_95": -0.006627,
+          "mean": -0.001709,
+          "upper_95": 0.003209
+        },
+        "scores": {
+          "advertised": {
+            "accuracy": 0.824788,
+            "brier": 0.113109,
+            "correct_changes": 4659,
+            "deferrals": 0.286133,
+            "false_changes": 110,
+            "harms": 64,
+            "mae": 0,
+            "precision": 0.976934,
+            "top_three_share": 0.833605
+          },
+          "oracle": {
+            "accuracy": 0.824788,
+            "brier": 0.113109,
+            "correct_changes": 4659,
+            "deferrals": 0.286133,
+            "false_changes": 110,
+            "harms": 64,
+            "mae": 0,
+            "precision": 0.976934,
+            "top_three_share": 0.833605
+          },
+          "rolling": {
+            "accuracy": 0.823079,
+            "brier": 0.125871,
+            "correct_changes": 4661,
+            "deferrals": 0.281982,
+            "false_changes": 124,
+            "harms": 87,
+            "mae": 0.028803,
+            "precision": 0.974086,
+            "top_three_share": 0.779948
+          },
+          "shuffled": {
+            "accuracy": 0.777588,
+            "brier": 0.196605,
+            "correct_changes": 4157,
+            "deferrals": 0.339762,
+            "false_changes": 213,
+            "harms": 142,
+            "mae": 0.070003,
+            "precision": 0.951259,
+            "top_three_share": 0.49962
+          }
+        }
+      },
+      "early": {
+        "actual": [
+          55,
+          55,
+          55,
+          85,
+          80,
+          80
+        ],
+        "cases": 12288,
+        "learned": [
+          78.21582,
+          75.402913,
+          74.948649,
+          83.963542,
+          78.749837,
+          78.646159
+        ],
+        "rolling_minus_advertised": {
+          "lower_95": 0.067451,
+          "mean": 0.076497,
+          "upper_95": 0.085543
+        },
+        "scores": {
+          "advertised": {
+            "accuracy": 0.493408,
+            "brier": 0.748728,
+            "correct_changes": 1492,
+            "deferrals": 0.58903,
+            "false_changes": 1541,
+            "harms": 1000,
+            "mae": 0.183333,
+            "precision": 0.491922,
+            "top_three_share": 0.814019
+          },
+          "oracle": {
+            "accuracy": 0.607259,
+            "brier": 0.301796,
+            "correct_changes": 1979,
+            "deferrals": 0.65568,
+            "false_changes": 112,
+            "harms": 88,
+            "mae": 0,
+            "precision": 0.946437,
+            "top_three_share": 0
+          },
+          "rolling": {
+            "accuracy": 0.569906,
+            "brier": 0.482767,
+            "correct_changes": 1756,
+            "deferrals": 0.64974,
+            "false_changes": 442,
+            "harms": 324,
+            "mae": 0.125931,
+            "precision": 0.798908,
+            "top_three_share": 0.417752
+          },
+          "shuffled": {
+            "accuracy": 0.565104,
+            "brier": 0.514104,
+            "correct_changes": 1662,
+            "deferrals": 0.673421,
+            "false_changes": 406,
+            "harms": 289,
+            "mae": 0.154204,
+            "precision": 0.803675,
+            "top_three_share": 0.497586
+          }
+        }
+      },
+      "failure": {
+        "actual": [
+          55,
+          55,
+          55,
+          85,
+          80,
+          80
+        ],
+        "cases": 24576,
+        "learned": [
+          67.419189,
+          65.829915,
+          65.629517,
+          84.098389,
+          79.060954,
+          79.408285
+        ],
+        "rolling_minus_advertised": {
+          "lower_95": 0.082556,
+          "mean": 0.089355,
+          "upper_95": 0.096155
+        },
+        "scores": {
+          "advertised": {
+            "accuracy": 0.494344,
+            "brier": 0.750757,
+            "correct_changes": 2993,
+            "deferrals": 0.590332,
+            "false_changes": 3051,
+            "harms": 1963,
+            "mae": 0.183333,
+            "precision": 0.495202,
+            "top_three_share": 0.814195
+          },
+          "oracle": {
+            "accuracy": 0.605225,
+            "brier": 0.299482,
+            "correct_changes": 3922,
+            "deferrals": 0.661377,
+            "false_changes": 206,
+            "harms": 167,
+            "mae": 0,
+            "precision": 0.950097,
+            "top_three_share": 0
+          },
+          "rolling": {
+            "accuracy": 0.5837,
+            "brier": 0.396177,
+            "correct_changes": 3635,
+            "deferrals": 0.663411,
+            "false_changes": 544,
+            "harms": 409,
+            "mae": 0.084017,
+            "precision": 0.869825,
+            "top_three_share": 0.231201
+          },
+          "shuffled": {
+            "accuracy": 0.547485,
+            "brier": 0.516538,
+            "correct_changes": 2849,
+            "deferrals": 0.717489,
+            "false_changes": 698,
+            "harms": 513,
+            "mae": 0.152883,
+            "precision": 0.803214,
+            "top_three_share": 0.497599
+          }
+        }
+      },
+      "late": {
+        "actual": [
+          55,
+          55,
+          55,
+          85,
+          80,
+          80
+        ],
+        "cases": 12288,
+        "learned": [
+          56.622559,
+          56.256917,
+          56.310384,
+          84.233236,
+          79.37207,
+          80.17041
+        ],
+        "rolling_minus_advertised": {
+          "lower_95": 0.092762,
+          "mean": 0.102214,
+          "upper_95": 0.111665
+        },
+        "scores": {
+          "advertised": {
+            "accuracy": 0.49528,
+            "brier": 0.752786,
+            "correct_changes": 1501,
+            "deferrals": 0.591634,
+            "false_changes": 1510,
+            "harms": 963,
+            "mae": 0.183333,
+            "precision": 0.498505,
+            "top_three_share": 0.814372
+          },
+          "oracle": {
+            "accuracy": 0.60319,
+            "brier": 0.297167,
+            "correct_changes": 1943,
+            "deferrals": 0.667074,
+            "false_changes": 94,
+            "harms": 79,
+            "mae": 0,
+            "precision": 0.953854,
+            "top_three_share": 0
+          },
+          "rolling": {
+            "accuracy": 0.597493,
+            "brier": 0.309587,
+            "correct_changes": 1879,
+            "deferrals": 0.677083,
+            "false_changes": 102,
+            "harms": 85,
+            "mae": 0.042103,
+            "precision": 0.948511,
+            "top_three_share": 0.044651
+          },
+          "shuffled": {
+            "accuracy": 0.529867,
+            "brier": 0.518972,
+            "correct_changes": 1187,
+            "deferrals": 0.761556,
+            "false_changes": 292,
+            "harms": 224,
+            "mae": 0.151561,
+            "precision": 0.802569,
+            "top_three_share": 0.497613
+          }
+        }
+      },
+      "repair_early": {
+        "actual": [
+          95,
+          90,
+          90,
+          85,
+          80,
+          80
+        ],
+        "cases": 12288,
+        "learned": [
+          77.505615,
+          74.486084,
+          74.871745,
+          83.695231,
+          79.196615,
+          78.530273
+        ],
+        "rolling_minus_advertised": {
+          "lower_95": -0.128158,
+          "mean": -0.120036,
+          "upper_95": -0.111914
+        },
+        "scores": {
+          "advertised": {
+            "accuracy": 0.826253,
+            "brier": 0.110881,
+            "correct_changes": 4641,
+            "deferrals": 0.282796,
+            "false_changes": 99,
+            "harms": 61,
+            "mae": 0,
+            "precision": 0.979114,
+            "top_three_share": 0.833388
+          },
+          "oracle": {
+            "accuracy": 0.826253,
+            "brier": 0.110881,
+            "correct_changes": 4641,
+            "deferrals": 0.282796,
+            "false_changes": 99,
+            "harms": 61,
+            "mae": 0,
+            "precision": 0.979114,
+            "top_three_share": 0.833388
+          },
+          "rolling": {
+            "accuracy": 0.706217,
+            "brier": 0.202129,
+            "correct_changes": 3166,
+            "deferrals": 0.472819,
+            "false_changes": 89,
+            "harms": 61,
+            "mae": 0.100391,
+            "precision": 0.972657,
+            "top_three_share": 0.416612
+          },
+          "shuffled": {
+            "accuracy": 0.707357,
+            "brier": 0.194783,
+            "correct_changes": 3183,
+            "deferrals": 0.475016,
+            "false_changes": 92,
+            "harms": 64,
+            "mae": 0.107732,
+            "precision": 0.971908,
+            "top_three_share": 0.495144
+          }
+        }
+      },
+      "restored": {
+        "actual": [
+          95,
+          90,
+          90,
+          85,
+          80,
+          80
+        ],
+        "cases": 12288,
+        "learned": [
+          94.736572,
+          89.859619,
+          90.022705,
+          84.987305,
+          80.263672,
+          79.797282
+        ],
+        "rolling_minus_advertised": {
+          "lower_95": -0.000995,
+          "mean": 0.004883,
+          "upper_95": 0.010761
+        },
+        "scores": {
+          "advertised": {
+            "accuracy": 0.819661,
+            "brier": 0.111279,
+            "correct_changes": 4632,
+            "deferrals": 0.285889,
+            "false_changes": 82,
+            "harms": 51,
+            "mae": 0,
+            "precision": 0.982605,
+            "top_three_share": 0.833822
+          },
+          "oracle": {
+            "accuracy": 0.819661,
+            "brier": 0.111279,
+            "correct_changes": 4632,
+            "deferrals": 0.285889,
+            "false_changes": 82,
+            "harms": 51,
+            "mae": 0,
+            "precision": 0.982605,
+            "top_three_share": 0.833822
+          },
+          "rolling": {
+            "accuracy": 0.824544,
+            "brier": 0.120689,
+            "correct_changes": 4707,
+            "deferrals": 0.275879,
+            "false_changes": 107,
+            "harms": 66,
+            "mae": 0.027696,
+            "precision": 0.977773,
+            "top_three_share": 0.783881
+          },
+          "shuffled": {
+            "accuracy": 0.778646,
+            "brier": 0.192942,
+            "correct_changes": 4225,
+            "deferrals": 0.335286,
+            "false_changes": 235,
+            "harms": 148,
+            "mae": 0.069341,
+            "precision": 0.947309,
+            "top_three_share": 0.500922
+          }
+        }
+      }
+    },
+    "healthy": {
+      "late": {
+        "actual": [
+          95,
+          90,
+          90,
+          85,
+          80,
+          80
+        ],
+        "cases": 12288,
+        "learned": [
+          94.9139,
+          89.858724,
+          89.774577,
+          84.92863,
+          79.616699,
+          80.331299
+        ],
+        "rolling_minus_advertised": {
+          "lower_95": -0.007361,
+          "mean": -0.002523,
+          "upper_95": 0.002315
+        },
+        "scores": {
+          "advertised": {
+            "accuracy": 0.830241,
+            "brier": 0.111856,
+            "correct_changes": 4712,
+            "deferrals": 0.280924,
+            "false_changes": 90,
+            "harms": 58,
+            "mae": 0,
+            "precision": 0.981258,
+            "top_three_share": 0.837836
+          },
+          "oracle": {
+            "accuracy": 0.830241,
+            "brier": 0.111856,
+            "correct_changes": 4712,
+            "deferrals": 0.280924,
+            "false_changes": 90,
+            "harms": 58,
+            "mae": 0,
+            "precision": 0.981258,
+            "top_three_share": 0.837836
+          },
+          "rolling": {
+            "accuracy": 0.827718,
+            "brier": 0.122861,
+            "correct_changes": 4687,
+            "deferrals": 0.279215,
+            "false_changes": 112,
+            "harms": 64,
+            "mae": 0.028363,
+            "precision": 0.976662,
+            "top_three_share": 0.785862
+          },
+          "shuffled": {
+            "accuracy": 0.78182,
+            "brier": 0.195194,
+            "correct_changes": 4185,
+            "deferrals": 0.338786,
+            "false_changes": 209,
+            "harms": 126,
+            "mae": 0.069764,
+            "precision": 0.952435,
+            "top_three_share": 0.501194
+          }
+        }
+      }
+    },
+    "shared": {
+      "late": {
+        "actual": [
+          59,
+          58,
+          58,
+          57,
+          56,
+          56
+        ],
+        "cases": 12288,
+        "learned": [
+          94.9139,
+          89.858724,
+          89.774577,
+          84.92863,
+          79.616699,
+          80.331299
+        ],
+        "rolling_minus_advertised": {
+          "lower_95": -0.007923,
+          "mean": -0.002848,
+          "upper_95": 0.002227
+        },
+        "scores": {
+          "advertised": {
+            "accuracy": 0.597249,
+            "brier": 0.748976,
+            "correct_changes": 2839,
+            "deferrals": 0.378092,
+            "false_changes": 1506,
+            "harms": 1048,
+            "mae": 0.293333,
+            "precision": 0.653395,
+            "top_three_share": 0.827664
+          },
+          "oracle": {
+            "accuracy": 0.451497,
+            "brier": 0.57545,
+            "correct_changes": 0,
+            "deferrals": 1,
+            "false_changes": 0,
+            "harms": 0,
+            "mae": 0,
+            "precision": null,
+            "top_three_share": 0.68221
+          },
+          "rolling": {
+            "accuracy": 0.594401,
+            "brier": 0.757091,
+            "correct_changes": 2853,
+            "deferrals": 0.369792,
+            "false_changes": 1553,
+            "harms": 1097,
+            "mae": 0.292373,
+            "precision": 0.647526,
+            "top_three_share": 0.779378
+          },
+          "shuffled": {
+            "accuracy": 0.565023,
+            "brier": 0.784183,
+            "correct_changes": 2542,
+            "deferrals": 0.399089,
+            "false_changes": 1643,
+            "harms": 1147,
+            "mae": 0.292373,
+            "precision": 0.607407,
+            "top_three_share": 0.498888
+          }
+        }
+      }
+    }
+  }
+}

@@ -55,6 +55,10 @@ jobs:
           ./lab/talk/run.sh investigation-bench | diff - lab/talk/investigation-results.json
           ./lab/talk/run.sh investigation-check
           (cd lab/talk && python3 -B -c 'import investigation as lab; assert len(lab.replay()["runs"]) == 4')
+          python3 -B lab/talk/calibration_fixture.py | diff - lab/talk/calibration-observations.json
+          ./lab/talk/run.sh calibration-bench | diff - lab/talk/calibration-results.json
+          ./lab/talk/run.sh calibration-check
+          (cd lab/talk && python3 -B -c 'import calibration as lab; data = lab.replay(); assert len(data["runs"]) == 4 and len(data["history"]) == 289')
       - name: Check the tracked lab pages and their scripts
         run: |
           node <<'JS'

@@ -1,0 +1,717 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Which readers can Atlas trust? · Cogitamus</title>
+<link rel="icon" href="data:,">
+<style>
+:root {
+  color-scheme:light dark;
+  --paper:light-dark(#f4f3ed,#181917);
+  --ink:light-dark(#20211e,#f3f2e9);
+  --muted:light-dark(#555750,#bbbdb5);
+  --rule:light-dark(#b3b5ab,#585951);
+  --quiet:light-dark(#e6e6df,#2c2e29);
+  --accent:light-dark(#b73c12,#ff8e55);
+  --hot:light-dark(#d6450b,#ff905a);
+  --cool:light-dark(#436672,#9cbac5);
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  background:var(--paper);
+  color:var(--ink);
+  font:400 15px/1.45 "Helvetica Neue",Helvetica,Arial,sans-serif;
+  letter-spacing:-.015em;
+}
+* { box-sizing:border-box; min-width:0 }
+body,h1,h2,h3,p,figure,ol,dl,dd { margin:0; padding:0 }
+[hidden] { display:none!important }
+button,select,a { color:inherit; background:transparent; font:inherit; letter-spacing:inherit }
+button,select,summary,a { cursor:pointer; touch-action:manipulation }
+button,select { border:0; padding:0; min-height:42px; font-weight:550 }
+select { background-color:var(--paper); text-overflow:ellipsis; max-width:100% }
+a { text-decoration:none }
+button:enabled:hover,select:hover,a:hover,summary:hover { color:var(--accent) }
+button:disabled { opacity:.38; cursor:default }
+:focus-visible { outline:2px solid var(--accent); outline-offset:4px }
+.skip { position:absolute; top:10px; left:10px; padding:10px; background:var(--paper); z-index:2 }
+.skip:not(:focus) { clip-path:inset(50%) }
+main { width:min(91.2%,1160px); margin:auto }
+p { text-wrap:pretty }
+.muted,small,.note { color:var(--muted) }
+.note { font-size:14px; margin:8px 0 14px; max-width:70ch }
+.hot { color:var(--accent) }
+.line,header,.brand,nav,.eyebrow,footer,.legend,.group { display:flex; align-items:center }
+header,.line,footer { justify-content:space-between; gap:16px }
+.line,.legend { flex-wrap:wrap; row-gap:5px }
+header { min-height:69px; border-bottom:1.5px solid }
+.brand { font-weight:700; font-size:24px; letter-spacing:-.067em; gap:8px }
+nav { gap:26px; font-weight:530; font-size:14px }
+nav a:last-child { color:var(--accent) }
+.mono,small,.eyebrow,.legend { font:500 12px/1.4 var(--mono); letter-spacing:0; font-variant-numeric:tabular-nums }
+.eyebrow { text-transform:uppercase; letter-spacing:.11em; gap:9px; color:var(--accent); font-weight:650 }
+.eyebrow::before { content:""; width:9px; height:9px; border-radius:50%; background:currentColor }
+.split { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:6% }
+.hero { padding:clamp(24px,4.5vh,50px) 0; align-items:center }
+h1 { font-size:clamp(44px,5.2vw,64px); line-height:.99; letter-spacing:-.068em; font-weight:600; text-wrap:balance; margin-top:14px }
+h2 { font-size:clamp(24px,2.4vw,30px); letter-spacing:-.05em; line-height:1.15; font-weight:600; text-wrap:balance }
+h3 { font-size:20px; letter-spacing:-.04em; line-height:1.18; font-weight:550 }
+.lead { max-width:48ch; font-size:clamp(16px,1.47vw,19px); line-height:1.42; color:var(--muted) }
+.lead strong { color:var(--ink); font-weight:550 }
+#loading,.section { border-top:1.5px solid; padding:20px 0 }
+#retry,#listen { color:var(--accent); text-decoration:underline; text-underline-offset:4px }
+#listen:hover,#retry:hover { color:var(--ink) }
+#replay { padding-bottom:22px }
+#sound { gap:12px }
+#sound small:empty { display:none }
+#runs { display:grid; grid-auto-flow:column; grid-auto-columns:1fr; gap:8px; margin-top:10px }
+#runs button { text-align:left; border-bottom:3px solid var(--rule); border-radius:0; padding:10px 0; font-size:16px; line-height:1.25 }
+#runs button[aria-pressed=true],#runs button:hover { color:var(--accent); border-color:var(--hot) }
+#runs .mono { margin-right:10px }
+
+#runs small { margin-left:7px }
+#runs button[aria-pressed=true] small { color:inherit }
+.dashboard { display:grid; grid-template-columns:minmax(0,1.35fr) minmax(355px,1fr); gap:5%; margin-top:23px }
+#reader-summary { margin:7px 0 18px; min-height:3em; max-width:62ch }
+.plot { position:relative; height:180px; margin:0 14px 0 47px; isolation:isolate }
+#trace { width:100%; height:100%; overflow:visible; position:absolute; inset:0 }
+.axis { position:absolute; z-index:-1; left:0; right:0; height:0; border-top:1px solid var(--rule) }
+.axis span { position:absolute; right:calc(100% + 9px); top:-9px }
+.axis.mid { border-top-style:dashed }
+.ticks { position:relative; display:flex; margin:7px 14px 0 47px; height:17px }
+.ticks span { position:absolute; transform:translateX(-50%) }
+.ticks span:nth-child(2) { left:33.333% }
+.ticks span:nth-child(3) { left:66.667% }
+.ticks span:last-child { left:100% }
+#dot { position:absolute; border-radius:50%; width:13px; height:13px; background:var(--hot); border:2px solid var(--paper); transform:translate(-50%,-50%) }
+.legend { gap:19px; margin:14px 0 4px; color:var(--muted) }
+.legend span::before { display:inline-block; content:""; width:19px; margin:0 7px 3px 0; border-top:3px solid var(--accent) }
+.legend .peers::before { border-top:1px solid var(--cool) }
+.legend .window::before { border:0; height:10px; margin-bottom:-1px; background:var(--quiet); outline:1px solid var(--rule) }
+.reader { display:grid; grid-template-columns:1fr 44px 44px 49px; gap:12px; align-items:center; width:100%; text-align:right; font-family:var(--mono); font-size:14px; padding:0 9px }
+.reader > span:first-child { text-align:left; font-family:"Helvetica Neue",Helvetica,Arial,sans-serif; font-size:15px }
+.reader[aria-pressed] { border-top:1px solid var(--rule); min-height:42px; border-radius:0 }
+.reader[aria-pressed=true] { background:var(--quiet); color:var(--accent); box-shadow:inset 3px 0 currentColor }
+.reader[aria-pressed=false] b { color:var(--ink) }
+.reader b { font-weight:600 }
+.headings,.headings span:first-child { color:var(--muted); font-size:12px; margin-bottom:4px }
+#readers + p { margin:10px 8px }
+#samples { padding-bottom:18px }
+#samples:not([open]) { padding-bottom:0 }
+#matrix { margin:0 0 14px }
+.sample { display:grid; grid-template-columns:112px 1fr 1ch; gap:12px; align-items:center; margin-top:4px; font-size:14px }
+.sample svg { width:100%; height:18px; background:var(--quiet) }
+input { cursor:pointer; accent-color:var(--accent); min-height:37px; width:100%; margin:0 }
+#checks { border-top:1px solid var(--rule); padding:22px 0 0 }
+#steps button { display:grid; grid-template-columns:2.5ch 1fr auto 78px; text-align:left; gap:10px; align-items:center; width:100%; border-top:1px solid var(--rule); padding:0 10px; border-radius:0; min-height:48px }
+#steps button:last-child { border-bottom:1px solid var(--rule) }
+#steps .mono:last-child { text-align:right }
+#steps button[aria-current] { color:var(--accent); box-shadow:inset 3px 0; background:var(--quiet) }
+#rank { margin-top:12px }
+#rank li { display:grid; grid-template-columns:1fr 1fr 6ch; gap:10px; align-items:center; padding:3px 0 }
+#rank li span:last-child { text-align:right }
+#answer { margin:12px 0 }
+.stats { list-style:none }
+.track { position:relative; height:10px; background:var(--quiet); border-radius:1px }
+.track i { display:block; border-radius:inherit; background:var(--cool); height:100% }
+.hot .track i { background:var(--hot) }
+#decision { padding-top:24px }
+#result { font-size:clamp(25px,3.35vw,40px); margin:10px 0 15px; line-height:1.15; font-weight:550; letter-spacing:-.05em }
+#result del { color:var(--muted); text-decoration-thickness:1px }
+#chain { display:grid; grid-template-columns:repeat(3,1fr); gap:4%; margin:20px 0 12px; list-style:none }
+#chain li { border-top:1.5px solid var(--ink); padding:9px 0 }
+#chain .head { display:flex; gap:9px; align-items:center; margin-bottom:12px }
+#chain h3 { font-size:24px; letter-spacing:-.05em; font-weight:600 }
+#chain .sent { margin-left:auto; color:var(--accent); font-weight:550 }
+#chain del { display:block; text-decoration-thickness:1px; color:var(--muted); margin-bottom:4px }
+#chain strong { display:block; font-weight:550 }
+#score { border-top:1px solid var(--rule) }
+#score p { max-width:72ch }
+#benchmarks { padding:27px 0 22px }
+#benchmarks h2 { font-size:clamp(27px,3.3vw,40px); margin:12px 0 20px }
+label { font-size:14px; color:var(--muted) }
+label select { border-bottom:1px solid var(--rule); margin:0 0 8px 8px; color:var(--ink); font-size:16px }
+#contrast { font-size:19px; line-height:1.32; letter-spacing:-.023em; margin-top:10px }
+#scores li { display:grid; grid-template-columns:minmax(137px,36%) 1fr 7ch; gap:10px; border-top:1px solid var(--rule); align-items:center; min-height:40px }
+#scores .mono { font-size:14px; text-align:right }
+
+#whole { margin:10px 0 0 }
+#limits-panel { border-top:1px solid var(--rule); padding:20px 0 }
+#benchmark-label { display:block; margin-bottom:6px }
+#bench-note { margin:12px 0 }
+#meaning { margin-top:12px }
+#comparison { margin:8px 0 20px }
+table { width:100%; border-collapse:collapse; table-layout:fixed }
+td,th { border-top:1px solid var(--rule); text-align:right; padding:9px 0; font:500 13px/1.2 var(--mono) }
+th:first-child { text-align:left }
+#reader-table th[scope=row] { font:550 14px/1.25 "Helvetica Neue",Helvetica,Arial,sans-serif }
+details { border-top:1px solid var(--rule) }
+summary { padding:14px 0; font-size:17px; letter-spacing:-.025em; font-weight:550 }
+details p,dl { color:var(--muted); max-width:78ch; margin-bottom:16px }
+dt { margin-top:10px; font-weight:550; color:var(--ink) }
+footer { border-top:1.5px solid; padding:20px 0 30px; color:var(--muted); font-size:14px }
+
+@media(max-width:990px) {
+ .split { gap:4% }
+ .dashboard { grid-template-columns:1fr minmax(325px,42%); gap:4% }
+ #runs small { display:block; margin:3px 0 0 }
+ #runs .mono { margin-right:6px }
+ #chain { gap:3% }
+ #chain .head { gap:5px }
+ #chain h3 { font-size:21px }
+ .reader { gap:8px }
+ .plot { height:158px }
+}
+@media(max-width:770px) {
+ .split,.dashboard { grid-template-columns:1fr; gap:18px }
+ .hero { gap:12px }
+ .hero h1 { font-size:clamp(40px,9vw,55px); margin-top:8px }
+ .lead { max-width:58ch }
+ #reader-summary { min-height:0 }
+ #chain { grid-template-columns:1fr; gap:8px }
+ #chain .head { margin-bottom:7px }
+ #chain .head small { margin-left:5px }
+ #chain li { padding:7px 0 }
+ #benchmarks { gap:5px }
+ #benchmarks h2 { margin-bottom:10px }
+ #result { margin-bottom:4px }
+ #runs button { font-size:15px; padding:6px 0 10px }
+ #runs .mono { display:none }
+ #runs small { font-size:11px }
+}
+@media(max-width:490px) {
+ .brand { font-size:21px; gap:5px }
+ .brand svg { width:29px }
+ header { min-height:58px }
+ nav a:first-child { display:none }
+ #runs button { font-size:14px }
+ #runs { gap:5px }
+ #runs small { font-size:10px }
+ .dashboard { margin-top:16px }
+ .reader { font-size:13px; gap:6px; padding:0 7px }
+ .reader > span:first-child { font-size:14px }
+ .headings,.headings span:first-child { font-size:12px }
+ .line { gap:8px }
+ #sound { gap:0; align-items:end; flex-direction:column; font-size:14px }
+ #sound small { font-size:11px; max-width:16ch }
+ .legend { font-size:11px; gap:11px }
+ .legend span::before { width:12px }
+ #steps button { padding:0 6px; gap:6px; font-size:14px; grid-template-columns:2ch 1fr auto 70px }
+ #steps .mono { font-size:11px }
+ .sample { grid-template-columns:90px 1fr 1ch; gap:7px; font-size:13px }
+ #scores li { grid-template-columns:minmax(110px,38%) 1fr 7ch; font-size:14px }
+ #scores .mono,td,th { font-size:12px }
+ label { display:block }
+ label select { margin-left:4px; font-size:15px }
+ .lead { font-size:16px }
+ footer { font-size:13px }
+}
+</style>
+</head>
+<body>
+<a href="#replay" class="skip">Skip to the replay</a>
+<main>
+  <header>
+    <div class="brand">
+      <svg width="35" height="35" viewBox="-18 -18 36 36" fill="none" stroke="currentColor" stroke-width="2.7" aria-hidden="true">
+        <path d="M12 -10a15.5 15.5 0 1 0 0 20 M8 -6a10 10 0 1 0 0 12"/>
+        <circle r="3.9" fill="var(--accent)" stroke="none"/>
+      </svg>cogitamus
+    </div>
+    <nav><a href="#replay">Replay</a><a href="#benchmarks">Benchmarks ↓</a></nav>
+  </header>
+  <section class="hero split">
+    <div>
+      <div class="eyebrow">Self-calibrating investigation</div>
+      <h1>Which readers can Atlas trust?</h1>
+    </div>
+    <p class="lead">One report says Mae gets the spare key. Another says Ivy. Atlas can use three of six readers to inspect a pickup slip. Can it spot faulty instruments <strong>without an answer key?</strong></p>
+  </section>
+  <section id="loading" class="section">
+    <p id="message" role="status">Loading the recorded investigation…</p>
+    <button id="retry" hidden>Retry replay</button>
+    <noscript>Enable JavaScript to explore the investigation.</noscript>
+  </section>
+  <div id="lab" hidden>
+    <section id="replay" class="section" aria-labelledby="replay-title">
+      <div class="line">
+        <h2 id="replay-title">One slip, four runs</h2>
+        <div class="group" id="sound">
+          <button id="listen" aria-pressed="false">Play narration</button>
+          <small id="audio-status" role="status"></small>
+        </div>
+      </div>
+      <div id="runs" role="group" aria-label="Recorded investigations"></div>
+      <div class="dashboard">
+        <figure aria-labelledby="reader-title" aria-describedby="reader-summary">
+          <figcaption aria-live="polite" aria-atomic="true">
+            <h3 id="reader-title"></h3>
+            <p id="reader-summary" class="muted"></p>
+          </figcaption>
+          <div class="plot" aria-hidden="true">
+            <div class="axis mono muted" style="top:0"><span>100%</span></div>
+            <div class="axis mid mono muted" style="top:50%"><span>75%</span></div>
+            <div class="axis mono muted" style="top:100%"><span>50%</span></div>
+            <svg viewBox="0 0 288 50" preserveAspectRatio="none" id="trace"></svg>
+            <div id="dot"></div>
+          </div>
+          <div class="mono ticks muted" aria-hidden="true"><span>0</span><span>96</span><span>192</span><span>288</span></div>
+          <div class="legend"><span id="key"></span><span class="peers">Others</span><span class="window" id="window">Last 96</span></div>
+        </figure>
+        <div>
+          <div class="reader headings" aria-hidden="true">
+            <span>Reader</span><span>Rated</span><span>Used</span><span>Check</span>
+          </div>
+          <div id="readers" role="group" aria-label="Select a reader to trace its estimated accuracy"></div>
+          <p class="note">Select a reader to trace its estimated accuracy over 288 calibration targets. Atlas used the estimate at the dot. Check numbers show which readers it asked, in order.</p>
+        </div>
+      </div>
+    </section>
+    <details id="samples">
+      <summary>Inspect the unlabeled readings</summary>
+      <p>Each column shows six independent attempts to read one unknown bit on a separate calibration target. Copper means 1 and grey means 0. The vertical line marks the selected target. Move the slider to inspect a column.</p>
+      <div id="matrix"></div>
+      <p id="agreement" aria-live="polite" aria-atomic="true"></p>
+    </details>
+    <details>
+      <summary>How can the readers judge one another?</summary>
+      <p>Suppose the seal reader keeps disagreeing with five peers that usually agree among themselves. Atlas has reason to doubt that reader. It estimates each reader’s accuracy from how often all fifteen pairs agree over the latest 96 targets. It starts with the advertised ratings and waits for 24 targets before updating.</p>
+      <p>The horizontal axis counts calibration targets. The dot marks the selected run. The chart includes later estimates so you can see the full experiment. Atlas could only use readings up to that dot.</p>
+      <p>The simulator weakened the seal, ink and fold readers after target 96 and restored them after target 192. Only this replay labels the changes. The method assumes independent errors, mostly better than chance, and that calibration performance transfers to the slip. A shared error can fool every reader at once.</p>
+    </details>
+    <section class="split" id="checks" aria-labelledby="checks-title">
+      <div>
+        <h3 id="checks-title">Which checks did Atlas choose?</h3>
+        <p class="note" id="choice"></p>
+        <div id="steps" role="group" aria-label="Inspect a check"></div>
+        <p id="answer" aria-live="polite" aria-atomic="true"></p>
+      </div>
+      <div>
+        <h3 id="rank-title"></h3>
+        <ol class="stats" id="rank" aria-labelledby="rank-title"></ol>
+        <p class="note">Atlas picks the unused reader expected to reduce uncertainty the most, measured in bits. The seal and its photo count as one source. The serial code looks the same for every candidate.</p>
+      </div>
+    </section>
+    <section class="section" id="decision" aria-labelledby="result">
+      <div class="split">
+        <div>
+          <div id="decision-label" class="eyebrow"></div>
+          <h2 id="result"></h2>
+        </div>
+        <p id="why" class="lead"></p>
+      </div>
+      <ol id="chain" aria-label="The downstream plan after investigation"></ol>
+      <details id="score">
+        <summary>Reveal the simulator’s answer</summary>
+        <p id="truth"></p>
+      </details>
+      <details>
+        <summary>How did the four runs differ?</summary>
+        <p id="access"></p>
+        <p>These are controlled experiments with synthetic records. The minds exchanged signed Fari messages. The narration illustrates the recorded decisions after the run.</p>
+      </details>
+    </section>
+    <section class="section split" id="benchmarks" aria-labelledby="bench-title">
+      <div>
+        <div class="eyebrow" id="worlds"></div>
+        <h2 id="bench-title">Does calibration help on fresh cases?</h2>
+        <label id="benchmark-label">Condition <select id="scenario"></select></label>
+        <p class="note" id="scenario-note"></p>
+        <p id="contrast" role="status"></p>
+        <p id="interval" class="note"></p>
+      </div>
+      <div>
+        <label>Measure <select id="metric"></select></label>
+        <ol class="stats" id="scores"></ol>
+        <p id="meaning" class="note"></p>
+      </div>
+    </section>
+    <section class="split" id="limits-panel">
+      <div><h3>What happens over the full experiment?</h3><p id="whole"></p></div>
+      <p id="limits"></p>
+    </section>
+    <details>
+      <summary>Compare estimated and actual reader accuracy</summary>
+      <p id="bench-note"></p>
+      <table id="comparison" aria-label="Benchmark readers by rating">
+        <thead><tr><th>Reader</th><th>Rated</th><th>Estimated</th><th>Actual</th></tr></thead>
+        <tbody id="reader-table"></tbody>
+      </table>
+    </details>
+    <details>
+      <summary>What did the comparison cost?</summary>
+      <p id="cost"></p>
+      <dl id="policies"></dl>
+    </details>
+    <footer><span>Cogitamus · Calibration lab</span><a href="#replay">Back to the replay ↑</a></footer>
+  </div>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const el=(tag,text,cls)=>{
+  const node=document.createElement(tag);
+  if (text!==undefined) node.textContent=text;
+  if (cls) node.className=cls;
+  return node;
+};
+const pct=(x,n=1)=>(x*100).toFixed(n)+'%';
+const answer=x=>x===-1?'Unavailable':x?'Yes':'No';
+const leader=p=>p.indexOf(Math.max(...p));
+
+function bar(amount) {
+  const track=el('div',undefined,'track');
+  const fill=el('i');
+  fill.style.width=amount*100+'%';
+  track.setAttribute('aria-hidden','true');
+  track.append(fill);
+  return track;
+}
+const phases=['Factory','Healthy','Fault','Repaired'];
+let data,runIndex=2,reader=1,position=0,clip=null;
+const run=()=>data.runs[runIndex];
+const sensor=i=>data.tests.find(t=>t.origin===i+1);
+const count=x=>x.toLocaleString('en-US');
+function validate(d) {
+  if (d.names.length!==3 || d.runs.length!==4 || d.readings.length!==288 || d.history.length!==289) throw Error();
+  for (const [i,r] of d.runs.entries()) {
+    if (r.rows!==i*96 || !r.steps.length || r.steps.length!==r.result.spent || r.steps.length>d.budget ||
+        r.ratings.length!==6 || r.ratings.some((v,j)=>v!==d.history[r.rows][j])) throw Error();
+    for (const s of r.steps) {
+      if (!d.tests[s.index] || s.gains.length!==d.tests.length || s.after.length!==3 || s.before.length!==3) throw Error();
+    }
+  }
+}
+function svg(tag,attrs) {
+  const node=document.createElementNS('http://www.w3.org/2000/svg',tag);
+  for (const [k,v] of Object.entries(attrs)) node.setAttribute(k,v);
+  return node;
+}
+function graph(index) {
+  reader=index;
+  [...$('readers').children].forEach((b,i)=>b.setAttribute('aria-pressed',String(i===reader)));
+  const {rows,ratings}=run();
+  const selected=sensor(index), chart=$('trace'), value=ratings[index];
+  chart.replaceChildren();
+  $('window').hidden=!rows;
+  if (rows) chart.append(svg('rect',{x:rows-96,y:0,width:96,height:50,fill:'var(--quiet)',opacity:'.68'}));
+  const line={stroke:'var(--rule)','vector-effect':'non-scaling-stroke'};
+  for (const x of [96,192]) chart.append(svg('line',{...line,x1:x,x2:x,y1:0,y2:50,'stroke-dasharray':'2 3'}));
+  for (const i of [...ratings.keys()].filter(i=>i!==index).concat(index)) {
+    const points=data.history.map((row,x)=>x+','+(100-row[i])).join(' ');
+    chart.append(svg('polyline',{...line,points,fill:'none',stroke:i===index?'var(--hot)':'var(--cool)',
+      'stroke-width':i===index?2.8:1.15,'stroke-linejoin':'round',opacity:i===index?1:.6}));
+  }
+  chart.append(svg('line',{...line,x1:rows,x2:rows,y1:0,y2:50,stroke:'var(--ink)','stroke-dasharray':'4 3'}));
+  $('dot').style.left=pct(rows/288,3);
+  $('dot').style.top=(100-value)*2+'%';
+  $('key').textContent=selected.label;
+  $('reader-title').replaceChildren(selected.label+' · ',el('span',value+'%','hot'));
+  const prev=data.runs[runIndex-1]?.ratings[index];
+  const delta=value-prev;
+  const move=delta?'revised its estimate from '+prev+'% to '+value+'%':'kept its estimate at '+prev+'%';
+  $('reader-summary').textContent=rows?
+    'Over targets '+(rows-95)+'–'+rows+', Atlas '+move+'. The advertised accuracy is '+selected.accuracy+'%.':
+    'Atlas starts with the advertised accuracy. It has no readings from the other instruments to compare yet.';
+}
+function renderReaders() {
+  $('readers').replaceChildren();
+  for (const [i,rating] of run().ratings.entries()) {
+    const t=sensor(i);
+    const turn=run().steps.findIndex(s=>data.tests[s.index].origin===t.origin)+1;
+    const b=el('button',undefined,'reader');
+    b.append(el('span',t.label),el('span',t.accuracy+'%','muted'),el('b',rating+'%'),el('span',turn?'#'+turn:'—'));
+    b.setAttribute('aria-label',t.label+', advertised '+t.accuracy+'%, estimate '+rating+'%, '+(turn?'check '+turn:'not asked'));
+    b.onclick=()=>graph(i);
+    $('readers').append(b);
+  }
+  graph(reader);
+}
+function samples() {
+  const n=run().rows;
+  $('samples').hidden=!n;
+  $('matrix').replaceChildren();
+  if (!n) return;
+  const start=n-96, slice=data.readings.slice(start,n);
+  const rows=[];
+  for (const i of run().ratings.keys()) {
+    const strip=svg('svg',{viewBox:'0 0 96 1',preserveAspectRatio:'none','aria-hidden':'true'});
+    const d=slice.map((row,j)=>row[i]?'M'+j+',0h.9v1h-.9z':'').join(' ');
+    const cursor=svg('rect',{width:1,height:1,fill:'var(--ink)'});
+    strip.append(svg('path',{d,fill:'var(--hot)'}),cursor);
+    const line=el('div',undefined,'sample'), val=el('b',undefined,'mono');
+    line.append(el('span',sensor(i).label),strip,val);
+    rows.push({val,cursor});
+    $('matrix').append(line);
+  }
+  const line=el('label',undefined,'sample'),slider=el('input'),pos=el('span');
+  slider.type='range';
+  slider.min=start+1;
+  slider.max=n;
+  slider.value=n;
+  slider.setAttribute('aria-label','Calibration target');
+  line.append(pos,slider);
+  $('matrix').append(line);
+  slider.oninput=()=>{
+    const x=+slider.value, sample=data.readings[x-1];
+    pos.textContent='Target '+x;
+    rows.forEach(({val,cursor},j)=>{
+      val.textContent=sample[j];
+      cursor.setAttribute('x',x-start-1);
+    });
+    const ones=sample.reduce((s,v)=>s+v,0);
+    $('agreement').textContent=(15-ones*(6-ones))+' of 15 pairs agreed on target '+x+'. The actual bit stayed hidden.';
+  };
+  slider.oninput();
+}
+function question(n) {
+  position=n;
+  const s=run().steps[n],t=data.tests[s.index], best=leader(s.after);
+  [...$('steps').children].forEach((b,j)=>{
+    if (n===j) b.setAttribute('aria-current','step');
+    else b.removeAttribute('aria-current');
+  });
+  $('answer').replaceChildren(t.question+' ',el('strong',answer(s.answer)+'. ','hot'),
+    data.names[best]+(s.after[best]===s.before[best]?' stayed at '+pct(s.after[best]):
+      ' moved from '+pct(s.before[best])+' to '+pct(s.after[best]))+'.');
+  $('rank-title').textContent='Expected information before check '+(n+1);
+  const seen=run().steps.slice(0,n).map(x=>data.tests[x.index].origin);
+  const order=s.gains.map((_,i)=>i).filter(i=>data.tests[i].origin<=6 && sensor(data.tests[i].origin-1)===data.tests[i]);
+  order.sort((a,b)=>s.gains[b]-s.gains[a] || a-b);
+  $('rank').replaceChildren();
+  for (const i of order) {
+    const test=data.tests[i], gain=s.gains[i], chosen=test.origin===t.origin;
+    const row=el('li',undefined,chosen?'hot':'');
+    row.append(el('span',(chosen?'✓ ':'')+test.label),bar(gain/Math.max(...s.gains,1e-12)),
+      el('span',seen.includes(test.origin)?'Used':gain.toFixed(3),'mono'));
+    $('rank').append(row);
+  }
+}
+function renderChecks(n) {
+  const first=data.tests[run().steps[0].index].label;
+  const rated=data.tests[data.runs[0].steps[0].index].label;
+  $('choice').textContent=runIndex===0?'With the advertised ratings, Atlas checks '+first+' first. Select a check to inspect the decision.':
+    (first===rated?'Atlas still starts with '+rated+'.':'Atlas starts with '+first+'. At the factory ratings, it chose '+rated+'.')+
+    ' Select a check to inspect the decision.';
+  $('steps').replaceChildren();
+  for (const [i,s] of run().steps.entries()) {
+    const b=el('button'), t=data.tests[s.index];
+    b.append(el('span','0'+(i+1),'mono'),el('span',t.label),el('span',answer(s.answer)),el('span',s.gains[s.index].toFixed(3)+' bits','mono'));
+    b.onclick=()=>{question(i);saveHash();};
+    $('steps').append(b);
+  }
+  question(n);
+}
+function decision() {
+  const r=run(),v=r.result,initial=data.names[data.original],best=data.names[v.best];
+  const edit=v.pick>=0 && v.pick!==data.original;
+  const n=v.spent;
+  $('decision-label').textContent='Final decision · '+n+' of '+data.budget+' checks used';
+  if (edit) $('result').replaceChildren(el('del',initial),' → ',el('span',best,'hot'));
+  else $('result').textContent=v.pick<0?'Still unresolved':'Keep '+initial;
+  $('why').textContent=best+' finished at '+pct(v.prob[v.best])+' with '+v.support+' supporting '+(v.support===1?'reading':'readings')+'. Atlas needs at least '+pct(data.threshold,0)+' and two independent readings favoring the leader over the runner-up.';
+  $('chain').replaceChildren();
+  const minds=['Atlas','Elora','Piper'];
+  const route=facts=>facts.filter(x=>x.startsWith('Send the key on the')||x.startsWith('Print a '));
+  const current=['Key for '+initial,'Red locker',route(r.piper.before).join('. ')];
+  for (const [i,name] of minds.entries()) {
+    const node=el('li');
+    const heading=el('div',undefined,'head');
+    heading.append(el('h3',name),el('small',i===1?'Linux':'Mac'));
+    const message=(r.deliveries||[]).find(d=>d.from===name);
+    if (message) heading.append(el('span','→ '+message.to,'sent'));
+    node.append(heading);
+    if (message) {
+      for (const old of message.drop||[]) node.append(el('del',old));
+      for (const update of message.add||[]) node.append(el('strong',update,'hot'));
+      if (!message.add?.length) node.append(el('strong','Locker unassigned','hot'));
+    } else if (edit && name==='Piper') {
+      node.append(el('del',current[i]),el('strong',route(r.piper.after).join('. ')||'Key route and label withdrawn','hot'));
+      if (r.piper.after.includes('Schedule a red route stop')) node.append(el('p','The parcel still needs the red stop.','note'));
+    } else {
+      node.append(el('strong',current[i]),el('span',v.pick<0 && !i?'Under review':i?'No correction received':'Earlier plan stands','note'));
+    }
+    $('chain').append(node);
+  }
+  $('score').open=false;
+  const final=v.pick<0?data.original:v.pick;
+  const truth=data.names[r.truth];
+  $('truth').textContent='The simulated recipient was '+truth+'. '+(v.pick<0?'Atlas left the earlier plan in place. ':'')+'The final name '+(data.names[final]===truth?'matched':'missed')+' the intended recipient. This replay uses a separate scorecard after all decisions have been recorded.';
+}
+function selectRun(index,link=false,n=0) {
+  stopAudio();
+  runIndex=index;
+  [...$('runs').children].forEach((b,i)=>b.setAttribute('aria-pressed',String(i===index)));
+  $('listen').hidden=!run().audio;
+  renderReaders();
+  samples();
+  renderChecks(n);
+  decision();
+  if (link) saveHash();
+}
+function saveHash() {
+  history.replaceState(null,'','#run-'+(runIndex+1)+(position?'-check-'+(position+1):''));
+}
+function linked() {
+  const m=/^#run-(\d+)(?:-check-(\d+))?$/.exec(location.hash);
+  if (!m) return false;
+  const index=Number(m[1])-1,n=m[2]?Number(m[2])-1:0;
+  if (!data.runs[index]?.steps[n]) return false;
+  selectRun(index,false,n);
+  return true;
+}
+function stopAudio() {
+  $('audio-status').textContent='';
+  if (!clip) return;
+  const old=clip;
+  clip=null;
+  old.abort.abort();
+  old.player?.pause();
+  if (old.url) URL.revokeObjectURL(old.url);
+  $('listen').setAttribute('aria-pressed','false');
+  $('listen').textContent='Play narration';
+}
+async function listen() {
+  if (clip) return stopAudio();
+  const active={abort:new AbortController()};
+  clip=active;
+  $('listen').setAttribute('aria-pressed','true');
+  $('listen').textContent='Stop audio';
+  $('audio-status').textContent='Loading…';
+  function failed() {
+    if (active!==clip) return;
+    stopAudio();
+    $('audio-status').textContent='Audio unavailable. Try again.';
+  }
+  try {
+    const response=await fetch('/audio/'+(runIndex+1)+'.wav',{mode:'same-origin',redirect:'error',signal:active.abort.signal});
+    if (!response.ok) throw Error();
+    const blob=await response.blob();
+    if (active!==clip) return;
+    active.url=URL.createObjectURL(blob);
+    const player=active.player=new Audio(active.url);
+    player.onended=()=>{ if (active===clip) stopAudio(); };
+    player.onerror=failed;
+    $('audio-status').textContent='';
+    await player.play();
+  } catch { failed(); }
+}
+const scenarios={
+  'drift.failure':['Three fail · full period','Three readers rated at 90% or better drop to 55%. The other three keep working. This view includes the full delay before Atlas adapts.'],
+  'drift.baseline':['Before failure','The last 96 cases before anything breaks. All six readers are working as advertised.'],
+  'drift.early':['Three fail · first half','The first 96 cases after three readers drop to 55%. Older readings still carry weight.'],
+  'drift.late':['Three fail · second half','The next 96 cases. All calibration targets in the window now reflect the fault.'],
+  'drift.repair_early':['Repair · first half','The first 96 cases after the repair. Readers work again, but Atlas still discounts them.'],
+  'drift.restored':['Repair · second half','The next 96 cases. The window contains only readings from after the repair.'],
+  'healthy.late':['No faults','Every reader stays at its advertised accuracy. Any differences in the estimates come from sampling noise.'],
+  'degraded.late':['All weaken','Each reader falls to 60%. Atlas rarely changes its mind. Fewer wrong changes come at the cost of leaving more mistakes in place.'],
+  'shared.late':['Shared errors','All six readings flip together on 40% of targets. The calibration history is identical to the healthy control, although actual reliability collapses.']
+};
+const strategies={
+  rolling:['Self-calibrated','Estimate each reader’s accuracy using the last 96 unlabeled targets.'],
+  advertised:['Advertised','Use the original ratings even after the equipment changes.'],
+  shuffled:['Shuffled','Reassign the learned ratings at random before each case. This tests whether identifying the affected readers matters.'],
+  oracle:['Known rates','Use the true accuracy of each reader. This privileged comparison still lacks the answer to the case and assumes independent errors.']
+};
+const measures={
+  accuracy:['Final accuracy','A deferred case keeps its original name. Every case counts. Higher is better.'],
+  precision:['Correction precision','Fraction of changed names that were correct. A dash means the strategy made no changes.'],
+  correct_changes:['Correct changes','Count of changes that reached the right name.'],
+  false_changes:['False changes','Count of changes that ended with the wrong name, including moves between two wrong names.'],
+  harms:['Harmful reversals','Count of correct plans replaced with wrong plans.'],
+  deferrals:['Deferrals','Fraction left unresolved. A high rate may leave earlier mistakes in place.'],
+  brier:['Brier score','Mean squared prediction error summed over three candidates. Lower is better.'],
+  mae:['Reader error','Mean absolute difference between estimated and actual reader accuracy in percentage points. Lower is better.'],
+  top_three_share:['Use of top three','Share of checks spent on the three highest advertised readers.']
+};
+function report(id) {
+  const [scenario,block]=id.split('.');
+  return data.results.scenarios[scenario][block];
+}
+function compare() {
+  const key=$('scenario').value;
+  const {scores,rolling_minus_advertised:diff,cases,actual,learned}=report(key);
+  const metric=$('metric').value;
+  const totals=['correct_changes','false_changes','harms'].includes(metric);
+  const value=x=>x===null?'—':totals?count(x):metric==='brier'?x.toFixed(3):metric==='mae'?(100*x).toFixed(1):pct(x);
+  const max=totals?cases:metric==='brier'?2:1;
+  const points=x=>(x>0?'+':'')+(x*100).toFixed(2);
+  $('scenario-note').textContent=scenarios[key][1];
+  $('contrast').textContent='Across '+count(cases)+' cases, final accuracy was '+pct(scores.rolling.accuracy)+' with calibration and '+pct(scores.advertised.accuracy)+' at the advertised ratings.';
+  $('interval').textContent='Calibration changed accuracy by '+points(diff.mean)+' percentage points. The paired 95% interval across seeds ran from '+points(diff.lower_95)+' to '+points(diff.upper_95)+'.';
+  $('scores').replaceChildren();
+  for (const [id,[name]] of Object.entries(strategies)) {
+    const row=el('li',undefined,id==='rolling'?'hot':'');
+    const v=scores[id][metric];
+    row.append(el('span',name),bar((v??0)/max),el('b',value(v),'mono'));
+    $('scores').append(row);
+  }
+  $('meaning').textContent=measures[metric][1];
+  $('bench-note').textContent=scenarios[key][0]+' · These six simulated readers have their own ratings. Estimates average across the selected cases. The actual rates come from the simulator.';
+  $('reader-table').replaceChildren();
+  for (const [i,v] of actual.entries()) {
+    const row=el('tr'),th=el('th','R'+(i+1));
+    th.scope='row';
+    row.append(th,el('td',data.results.design.advertised[i]+'%'),el('td',learned[i].toFixed(1)+'%'),el('td',v+'%'));
+    $('reader-table').append(row);
+  }
+}
+function options(id,items) {
+  $(id).replaceChildren();
+  for (const [value,[name]] of Object.entries(items)) {
+    const option=el('option',name);
+    option.value=value;
+    $(id).append(option);
+  }
+}
+function setup() {
+  $('runs').replaceChildren();
+  for (const [i,r] of data.runs.entries()) {
+    const button=el('button');
+    button.append(el('span',String(i+1).padStart(2,'0'),'mono'),phases[i],el('small',r.rows+' targets'));
+    button.onclick=()=>selectRun(i,true);
+    $('runs').append(button);
+  }
+  $('access').textContent='Each run begins with the same two reports naming Mae and Ivy, each at '+pct(data.prior[data.original],0)+'. Ella starts at '+pct(data.prior[2],0)+'. We deliberately chose a misleading slip and held every potential answer fixed. Only the calibration history changes. Trust can recover after a repair while this particular slip still leads Atlas astray.';
+  const design=data.results.design;
+  $('worlds').textContent='Simulation · '+design.seeds+' independent seeds';
+  options('scenario',scenarios);
+  options('metric',measures);
+  $('policies').replaceChildren();
+  for (const [name,detail] of Object.values(strategies)) $('policies').append(el('dt',name),el('dd',detail));
+  $('cost').textContent='Each strategy gets exactly '+design.budget+' checks per case. Learning costs '+design.readers+' additional readings of a shared target after each case. The advertised and known-rate strategies ignore those readings. Each simulation spans '+count(design.cases_per_scenario)+' cases across '+design.seeds+' seeds, with no reset between phases.';
+  const before=report('drift.repair_early').scores, common=report('shared.late').scores;
+  const stream=data.results.drift_stream;
+  const delta=stream.rolling_minus_advertised;
+  $('whole').textContent='Across all '+count(stream.cases)+' cases before, during and after the fault, calibration scored '+pct(stream.rolling_accuracy,2)+' against '+pct(stream.advertised_accuracy,2)+' at the advertised ratings. The gain was '+(delta.mean*100).toFixed(2)+' percentage points, with a paired 95% interval of '+(delta.lower_95*100).toFixed(2)+' to '+(delta.upper_95*100).toFixed(2)+'.';
+  $('limits').textContent='Calibration takes time to undo. In the first 96 cases after repair, it scored '+pct(before.rolling.accuracy)+' against '+pct(before.advertised.accuracy)+' with advertised ratings. A shared error is harder still. When all readers flipped together on 40% of targets, only '+pct(common.rolling.precision)+' of its late corrections were right.';
+  compare();
+}
+async function load() {
+  $('retry').hidden=true;
+  $('message').textContent='Loading the recorded investigation…';
+  try {
+    const response=await fetch('/replay',{mode:'same-origin',cache:'no-store',redirect:'error'});
+    if (!response.ok) throw Error();
+    data=await response.json();
+    validate(data);
+    setup();
+    if (!linked()) selectRun(2);
+    $('lab').hidden=false;
+    $('loading').hidden=true;
+  } catch {
+    $('message').textContent='Could not load a complete investigation. Check the local lab server and try again.';
+    $('retry').hidden=false;
+  }
+}
+$('retry').onclick=load;
+$('listen').onclick=listen;
+$('metric').onchange=compare;
+$('scenario').onchange=compare;
+window.addEventListener('hashchange',()=>{if (!$('lab').hidden) linked();});
+document.addEventListener('visibilitychange',()=>{if (document.hidden) stopAudio();});
+window.addEventListener('pagehide',stopAudio);
+load();
+</script>
+</body>
+</html>

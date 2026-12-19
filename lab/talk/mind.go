@@ -451,10 +451,13 @@ func main() {
 	if len(os.Args) == 2 {
 		switch os.Args[1] {
 		case "--investigator", "--instrument":
-			runInvestigation(os.Args[1] == "--instrument")
+			runInvestigation(os.Args[1] == "--instrument", false)
 			return
-		case "--investigation-audit":
-			if err := auditCollective(os.Stdin, investigationBundle()); err != nil {
+		case "--calibrating-investigator", "--calibration-instrument":
+			runInvestigation(os.Args[1] == "--calibration-instrument", true)
+			return
+		case "--investigation-audit", "--calibration-audit":
+			if err := auditCollective(os.Stdin, sensorBundle(os.Args[1] == "--calibration-audit")); err != nil {
 				os.Stderr.WriteString(err.Error() + "\n")
 				os.Exit(1)
 			}
