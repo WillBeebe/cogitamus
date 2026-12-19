@@ -31,7 +31,8 @@ var (
 )
 
 // Counts indexes triples by 9*a + 3*b + outcome in the shared.fari alphabet.
-// A is agreement, B disagreement. C is unused.
+// Tape inputs use A for agreement and B for disagreement. Board inputs
+// use all three symbols for each axis. Outcomes are binary in both cases.
 type Counts [27]int
 
 func cells(tapes []forgetting.Tape) iter.Seq[int] {
@@ -54,8 +55,12 @@ func cells(tapes []forgetting.Tape) iter.Seq[int] {
 // Count collects fourteen overlapping observations per tape. Never join
 // separate teachers' histories, even if a writer packet spans two tapes.
 func Count(tapes []forgetting.Tape) Counts {
+	return count(cells(tapes))
+}
+
+func count(indices iter.Seq[int]) Counts {
 	var c Counts
-	for i := range cells(tapes) {
+	for i := range indices {
 		c[i]++
 	}
 	return c
@@ -70,25 +75,39 @@ type snapshot struct {
 	Registry string  `json:"registry"`
 }
 
-func digest(raw []byte) string { return fmt.Sprintf("%x", sha256.Sum256(raw)) }
-func writer(i int) string      { return fmt.Sprintf("cogitamus-v1-%06d", i) }
+// Distinct writer namespaces bind each application to its own registry
+// digest even when the two applications happen to produce identical counts.
+type format string
+
+const (
+	tapeFormat  format = "cogitamus-v1"
+	boardFormat format = "cogitamus-board-v1"
+)
+
+func digest(raw []byte) string       { return fmt.Sprintf("%x", sha256.Sum256(raw)) }
+func (f format) writer(i int) string { return fmt.Sprintf("%s-%06d", f, i) }
 
 // Pin reproduces a Memoria version from cumulative counts and the preceding
 // pin (empty for the first block). The snapshot includes the parent and a
 // digest of a separate sorted writer registry. Assigning one stable ID per
 // twelve observations makes the digest reproducible without private tapes.
 func Pin(room, parent string, counts Counts) (string, error) {
+	return tapeFormat.pin(room, parent, counts)
+}
+
+func (f format) pin(room, parent string, counts Counts) (string, error) {
 	if !validRoom.MatchString(room) || parent != "" && !validPin.MatchString(parent) {
 		return "", errors.New("memoria: invalid room or parent")
 	}
 	n := 0
 	for i, k := range counts {
-		if k < 0 || k > maxEvents-n || k != 0 && (i/9 == 2 || i/3%3 == 2 || i%3 == 2) {
+		invalidInput := f == tapeFormat && (i/9 == 2 || i/3%3 == 2)
+		if k < 0 || k > maxEvents-n || k != 0 && (invalidInput || i%3 == 2) {
 			return "", errors.New("memoria: invalid binary count")
 		}
 		n += k
 	}
-	if n == 0 || n%perWriter != 0 || n%perTape != 0 {
+	if n == 0 || n%perWriter != 0 || f == tapeFormat && n%perTape != 0 {
 		return "", errors.New("memoria: incomplete tapes or writer packets")
 	}
 	s := snapshot{Schema: schema, Group: room, Writers: n / perWriter, Counts: counts}
@@ -97,7 +116,7 @@ func Pin(room, parent string, counts Counts) (string, error) {
 	}
 	ids := make([]string, s.Writers)
 	for i := range ids {
-		ids[i] = writer(i)
+		ids[i] = f.writer(i)
 	}
 	registry, _ := json.Marshal(ids)
 	s.Registry = digest(registry)
@@ -108,6 +127,10 @@ func Pin(room, parent string, counts Counts) (string, error) {
 // Read loads a specific immutable Base snapshot. It ignores the mutable
 // current pointer and needs neither the publisher nor its writer registry.
 func Read(pool, room, id string) (Counts, error) {
+	return tapeFormat.read(pool, room, id)
+}
+
+func (kind format) read(pool, room, id string) (Counts, error) {
 	if !validRoom.MatchString(room) || !validPin.MatchString(id) {
 		return Counts{}, errors.New("memoria: invalid room or missing pin")
 	}
@@ -130,7 +153,7 @@ func Read(pool, room, id string) (Counts, error) {
 	}
 	// Rebuild from the trusted schema and expected writer sequence. This
 	// also rejects noncanonical data, extra fields and wrong counter lengths.
-	if want, err := Pin(room, parent, s.Counts); err != nil || want != id {
+	if want, err := kind.pin(room, parent, s.Counts); err != nil || want != id {
 		return Counts{}, errors.New("memoria: incompatible snapshot")
 	}
 	return s.Counts, nil
@@ -145,11 +168,15 @@ func Publish(executable, pool, room, parent string, first int, tapes []forgettin
 		len(tapes) > maxEvents/perTape-first || len(tapes)*perTape%perWriter != 0 {
 		return "", Counts{}, errors.New("memoria: invalid training block")
 	}
+	return tapeFormat.publish(executable, pool, room, parent, first*perTape, cells(tapes))
+}
+
+func (f format) publish(executable, pool, room, parent string, offset int, indices iter.Seq[int]) (string, Counts, error) {
 	var total Counts
 	base := "initial"
 	if parent != "" {
 		var err error
-		total, err = Read(pool, room, parent)
+		total, err = f.read(pool, room, parent)
 		if err != nil {
 			return "", Counts{}, err
 		}
@@ -159,26 +186,26 @@ func Publish(executable, pool, room, parent string, first int, tapes []forgettin
 	for _, n := range total {
 		seen += n
 	}
-	if seen != first*perTape {
+	if seen != offset {
 		return "", Counts{}, errors.New("memoria: training offset does not match parent")
 	}
 
 	var stream bytes.Buffer
 	enc := json.NewEncoder(&stream)
 	var packet Counts
-	for i := range cells(tapes) {
+	for i := range indices {
 		total[i]++
 		packet[i]++
 		seen++
 		if seen%perWriter == 0 {
 			if err := enc.Encode(map[string]any{"schema": schema, "group": room,
-				"id": writer(seen/perWriter - 1), "counts": packet}); err != nil {
+				"id": f.writer(seen/perWriter - 1), "counts": packet}); err != nil {
 				return "", Counts{}, err
 			}
 			packet = Counts{}
 		}
 	}
-	want, err := Pin(room, parent, total)
+	want, err := f.pin(room, parent, total)
 	if err != nil {
 		return "", Counts{}, err
 	}
@@ -197,7 +224,7 @@ func Publish(executable, pool, room, parent string, first int, tapes []forgettin
 	if json.Unmarshal(out, &receipt) != nil || receipt.Group != room || receipt.Version != want || receipt.Writers != seen/perWriter {
 		return "", Counts{}, errors.New("memoria: unexpected publication receipt")
 	}
-	counts, err := Read(pool, room, want)
+	counts, err := f.read(pool, room, want)
 	if err != nil {
 		return "", Counts{}, err
 	}

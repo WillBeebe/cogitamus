@@ -120,13 +120,21 @@ jobs:
           go run -mod=readonly ./base/neighborhood/example "$(go list -m -f '{{.Dir}}' github.com/WillBeebe/memoria)/neighborhood/results/room.json" "$(go list -m -f '{{.Dir}}' github.com/WillBeebe/memoria)/neighborhood/partners/results/seed0.json"
           ./lab/base/check.sh
           node lab/base/test.mjs
+      - name: Reproduce curriculum choices, signed lessons and held-out scores
+        run: |
+          ./lab/curriculum/check.sh
+          node lab/curriculum/test.mjs
+      - name: Check learning strategy transfer, device lessons and replication
+        run: |
+          ./lab/metalearn/check.sh
+          node lab/metalearn/test.mjs
       - name: Check the tracked lab pages and their scripts
         run: |
           node <<'JS'
           const fs = require('fs')
           const tracked = require('child_process').execFileSync('git', ['ls-files', '-z', 'lab/*.html'], {encoding:'utf8'}).split('\0').filter(Boolean)
           const guide = fs.readFileSync('lab/README.md', 'utf8')
-          const pages = [...guide.matchAll(/\]\(((?:human|talk|base)\/[^)]+\.html)\)/g)].map(m => 'lab/' + m[1])
+          const pages = [...guide.matchAll(/\]\(((?:human|talk|base|curriculum|metalearn)\/[^)]+\.html)\)/g)].map(m => 'lab/' + m[1])
           require('assert').deepStrictEqual([...new Set(pages)].sort(), tracked.sort())
           for (const path of tracked) {
             const html = fs.readFileSync(path, 'utf8')

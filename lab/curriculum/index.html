@@ -1,0 +1,736 @@
+<!doctype html>
+<html lang="en" id="top">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Can Atlas choose its own experiments? · Cogitamus Base</title>
+<link rel="icon" href="data:,">
+<style>
+:root {
+  color-scheme:light dark;
+  --paper:light-dark(#f4f3ed,#181917);
+  --ink:light-dark(#20211e,#f3f2e9);
+  --muted:light-dark(#555750,#bbbdb5);
+  --rule:light-dark(#b3b5ab,#585951);
+  --quiet:light-dark(#e5e5dc,#2b2d29);
+  --accent:light-dark(#b73c12,#ff8e55);
+  --hot:light-dark(#d6450b,#ff905a);
+  --cool:light-dark(#366372,#a1c5cf);
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  background:var(--paper);
+  color:var(--ink);
+  font:400 16px/1.45 "Helvetica Neue",Helvetica,Arial,sans-serif;
+  letter-spacing:-.015em;
+  font-variant-numeric:tabular-nums;
+}
+* { box-sizing:border-box; min-width:0 }
+body,h1,h2,h3,p,figure,ul { margin:0; padding:0 }
+[hidden] { display:none!important }
+a,button,select,input { color:inherit; font:inherit; letter-spacing:inherit }
+button,select { border:none; padding:0; background:none; font-weight:550; min-height:42px }
+button,select,summary,input { cursor:pointer; touch-action:manipulation }
+select { background-color:var(--paper); max-width:100%; color:var(--ink); border-bottom:1px solid var(--rule) }
+a { text-decoration:none }
+a:hover,button:enabled:hover,select:hover,summary:hover { color:var(--accent) }
+button:disabled { opacity:.35; cursor:default }
+:focus-visible { outline:2px solid var(--accent); outline-offset:3px }
+main { width:min(91.2%,1160px); margin:auto }
+.skip { position:absolute; top:10px; left:10px; padding:12px; background:var(--paper); z-index:2 }
+.skip:not(:focus) { clip-path:inset(50%) }
+header,footer,.brand,.row,.tools,nav,.kicker { display:flex; align-items:center }
+header,footer,.row { justify-content:space-between; gap:12px }
+.row,footer,.tools { flex-wrap:wrap; row-gap:6px }
+header { min-height:70px; border-bottom:1.5px solid }
+.brand { font-weight:700; font-size:24px; letter-spacing:-.067em; gap:8px }
+nav,.tools { gap:22px; font-size:14px; font-weight:520 }
+nav a:last-child,footer a,.hot,.link { color:var(--accent) }
+.cool { color:var(--cool) }
+.link,footer a { text-decoration:underline; text-underline-offset:4px }
+.link:hover,footer a:hover { color:var(--ink) }
+.mono,.kicker,.label,td { font:500 12px/1.4 var(--mono); letter-spacing:0 }
+.kicker,.label { text-transform:uppercase; letter-spacing:.09em; font-weight:650 }
+.kicker { gap:9px; color:var(--accent) }
+.kicker::before { content:""; flex:none; width:9px; height:9px; border-radius:50%; background:currentColor }
+.hero,.split { display:grid; grid-template-columns:1fr 1fr; gap:5% }
+.hero { padding:clamp(26px,4vh,48px) 0; align-items:center }
+h1 { font-size:clamp(40px,5.12vw,66px); line-height:.99; letter-spacing:-.07em; font-weight:600; margin-top:16px }
+h2 { font-size:clamp(26px,3vw,38px); letter-spacing:-.055em; line-height:1.12; font-weight:600; text-wrap:balance }
+h3 { font-weight:550; font-size:21px; letter-spacing:-.038em; line-height:1.15 }
+p { text-wrap:pretty; max-width:72ch }
+.lead { max-width:49ch; color:var(--muted); font-size:clamp(16px,1.5vw,19px); line-height:1.42 }
+.lead strong { font-weight:550; color:var(--ink) }
+.note,footer,label { font-size:14px; color:var(--muted) }
+.note { margin:9px 0 14px }
+section { padding:32px 0; border-top:1.5px solid var(--ink) }
+section .kicker { margin-bottom:12px }
+details { border-top:1px solid var(--rule) }
+summary { padding:15px 0; font-size:17px; font-weight:550; letter-spacing:-.025em }
+details p { margin-bottom:16px; color:var(--muted) }
+table { border-collapse:collapse; width:100%; text-align:right; font-size:14px }
+th,td { border-bottom:1px solid var(--rule); padding:9px 0 9px 5px }
+th { font-weight:500; color:var(--muted) }
+th:first-child { text-align:left; padding-left:0 }
+td { font-size:13px }
+footer { padding:20px 0 36px; border-top:1.5px solid var(--ink) }
+#replay { padding-top:16px }
+#replay .split { align-items:center; gap:6% }
+.pick { display:grid; grid-template-columns:repeat(8,1fr); gap:8px }
+.pick button { border-bottom:1px solid var(--rule); color:var(--muted); font:550 13px var(--mono) }
+.pick button[aria-pressed=true],.pick button:hover { border-color:var(--accent); color:var(--accent); box-shadow:0 2px var(--accent) }
+.choose { display:grid; align-items:center; gap:16px; grid-template-columns:auto 1fr; margin-bottom:24px }
+#board { background:var(--quiet); padding:18px 23px; text-align:center }
+#board .row { color:var(--muted); margin-bottom:15px }
+#grid {
+  display:grid; grid-template-columns:4.2em repeat(3,minmax(0,1fr));
+  gap:6px; align-items:center; padding-right:14px; font:500 13px/1.3 var(--mono)
+}
+#grid .y { text-align:right; margin-right:6px }
+#grid .x { margin-top:4px }
+#grid .label { color:var(--muted); font-size:11px }
+#grid button { position:relative; display:grid; gap:2px; align-content:center; justify-items:center; min-height:clamp(80px,8.5vw,105px); border:1px solid transparent; background:var(--paper); color:var(--ink) }
+#grid button:hover { border-color:var(--muted) }
+#grid button[aria-pressed=true] { border:1.5px solid var(--hot); box-shadow:inset 0 0 0 1px var(--hot) }
+.trace { display:flex; justify-content:center; align-items:center; gap:4px; flex-wrap:wrap; min-height:12px; max-width:90% }
+.bit { display:inline-block; width:9px; height:9px; border-radius:50%; border:1.5px solid var(--cool); background:none }
+.bit.on { background:var(--hot); border-color:var(--hot) }
+#grid button .score { font:500 26px/1.18 var(--mono); letter-spacing:-.04em }
+#board figcaption { display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:5px 18px; font-size:13px; color:var(--muted); margin:12px 0 0 }
+#board figcaption i { margin-right:6px; vertical-align:1px }
+#details { min-height:3em }
+#scene .row { margin-bottom:12px }
+#scene h2 { font-size:clamp(22px,2.2vw,30px) }
+#arrows { display:flex; gap:4px }
+#arrows button { font-size:24px; width:44px; font-weight:450 }
+#instruments { display:grid; grid-template-columns:repeat(3,1fr); column-gap:12px; row-gap:3px; padding:16px 0; border-block:1px solid var(--rule); text-align:center; align-items:center }
+#instruments svg { display:block; width:min(100%,112px); margin:auto; overflow:visible }
+#instruments .label { font-size:11px; color:var(--muted) }
+#instruments b { font-weight:550; letter-spacing:-.028em }
+#sequence { grid-template-columns:repeat(12,1fr); gap:5px }
+#sequence button { display:grid; justify-items:center; gap:6px; padding:4px 0 8px; font-size:12px }
+#sequence i { width:8px; height:8px }
+#sequence .future { opacity:.36 }
+#choices { margin:15px 0 12px }
+#choices h3 { letter-spacing:-.025em; font-size:18px }
+.body { margin:24px 0; align-items:start }
+.body h3 { margin-bottom:12px }
+.body p+p { margin-top:14px }
+.tools { flex-wrap:wrap; gap:6px 22px; margin-top:14px }
+.tools label { display:flex; align-items:center; flex-wrap:wrap; gap:5px 8px }
+.tools select { font-size:16px }
+#replay details { margin-top:12px }
+#distribution td { padding-top:5px; padding-bottom:5px }
+#distribution td:last-child { color:var(--accent) }
+#selected { background:var(--quiet); padding:13px 16px; margin:18px 0 0; font-size:14px; min-height:67px; color:var(--muted); text-wrap:pretty }
+#selected strong { font-weight:600; color:var(--ink) }
+#grid button[aria-pressed=true]::after { content:""; width:7px; height:7px; position:absolute; left:5px; top:5px; background:var(--hot); border-radius:50% }
+#grid button[data-fresh=true]::before { content:""; position:absolute; top:6px; right:6px; width:7px; height:7px; background:var(--cool); transform:rotate(45deg) }
+#grid button[aria-current=true] { outline:2px solid var(--cool); outline-offset:1px }
+#grid button[aria-pressed=true][aria-current=true] { outline:none }
+#play { font-size:14px; color:var(--accent); padding:0 4px }
+#play:enabled:hover { text-decoration:underline }
+#directions { display:grid; grid-template-columns:repeat(8,1fr); gap:12px; margin-top:18px }
+#directions button { padding:8px 0 10px; border-bottom:1px solid var(--rule); display:grid; justify-items:center; align-content:center; gap:8px }
+#directions button[aria-pressed=true] { box-shadow:0 2px var(--hot); border-color:var(--hot); color:var(--accent) }
+#directions svg { display:block; width:min(100%,128px) }
+#directions .mono { color:var(--muted); font-size:11px }
+.rose .guide { fill:none; stroke:var(--rule); stroke-width:1 }
+.rose .ray { stroke-linecap:round; stroke:var(--hot); stroke-width:2.6 }
+#focus { display:grid; grid-template-columns:1fr 1fr; gap:16px }
+#focus figure { display:grid; justify-items:center; gap:8px; text-align:center }
+#focus svg { width:min(100%,200px) }
+#focus figcaption { font-weight:550 }
+#focus .mono { color:var(--muted) }
+#focus .prior .ray { stroke:var(--cool) }
+#focus .ray { stroke-width:2 }
+#pin { overflow-wrap:anywhere; color:var(--muted) }
+#large { font-size:clamp(36px,4.6vw,58px); line-height:1.2; font-weight:550; letter-spacing:-.055em; margin:10px 0 12px }
+.summary { margin:12px 0 18px }
+#scores tr.hot th,#scores tr.cool th { color:inherit; font-weight:650 }
+#scores tr.hot td,#scores tr.cool td { font-weight:700 }
+#curves { margin:14px 0 20px }
+#plot { position:relative; height:210px; margin:20px 14px 0 48px; cursor:crosshair }
+#plot svg { position:absolute; inset:0; width:100%; height:100%; overflow:visible }
+#plot path { vector-effect:non-scaling-stroke; fill:none }
+#plot .y { position:absolute; right:calc(100% + 12px); transform:translateY(-50%); color:var(--muted) }
+#plot .point { position:absolute; width:9px; height:9px; margin:-4.5px; background:var(--hot); border-radius:50%; box-shadow:0 0 0 1px var(--paper) }
+#plot .other { background:var(--cool); border-radius:0; transform:rotate(45deg) }
+#plot .current { outline:2px solid var(--ink); outline-offset:2px }
+#axis { margin:8px 0 0 34px; display:flex; justify-content:space-between }
+#axis button { width:28px; font:500 12px/1.4 var(--mono); border-bottom:1px solid var(--rule) }
+#axis button[aria-pressed=true] { color:var(--accent); border-color:var(--hot); box-shadow:0 2px var(--hot) }
+#legend { font:550 12px/1.5 var(--mono); letter-spacing:0; display:flex; gap:6px 18px; flex-wrap:wrap }
+#compareNote { margin:16px 0 }
+#links { display:flex; flex-wrap:wrap; gap:12px 26px; margin-top:12px; font-size:14px }
+@media(max-width:900px) {
+  #replay .split { gap:3% }
+  #board { padding:14px }
+  #grid { grid-template-columns:3.5em repeat(3,minmax(0,1fr)); padding-right:0; gap:4px; font-size:12px }
+  #grid button .score { font-size:20px }
+  #directions { gap:6px }
+  .hero { gap:3% }
+  h1 { font-size:4.9vw }
+  .body { gap:3% }
+  #sequence { gap:1px }
+  #sequence button { font-size:11px }
+  #arrows button { width:35px }
+}
+@media(max-width:760px) {
+  .split,.hero { grid-template-columns:1fr; gap:14px }
+  #replay .split { gap:14px }
+  #board { padding:14px 20px }
+  #grid button { min-height:82px }
+  #grid { padding-right:20px }
+  #instruments svg { width:min(100%,87px) }
+  #directions { grid-template-columns:repeat(4,1fr) }
+  #directions svg { max-width:98px }
+  .hero { padding:22px 0 }
+  h1 { font-size:clamp(32px,9vw,54px); margin:12px 0 0 }
+  header { min-height:60px }
+  .brand { font-size:20px; gap:5px }
+  .brand svg { width:27px; height:27px }
+  nav { gap:14px; font-size:13px }
+  nav a:first-child { display:none }
+  section { padding:24px 0 }
+  .body { margin:18px 0 }
+  .choose { gap:8px; margin-bottom:16px }
+  .pick { gap:3px }
+  #generations button { font-size:12px }
+  .kicker,.label { font-size:11px; letter-spacing:.06em }
+  .tools label { width:100%; justify-content:space-between }
+  .tools select { font-size:15px; max-width:70% }
+  #axis { margin-left:31px }
+  #axis button { width:23px }
+  #plot { margin:22px 12px 0 43px }
+  #plot .y { font-size:11px; right:calc(100% + 8px) }
+}
+@media(max-width:490px) {
+  #board { padding:12px 10px }
+  #grid { padding:0; grid-template-columns:3.4em repeat(3,minmax(0,1fr)) }
+  #grid button { min-height:74px }
+  #grid button .score { font-size:18px }
+  #grid .trace { gap:3px }
+  #grid .bit { width:7px; height:7px }
+  #board .row { gap:4px }
+  #board .mono { font-size:11px }
+  #board figcaption { gap:4px 9px; font-size:12px }
+  #board figcaption i { margin-right:4px }
+  #scene h2 { font-size:22px }
+  .choose { grid-template-columns:auto 1fr; gap:8px }
+  #generations button { font-size:13px }
+  #directions button { font-size:13px }
+  #directions .mono { font-size:10px }
+  #focus { gap:8px }
+  #focus figcaption { font-size:14px }
+  td,th { font-size:12px }
+  #links { gap:12px }
+}
+@media(forced-colors:active) {
+  button[aria-pressed=true] { outline:2px solid Highlight }
+  .bit.on,#plot .point { background:CanvasText }
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#replay">Skip to the experiment</a>
+<main>
+  <header>
+    <a href="#top" class="brand" aria-label="Cogitamus, back to top">
+      <svg width="35" height="35" viewBox="-18 -18 36 36" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.7">
+        <path d="M12 -10a15.5 15.5 0 1 0 0 20 M8 -6a10 10 0 1 0 0 12"/>
+        <circle r="3.9" fill="var(--accent)" stroke="none"/>
+      </svg>cogitamus
+    </a>
+    <nav><a href="#replay">Replay</a><a href="#handoff">Handoff</a><a href="#results">Results ↓</a></nav>
+  </header>
+  <div class="hero">
+    <div>
+      <div class="kicker">Cogitamus Base · Active learning</div>
+      <h1>Can Atlas choose<br>its own experiments?</h1>
+    </div>
+    <p class="lead">Two dials control one light. Each new mind gets a different sensor and <strong>twelve tries</strong> to learn how it works. Can choosing what to test help the next mind learn faster?</p>
+  </div>
+  <section id="loading">
+    <p id="message" role="status">Opening the experiment…</p>
+    <button id="retry" class="link" hidden>Retry</button>
+    <noscript>Enable JavaScript to explore the study or <a href="results.json">read the results</a>.</noscript>
+  </section>
+  <div id="lab" hidden>
+    <section id="replay" aria-label="Explore twelve tests on each sensor">
+      <div class="choose">
+        <span class="label">Generation</span>
+        <div class="pick" id="generations" role="group" aria-label="Select a generation"></div>
+      </div>
+      <div class="split">
+        <figure id="board">
+          <div class="row"><h3>Which test next?</h3><span class="mono">Expected bits</span></div>
+          <div id="grid" role="group" aria-label="Inspect the nine test options before this reading"></div>
+          <figcaption><span><i class="bit on"></i>On</span><span><i class="bit"></i>Off</span><span>Orange border · Atlas’s pick</span><span class="cool">◆ Without the lesson</span></figcaption>
+          <div id="selected" aria-live="polite"></div>
+          <p class="note" id="alternate"></p>
+        </figure>
+        <div id="scene">
+          <div class="row">
+            <h2 id="position"></h2>
+            <div id="arrows">
+              <button id="play">Play</button>
+              <button id="prev" aria-label="Previous test">←</button>
+              <button id="next" aria-label="Next test">→</button>
+            </div>
+          </div>
+          <div id="instruments" aria-live="polite" aria-atomic="true">
+            <span class="label">Dial X</span><span class="label">Dial Y</span><span class="label">Light</span>
+            <svg id="xDial" viewBox="-52 -52 104 104" aria-hidden="true"></svg>
+            <svg id="yDial" viewBox="-52 -52 104 104" aria-hidden="true"></svg>
+            <svg id="bulb" viewBox="-52 -52 104 104" aria-hidden="true"></svg>
+            <b id="xValue"></b><b id="yValue"></b><b id="reading"></b>
+          </div>
+          <div id="choices"><h3 id="forecast"></h3><p id="details" class="note"></p></div>
+          <div class="pick" id="sequence" role="group" aria-label="Select a test"></div>
+          <p class="note">Inspect a square to compare settings. The dots show the readings so far in order. Each repeat costs another reading and can give a different answer.</p>
+          <a class="link" href="#handoff">See what this reading changed ↓</a>
+        </div>
+      </div>
+      <details>
+        <summary>How does Atlas choose?</summary>
+        <p>Atlas considers 24 possible directions of sensitivity. Each describes how much the two dials matter together. The numbers in the grid estimate how many bits each test would reveal about that direction, averaged over the possible answers.</p>
+        <p>Atlas chooses the largest expected gain. For a tie, it prefers the setting that reveals more about the entire sensor, then uses a fixed order. The choice uses only earlier readings. The grid shows Atlas’s estimates to three decimals. The diamond shows which test it would choose if we removed the previous lesson while keeping this sensor’s readings exactly the same. We never measure the alternative. A tie means equal expected gain to the nearest millionth of a bit.</p>
+      </details>
+    </section>
+    <section id="handoff" aria-labelledby="handoffTitle">
+      <div class="kicker">One family · eight minds</div>
+      <h2 id="handoffTitle">What can the next mind reuse?</h2>
+      <p class="summary">The sensors share a direction of sensitivity. Each new sensor can reverse which way the light responds and move its switching point. Only the estimated direction probabilities travel to the next mind.</p>
+      <div id="directions" role="group" aria-label="Select a completed generation to see its handoff"></div>
+      <p class="note">Each line points along a possible direction. Its length scales with the square root of the probability. Select a generation to inspect its final reading.</p>
+      <div class="split body">
+        <div id="focus">
+          <figure class="prior">
+            <svg viewBox="-100 -100 200 200" class="rose" id="before" aria-hidden="true"></svg>
+            <figcaption>Before the test</figcaption>
+            <span class="mono" id="beforeScore"></span>
+          </figure>
+          <figure>
+            <svg viewBox="-100 -100 200 200" class="rose" id="after" aria-hidden="true"></svg>
+            <figcaption>After the test</figcaption>
+            <span class="mono" id="afterScore"></span>
+          </figure>
+        </div>
+        <div>
+          <h3 id="evidence"></h3>
+          <p id="directionText"></p>
+          <p class="note">Horizontal means only dial X matters. Vertical means only dial Y matters. Slanted lines involve both. The line has no arrow because each sensor has its own polarity.</p>
+          <div class="row">
+            <a class="link" href="#replay">See this test ↑</a>
+            <button id="handoffNext">Next test →</button>
+          </div>
+        </div>
+      </div>
+      <details>
+        <summary>Compare all 24 directions</summary>
+        <p>Compare the estimates before and after the selected test. The final column always shows the end of this generation, including any later readings.</p>
+        <table aria-label="Direction probabilities around this test and in the final lesson">
+          <thead><tr><th>Direction</th><th>Before</th><th>After</th><th>Handoff</th></tr></thead>
+          <tbody id="distribution"></tbody>
+        </table>
+      </details>
+      <details>
+        <summary>Inspect the memory and signed lesson</summary>
+        <p>This replay follows the first family in the shared study. Memoria stores each instrument’s observed readings in a separate room. At the end of a generation, Atlas rounds its 24 direction probabilities to millionths for a signed Fari lesson. Each new mind begins with fresh assumptions about polarity and offset. Directions rounded to zero in a lesson cannot recover through later updates.</p>
+        <p id="pinLabel"></p>
+        <p><a class="mono link" id="pin"></a></p>
+        <p><a href="handoffs.json" class="link">Inspect the Fari handoffs</a></p>
+      </details>
+    </section>
+    <section id="results" aria-labelledby="resultTitle">
+      <div class="kicker">Unseen sensors · four studies</div>
+      <h2 id="resultTitle">Does the practice pay off?</h2>
+      <p class="summary" id="finding">After eight generations, Atlas beat balanced practice and starting over in both shared studies. Sharing that evidence with the planner yielded no clear further gain. When sensors shared no direction, inheriting the lesson hurt.</p>
+      <div class="tools">
+        <label>Study <select id="panel"></select></label>
+        <label>Compare Atlas with <select id="compare"></select></label>
+      </div>
+      <p id="description" class="note"></p>
+      <div class="split body">
+        <figure id="curves">
+          <div class="row">
+            <h3>Forecast error</h3>
+            <span class="mono">Lower is better ↓</span>
+          </div>
+          <div id="legend"><span class="hot">● Atlas</span><span class="cool" id="other"></span></div>
+          <div id="plot" aria-hidden="true"></div>
+          <div id="axis" role="group" aria-label="Inspect a checkpoint from zero through eight generations"></div>
+          <figcaption id="cut" class="note" aria-live="polite"></figcaption>
+        </figure>
+        <div>
+          <h3 id="contrast"></h3>
+          <div id="large" class="hot"></div>
+          <p id="interval"></p>
+          <p class="note" id="average"></p>
+          <p id="compareNote"></p>
+        </div>
+      </div>
+      <div class="split body">
+        <div>
+          <h3>How the scores work</h3>
+          <p id="design"></p>
+          <p class="note">A Brier score averages squared errors in the chance of the light turning on. Accuracy counts correct on or off predictions at a 50% threshold. Each checkpoint faces the same evaluation. The answers stay outside training.</p>
+          <p class="note">Each generation has the same allowance of twelve readings. Computation can differ between policies. The inherited direction is useful only to the extent that sensors share it.</p>
+        </div>
+        <div>
+          <h3 id="scoreTitle"></h3>
+          <table aria-label="Test results at the selected checkpoint">
+            <thead><tr><th>Policy</th><th>Brier score ↓</th><th>Accuracy ↑</th></tr></thead>
+            <tbody id="scores"></tbody>
+          </table>
+        </div>
+      </div>
+      <details>
+        <summary>Did the lesson change which tests Atlas chose?</summary>
+        <p id="changed"></p>
+        <p id="pooled"></p>
+        <p class="note">We added this analysis after seeing the main results. The diamond in the replay shows the alternative pick on Atlas’s own history. In the benchmark the blank planner follows its own choices and gets its own readings.</p>
+      </details>
+      <details>
+        <summary>Could Atlas match balanced practice with half the readings?</summary>
+        <p id="half"></p>
+        <p>This exploratory comparison uses the same assessment sensors at both checkpoints. An interval spanning zero leaves the result uncertain. Establishing equivalence would require a specified tolerance.</p>
+      </details>
+      <details>
+        <summary>What would count as better experiment design?</summary>
+        <p>Three comparisons matter. Reset starts over. Compare it with the blank planner to isolate the benefit of accumulating evidence. Balanced tests the value of choosing settings. The blank planner saves evidence across generations but begins planning for each new sensor without it. That comparison isolates the value of letting earlier generations guide the next experiment.</p>
+        <p>We required all three gains to have a positive lower interval bound in both the shared study and its replication. The paired 95% intervals are descriptive and have no adjustment for multiple comparisons. These eight generations alone cannot establish a growth law.</p>
+      </details>
+      <div id="links"><a href="protocol.md" class="link">Read the protocol</a><a href="results.json" class="link">Open the data</a><a href="diagnostic.json" class="link">Inspect the choices</a></div>
+    </section>
+  </div>
+  <footer><span>Cogitamus · Active learning</span><a class="link" href="#top">Back to the top ↑</a></footer>
+</main>
+<script>
+"use strict"
+const $ = id => document.getElementById(id)
+const put = (id,value) => { $(id).textContent = value }
+const pct = n => (n*100).toFixed(2)+"%"
+const signed = n => (n>0?"+":n<0?"−":"")+Math.abs(n).toFixed(5)
+const level = ["Low","Middle","High"]
+function node(tag,text,cls="") {
+  const el = document.createElement(tag)
+  el.textContent = text
+  el.className = cls
+  return el
+}
+function mark(group,i) {
+  Array.from($(group).children).forEach((b,j)=>b.setAttribute("aria-pressed",String(j===i)))
+}
+let diagnostic, data, generation, test, timer, checkpoint
+const current = ()=>data.trace[generation-1]
+const step = ()=>current().steps[test-1]
+const panel = ()=>data.panels[+$("panel").value]
+const choice = x=>x.x*3+x.y
+const circles = on=>'<circle r="45" stroke="var(--rule)" fill="var(--quiet)"/><circle r="35" fill="'+(on?'var(--hot)':'var(--paper)')+'" stroke="var(--rule)"/>'
+function dial(id) {
+  let ticks=""
+  for (let i=-90;i<=90;i+=9) {
+    ticks+='<path d="M0 -45V-'+(i%90===0?38:42)+'" transform="rotate('+i+')" stroke="'+(i%90===0?'var(--ink)':'var(--rule)')+'" stroke-width="1.6"/>'
+  }
+  $(id+"Dial").innerHTML = circles(false) + ticks + '<g class="needle" id="'+id+'Pointer"><path d="M0 0V-29" stroke="var(--hot)" stroke-width="4" stroke-linecap="round"/></g><circle r="5" fill="var(--ink)"/>'
+}
+function build() {
+  for (const id of ["grid","directions","sequence","axis","generations"]) $(id).replaceChildren()
+  dial("x")
+  dial("y")
+  for (const t of data.trace) {
+    const b = node("button",t.generation)
+    b.setAttribute("aria-label","Generation "+t.generation)
+    b.onclick = ()=>choose(t.generation,test)
+    $("generations").append(b)
+    const r = node("button","")
+    r.innerHTML = '<svg class="rose" viewBox="-100 -100 200 200" aria-hidden="true">'+rose(t.after)+'</svg>'
+    r.append(node("span","G"+t.generation),node("span",peak(t.after),"mono"))
+    r.setAttribute("aria-label","Generation "+t.generation+" handoff, "+peak(t.after))
+    r.onclick = ()=>choose(t.generation,data.budget)
+    $("directions").append(r)
+  }
+  for (let i=1; i<=data.budget; i++) {
+    const b = node("button","")
+    b.append(node("span",i),node("i",""))
+    b.onclick = ()=>choose(generation,i)
+    $("sequence").append(b)
+  }
+  for (let y=2;y>=0;y--) {
+    $("grid").append(node("span",level[y],"y"))
+    for (let x=0;x<3;x++) {
+      const b=node("button","")
+      b.id="cell"+(x*3+y)
+      b.onclick=()=>{ stop(); inspect(x*3+y) }
+      $("grid").append(b)
+    }
+  }
+  $("grid").append(node("span","Y ↑ X →","label"))
+  for (const l of level) $("grid").append(node("span",l,"x"))
+  for (let i=0;i<=data.generations;i++) {
+    const b=node("button",i)
+    b.setAttribute("aria-label","Results after "+i+" generations")
+    b.onclick=()=>results(i)
+    $("axis").append(b)
+  }
+}
+function inspect(cell) {
+  const s = step(), own=choice(s), value=s.scores[cell]
+  const equal = Math.round(s.information*1e6)===Math.round(value*1e6)
+  for (let i=0;i<9;i++) $("cell"+i).setAttribute("aria-current",String(i===cell))
+  const pair = "X "+level[Math.floor(cell/3)].toLowerCase()+", Y "+level[cell%3].toLowerCase()
+  const comparison = own===cell ? "Atlas chose this test." : equal ?
+    "This ties Atlas on direction. The tie rule picks a different setting." :
+    "Atlas expected "+(s.information-value).toFixed(5)+" more bits from its choice."
+  $("selected").replaceChildren(node("strong",pair+" · "+value.toFixed(5)+" bits"),node("div",comparison))
+}
+function drawGrid() {
+  const s=step()
+  const alt=diagnostic.replay_without_prior[generation-1][test-1]
+  const dials="X "+level[Math.floor(alt/3)].toLowerCase()+", Y "+level[alt%3].toLowerCase()
+  put("alternate",generation===1 ? "The first mind has no earlier lesson. Try generation 2 to see how its successor chooses." :
+    alt===choice(s) ? "Without the lesson, Atlas would make the same choice on these readings." :
+    "Without the lesson, the same readings would lead Atlas to choose "+dials+".")
+  for (let i=0;i<9;i++) {
+    const b=$("cell"+i)
+    const history=current().steps.slice(0,test).filter(t=>choice(t)===i)
+    const tape=node("span","","trace")
+    tape.append(...history.map(t=>node("i","",t.bit?"bit on":"bit")))
+    const score=s.scores[i].toFixed(3)
+    b.replaceChildren(node("span",score,"score"),tape)
+    b.setAttribute("aria-pressed",String(choice(s)===i))
+    b.setAttribute("data-fresh",String(i===alt))
+    const visits=history.map(t=>t.bit?"on":"off").join(", ") || "none"
+    b.setAttribute("aria-label","X "+level[Math.floor(i/3)]+", Y "+level[i%3]+", "+score+" expected bits, readings "+visits+(i===alt?", choice without the lesson":""))
+  }
+  inspect(choice(s))
+}
+function rose(probs) {
+  let svg='<circle class="guide" r="84"/><circle class="guide" r="42"/><path class="guide" d="M-91 0H91M0 -91V91"/>'
+  for (let i=0;i<probs.length;i++) {
+    const theta=i*Math.PI/probs.length, r=84*Math.sqrt(probs[i])
+    const x=r*Math.cos(theta),y=-r*Math.sin(theta)
+    svg+='<path class="ray" d="M'+(-x)+' '+(-y)+'L'+x+' '+y+'"/>'
+  }
+  return svg+'<circle r="2.8" fill="var(--ink)"/>'
+}
+function peak(probs) {
+  const high=Math.max(...probs)
+  const tied=probs.filter(v=>Math.abs(v-high)<1e-8).length
+  return (tied>1?tied+" tied":(probs.indexOf(high)*7.5)+"°")+" · "+(high*100).toFixed(1)+"%"
+}
+function entropy(probs) {
+  return probs.reduce((h,p)=>p>0?h-p*Math.log2(p):h,0)
+}
+function handoff() {
+  const start=test===1 ? current().prior : current().steps[test-2].posterior
+  const end=step().posterior
+  $("distribution").replaceChildren(...start.map((v,i)=>{
+    const row=node("tr","")
+    const th=node("th",(i*7.5)+"°")
+    th.scope="row"
+    row.append(th,node("td",pct(v)),node("td",pct(end[i])),node("td",pct(current().after[i])))
+    return row
+  }))
+  $("before").innerHTML=rose(start)
+  $("after").innerHTML=rose(end)
+  put("beforeScore",peak(start))
+  put("afterScore",peak(end))
+  const a=entropy(start), b=entropy(end), change=a-b
+  const shift=Math.abs(change)<.0005 ? "stayed nearly level" : change>0?"fell":"rose"
+  put("evidence","Generation "+generation+" · Test "+test)
+  put("directionText","With the light "+(step().bit?"on":"off")+", uncertainty about direction "+shift+" ("+a.toFixed(3)+" → "+b.toFixed(3)+" bits). "+(change<-.0005?"A surprising reading can put more directions back in play.":"The labels show the most likely direction and its probability."))
+  put("pinLabel","Generation "+generation+" · Memoria snapshot after twelve readings in room "+current().room)
+  put("pin",current().pin)
+  $("pin").href="memoria/"+current().room+"/"+current().pin+".json"
+}
+function draw() {
+  const s=step()
+  mark("generations",generation-1)
+  mark("directions",generation-1)
+  mark("sequence",test-1)
+  Array.from($("sequence").children).forEach((b,i)=>{
+    const on = current().steps[i].bit
+    b.children[1].className = "bit"+(on?" on":"")+(i>=test?" future":"")
+    b.setAttribute("aria-label","Test "+(i+1)+", light "+(on?"on":"off"))
+  })
+  for (const id of ["x","y"]) {
+    $(id+"Pointer").setAttribute("transform","rotate("+(s[id]-1)*90+")")
+    put(id+"Value",level[s[id]])
+  }
+  $("bulb").innerHTML=circles(s.bit)+(s.bit?'<circle r="42" fill="none" stroke="var(--hot)"/>':'<circle r="10" fill="none" stroke="var(--cool)" stroke-width="2"/>')
+  put("reading",s.bit?"On · 1":"Off · 0")
+  put("position","Test "+test+" / "+data.budget)
+  put("forecast",pct(s.probability)+" chance the light will turn on")
+  const repeats=current().steps.slice(0,test-1).filter(t=>choice(t)===choice(s)).length
+  const where = repeats ? "Atlas returned to this setting." : "Atlas tried this setting for the first time."
+  put("details",test===1?"Either polarity is equally likely, so the first reading alone cannot distinguish the directions. It gives context for the next test.":where+" Before reading the light it expected to gain "+s.information.toFixed(5)+" bits about direction.")
+  $("prev").disabled=generation===1&&test===1
+  $("next").disabled=$("handoffNext").disabled=generation===data.generations&&test===data.budget
+  drawGrid()
+  handoff()
+}
+function stop() {
+  clearInterval(timer)
+  timer=null
+  put("play","Play")
+}
+function choose(g,n,playing=false) {
+  if (!playing) stop()
+  generation=g
+  test=n
+  draw()
+  history.replaceState(null,"","#g"+g+"-test-"+n)
+}
+function advance(by,playing=false) {
+  const pos=(generation-1)*data.budget+test-1+by
+  if (pos<0 || pos>=data.generations*data.budget) return stop()
+  choose(Math.floor(pos/data.budget)+1,1+pos%data.budget,playing)
+  if ($("next").disabled) stop()
+}
+function play() {
+  if (timer) return stop()
+  if ($("next").disabled) choose(1,1)
+  put("play","Pause")
+  timer=setInterval(()=>advance(1,true),1500)
+}
+function jump() {
+  const hash=location.hash.slice(1)
+  const target=/^g([1-8])-test-(1[012]|[1-9])$/.exec(hash)
+  if (target) {
+    choose(Number(target[1]),Number(target[2]))
+    $("replay").scrollIntoView()
+  } else if (["top","replay","handoff","results"].includes(hash)) {
+    stop()
+    $(hash).scrollIntoView()
+  }
+}
+function curve(a,b) {
+  const low=Math.min(...a,...b), high=Math.max(...a,...b)
+  const pad=Math.max(.001,.09*(high-low))
+  const bottom=Math.floor((low-pad)*1000)/1000
+  const top=Math.ceil((high+pad)*1000)/1000
+  const x=i=>100*i/data.generations
+  const y=v=>100*(top-v)/(top-bottom)
+  let svg='<svg viewBox="0 0 100 100" preserveAspectRatio="none">'
+  for (const yy of [0,25,50,75,100]) {
+    svg+='<path d="M0 '+yy+'H100" stroke="var(--rule)" opacity=".6"/>'
+  }
+  svg+='<path d="M'+x(checkpoint)+' 0V100" stroke="var(--muted)" stroke-dasharray="2 3"/>'
+  function path(series) { return "M"+series.map((p,i)=>x(i)+" "+y(p)).join("L") }
+  svg+='<path d="'+path(b)+'" stroke="var(--cool)" stroke-width="2.2" stroke-dasharray="5 4"/>'
+  svg+='<path d="'+path(a)+'" stroke="var(--hot)" stroke-width="2.6"/></svg>'
+  $("plot").innerHTML=svg
+  for (const yy of [0,25,50,75,100]) {
+    const tick=node("span",(top-(top-bottom)*yy/100).toFixed(3),"y mono")
+    tick.style.top=yy+"%"
+    $("plot").append(tick)
+  }
+  for (const series of [b,a]) series.forEach((p,i)=>{
+    const dot=node("i","","point"+(series===b?" other":"")+(i===checkpoint?" current":""))
+    dot.style.left=x(i)+"%"
+    dot.style.top=y(p)+"%"
+    $("plot").append(dot)
+  })
+}
+function results(n) {
+  checkpoint=n
+  mark("axis",n)
+  const {rows,description}=panel()
+  const atlas=rows.find(r=>r.id==="atlas")
+  const b=rows.find(r=>r.id===$("compare").value)
+  put("description",description)
+  const d=diagnostic.panels.find(p=>p.id===panel().id)
+  const a=d.changed.slice(1).reduce((s,x)=>s+x,0)
+  const total=d.decisions_per_generation*(data.generations-1)
+  put("changed","Hold the current sensor’s readings fixed and remove only the inherited lesson. In generations 2–8, Atlas changes its next choice "+a.toLocaleString("en-US")+" times out of "+total.toLocaleString("en-US")+" ("+pct(a/total)+").")
+  const k=d.reset_minus_blank
+  put("pooled","To measure the effect of pooling, compare two minds that made exactly the same purchases. At generation 8, the Brier score of Reset minus the blank planner is "+signed(k.gain)+" (95% interval "+signed(k.low)+" to "+signed(k.high)+"). Positive values favor keeping older evidence.")
+  const h=panel().half_budget
+  const balanced=rows.find(r=>r.id==="balanced")
+  put("half",panel().name+" · Atlas scored "+atlas.brier[4].toFixed(5)+" after 48 practice readings. Balanced scored "+balanced.brier[8].toFixed(5)+" after 96. The estimated gain for Atlas was "+signed(h.gain)+", with a paired 95% interval of "+signed(h.low)+" to "+signed(h.high)+".")
+  put("other","◆ "+b.label)
+  curve(atlas.brier,b.brier)
+  const at="G"+n+" · "+(data.budget*n)+" practice readings"
+  put("cut",at+". Atlas "+atlas.brier[n].toFixed(5)+" versus "+b.brier[n].toFixed(5)+" for "+b.label+". Select a generation under the chart.")
+  put("scoreTitle",at)
+  $("scores").replaceChildren(...rows.map(r=>{
+    const tr=node("tr","",r===atlas?"hot":r===b?"cool":"")
+    const th=node("th",r.label)
+    th.scope="row"
+    tr.append(th,node("td",r.brier[n].toFixed(5)),node("td",pct(r.accuracy[n])))
+    return tr
+  }))
+  put("contrast","G8 · Brier gain over "+b.label)
+  put("large",signed(b.gain))
+  const outcome=b.low>0?"This favors Atlas.":b.high<0?"This favors "+b.label+".":"The interval includes zero."
+  put("interval","Positive values favor Atlas. The paired 95% interval runs from "+signed(b.low)+" to "+signed(b.high)+". "+outcome)
+  put("average","Mean gain over generations 1–8 was "+signed(b.average_gain)+".")
+  const controls={
+    blind:"Each new planner chooses tests from a uniform starting belief while its teacher combines the observations across generations. Does seeing the earlier lesson improve the choices?",
+    balanced:"This mind visits all nine settings once in random order, then tries three distinct settings again. It passes on what it learns.",
+    reset:"This mind learns from just one generation. Each new sensor starts with equally likely directions.",
+    random:"This mind samples settings uniformly. It can repeat a test and passes on what it learns.",
+    yoked:"This mind follows Atlas’s schedule from another family and sees only its own readings. The interval treats each family pair as one unit. Designing the donor schedule is outside its budget.",
+    local:"This mind chooses settings for information about the whole current sensor. Only the direction probabilities pass on.",
+    cold:"This mind discards all practice and starts each assessment with equally likely directions."
+  }
+  put("compareNote",controls[b.id])
+}
+function changePanel() {
+  const previous=$("compare").value
+  const others=panel().rows.filter(r=>r.id!=="atlas")
+  $("compare").replaceChildren(...others.map(r=>new Option(r.label,r.id)))
+  $("compare").value=others.some(r=>r.id===previous)?previous:"blind"
+  results(checkpoint)
+}
+async function load() {
+  $("retry").hidden=true
+  put("message","Opening the experiment…")
+  try {
+    const response=await fetch("results.json")
+    if (!response.ok) throw new Error("Could not read results.json")
+    data=await response.json()
+    const extra=await fetch("diagnostic.json")
+    if (!extra.ok) throw new Error("Could not read diagnostic.json")
+    diagnostic=await extra.json()
+    build()
+    $("panel").replaceChildren(...data.panels.map((p,i)=>new Option(p.name,i)))
+    $("panel").value="0"
+    put("design","Each study evaluates "+data.worlds+" independent families. Each checkpoint gets "+data.calibration+" calibration readings at the corners of each of "+data.units+" fresh sensors per family. It then predicts 16 interior settings that were unavailable during practice.")
+    checkpoint=data.generations
+    changePanel()
+    generation=1
+    test=5
+    draw()
+    $("loading").hidden=true
+    $("lab").hidden=false
+    jump()
+  } catch (error) {
+    console.error(error)
+    put("message","Couldn’t open the replay. Serve this directory over HTTP alongside results.json and diagnostic.json.")
+    $("retry").hidden=false
+  }
+}
+$("prev").onclick=()=>advance(-1)
+$("next").onclick=$("handoffNext").onclick=()=>advance(1)
+$("play").onclick=play
+$("retry").onclick=load
+$("compare").onchange=()=>results(checkpoint)
+$("panel").onchange=changePanel
+$("plot").onclick=e=>{
+  const {left,width}=$("plot").getBoundingClientRect()
+  results(Math.round(data.generations*Math.min(1,Math.max(0,(e.clientX-left)/width))))
+}
+$("replay").onkeydown=e=>{
+  if (e.altKey || e.metaKey || e.ctrlKey || e.shiftKey || !["ArrowLeft","ArrowRight"].includes(e.key)) return
+  e.preventDefault()
+  advance(e.key==="ArrowLeft"?-1:1)
+}
+window.onhashchange=()=>{if(data)jump()}
+document.onvisibilitychange=()=>{if(document.hidden)stop()}
+load()
+</script>
+</body>
+</html>

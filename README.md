@@ -16,6 +16,18 @@
   <a href="LICENSE">Apache 2.0</a>
 </p>
 
+## Can Atlas learn how to learn?
+
+Give each new mind two readings on an unfamiliar device. What can its predecessor teach it? In two independent simulations Atlas learned which observation to buy and how much to trust each signal. With the same practice it also learned how to mix four strategies, from keeping all evidence to starting fresh. Explore the gains, the cost of trusting a stale lesson and the cases where transfer fails.
+
+[Run the study](lab/metalearn/README.md) · [Explore the learning rules](lab/metalearn/strategy.md) · [Inspect the signed lessons](lab/metalearn/handoffs.json) · [Open the local replay](http://127.0.0.1:8201/)
+
+## Can Atlas choose its own experiments?
+
+Eight generations get twelve readings each. Each mind chooses where to measure and hands its successor a signed Fari lesson. On two sets of synthetic sensors, Atlas beat balanced practice and starting over. Letting the planner read older lessons showed no clear advantage once both systems could pool the evidence. On unrelated sensors, inheritance hurt.
+
+[Run the study](lab/curriculum/README.md) · [Read the plan](lab/curriculum/protocol.md) · [Check all four panels](lab/curriculum/results.json) · [Open the local replay](http://127.0.0.1:8200/)
+
 ## Cogitamus Base v0.1
 
 [Recursive neighborhoods](base/neighborhood/README.md) let a reader check an isolated surprise with a distant peer before waking the wider graph. Try three windows with the pinned Memoria room or [compare four routes](https://fari.fyi/memoria/neighborhood.html).
