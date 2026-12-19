@@ -143,6 +143,9 @@ func converse(path string, r io.Reader, w io.Writer, adapt bool) error {
 }
 
 func run(args []string) error {
+	if len(args) == 1 && args[0] == "apprentice" {
+		return apprentice(os.Stdin, os.Stdout)
+	}
 	if len(args) == 1 && args[0] == "practice" {
 		return practice(os.Stdin, os.Stdout)
 	}
@@ -155,7 +158,7 @@ func run(args []string) error {
 	if len(args) == 2 && args[0] == "ask" {
 		return ask(args[1], os.Stdin, os.Stdout)
 	}
-	return errors.New("usage: cogitamus train [-pool DIR] [-memoria PATH] [-lessons DIR] | cogitamus ask [-adapt] LESSON.json|- | cogitamus practice")
+	return errors.New("usage: cogitamus train [-pool DIR] [-memoria PATH] [-lessons DIR] | cogitamus ask [-adapt] LESSON.json|- | cogitamus practice | cogitamus apprentice")
 }
 func main() {
 	if err := run(os.Args[1:]); err != nil {

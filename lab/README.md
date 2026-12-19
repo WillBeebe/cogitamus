@@ -34,10 +34,11 @@ The [interactive replay](https://cogitamus.fyi/) shows what happened when two te
 | [Adaptive forgetting](talk/FORGETTING.md) | Hold every check fixed. Learn how strongly to weigh old evidence when individual teachers change. | [Signed sessions](talk/forgetting-evidence/trace.json) · [Replication](talk/forgetting-holdout.json) · [Learned model](talk/forgetting-dynamics.json) |
 | [Cogitamus Base v0.1](base/README.md) | Transfer a lesson learned from scale readings to a fresh mind choosing questions in conversation. | [Signed lesson](base/lesson.json) · [Learning history](base/lineage.jsonl) · [Five panels](base/results.json) |
 | [Autonomous curriculum](curriculum/README.md) | Can eight generations design more useful experiments with the same 96 readings? | [Analysis plan](curriculum/protocol.md) · [Signed handoffs](curriculum/handoffs.json) · [All controls](curriculum/results.json) |
+| [Learning to learn](metalearn/README.md) | Can a successor choose a better test, interpret identical readings and learn when to forget? | [Study](metalearn/results.json) · [Matched readings](metalearn/matched.json) · [Strategy results](metalearn/strategy.json) |
 
 ## Lab pages
 
-Each link in the first column opens the checked-in HTML source. Use the corresponding launcher from the repository root to serve its data and audio. The voice and live device consoles have additional setup instructions in the linked guides. The fifteen most recent replays work offline once Go dependencies are cached.
+Each link in the first column opens the checked-in HTML source. Use the corresponding launcher from the repository root to serve its data and audio. The voice and live device consoles have additional setup instructions in the linked guides. The sixteen most recent replays work offline once Go dependencies are cached.
 
 | Page source | Launcher or setup | Local address |
 |---|---|---|
@@ -64,6 +65,7 @@ Each link in the first column opens the checked-in HTML source. Use the correspo
 | [Adaptive forgetting](talk/forgetting.html) | `./lab/talk/run.sh forgetting-serve` | [8198](http://127.0.0.1:8198/) |
 | [Cogitamus Base](base/index.html) | `go run ./lab/base` | [8199](http://127.0.0.1:8199/) |
 | [Autonomous curriculum](curriculum/index.html) | `go run ./lab/curriculum` | [8200](http://127.0.0.1:8200/) |
+| [Learning to learn](metalearn/index.html) | `go run ./lab/metalearn` | [8201](http://127.0.0.1:8201/) |
 
 The voice experiments have independent launchers and tests. Run `./lab/talk/run.sh text` from the repository root for a terminal conversation using only Python 3 and Go. The browser microphone and speech models are optional.
 
