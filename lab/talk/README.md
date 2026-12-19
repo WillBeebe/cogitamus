@@ -48,6 +48,8 @@ The [collective conversation experiment](COLLECTIVE.md) extends this lab to two 
 
 [Independent skepticism](SKEPTICISM.md) gives Elora two independent checks across eight recurring teachers. Run `./lab/talk/run.sh skepticism-serve` and [watch a confident error](http://127.0.0.1:8197/#round-54), [spend the checks yourself](http://127.0.0.1:8197/#workbench) or [see what happens when teachers change](http://127.0.0.1:8197/#recency).
 
+[Adaptive forgetting](FORGETTING.md) asks how long to trust old evidence. Run `./lab/talk/run.sh forgetting-serve` to [replay a reversal](http://127.0.0.1:8198/#round-39), [choose a memory span](http://127.0.0.1:8198/#workbench) or [inspect the learned transition model](http://127.0.0.1:8198/#dynamics).
+
 ## Try a conversation
 
 Choose **Try a conversation** to run six spoken turns with two synthetic voices. The recognizer receives a recording on every turn. The third and fifth prompts are identical WAV files. Try continuing the conversation yourself.

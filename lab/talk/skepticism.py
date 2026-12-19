@@ -22,12 +22,16 @@ CHANNELS = ('board', 'scale')
 POLICIES = ('learn', 'count')
 
 
-def session(args, rounds, mode):
+def session(args, rounds, mode, dialect='skepticism'):
+    """Relay signed requests for either study. Only the learner chooses a mask."""
+    assert dialect in ('skepticism', 'forgetting')
+    prefix = '--'+dialect+'-'
+    result = 'memory' if dialect == 'forgetting' else 'verdict'
     with ExitStack() as stack:
-        atlas = stack.enter_context(Device('Atlas', command(args, 2, '--skepticism-'+mode)))
+        atlas = stack.enter_context(Device('Atlas', command(args, 2, prefix+mode)))
         peers, links = {}, {}
         for role in CHANNELS:
-            cmd = [os.environ['TALK_MIND'], '--skepticism-'+role]
+            cmd = [os.environ['TALK_MIND'], prefix+role]
             peer = peers[role] = stack.enter_context(Device(role, cmd))
             call, pins = uuid.uuid4().hex, [atlas.public, peer.public]
             for end in (atlas, peer):
@@ -55,7 +59,7 @@ def session(args, rounds, mode):
                     send = ack['question']
                 else:
                     assert 'question' not in ack
-                    decisions.append(ack['verdict'])
+                    decisions.append(ack[result])
         return dict(peers=dict(atlas=atlas.info, **{k: p.info for k, p in peers.items()}),
                     links=links, decisions=decisions)
 

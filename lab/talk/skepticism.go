@@ -10,6 +10,7 @@ import (
 	"strings"
 
 	d "github.com/WillBeebe/cogitamus/lab/discovery"
+	f "github.com/WillBeebe/cogitamus/lab/forgetting"
 	s "github.com/WillBeebe/cogitamus/lab/skepticism"
 	u "github.com/WillBeebe/cogitamus/lab/uncertainty"
 	"github.com/WillBeebe/nexum/v3/nex"
@@ -28,6 +29,15 @@ func skepticismBundle(role string) string {
 	return nex.Hash([]string{"cogitamus/skepticism/v1;64 rounds;529=board(round);530=round,8*(length,526 lesson);531=check(round,slot,teacher);532=round,slot,teacher,mass[5],placement[5]+2,bit+1;533=round,mask+1;534=round,mask+1;low bit reverses teacher 1;round,slot,teacher one-based;2 distinct checks per round", uncertaintyBundle("checkpoint"), role})
 }
 
+// The forgetting trial shares the lesson and measurement format. A
+// separate stream binds the fixed rotation to all three memory policies.
+func auditBundle(role string, forgetting bool) string {
+	if !forgetting {
+		return skepticismBundle(role)
+	}
+	return nex.Hash([]string{"cogitamus/forgetting/v1;two consecutive teachers per round, cyclic from 1", skepticismBundle(role)})
+}
+
 type skepticismCommand struct {
 	collectiveCommand
 	ExpectError bool         `json:"expect_error"`
@@ -40,6 +50,7 @@ type skepticismReply struct {
 	verifierPacket
 	Question *verifierPacket `json:"question,omitempty"`
 	Verdict  *s.Verdict      `json:"verdict,omitempty"`
+	Memory   *f.Verdict      `json:"memory,omitempty"`
 }
 
 type skepticismPeer struct {
@@ -61,6 +72,10 @@ type skepticismPeer struct {
 	plan    s.Plan
 	paid    [s.Budget]d.Sample
 	result  s.Verdict
+
+	forgetting bool
+	history    f.Memory
+	decision   f.Verdict
 }
 
 func skepticismSource(role string) bool {
@@ -84,7 +99,7 @@ func (p *skepticismPeer) join(c skepticismCommand, out *skepticismReply) error {
 		return errInquiry
 	}
 	link := *p.core
-	if err := link.joinBundle(c.collectiveCommand, skepticismBundle(c.Role)); err != nil {
+	if err := link.joinBundle(c.collectiveCommand, auditBundle(c.Role, p.forgetting)); err != nil {
 		return err
 	}
 	if p.links == nil {
@@ -157,6 +172,9 @@ func (p *skepticismPeer) answer(t words) (words, error) {
 		return words{ackReversals, t[1], t[2]}, nil
 	case p.checks != nil && len(t) == 4 && t[0] == requestCheck && t[3] >= 1 && t[3] <= s.Teachers:
 		slot, teacher := t[2], t[3]
+		if p.forgetting && teacher != (s.Budget*p.round)%s.Teachers+slot {
+			return nil, errInquiry
+		}
 		row := p.checks[p.round][teacher-1]
 		switch {
 		case p.first == 0 && slot == 1:
@@ -216,7 +234,11 @@ func (p *skepticismPeer) advance(req, t words, out *skepticismReply) error {
 			return err
 		}
 		p.lessons = l
-		p.plan = p.memory.Plan(p.role, int(p.round), l)
+		if p.forgetting {
+			p.plan = p.history.Plan(int(p.round), l)
+		} else {
+			p.plan = p.memory.Plan(p.role, int(p.round), l)
+		}
 	case requestCheck:
 		if len(t) != 15 || t[0] != deliverCheck || !slices.Equal(t[2:4], req[2:]) {
 			return errInquiry
@@ -233,8 +255,13 @@ func (p *skepticismPeer) advance(req, t words, out *skepticismReply) error {
 		}
 		p.round++
 		p.pending = nil
-		result := p.result
-		out.Verdict = &result
+		if p.forgetting {
+			result := p.decision
+			out.Memory = &result
+		} else {
+			result := p.result
+			out.Verdict = &result
+		}
 		return nil
 	default:
 		return errInquiry
@@ -243,13 +270,22 @@ func (p *skepticismPeer) advance(req, t words, out *skepticismReply) error {
 	if slot < s.Budget {
 		return p.ask("scale", words{requestCheck, round, uint16(slot + 1), uint16(1 + p.plan.Picks[slot])}, out.Question)
 	}
-	v, err := p.memory.Finish(p.plan, p.lessons, p.paid)
-	if err != nil {
-		return err
+	var reversals [s.Teachers]bool
+	if p.forgetting {
+		v, err := p.history.Finish(p.role, p.plan, p.lessons, p.paid)
+		if err != nil {
+			return err
+		}
+		p.decision, reversals = v, v.Reverse
+	} else {
+		v, err := p.memory.Finish(p.plan, p.lessons, p.paid)
+		if err != nil {
+			return err
+		}
+		p.result, reversals = v, v.Reverse
 	}
-	p.result = v
 	var mask uint16
-	for i, reverse := range v.Reverse {
+	for i, reverse := range reversals {
 		if reverse {
 			mask |= 1 << i
 		}
@@ -311,25 +347,35 @@ func (p *skepticismPeer) handle(c skepticismCommand, out *skepticismReply) error
 }
 
 func runSkepticism(arg string) bool {
-	role, ok := strings.CutPrefix(arg, "--skepticism-")
-	if !ok {
-		return false
+	role, forgetting := strings.CutPrefix(arg, "--forgetting-")
+	if !forgetting {
+		var ok bool
+		role, ok = strings.CutPrefix(arg, "--skepticism-")
+		if !ok {
+			return false
+		}
 	}
 	if r, audit := strings.CutSuffix(role, "-audit"); audit && skepticismSource(r) {
-		if err := auditCollective(os.Stdin, skepticismBundle(r)); err != nil {
+		if err := auditCollective(os.Stdin, auditBundle(r, forgetting)); err != nil {
 			os.Stderr.WriteString(err.Error() + "\n")
 			os.Exit(1)
 		}
 		return true
 	}
-	if !skepticismSource(role) && role != "learn" && role != "count" {
-		return false
+	if !skepticismSource(role) {
+		if forgetting {
+			if role != "adaptive" && role != "full" && role != "four" {
+				return false
+			}
+		} else if role != "learn" && role != "count" {
+			return false
+		}
 	}
 	core, err := newCollectivePeer()
 	if err != nil {
 		return true
 	}
-	p := skepticismPeer{core: core, role: role}
+	p := skepticismPeer{core: core, role: role, forgetting: forgetting}
 	enc := json.NewEncoder(os.Stdout)
 	if enc.Encode(map[string]any{"author": core.public.ID(), "public": core.public, "pid": os.Getpid(), "system": runtime.GOOS, "arch": runtime.GOARCH}) != nil {
 		return true

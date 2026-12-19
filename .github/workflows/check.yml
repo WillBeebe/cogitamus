@@ -107,6 +107,11 @@ jobs:
           ./lab/talk/run.sh skepticism-holdout | diff - lab/talk/skepticism-holdout.json
           ./lab/talk/run.sh skepticism-recency | diff - lab/talk/skepticism-recency.json
           ./lab/talk/run.sh skepticism-check
+          ./lab/talk/run.sh forgetting-fixture | diff - lab/talk/forgetting-observations.json
+          ./lab/talk/run.sh forgetting-bench | diff - lab/talk/forgetting-results.json
+          ./lab/talk/run.sh forgetting-holdout | diff - lab/talk/forgetting-holdout.json
+          ./lab/talk/run.sh forgetting-dynamics | diff - lab/talk/forgetting-dynamics.json
+          ./lab/talk/run.sh forgetting-check
       - name: Check the tracked lab pages and their scripts
         run: |
           node <<'JS'

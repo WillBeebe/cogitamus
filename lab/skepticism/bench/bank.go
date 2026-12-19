@@ -139,6 +139,25 @@ func schedule(pool *bank, seed int, scenario string) *episode {
 	ids, errors, noise, random := rng(72), rng(73), rng(74), rng(75)
 	slot := ids.Perm(n)
 	rates := [n]int{5, 5, 5, 5, 50, 50, 95, 95}
+	// Independent schedule streams keep old studies and paired fault
+	// draws unchanged. Slot IDs are randomly permuted among teachers.
+	drift := rng(77)
+	onset := [2]int{16 + drift.IntN(8), 32 + drift.IntN(8)}
+	if drift.IntN(2) == 1 {
+		onset[0], onset[1] = onset[1], onset[0]
+	}
+	var spike [n]int
+	for j := range n {
+		spike[j] = j/2 + 4*(4+drift.IntN(8))
+	}
+	// The transfer test has off-grid rates and four independent onsets.
+	var starts [n]int
+	if scenario == "unfamiliar" {
+		rates = [n]int{8, 12, 16, 22, 38, 61, 79, 88}
+		for j := range starts {
+			starts[j] = 12 + drift.IntN(28)
+		}
+	}
 	sceneList := new(episode)
 	for i := range sceneList {
 		if scenario == "shuffle" && i > 0 {
@@ -153,6 +172,15 @@ func schedule(pool *bank, seed int, scenario string) *episode {
 				id = (id + n/2) % n
 			}
 			rate := rates[id]
+			if (scenario == "partial" || scenario == "repeat") && (id == 0 || id == 6) {
+				age := i - onset[id/6]
+				if age >= 0 && (scenario == "partial" || age < 20) {
+					rate = 100 - rate
+				}
+			}
+			if scenario == "unfamiliar" && (id == 0 || id == 2 || id == 6 || id == 7) && i >= starts[id] {
+				rate = 100 - rate
+			}
 			if scenario == "clean" {
 				rate = 0
 			}
@@ -165,7 +193,7 @@ func schedule(pool *bank, seed int, scenario string) *episode {
 			r.Inverted[j] = v == 1
 			r.Lessons[j] = x.lessons[v]
 			r.Checks[j] = x.row
-			if scenario == "noise" && noise.IntN(100) < 10 {
+			if (scenario == "noise" && noise.IntN(100) < 10) || (scenario == "transient" && i == spike[j]) {
 				r.Checks[j].Bit ^= 1
 			}
 			r.Disagree[j] = s.Disagrees(r.Lessons[j], r.Checks[j])

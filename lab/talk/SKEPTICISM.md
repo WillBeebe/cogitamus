@@ -76,6 +76,8 @@ After observing the switch failure, we ran an [exploratory comparison](skepticis
 
 The open question is how to decide when old evidence should expire. The learner still assumes a specific kind of fault, a binary reversal, and access to a separate reference. These findings concern a bounded synthetic task.
 
+[Adaptive forgetting](FORGETTING.md) tests that question by keeping the checks identical and changing how strongly each teacher’s past influences the next decision.
+
 ## Reproduce
 
 From the repository root, run the following commands with Go and Python installed. Replaying the saved evidence needs no speech downloads.

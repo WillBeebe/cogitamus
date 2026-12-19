@@ -16,6 +16,12 @@
   <a href="LICENSE">Apache 2.0</a>
 </p>
 
+## When should Atlas forget?
+
+A reliable teacher starts making mistakes. Another earns back Atlas’s trust. Follow the two histories, choose how many checks you would remember and see whether learning the order of mistakes helps on unfamiliar instruments.
+
+[Explore adaptive forgetting](lab/talk/FORGETTING.md) · [Listen to Elora](lab/talk/forgetting-evidence/4.wav) · [Inspect the signed sessions](lab/talk/forgetting-evidence/trace.json) · [Compare memory rules](lab/talk/forgetting-results.json)
+
 ## Which teachers should Atlas question?
 
 Eight teachers send models through Fari. Atlas gets two independent checks. A teacher reporting one error in 64 looks reliable, but Atlas remembers 18 disagreements in 44 encounters. Watch what happens when it checks again.
