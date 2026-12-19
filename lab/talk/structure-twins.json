@@ -1,0 +1,19 @@
+{
+  "first_seed": 110001,
+  "identical_program": {
+    "shared_component": 126,
+    "different_answers": 32148,
+    "paired_probes": 32256,
+    "correct_on_differences": 61196,
+    "correct_overall": 61303
+  },
+  "identical_weights": {
+    "shared_component": 124,
+    "different_answers": 12913,
+    "paired_probes": 31744,
+    "correct_on_differences": 24750,
+    "correct_overall": 60654
+  },
+  "probes_per_pair": 256,
+  "trios": 128
+}

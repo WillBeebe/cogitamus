@@ -1,0 +1,5483 @@
+{
+  "design": {
+    "bit_probes": 256,
+    "budget": 2,
+    "calibration": 256,
+    "candidates": 242,
+    "controls": "Linear refits without a gate. Fixed forces the loose-weight gate. Stripped removes the learned gate after fitting. Permuted shuffles the ten mass coefficients after fitting. Shuffled permutes calibration bits before running the full search. Oracle knows all parameters. Disconnected crosses every true location with all four decoys.",
+    "families": "128 sensors per group, 8 inventories and all four key locations. Odd seeds reverse pad polarity. Loose exactly repeats the previous nonlinear challenge. Threshold tests one active parcel at 12, 16 or 20 g. Composite uses AND of presence and an active 12 or 16 g threshold, or XOR of two active thresholds (presence for the loose weight). Triple XOR uses three active 16 g thresholds outside the grammar.",
+    "key_mass": 6,
+    "kits": 1024,
+    "kits_per_seed": 8,
+    "recovery": "Operator counts describe the selected gate. Exact compares it to the planted gate. Functional compares both switches on all 54 placements and representatives of all 256 mass regions. Neither counts weights. The extra stress term is included in both comparisons.",
+    "replay": "Selected illustrations from composite seed 105002, inventories six and one. The benchmark includes all inventories.",
+    "scoring": "Accuracy retains the prior on abstention. Strict accuracy counts any abstention as a miss. Differences are paired by instrument with descriptive 95% t intervals. Repeated policies share inventories.",
+    "seeds": 128,
+    "selection": "Fit on 192 standards and select by mistakes on 64 more plus two per predicate. Refit on all 256 before round-tripping the program and weights. Bit probes use a separate stream of 256 standards. Every policy takes two checks per unknown load."
+  },
+  "families": {
+    "composite": {
+      "by_operator": {
+        "and": {
+          "instruments": 64,
+          "exact": 62,
+          "correct": 1856,
+          "cases": 2048
+        },
+        "xor": {
+          "instruments": 64,
+          "exact": 64,
+          "correct": 1909,
+          "cases": 2048
+        }
+      },
+      "first_seed": 105001,
+      "paired": {
+        "learned_minus_disconnected": {
+          "lower_95": 0.656719,
+          "mean": 0.669189,
+          "upper_95": 0.681659
+        },
+        "learned_minus_fixed": {
+          "lower_95": 0.556589,
+          "mean": 0.584961,
+          "upper_95": 0.613332
+        },
+        "learned_minus_linear": {
+          "lower_95": 0.5464,
+          "mean": 0.570068,
+          "upper_95": 0.593737
+        },
+        "learned_minus_oracle": {
+          "lower_95": -0.083883,
+          "mean": -0.07251,
+          "upper_95": -0.061137
+        },
+        "learned_minus_permuted": {
+          "lower_95": 0.589164,
+          "mean": 0.616211,
+          "upper_95": 0.643258
+        },
+        "learned_minus_shuffled": {
+          "lower_95": 0.644888,
+          "mean": 0.663818,
+          "upper_95": 0.682749
+        },
+        "learned_minus_stripped": {
+          "lower_95": 0.499089,
+          "mean": 0.536621,
+          "upper_95": 0.574153
+        }
+      },
+      "recovery": {
+        "and": 62,
+        "exact": 126,
+        "functional": 126,
+        "none": 0,
+        "one": 2,
+        "xor": 64
+      },
+      "scores": {
+        "disconnected": {
+          "accuracy": 0.25,
+          "adaptive_kits": 992,
+          "bit_accuracy": 0.952667,
+          "bit_cases": 32768,
+          "bit_correct": 31217,
+          "cases": 16384,
+          "checks": 32768,
+          "correct": 4096,
+          "deferred": 0,
+          "distinct_trees": 988,
+          "honest_correct": 1055,
+          "strict_accuracy": 0.25,
+          "strict_correct": 4096,
+          "unique": 15972,
+          "unique_false": 11979,
+          "wrong_cases": 12288,
+          "wrong_correct": 3041
+        },
+        "fixed": {
+          "accuracy": 0.334229,
+          "adaptive_kits": 1009,
+          "bit_accuracy": 0.583252,
+          "bit_cases": 32768,
+          "bit_correct": 19112,
+          "cases": 4096,
+          "checks": 8192,
+          "correct": 1369,
+          "deferred": 257,
+          "distinct_trees": 976,
+          "honest_correct": 412,
+          "strict_accuracy": 0.318115,
+          "strict_correct": 1303,
+          "unique": 3555,
+          "unique_false": 2339,
+          "wrong_cases": 3072,
+          "wrong_correct": 957
+        },
+        "learned": {
+          "accuracy": 0.919189,
+          "adaptive_kits": 992,
+          "bit_accuracy": 0.952667,
+          "bit_cases": 32768,
+          "bit_correct": 31217,
+          "cases": 4096,
+          "checks": 8192,
+          "correct": 3765,
+          "deferred": 0,
+          "distinct_trees": 988,
+          "honest_correct": 958,
+          "strict_accuracy": 0.919189,
+          "strict_correct": 3765,
+          "unique": 3993,
+          "unique_false": 275,
+          "wrong_cases": 3072,
+          "wrong_correct": 2807
+        },
+        "linear": {
+          "accuracy": 0.349121,
+          "adaptive_kits": 996,
+          "bit_accuracy": 0.626099,
+          "bit_cases": 32768,
+          "bit_correct": 20516,
+          "cases": 4096,
+          "checks": 8192,
+          "correct": 1430,
+          "deferred": 159,
+          "distinct_trees": 977,
+          "honest_correct": 389,
+          "strict_accuracy": 0.340332,
+          "strict_correct": 1394,
+          "unique": 3751,
+          "unique_false": 2408,
+          "wrong_cases": 3072,
+          "wrong_correct": 1041
+        },
+        "oracle": {
+          "accuracy": 0.991699,
+          "adaptive_kits": 989,
+          "bit_accuracy": 1,
+          "bit_cases": 32768,
+          "bit_correct": 32768,
+          "cases": 4096,
+          "checks": 8192,
+          "correct": 4062,
+          "deferred": 0,
+          "distinct_trees": 974,
+          "honest_correct": 1024,
+          "strict_accuracy": 0.991699,
+          "strict_correct": 4062,
+          "unique": 4028,
+          "unique_false": 0,
+          "wrong_cases": 3072,
+          "wrong_correct": 3038
+        },
+        "permuted": {
+          "accuracy": 0.302979,
+          "adaptive_kits": 1006,
+          "bit_accuracy": 0.526215,
+          "bit_cases": 32768,
+          "bit_correct": 17243,
+          "cases": 4096,
+          "checks": 8192,
+          "correct": 1241,
+          "deferred": 144,
+          "distinct_trees": 951,
+          "honest_correct": 377,
+          "strict_accuracy": 0.296143,
+          "strict_correct": 1213,
+          "unique": 3665,
+          "unique_false": 2538,
+          "wrong_cases": 3072,
+          "wrong_correct": 864
+        },
+        "shuffled": {
+          "accuracy": 0.255371,
+          "adaptive_kits": 1006,
+          "bit_accuracy": 0.503845,
+          "bit_cases": 32768,
+          "bit_correct": 16510,
+          "cases": 4096,
+          "checks": 8192,
+          "correct": 1046,
+          "deferred": 238,
+          "distinct_trees": 974,
+          "honest_correct": 289,
+          "strict_accuracy": 0.23999,
+          "strict_correct": 983,
+          "unique": 3617,
+          "unique_false": 2690,
+          "wrong_cases": 3072,
+          "wrong_correct": 757
+        },
+        "stripped": {
+          "accuracy": 0.382568,
+          "adaptive_kits": 953,
+          "bit_accuracy": 0.591309,
+          "bit_cases": 32768,
+          "bit_correct": 19376,
+          "cases": 4096,
+          "checks": 8192,
+          "correct": 1567,
+          "deferred": 51,
+          "distinct_trees": 938,
+          "honest_correct": 396,
+          "strict_accuracy": 0.380371,
+          "strict_correct": 1558,
+          "unique": 3986,
+          "unique_false": 2447,
+          "wrong_cases": 3072,
+          "wrong_correct": 1171
+        }
+      }
+    },
+    "linear": {
+      "by_operator": {
+        "none": {
+          "instruments": 128,
+          "exact": 127,
+          "correct": 3993,
+          "cases": 4096
+        }
+      },
+      "first_seed": 103001,
+      "paired": {
+        "learned_minus_disconnected": {
+          "lower_95": 0.718131,
+          "mean": 0.724854,
+          "upper_95": 0.731576
+        },
+        "learned_minus_fixed": {
+          "lower_95": 0.599696,
+          "mean": 0.625488,
+          "upper_95": 0.65128
+        },
+        "learned_minus_linear": {
+          "lower_95": -0.002909,
+          "mean": -0.000977,
+          "upper_95": 0.000956
+        },
+        "learned_minus_oracle": {
+          "lower_95": -0.027686,
+          "mean": -0.021484,
+          "upper_95": -0.015283
+        },
+        "learned_minus_permuted": {
+          "lower_95": 0.660869,
+          "mean": 0.688232,
+          "upper_95": 0.715595
+        },
+        "learned_minus_shuffled": {
+          "lower_95": 0.679228,
+          "mean": 0.698242,
+          "upper_95": 0.717256
+        },
+        "learned_minus_stripped": {
+          "lower_95": -0.002909,
+          "mean": -0.000977,
+          "upper_95": 0.000956
+        }
+      },
+      "recovery": {
+        "and": 1,
+        "exact": 127,
+        "functional": 127,
+        "none": 127,
+        "one": 0,
+        "xor": 0
+      },
+      "scores": {
+        "disconnected": {
+          "accuracy": 0.25,
+          "adaptive_kits": 950,
+          "bit_accuracy": 0.956573,
+          "bit_cases": 32768,
+          "bit_correct": 31345,
+          "cases": 16384,
+          "checks": 32768,
+          "correct": 4096,
+          "deferred": 0,
+          "distinct_trees": 947,
+          "honest_correct": 1053,
+          "strict_accuracy": 0.25,
+          "strict_correct": 4096,
+          "unique": 16136,
+          "unique_false": 12102,
+          "wrong_cases": 12288,
+          "wrong_correct": 3043
+        },
+        "fixed": {
+          "accuracy": 0.349365,
+          "adaptive_kits": 968,
+          "bit_accuracy": 0.623596,
+          "bit_cases": 32768,
+          "bit_correct": 20434,
+          "cases": 4096,
+          "checks": 8192,
+          "correct": 1431,
+          "deferred": 36,
+          "distinct_trees": 956,
+          "honest_correct": 383,
+          "strict_accuracy": 0.347168,
+          "strict_correct": 1422,
+          "unique": 3948,
+          "unique_false": 2553,
+          "wrong_cases": 3072,
+          "wrong_correct": 1048
+        },
+        "learned": {
+          "accuracy": 0.974854,
+          "adaptive_kits": 950,
+          "bit_accuracy": 0.956573,
+          "bit_cases": 32768,
+          "bit_correct": 31345,
+          "cases": 4096,
+          "checks": 8192,
+          "correct": 3993,
+          "deferred": 0,
+          "distinct_trees": 947,
+          "honest_correct": 1011,
+          "strict_accuracy": 0.974854,
+          "strict_correct": 3993,
+          "unique": 4034,
+          "unique_false": 70,
+          "wrong_cases": 3072,
+          "wrong_correct": 2982
+        },
+        "linear": {
+          "accuracy": 0.97583,
+          "adaptive_kits": 950,
+          "bit_accuracy": 0.957123,
+          "bit_cases": 32768,
+          "bit_correct": 31363,
+          "cases": 4096,
+          "checks": 8192,
+          "correct": 3997,
+          "deferred": 0,
+          "distinct_trees": 947,
+          "honest_correct": 1012,
+          "strict_accuracy": 0.97583,
+          "strict_correct": 3997,
+          "unique": 4034,
+          "unique_false": 66,
+          "wrong_cases": 3072,
+          "wrong_correct": 2985
+        },
+        "oracle": {
+          "accuracy": 0.996338,
+          "adaptive_kits": 936,
+          "bit_accuracy": 1,
+          "bit_cases": 32768,
+          "bit_correct": 32768,
+          "cases": 4096,
+          "checks": 8192,
+          "correct": 4081,
+          "deferred": 0,
+          "distinct_trees": 929,
+          "honest_correct": 1024,
+          "strict_accuracy": 0.996338,
+          "strict_correct": 4081,
+          "unique": 4066,
+          "unique_false": 0,
+          "wrong_cases": 3072,
+          "wrong_correct": 3057
+        },
+        "permuted": {
+          "accuracy": 0.286621,
+          "adaptive_kits": 977,
+          "bit_accuracy": 0.524292,
+          "bit_cases": 32768,
+          "bit_correct": 17180,
+          "cases": 4096,
+          "checks": 8192,
+          "correct": 1174,
+          "deferred": 270,
+          "distinct_trees": 952,
+          "honest_correct": 356,
+          "strict_accuracy": 0.271973,
+          "strict_correct": 1114,
+          "unique": 3549,
+          "unique_false": 2510,
+          "wrong_cases": 3072,
+          "wrong_correct": 818
+        },
+        "shuffled": {
+          "accuracy": 0.276611,
+          "adaptive_kits": 1006,
+          "bit_accuracy": 0.569061,
+          "bit_cases": 32768,
+          "bit_correct": 18647,
+          "cases": 4096,
+          "checks": 8192,
+          "correct": 1133,
+          "deferred": 381,
+          "distinct_trees": 843,
+          "honest_correct": 480,
+          "strict_accuracy": 0.253174,
+          "strict_correct": 1037,
+          "unique": 2957,
+          "unique_false": 2119,
+          "wrong_cases": 3072,
+          "wrong_correct": 653
+        },
+        "stripped": {
+          "accuracy": 0.97583,
+          "adaptive_kits": 949,
+          "bit_accuracy": 0.957153,
+          "bit_cases": 32768,
+          "bit_correct": 31364,
+          "cases": 4096,
+          "checks": 8192,
+          "correct": 3997,
+          "deferred": 0,
+          "distinct_trees": 946,
+          "honest_correct": 1012,
+          "strict_accuracy": 0.97583,
+          "strict_correct": 3997,
+          "unique": 4034,
+          "unique_false": 66,
+          "wrong_cases": 3072,
+          "wrong_correct": 2985
+        }
+      }
+    },
+    "loose": {
+      "by_operator": {
+        "one": {
+          "instruments": 128,
+          "exact": 128,
+          "correct": 3997,
+          "cases": 4096
+        }
+      },
+      "first_seed": 96001,
+      "paired": {
+        "learned_minus_disconnected": {
+          "lower_95": 0.7185,
+          "mean": 0.72583,
+          "upper_95": 0.73316
+        },
+        "learned_minus_fixed": {
+          "lower_95": 0,
+          "mean": 0,
+          "upper_95": 0
+        },
+        "learned_minus_linear": {
+          "lower_95": 0.579084,
+          "mean": 0.603271,
+          "upper_95": 0.627459
+        },
+        "learned_minus_oracle": {
+          "lower_95": -0.026589,
+          "mean": -0.02002,
+          "upper_95": -0.01345
+        },
+        "learned_minus_permuted": {
+          "lower_95": 0.683358,
+          "mean": 0.705811,
+          "upper_95": 0.728263
+        },
+        "learned_minus_shuffled": {
+          "lower_95": 0.710526,
+          "mean": 0.727295,
+          "upper_95": 0.744064
+        },
+        "learned_minus_stripped": {
+          "lower_95": 0.878957,
+          "mean": 0.895996,
+          "upper_95": 0.913035
+        }
+      },
+      "recovery": {
+        "and": 0,
+        "exact": 128,
+        "functional": 128,
+        "none": 0,
+        "one": 128,
+        "xor": 0
+      },
+      "scores": {
+        "disconnected": {
+          "accuracy": 0.25,
+          "adaptive_kits": 944,
+          "bit_accuracy": 0.953644,
+          "bit_cases": 32768,
+          "bit_correct": 31249,
+          "cases": 16384,
+          "checks": 32768,
+          "correct": 4096,
+          "deferred": 0,
+          "distinct_trees": 936,
+          "honest_correct": 1056,
+          "strict_accuracy": 0.25,
+          "strict_correct": 4096,
+          "unique": 16108,
+          "unique_false": 12081,
+          "wrong_cases": 12288,
+          "wrong_correct": 3040
+        },
+        "fixed": {
+          "accuracy": 0.97583,
+          "adaptive_kits": 944,
+          "bit_accuracy": 0.953644,
+          "bit_cases": 32768,
+          "bit_correct": 31249,
+          "cases": 4096,
+          "checks": 8192,
+          "correct": 3997,
+          "deferred": 0,
+          "distinct_trees": 936,
+          "honest_correct": 1013,
+          "strict_accuracy": 0.97583,
+          "strict_correct": 3997,
+          "unique": 4027,
+          "unique_false": 63,
+          "wrong_cases": 3072,
+          "wrong_correct": 2984
+        },
+        "learned": {
+          "accuracy": 0.97583,
+          "adaptive_kits": 944,
+          "bit_accuracy": 0.953644,
+          "bit_cases": 32768,
+          "bit_correct": 31249,
+          "cases": 4096,
+          "checks": 8192,
+          "correct": 3997,
+          "deferred": 0,
+          "distinct_trees": 936,
+          "honest_correct": 1013,
+          "strict_accuracy": 0.97583,
+          "strict_correct": 3997,
+          "unique": 4027,
+          "unique_false": 63,
+          "wrong_cases": 3072,
+          "wrong_correct": 2984
+        },
+        "linear": {
+          "accuracy": 0.372559,
+          "adaptive_kits": 972,
+          "bit_accuracy": 0.636993,
+          "bit_cases": 32768,
+          "bit_correct": 20873,
+          "cases": 4096,
+          "checks": 8192,
+          "correct": 1526,
+          "deferred": 44,
+          "distinct_trees": 984,
+          "honest_correct": 393,
+          "strict_accuracy": 0.370117,
+          "strict_correct": 1516,
+          "unique": 3906,
+          "unique_false": 2436,
+          "wrong_cases": 3072,
+          "wrong_correct": 1133
+        },
+        "oracle": {
+          "accuracy": 0.99585,
+          "adaptive_kits": 946,
+          "bit_accuracy": 1,
+          "bit_cases": 32768,
+          "bit_correct": 32768,
+          "cases": 4096,
+          "checks": 8192,
+          "correct": 4079,
+          "deferred": 0,
+          "distinct_trees": 952,
+          "honest_correct": 1024,
+          "strict_accuracy": 0.99585,
+          "strict_correct": 4079,
+          "unique": 4062,
+          "unique_false": 0,
+          "wrong_cases": 3072,
+          "wrong_correct": 3055
+        },
+        "permuted": {
+          "accuracy": 0.27002,
+          "adaptive_kits": 977,
+          "bit_accuracy": 0.510956,
+          "bit_cases": 32768,
+          "bit_correct": 16743,
+          "cases": 4096,
+          "checks": 8192,
+          "correct": 1106,
+          "deferred": 206,
+          "distinct_trees": 970,
+          "honest_correct": 339,
+          "strict_accuracy": 0.257324,
+          "strict_correct": 1054,
+          "unique": 3627,
+          "unique_false": 2641,
+          "wrong_cases": 3072,
+          "wrong_correct": 767
+        },
+        "shuffled": {
+          "accuracy": 0.248535,
+          "adaptive_kits": 1010,
+          "bit_accuracy": 0.508057,
+          "bit_cases": 32768,
+          "bit_correct": 16648,
+          "cases": 4096,
+          "checks": 8192,
+          "correct": 1018,
+          "deferred": 211,
+          "distinct_trees": 963,
+          "honest_correct": 314,
+          "strict_accuracy": 0.235107,
+          "strict_correct": 963,
+          "unique": 3686,
+          "unique_false": 2778,
+          "wrong_cases": 3072,
+          "wrong_correct": 704
+        },
+        "stripped": {
+          "accuracy": 0.079834,
+          "adaptive_kits": 944,
+          "bit_accuracy": 0.34668,
+          "bit_cases": 32768,
+          "bit_correct": 11360,
+          "cases": 4096,
+          "checks": 8192,
+          "correct": 327,
+          "deferred": 83,
+          "distinct_trees": 937,
+          "honest_correct": 90,
+          "strict_accuracy": 0.075928,
+          "strict_correct": 311,
+          "unique": 3993,
+          "unique_false": 3682,
+          "wrong_cases": 3072,
+          "wrong_correct": 237
+        }
+      }
+    },
+    "threshold": {
+      "by_operator": {
+        "one": {
+          "instruments": 128,
+          "exact": 127,
+          "correct": 3837,
+          "cases": 4096
+        }
+      },
+      "first_seed": 104001,
+      "paired": {
+        "learned_minus_disconnected": {
+          "lower_95": 0.678298,
+          "mean": 0.686768,
+          "upper_95": 0.695237
+        },
+        "learned_minus_fixed": {
+          "lower_95": 0.634039,
+          "mean": 0.651855,
+          "upper_95": 0.669672
+        },
+        "learned_minus_linear": {
+          "lower_95": 0.478994,
+          "mean": 0.510742,
+          "upper_95": 0.54249
+        },
+        "learned_minus_oracle": {
+          "lower_95": -0.069493,
+          "mean": -0.061279,
+          "upper_95": -0.053066
+        },
+        "learned_minus_permuted": {
+          "lower_95": 0.638913,
+          "mean": 0.661133,
+          "upper_95": 0.683353
+        },
+        "learned_minus_shuffled": {
+          "lower_95": 0.657735,
+          "mean": 0.675293,
+          "upper_95": 0.69285
+        },
+        "learned_minus_stripped": {
+          "lower_95": 0.332619,
+          "mean": 0.382324,
+          "upper_95": 0.43203
+        }
+      },
+      "recovery": {
+        "and": 1,
+        "exact": 127,
+        "functional": 127,
+        "none": 0,
+        "one": 127,
+        "xor": 0
+      },
+      "scores": {
+        "disconnected": {
+          "accuracy": 0.25,
+          "adaptive_kits": 983,
+          "bit_accuracy": 0.954071,
+          "bit_cases": 32768,
+          "bit_correct": 31263,
+          "cases": 16384,
+          "checks": 32768,
+          "correct": 4096,
+          "deferred": 0,
+          "distinct_trees": 980,
+          "honest_correct": 1029,
+          "strict_accuracy": 0.25,
+          "strict_correct": 4096,
+          "unique": 16224,
+          "unique_false": 12168,
+          "wrong_cases": 12288,
+          "wrong_correct": 3067
+        },
+        "fixed": {
+          "accuracy": 0.284912,
+          "adaptive_kits": 1003,
+          "bit_accuracy": 0.542999,
+          "bit_cases": 32768,
+          "bit_correct": 17793,
+          "cases": 4096,
+          "checks": 8192,
+          "correct": 1167,
+          "deferred": 247,
+          "distinct_trees": 973,
+          "honest_correct": 375,
+          "strict_accuracy": 0.271484,
+          "strict_correct": 1112,
+          "unique": 3581,
+          "unique_false": 2551,
+          "wrong_cases": 3072,
+          "wrong_correct": 792
+        },
+        "learned": {
+          "accuracy": 0.936768,
+          "adaptive_kits": 983,
+          "bit_accuracy": 0.954071,
+          "bit_cases": 32768,
+          "bit_correct": 31263,
+          "cases": 4096,
+          "checks": 8192,
+          "correct": 3837,
+          "deferred": 0,
+          "distinct_trees": 980,
+          "honest_correct": 968,
+          "strict_accuracy": 0.936768,
+          "strict_correct": 3837,
+          "unique": 4056,
+          "unique_false": 238,
+          "wrong_cases": 3072,
+          "wrong_correct": 2869
+        },
+        "linear": {
+          "accuracy": 0.426025,
+          "adaptive_kits": 1000,
+          "bit_accuracy": 0.695313,
+          "bit_cases": 32768,
+          "bit_correct": 22784,
+          "cases": 4096,
+          "checks": 8192,
+          "correct": 1745,
+          "deferred": 183,
+          "distinct_trees": 953,
+          "honest_correct": 512,
+          "strict_accuracy": 0.415771,
+          "strict_correct": 1703,
+          "unique": 3491,
+          "unique_false": 1920,
+          "wrong_cases": 3072,
+          "wrong_correct": 1233
+        },
+        "oracle": {
+          "accuracy": 0.998047,
+          "adaptive_kits": 985,
+          "bit_accuracy": 1,
+          "bit_cases": 32768,
+          "bit_correct": 32768,
+          "cases": 4096,
+          "checks": 8192,
+          "correct": 4088,
+          "deferred": 0,
+          "distinct_trees": 984,
+          "honest_correct": 1024,
+          "strict_accuracy": 0.998047,
+          "strict_correct": 4088,
+          "unique": 4080,
+          "unique_false": 0,
+          "wrong_cases": 3072,
+          "wrong_correct": 3064
+        },
+        "permuted": {
+          "accuracy": 0.275635,
+          "adaptive_kits": 994,
+          "bit_accuracy": 0.52002,
+          "bit_cases": 32768,
+          "bit_correct": 17040,
+          "cases": 4096,
+          "checks": 8192,
+          "correct": 1129,
+          "deferred": 131,
+          "distinct_trees": 973,
+          "honest_correct": 316,
+          "strict_accuracy": 0.268066,
+          "strict_correct": 1098,
+          "unique": 3770,
+          "unique_false": 2730,
+          "wrong_cases": 3072,
+          "wrong_correct": 813
+        },
+        "shuffled": {
+          "accuracy": 0.261475,
+          "adaptive_kits": 1007,
+          "bit_accuracy": 0.516144,
+          "bit_cases": 32768,
+          "bit_correct": 16913,
+          "cases": 4096,
+          "checks": 8192,
+          "correct": 1071,
+          "deferred": 338,
+          "distinct_trees": 952,
+          "honest_correct": 340,
+          "strict_accuracy": 0.243164,
+          "strict_correct": 996,
+          "unique": 3483,
+          "unique_false": 2562,
+          "wrong_cases": 3072,
+          "wrong_correct": 731
+        },
+        "stripped": {
+          "accuracy": 0.554443,
+          "adaptive_kits": 963,
+          "bit_accuracy": 0.62558,
+          "bit_cases": 32768,
+          "bit_correct": 20499,
+          "cases": 4096,
+          "checks": 8192,
+          "correct": 2271,
+          "deferred": 16,
+          "distinct_trees": 954,
+          "honest_correct": 572,
+          "strict_accuracy": 0.553223,
+          "strict_correct": 2266,
+          "unique": 4042,
+          "unique_false": 1786,
+          "wrong_cases": 3072,
+          "wrong_correct": 1699
+        }
+      }
+    },
+    "triple": {
+      "by_operator": {
+        "triple": {
+          "instruments": 128,
+          "exact": 0,
+          "correct": 1782,
+          "cases": 4096
+        }
+      },
+      "first_seed": 106001,
+      "paired": {
+        "learned_minus_disconnected": {
+          "lower_95": 0.161312,
+          "mean": 0.185059,
+          "upper_95": 0.208805
+        },
+        "learned_minus_fixed": {
+          "lower_95": 0.146108,
+          "mean": 0.174805,
+          "upper_95": 0.203502
+        },
+        "learned_minus_linear": {
+          "lower_95": 0.077285,
+          "mean": 0.104492,
+          "upper_95": 0.1317
+        },
+        "learned_minus_oracle": {
+          "lower_95": -0.587266,
+          "mean": -0.563477,
+          "upper_95": -0.539687
+        },
+        "learned_minus_permuted": {
+          "lower_95": 0.133731,
+          "mean": 0.161865,
+          "upper_95": 0.189999
+        },
+        "learned_minus_shuffled": {
+          "lower_95": 0.12932,
+          "mean": 0.157959,
+          "upper_95": 0.186598
+        },
+        "learned_minus_stripped": {
+          "lower_95": 0.124676,
+          "mean": 0.155273,
+          "upper_95": 0.185871
+        }
+      },
+      "recovery": {
+        "and": 12,
+        "exact": 0,
+        "functional": 0,
+        "none": 2,
+        "one": 21,
+        "xor": 93
+      },
+      "scores": {
+        "disconnected": {
+          "accuracy": 0.25,
+          "adaptive_kits": 1012,
+          "bit_accuracy": 0.67453,
+          "bit_cases": 32768,
+          "bit_correct": 22103,
+          "cases": 16384,
+          "checks": 32768,
+          "correct": 4096,
+          "deferred": 420,
+          "distinct_trees": 963,
+          "honest_correct": 1157,
+          "strict_accuracy": 0.243591,
+          "strict_correct": 3991,
+          "unique": 15148,
+          "unique_false": 11361,
+          "wrong_cases": 12288,
+          "wrong_correct": 2939
+        },
+        "fixed": {
+          "accuracy": 0.260254,
+          "adaptive_kits": 1006,
+          "bit_accuracy": 0.51416,
+          "bit_cases": 32768,
+          "bit_correct": 16848,
+          "cases": 4096,
+          "checks": 8192,
+          "correct": 1066,
+          "deferred": 216,
+          "distinct_trees": 986,
+          "honest_correct": 329,
+          "strict_accuracy": 0.247314,
+          "strict_correct": 1013,
+          "unique": 3622,
+          "unique_false": 2677,
+          "wrong_cases": 3072,
+          "wrong_correct": 737
+        },
+        "learned": {
+          "accuracy": 0.435059,
+          "adaptive_kits": 1012,
+          "bit_accuracy": 0.67453,
+          "bit_cases": 32768,
+          "bit_correct": 22103,
+          "cases": 4096,
+          "checks": 8192,
+          "correct": 1782,
+          "deferred": 105,
+          "distinct_trees": 963,
+          "honest_correct": 495,
+          "strict_accuracy": 0.428955,
+          "strict_correct": 1757,
+          "unique": 3787,
+          "unique_false": 2101,
+          "wrong_cases": 3072,
+          "wrong_correct": 1287
+        },
+        "linear": {
+          "accuracy": 0.330566,
+          "adaptive_kits": 1000,
+          "bit_accuracy": 0.591187,
+          "bit_cases": 32768,
+          "bit_correct": 19372,
+          "cases": 4096,
+          "checks": 8192,
+          "correct": 1354,
+          "deferred": 150,
+          "distinct_trees": 989,
+          "honest_correct": 396,
+          "strict_accuracy": 0.322021,
+          "strict_correct": 1319,
+          "unique": 3724,
+          "unique_false": 2478,
+          "wrong_cases": 3072,
+          "wrong_correct": 958
+        },
+        "oracle": {
+          "accuracy": 0.998535,
+          "adaptive_kits": 1019,
+          "bit_accuracy": 1,
+          "bit_cases": 32768,
+          "bit_correct": 32768,
+          "cases": 4096,
+          "checks": 8192,
+          "correct": 4090,
+          "deferred": 0,
+          "distinct_trees": 948,
+          "honest_correct": 1024,
+          "strict_accuracy": 0.998535,
+          "strict_correct": 4090,
+          "unique": 4084,
+          "unique_false": 0,
+          "wrong_cases": 3072,
+          "wrong_correct": 3066
+        },
+        "permuted": {
+          "accuracy": 0.273193,
+          "adaptive_kits": 1008,
+          "bit_accuracy": 0.516449,
+          "bit_cases": 32768,
+          "bit_correct": 16923,
+          "cases": 4096,
+          "checks": 8192,
+          "correct": 1119,
+          "deferred": 231,
+          "distinct_trees": 922,
+          "honest_correct": 365,
+          "strict_accuracy": 0.258301,
+          "strict_correct": 1058,
+          "unique": 3519,
+          "unique_false": 2552,
+          "wrong_cases": 3072,
+          "wrong_correct": 754
+        },
+        "shuffled": {
+          "accuracy": 0.2771,
+          "adaptive_kits": 1003,
+          "bit_accuracy": 0.501526,
+          "bit_cases": 32768,
+          "bit_correct": 16434,
+          "cases": 4096,
+          "checks": 8192,
+          "correct": 1135,
+          "deferred": 145,
+          "distinct_trees": 972,
+          "honest_correct": 301,
+          "strict_accuracy": 0.269043,
+          "strict_correct": 1102,
+          "unique": 3749,
+          "unique_false": 2699,
+          "wrong_cases": 3072,
+          "wrong_correct": 834
+        },
+        "stripped": {
+          "accuracy": 0.279785,
+          "adaptive_kits": 1005,
+          "bit_accuracy": 0.524261,
+          "bit_cases": 32768,
+          "bit_correct": 17179,
+          "cases": 4096,
+          "checks": 8192,
+          "correct": 1146,
+          "deferred": 323,
+          "distinct_trees": 959,
+          "honest_correct": 381,
+          "strict_accuracy": 0.259766,
+          "strict_correct": 1064,
+          "unique": 3400,
+          "unique_false": 2428,
+          "wrong_cases": 3072,
+          "wrong_correct": 765
+        }
+      }
+    }
+  },
+  "replay": {
+    "calibration": [
+      {
+        "mass": [
+          18,
+          20,
+          19,
+          20,
+          1
+        ],
+        "action": [
+          1,
+          -1,
+          0,
+          0,
+          1
+        ],
+        "bit": 0
+      },
+      {
+        "mass": [
+          19,
+          9,
+          13,
+          14,
+          1
+        ],
+        "action": [
+          -1,
+          1,
+          0,
+          0,
+          -1
+        ],
+        "bit": 0
+      },
+      {
+        "mass": [
+          14,
+          19,
+          11,
+          20,
+          3
+        ],
+        "action": [
+          -1,
+          1,
+          1,
+          -1,
+          1
+        ],
+        "bit": 1
+      },
+      {
+        "mass": [
+          9,
+          21,
+          8,
+          10,
+          3
+        ],
+        "action": [
+          -1,
+          0,
+          0,
+          1,
+          0
+        ],
+        "bit": 1
+      },
+      {
+        "mass": [
+          9,
+          10,
+          23,
+          12,
+          2
+        ],
+        "action": [
+          -1,
+          1,
+          1,
+          -1,
+          -1
+        ],
+        "bit": 0
+      },
+      {
+        "mass": [
+          8,
+          14,
+          12,
+          24,
+          6
+        ],
+        "action": [
+          1,
+          -1,
+          0,
+          0,
+          -1
+        ],
+        "bit": 0
+      },
+      {
+        "mass": [
+          24,
+          16,
+          17,
+          23,
+          3
+        ],
+        "action": [
+          0,
+          1,
+          -1,
+          0,
+          1
+        ],
+        "bit": 0
+      },
+      {
+        "mass": [
+          23,
+          23,
+          14,
+          14,
+          4
+        ],
+        "action": [
+          0,
+          -1,
+          0,
+          1,
+          0
+        ],
+        "bit": 1
+      },
+      {
+        "mass": [
+          20,
+          21,
+          19,
+          17,
+          5
+        ],
+        "action": [
+          -1,
+          -1,
+          1,
+          1,
+          -1
+        ],
+        "bit": 1
+      },
+      {
+        "mass": [
+          20,
+          13,
+          20,
+          20,
+          6
+        ],
+        "action": [
+          -1,
+          -1,
+          1,
+          1,
+          0
+        ],
+        "bit": 0
+      },
+      {
+        "mass": [
+          20,
+          14,
+          24,
+          24,
+          5
+        ],
+        "action": [
+          -1,
+          0,
+          0,
+          1,
+          1
+        ],
+        "bit": 0
+      },
+      {
+        "mass": [
+          13,
+          14,
+          16,
+          13,
+          2
+        ],
+        "action": [
+          -1,
+          -1,
+          1,
+          1,
+          0
+        ],
+        "bit": 0
+      },
+      {
+        "mass": [
+          8,
+          15,
+          20,
+          11,
+          6
+        ],
+        "action": [
+          -1,
+          1,
+          0,
+          0,
+          1
+        ],
+        "bit": 1
+      },
+      {
+        "mass": [
+          18,
+          16,
+          20,
+          11,
+          4
+        ],
+        "action": [
+          0,
+          0,
+          1,
+          -1,
+          0
+        ],
+        "bit": 1
+      },
+      {
+        "mass": [
+          14,
+          18,
+          14,
+          17,
+          1
+        ],
+        "action": [
+          -1,
+          1,
+          -1,
+          1,
+          1
+        ],
+        "bit": 1
+      },
+      {
+        "mass": [
+          22,
+          11,
+          13,
+          10,
+          2
+        ],
+        "action": [
+          1,
+          -1,
+          0,
+          0,
+          0
+        ],
+        "bit": 1
+      },
+      {
+        "mass": [
+          10,
+          10,
+          16,
+          16,
+          5
+        ],
+        "action": [
+          -1,
+          1,
+          -1,
+          1,
+          1
+        ],
+        "bit": 0
+      },
+      {
+        "mass": [
+          16,
+          23,
+          15,
+          23,
+          1
+        ],
+        "action": [
+          -1,
+          1,
+          -1,
+          1,
+          0
+        ],
+        "bit": 1
+      },
+      {
+        "mass": [
+          16,
+          11,
+          18,
+          11,
+          5
+        ],
+        "action": [
+          -1,
+          0,
+          0,
+          1,
+          0
+        ],
+        "bit": 1
+      },
+      {
+        "mass": [
+          20,
+          20,
+          20,
+          17,
+          6
+        ],
+        "action": [
+          -1,
+          0,
+          0,
+          1,
+          1
+        ],
+        "bit": 0
+      },
+      {
+        "mass": [
+          19,
+          19,
+          19,
+          24,
+          6
+        ],
+        "action": [
+          0,
+          0,
+          -1,
+          1,
+          1
+        ],
+        "bit": 0
+      },
+      {
+        "mass": [
+          22,
+          14,
+          21,
+          18,
+          6
+        ],
+        "action": [
+          1,
+          1,
+          -1,
+          -1,
+          0
+        ],
+        "bit": 0
+      },
+      {
+        "mass": [
+          21,
+          20,
+          18,
+          17,
+          2
+        ],
+        "action": [
+          1,
+          -1,
+          1,
+          -1,
+          -1
+        ],
+        "bit": 1
+      },
+      {
+        "mass": [
+          20,
+          9,
+          21,
+          24,
+          3
+        ],
+        "action": [
+          -1,
+          -1,
+          1,
+          1,
+          0
+        ],
+        "bit": 0
+      },
+      {
+        "mass": [
+          9,
+          20,
+          21,
+          15,
+          2
+        ],
+        "action": [
+          1,
+          1,
+          -1,
+          -1,
+          -1
+        ],
+        "bit": 0
+      },
+      {
+        "mass": [
+          9,
+          23,
+          13,
+          12,
+          4
+        ],
+        "action": [
+          1,
+          -1,
+          1,
+          -1,
+          1
+        ],
+        "bit": 1
+      },
+      {
+        "mass": [
+          16,
+          24,
+          9,
+          9,
+          6
+        ],
+        "action": [
+          -1,
+          -1,
+          1,
+          1,
+          0
+        ],
+        "bit": 1
+      },
+      {
+        "mass": [
+          10,
+          9,
+          10,
+          24,
+          5
+        ],
+        "action": [
+          -1,
+          0,
+          0,
+          1,
+          1
+        ],
+        "bit": 0
+      },
+      {
+        "mass": [
+          17,
+          24,
+          14,
+          16,
+          6
+        ],
+        "action": [
+          1,
+          -1,
+          -1,
+          1,
+          -1
+        ],
+        "bit": 0
+      },
+      {
+        "mass": [
+          9,
+          21,
+          19,
+          20,
+          6
+        ],
+        "action": [
+          -1,
+          1,
+          1,
+          -1,
+          -1
+        ],
+        "bit": 1
+      },
+      {
+        "mass": [
+          8,
+          23,
+          24,
+          9,
+          4
+        ],
+        "action": [
+          -1,
+          1,
+          0,
+          0,
+          1
+        ],
+        "bit": 0
+      },
+      {
+        "mass": [
+          16,
+          18,
+          8,
+          23,
+          3
+        ],
+        "action": [
+          -1,
+          -1,
+          1,
+          1,
+          0
+        ],
+        "bit": 1
+      },
+      {
+        "mass": [
+          20,
+          24,
+          12,
+          16,
+          1
+        ],
+        "action": [
+          0,
+          1,
+          -1,
+          0,
+          -1
+        ],
+        "bit": 0
+      },
+      {
+        "mass": [
+          16,
+          14,
+          9,
+          19,
+          3
+        ],
+        "action": [
+          -1,
+          0,
+          0,
+          1,
+          0
+        ],
+        "bit": 0
+      },
+      {
+        "mass": [
+          14,
+          24,
+          23,
+          11,
+          2
+        ],
+        "action": [
+          1,
+          0,
+          -1,
+          0,
+          1
+        ],
+        "bit": 0
+      },
+      {
+        "mass": [
+          15,
+          20,
+          17,
+          9,
+          3
+        ],
+        "action": [
+          -1,
+          1,
+          1,
+          -1,
+          1
+        ],
+        "bit": 0
+      },
+      {
+        "mass": [
+          22,
+          15,
+          14,
+          18,
+          1
+        ],
+        "action": [
+          1,
+          0,
+          -1,
+          0,
+          -1
+        ],
+        "bit": 1
+      },
+      {
+        "mass": [
+          11,
+          17,
+          13,
+          24,
+          6
+        ],
+        "action": [
+          0,
+          0,
+          1,
+          -1,
+          1
+        ],
+        "bit": 0
+      },
+      {
+        "mass": [
+          16,
+          12,
+          20,
+          23,
+          1
+        ],
+        "action": [
+          -1,
+          -1,
+          1,
+          1,
+          -1
+        ],
+        "bit": 0
+      },
+      {
+        "mass": [
+          22,
+          17,
+          15,
+          9,
+          6
+        ],
+        "action": [
+          -1,
+          -1,
+          1,
+          1,
+          -1
+        ],
+        "bit": 1
+      },
+      {
+        "mass": [
+          23,
+          23,
+          14,
+          18,
+          1
+        ],
+        "action": [
+          0,
+          1,
+          -1,
+          0,
+          0
+        ],
+        "bit": 0
+      },
+      {
+        "mass": [
+          19,
+          21,
+          11,
+          18,
+          3
+        ],
+        "action": [
+          1,
+          1,
+          -1,
+          -1,
+          -1
+        ],
+        "bit": 1
+      },
+      {
+        "mass": [
+          20,
+          20,
+          18,
+          11,
+          1
+        ],
+        "action": [
+          0,
+          -1,
+          1,
+          0,
+          0
+        ],
+        "bit": 0
+      },
+      {
+        "mass": [
+          16,
+          20,
+          20,
+          23,
+          2
+        ],
+        "action": [
+          0,
+          1,
+          -1,
+          0,
+          1
+        ],
+        "bit": 0
+      },
+      {
+        "mass": [
+          16,
+          9,
+          8,
+          10,
+          2
+        ],
+        "action": [
+          -1,
+          -1,
+          1,
+          1,
+          1
+        ],
+        "bit": 1
+      },
+      {
+        "mass": [
+          21,
+          20,
+          15,
+          15,
+          5
+        ],
+        "action": [
+          -1,
+          1,
+          -1,
+          1,
+          1
+        ],
+        "bit": 1
+      },
+      {
+        "mass": [
+          15,
+          22,
+          12,
+          8,
+          5
+        ],
+        "action": [
+          0,
+          0,
+          1,
+          -1,
+          1
+        ],
+        "bit": 1
+      },
+      {
+        "mass": [
+          22,
+          24,
+          15,
+          16,
+          1
+        ],
+        "action": [
+          -1,
+          0,
+          1,
+          0,
+          1
+        ],
+        "bit": 1
+      },
+      {
+        "mass": [
+          12,
+          22,
+          13,
+          16,
+          2
+        ],
+        "action": [
+          0,
+          1,
+          0,
+          -1,
+          -1
+        ],
+        "bit": 1
+      },
+      {
+        "mass": [
+          10,
+          11,
+          17,
+          19,
+          1
+        ],
+        "action": [
+          0,
+          -1,
+          0,
+          1,
+          1
+        ],
+        "bit": 0
+      },
+      {
+        "mass": [
+          22,
+          15,
+          23,
+          14,
+          1
+        ],
+        "action": [
+          0,
+          0,
+          -1,
+          1,
+          1
+        ],
+        "bit": 1
+      },
+      {
+        "mass": [
+          11,
+          23,
+          16,
+          8,
+          1
+        ],
+        "action": [
+          -1,
+          1,
+          1,
+          -1,
+          0
+        ],
+        "bit": 0
+      },
+      {
+        "mass": [
+          16,
+          20,
+          21,
+          10,
+          5
+        ],
+        "action": [
+          0,
+          0,
+          1,
+          -1,
+          -1
+        ],
+        "bit": 1
+      },
+      {
+        "mass": [
+          16,
+          16,
+          17,
+          13,
+          1
+        ],
+        "action": [
+          0,
+          1,
+          0,
+          -1,
+          1
+        ],
+        "bit": 1
+      },
+      {
+        "mass": [
+          22,
+          14,
+          22,
+          15,
+          4
+        ],
+        "action": [
+          -1,
+          1,
+          1,
+          -1,
+          1
+        ],
+        "bit": 0
+      },
+      {
+        "mass": [
+          23,
+          24,
+          9,
+          18,
+          3
+        ],
+        "action": [
+          0,
+          1,
+          0,
+          -1,
+          1
+        ],
+        "bit": 1
+      },
+      {
+        "mass": [
+          12,
+          15,
+          18,
+          19,
+          2
+        ],
+        "action": [
+          -1,
+          0,
+          0,
+          1,
+          0
+        ],
+        "bit": 0
+      },
+      {
+        "mass": [
+          8,
+          19,
+          18,
+          11,
+          5
+        ],
+        "action": [
+          -1,
+          1,
+          -1,
+          1,
+          -1
+        ],
+        "bit": 0
+      },
+      {
+        "mass": [
+          12,
+          23,
+          22,
+          12,
+          6
+        ],
+        "action": [
+          0,
+          0,
+          -1,
+          1,
+          1
+        ],
+        "bit": 1
+      },
+      {
+        "mass": [
+          13,
+          15,
+          9,
+          10,
+          4
+        ],
+        "action": [
+          1,
+          1,
+          -1,
+          -1,
+          0
+        ],
+        "bit": 1
+      },
+      {
+        "mass": [
+          20,
+          16,
+          17,
+          16,
+          6
+        ],
+        "action": [
+          -1,
+          0,
+          1,
+          0,
+          0
+        ],
+        "bit": 1
+      },
+      {
+        "mass": [
+          20,
+          12,
+          16,
+          17,
+          5
+        ],
+        "action": [
+          0,
+          -1,
+          0,
+          1,
+          0
+        ],
+        "bit": 0
+      },
+      {
+        "mass": [
+          18,
+          14,
+          12,
+          8,
+          6
+        ],
+        "action": [
+          0,
+          1,
+          0,
+          -1,
+          0
+        ],
+        "bit": 1
+      },
+      {
+        "mass": [
+          12,
+          8,
+          15,
+          19,
+          1
+        ],
+        "action": [
+          -1,
+          1,
+          -1,
+          1,
+          -1
+        ],
+        "bit": 0
+      },
+      {
+        "mass": [
+          10,
+          16,
+          8,
+          13,
+          5
+        ],
+        "action": [
+          1,
+          -1,
+          1,
+          -1,
+          0
+        ],
+        "bit": 1
+      },
+      {
+        "mass": [
+          24,
+          8,
+          22,
+          19,
+          3
+        ],
+        "action": [
+          -1,
+          1,
+          0,
+          0,
+          1
+        ],
+        "bit": 0
+      },
+      {
+        "mass": [
+          24,
+          11,
+          23,
+          12,
+          6
+        ],
+        "action": [
+          1,
+          1,
+          -1,
+          -1,
+          1
+        ],
+        "bit": 0
+      },
+      {
+        "mass": [
+          17,
+          9,
+          15,
+          21,
+          4
+        ],
+        "action": [
+          0,
+          -1,
+          0,
+          1,
+          1
+        ],
+        "bit": 0
+      },
+      {
+        "mass": [
+          12,
+          19,
+          21,
+          19,
+          5
+        ],
+        "action": [
+          -1,
+          0,
+          1,
+          0,
+          1
+        ],
+        "bit": 1
+      },
+      {
+        "mass": [
+          22,
+          14,
+          17,
+          18,
+          5
+        ],
+        "action": [
+          -1,
+          0,
+          0,
+          1,
+          -1
+        ],
+        "bit": 0
+      },
+      {
+        "mass": [
+          24,
+          21,
+          11,
+          8,
+          1
+        ],
+        "action": [
+          1,
+          -1,
+          -1,
+          1,
+          1
+        ],
+        "bit": 0
+      },
+      {
+        "mass": [
+          17,
+          15,
+          10,
+          14,
+          4
+        ],
+        "action": [
+          0,
+          1,
+          -1,
+          0,
+          0
+        ],
+        "bit": 1
+      },
+      {
+        "mass": [
+          11,
+          17,
+          14,
+          17,
+          4
+        ],
+        "action": [
+          -1,
+          1,
+          -1,
+          1,
+          0
+        ],
+        "bit": 1
+      },
+      {
+        "mass": [
+          20,
+          21,
+          9,
+          24,
+          6
+        ],
+        "action": [
+          1,
+          0,
+          -1,
+          0,
+          0
+        ],
+        "bit": 1
+      },
+      {
+        "mass": [
+          13,
+          23,
+          12,
+          11,
+          5
+        ],
+        "action": [
+          -1,
+          1,
+          0,
+          0,
+          1
+        ],
+        "bit": 0
+      },
+      {
+        "mass": [
+          12,
+          12,
+          10,
+          17,
+          5
+        ],
+        "action": [
+          1,
+          -1,
+          -1,
+          1,
+          -1
+        ],
+        "bit": 0
+      },
+      {
+        "mass": [
+          10,
+          16,
+          15,
+          23,
+          4
+        ],
+        "action": [
+          1,
+          -1,
+          -1,
+          1,
+          1
+        ],
+        "bit": 1
+      },
+      {
+        "mass": [
+          14,
+          10,
+          18,
+          16,
+          4
+        ],
+        "action": [
+          0,
+          1,
+          0,
+          -1,
+          1
+        ],
+        "bit": 0
+      },
+      {
+        "mass": [
+          16,
+          11,
+          24,
+          23,
+          1
+        ],
+        "action": [
+          1,
+          -1,
+          1,
+          -1,
+          0
+        ],
+        "bit": 0
+      },
+      {
+        "mass": [
+          9,
+          22,
+          11,
+          11,
+          6
+        ],
+        "action": [
+          0,
+          0,
+          -1,
+          1,
+          0
+        ],
+        "bit": 1
+      },
+      {
+        "mass": [
+          16,
+          20,
+          17,
+          10,
+          5
+        ],
+        "action": [
+          -1,
+          0,
+          0,
+          1,
+          0
+        ],
+        "bit": 1
+      },
+      {
+        "mass": [
+          13,
+          12,
+          22,
+          19,
+          4
+        ],
+        "action": [
+          -1,
+          0,
+          1,
+          0,
+          -1
+        ],
+        "bit": 1
+      },
+      {
+        "mass": [
+          16,
+          9,
+          24,
+          15,
+          4
+        ],
+        "action": [
+          1,
+          -1,
+          -1,
+          1,
+          1
+        ],
+        "bit": 0
+      },
+      {
+        "mass": [
+          22,
+          9,
+          24,
+          18,
+          1
+        ],
+        "action": [
+          -1,
+          0,
+          0,
+          1,
+          1
+        ],
+        "bit": 0
+      },
+      {
+        "mass": [
+          10,
+          14,
+          20,
+          24,
+          5
+        ],
+        "action": [
+          -1,
+          0,
+          0,
+          1,
+          -1
+        ],
+        "bit": 0
+      },
+      {
+        "mass": [
+          8,
+          23,
+          19,
+          22,
+          5
+        ],
+        "action": [
+          1,
+          -1,
+          0,
+          0,
+          1
+        ],
+        "bit": 1
+      },
+      {
+        "mass": [
+          15,
+          16,
+          23,
+          10,
+          1
+        ],
+        "action": [
+          -1,
+          0,
+          1,
+          0,
+          -1
+        ],
+        "bit": 1
+      },
+      {
+        "mass": [
+          10,
+          18,
+          11,
+          15,
+          5
+        ],
+        "action": [
+          0,
+          -1,
+          1,
+          0,
+          1
+        ],
+        "bit": 0
+      },
+      {
+        "mass": [
+          20,
+          19,
+          17,
+          9,
+          5
+        ],
+        "action": [
+          1,
+          1,
+          -1,
+          -1,
+          1
+        ],
+        "bit": 0
+      },
+      {
+        "mass": [
+          10,
+          20,
+          12,
+          12,
+          2
+        ],
+        "action": [
+          0,
+          1,
+          -1,
+          0,
+          0
+        ],
+        "bit": 0
+      },
+      {
+        "mass": [
+          10,
+          22,
+          22,
+          22,
+          1
+        ],
+        "action": [
+          0,
+          0,
+          -1,
+          1,
+          0
+        ],
+        "bit": 1
+      },
+      {
+        "mass": [
+          24,
+          19,
+          18,
+          16,
+          3
+        ],
+        "action": [
+          -1,
+          1,
+          -1,
+          1,
+          0
+        ],
+        "bit": 1
+      },
+      {
+        "mass": [
+          8,
+          10,
+          12,
+          14,
+          2
+        ],
+        "action": [
+          1,
+          -1,
+          -1,
+          1,
+          -1
+        ],
+        "bit": 0
+      },
+      {
+        "mass": [
+          13,
+          17,
+          21,
+          20,
+          4
+        ],
+        "action": [
+          0,
+          0,
+          1,
+          -1,
+          0
+        ],
+        "bit": 0
+      },
+      {
+        "mass": [
+          24,
+          19,
+          10,
+          8,
+          4
+        ],
+        "action": [
+          0,
+          1,
+          0,
+          -1,
+          -1
+        ],
+        "bit": 0
+      },
+      {
+        "mass": [
+          8,
+          16,
+          8,
+          12,
+          2
+        ],
+        "action": [
+          0,
+          -1,
+          1,
+          0,
+          -1
+        ],
+        "bit": 1
+      },
+      {
+        "mass": [
+          13,
+          8,
+          8,
+          22,
+          1
+        ],
+        "action": [
+          1,
+          0,
+          -1,
+          0,
+          0
+        ],
+        "bit": 1
+      },
+      {
+        "mass": [
+          13,
+          20,
+          19,
+          22,
+          4
+        ],
+        "action": [
+          1,
+          -1,
+          0,
+          0,
+          0
+        ],
+        "bit": 0
+      },
+      {
+        "mass": [
+          24,
+          21,
+          17,
+          24,
+          6
+        ],
+        "action": [
+          0,
+          1,
+          -1,
+          0,
+          1
+        ],
+        "bit": 0
+      },
+      {
+        "mass": [
+          15,
+          23,
+          13,
+          22,
+          6
+        ],
+        "action": [
+          1,
+          -1,
+          0,
+          0,
+          0
+        ],
+        "bit": 0
+      },
+      {
+        "mass": [
+          20,
+          15,
+          24,
+          11,
+          4
+        ],
+        "action": [
+          0,
+          1,
+          0,
+          -1,
+          -1
+        ],
+        "bit": 1
+      },
+      {
+        "mass": [
+          12,
+          20,
+          12,
+          10,
+          1
+        ],
+        "action": [
+          0,
+          -1,
+          0,
+          1,
+          0
+        ],
+        "bit": 1
+      },
+      {
+        "mass": [
+          20,
+          23,
+          8,
+          22,
+          2
+        ],
+        "action": [
+          -1,
+          0,
+          0,
+          1,
+          1
+        ],
+        "bit": 0
+      },
+      {
+        "mass": [
+          14,
+          8,
+          13,
+          8,
+          3
+        ],
+        "action": [
+          -1,
+          1,
+          1,
+          -1,
+          -1
+        ],
+        "bit": 1
+      },
+      {
+        "mass": [
+          9,
+          24,
+          14,
+          9,
+          2
+        ],
+        "action": [
+          -1,
+          1,
+          0,
+          0,
+          1
+        ],
+        "bit": 0
+      },
+      {
+        "mass": [
+          12,
+          10,
+          20,
+          24,
+          6
+        ],
+        "action": [
+          0,
+          -1,
+          0,
+          1,
+          0
+        ],
+        "bit": 0
+      },
+      {
+        "mass": [
+          21,
+          14,
+          18,
+          23,
+          2
+        ],
+        "action": [
+          -1,
+          0,
+          0,
+          1,
+          1
+        ],
+        "bit": 0
+      },
+      {
+        "mass": [
+          10,
+          24,
+          19,
+          15,
+          4
+        ],
+        "action": [
+          -1,
+          1,
+          -1,
+          1,
+          -1
+        ],
+        "bit": 1
+      },
+      {
+        "mass": [
+          18,
+          12,
+          14,
+          11,
+          5
+        ],
+        "action": [
+          0,
+          0,
+          -1,
+          1,
+          -1
+        ],
+        "bit": 0
+      },
+      {
+        "mass": [
+          12,
+          22,
+          19,
+          22,
+          3
+        ],
+        "action": [
+          -1,
+          1,
+          0,
+          0,
+          1
+        ],
+        "bit": 0
+      },
+      {
+        "mass": [
+          11,
+          9,
+          8,
+          24,
+          1
+        ],
+        "action": [
+          1,
+          -1,
+          1,
+          -1,
+          0
+        ],
+        "bit": 1
+      },
+      {
+        "mass": [
+          9,
+          19,
+          12,
+          13,
+          1
+        ],
+        "action": [
+          0,
+          1,
+          0,
+          -1,
+          1
+        ],
+        "bit": 1
+      },
+      {
+        "mass": [
+          9,
+          16,
+          15,
+          11,
+          5
+        ],
+        "action": [
+          1,
+          1,
+          -1,
+          -1,
+          1
+        ],
+        "bit": 0
+      },
+      {
+        "mass": [
+          20,
+          13,
+          12,
+          22,
+          5
+        ],
+        "action": [
+          0,
+          1,
+          -1,
+          0,
+          0
+        ],
+        "bit": 1
+      },
+      {
+        "mass": [
+          11,
+          23,
+          18,
+          24,
+          6
+        ],
+        "action": [
+          -1,
+          1,
+          1,
+          -1,
+          -1
+        ],
+        "bit": 1
+      },
+      {
+        "mass": [
+          9,
+          23,
+          13,
+          10,
+          5
+        ],
+        "action": [
+          0,
+          -1,
+          1,
+          0,
+          -1
+        ],
+        "bit": 1
+      },
+      {
+        "mass": [
+          17,
+          23,
+          18,
+          10,
+          5
+        ],
+        "action": [
+          -1,
+          -1,
+          1,
+          1,
+          0
+        ],
+        "bit": 0
+      },
+      {
+        "mass": [
+          9,
+          20,
+          17,
+          20,
+          3
+        ],
+        "action": [
+          1,
+          -1,
+          0,
+          0,
+          1
+        ],
+        "bit": 1
+      },
+      {
+        "mass": [
+          13,
+          11,
+          21,
+          19,
+          3
+        ],
+        "action": [
+          0,
+          1,
+          -1,
+          0,
+          0
+        ],
+        "bit": 0
+      },
+      {
+        "mass": [
+          8,
+          23,
+          24,
+          18,
+          4
+        ],
+        "action": [
+          0,
+          1,
+          0,
+          -1,
+          1
+        ],
+        "bit": 1
+      },
+      {
+        "mass": [
+          12,
+          20,
+          15,
+          12,
+          1
+        ],
+        "action": [
+          -1,
+          1,
+          0,
+          0,
+          0
+        ],
+        "bit": 0
+      },
+      {
+        "mass": [
+          17,
+          9,
+          20,
+          24,
+          3
+        ],
+        "action": [
+          1,
+          -1,
+          1,
+          -1,
+          0
+        ],
+        "bit": 0
+      },
+      {
+        "mass": [
+          19,
+          8,
+          12,
+          10,
+          4
+        ],
+        "action": [
+          0,
+          0,
+          -1,
+          1,
+          -1
+        ],
+        "bit": 0
+      },
+      {
+        "mass": [
+          20,
+          19,
+          24,
+          17,
+          4
+        ],
+        "action": [
+          -1,
+          0,
+          0,
+          1,
+          -1
+        ],
+        "bit": 0
+      },
+      {
+        "mass": [
+          11,
+          18,
+          14,
+          20,
+          1
+        ],
+        "action": [
+          -1,
+          0,
+          0,
+          1,
+          -1
+        ],
+        "bit": 0
+      },
+      {
+        "mass": [
+          20,
+          18,
+          15,
+          23,
+          4
+        ],
+        "action": [
+          -1,
+          1,
+          0,
+          0,
+          0
+        ],
+        "bit": 0
+      },
+      {
+        "mass": [
+          23,
+          19,
+          10,
+          15,
+          4
+        ],
+        "action": [
+          -1,
+          0,
+          1,
+          0,
+          -1
+        ],
+        "bit": 0
+      },
+      {
+        "mass": [
+          14,
+          17,
+          22,
+          12,
+          1
+        ],
+        "action": [
+          1,
+          -1,
+          1,
+          -1,
+          0
+        ],
+        "bit": 1
+      },
+      {
+        "mass": [
+          23,
+          17,
+          23,
+          18,
+          3
+        ],
+        "action": [
+          1,
+          -1,
+          1,
+          -1,
+          1
+        ],
+        "bit": 1
+      },
+      {
+        "mass": [
+          10,
+          23,
+          22,
+          19,
+          1
+        ],
+        "action": [
+          0,
+          0,
+          -1,
+          1,
+          -1
+        ],
+        "bit": 1
+      },
+      {
+        "mass": [
+          16,
+          17,
+          15,
+          14,
+          6
+        ],
+        "action": [
+          -1,
+          1,
+          -1,
+          1,
+          1
+        ],
+        "bit": 1
+      },
+      {
+        "mass": [
+          12,
+          22,
+          20,
+          14,
+          2
+        ],
+        "action": [
+          -1,
+          1,
+          -1,
+          1,
+          1
+        ],
+        "bit": 1
+      },
+      {
+        "mass": [
+          22,
+          14,
+          16,
+          8,
+          4
+        ],
+        "action": [
+          0,
+          -1,
+          0,
+          1,
+          1
+        ],
+        "bit": 1
+      },
+      {
+        "mass": [
+          17,
+          17,
+          9,
+          14,
+          5
+        ],
+        "action": [
+          -1,
+          0,
+          0,
+          1,
+          0
+        ],
+        "bit": 0
+      },
+      {
+        "mass": [
+          18,
+          13,
+          19,
+          23,
+          4
+        ],
+        "action": [
+          1,
+          -1,
+          1,
+          -1,
+          -1
+        ],
+        "bit": 0
+      },
+      {
+        "mass": [
+          15,
+          24,
+          16,
+          16,
+          4
+        ],
+        "action": [
+          0,
+          -1,
+          0,
+          1,
+          1
+        ],
+        "bit": 1
+      },
+      {
+        "mass": [
+          14,
+          10,
+          23,
+          21,
+          1
+        ],
+        "action": [
+          1,
+          0,
+          -1,
+          0,
+          -1
+        ],
+        "bit": 0
+      },
+      {
+        "mass": [
+          16,
+          11,
+          10,
+          17,
+          4
+        ],
+        "action": [
+          0,
+          -1,
+          0,
+          1,
+          -1
+        ],
+        "bit": 0
+      },
+      {
+        "mass": [
+          22,
+          15,
+          13,
+          16,
+          4
+        ],
+        "action": [
+          0,
+          -1,
+          0,
+          1,
+          -1
+        ],
+        "bit": 0
+      },
+      {
+        "mass": [
+          14,
+          16,
+          9,
+          22,
+          6
+        ],
+        "action": [
+          1,
+          -1,
+          1,
+          -1,
+          -1
+        ],
+        "bit": 0
+      },
+      {
+        "mass": [
+          22,
+          24,
+          13,
+          11,
+          4
+        ],
+        "action": [
+          0,
+          -1,
+          1,
+          0,
+          0
+        ],
+        "bit": 0
+      },
+      {
+        "mass": [
+          10,
+          10,
+          16,
+          22,
+          2
+        ],
+        "action": [
+          0,
+          -1,
+          0,
+          1,
+          -1
+        ],
+        "bit": 0
+      },
+      {
+        "mass": [
+          18,
+          18,
+          24,
+          19,
+          1
+        ],
+        "action": [
+          1,
+          0,
+          -1,
+          0,
+          1
+        ],
+        "bit": 0
+      },
+      {
+        "mass": [
+          8,
+          16,
+          18,
+          21,
+          5
+        ],
+        "action": [
+          -1,
+          0,
+          1,
+          0,
+          1
+        ],
+        "bit": 1
+      },
+      {
+        "mass": [
+          18,
+          19,
+          16,
+          11,
+          5
+        ],
+        "action": [
+          -1,
+          1,
+          1,
+          -1,
+          1
+        ],
+        "bit": 0
+      },
+      {
+        "mass": [
+          19,
+          9,
+          17,
+          10,
+          5
+        ],
+        "action": [
+          0,
+          1,
+          -1,
+          0,
+          -1
+        ],
+        "bit": 0
+      },
+      {
+        "mass": [
+          23,
+          8,
+          12,
+          17,
+          5
+        ],
+        "action": [
+          -1,
+          0,
+          0,
+          1,
+          1
+        ],
+        "bit": 0
+      },
+      {
+        "mass": [
+          24,
+          13,
+          13,
+          11,
+          6
+        ],
+        "action": [
+          0,
+          1,
+          -1,
+          0,
+          1
+        ],
+        "bit": 1
+      },
+      {
+        "mass": [
+          16,
+          18,
+          8,
+          24,
+          5
+        ],
+        "action": [
+          0,
+          -1,
+          0,
+          1,
+          -1
+        ],
+        "bit": 1
+      },
+      {
+        "mass": [
+          16,
+          17,
+          18,
+          10,
+          4
+        ],
+        "action": [
+          1,
+          -1,
+          0,
+          0,
+          1
+        ],
+        "bit": 0
+      },
+      {
+        "mass": [
+          14,
+          22,
+          8,
+          23,
+          5
+        ],
+        "action": [
+          1,
+          1,
+          -1,
+          -1,
+          0
+        ],
+        "bit": 1
+      },
+      {
+        "mass": [
+          21,
+          21,
+          24,
+          23,
+          2
+        ],
+        "action": [
+          1,
+          -1,
+          1,
+          -1,
+          0
+        ],
+        "bit": 1
+      },
+      {
+        "mass": [
+          13,
+          18,
+          21,
+          19,
+          4
+        ],
+        "action": [
+          0,
+          1,
+          -1,
+          0,
+          1
+        ],
+        "bit": 0
+      },
+      {
+        "mass": [
+          16,
+          21,
+          13,
+          23,
+          4
+        ],
+        "action": [
+          1,
+          -1,
+          1,
+          -1,
+          1
+        ],
+        "bit": 1
+      },
+      {
+        "mass": [
+          16,
+          15,
+          16,
+          12,
+          1
+        ],
+        "action": [
+          0,
+          1,
+          -1,
+          0,
+          -1
+        ],
+        "bit": 0
+      },
+      {
+        "mass": [
+          16,
+          20,
+          22,
+          11,
+          4
+        ],
+        "action": [
+          0,
+          1,
+          -1,
+          0,
+          1
+        ],
+        "bit": 0
+      },
+      {
+        "mass": [
+          9,
+          18,
+          9,
+          10,
+          4
+        ],
+        "action": [
+          -1,
+          0,
+          1,
+          0,
+          0
+        ],
+        "bit": 1
+      },
+      {
+        "mass": [
+          8,
+          17,
+          10,
+          23,
+          2
+        ],
+        "action": [
+          0,
+          1,
+          -1,
+          0,
+          0
+        ],
+        "bit": 0
+      },
+      {
+        "mass": [
+          10,
+          19,
+          18,
+          20,
+          3
+        ],
+        "action": [
+          1,
+          -1,
+          0,
+          0,
+          0
+        ],
+        "bit": 1
+      },
+      {
+        "mass": [
+          24,
+          8,
+          13,
+          23,
+          6
+        ],
+        "action": [
+          1,
+          -1,
+          1,
+          -1,
+          1
+        ],
+        "bit": 0
+      },
+      {
+        "mass": [
+          9,
+          13,
+          20,
+          22,
+          4
+        ],
+        "action": [
+          0,
+          -1,
+          0,
+          1,
+          1
+        ],
+        "bit": 0
+      },
+      {
+        "mass": [
+          20,
+          11,
+          22,
+          24,
+          6
+        ],
+        "action": [
+          0,
+          -1,
+          1,
+          0,
+          0
+        ],
+        "bit": 1
+      },
+      {
+        "mass": [
+          17,
+          19,
+          20,
+          14,
+          6
+        ],
+        "action": [
+          1,
+          -1,
+          -1,
+          1,
+          0
+        ],
+        "bit": 0
+      },
+      {
+        "mass": [
+          23,
+          24,
+          10,
+          14,
+          6
+        ],
+        "action": [
+          0,
+          1,
+          -1,
+          0,
+          1
+        ],
+        "bit": 0
+      },
+      {
+        "mass": [
+          24,
+          21,
+          16,
+          18,
+          3
+        ],
+        "action": [
+          -1,
+          -1,
+          1,
+          1,
+          1
+        ],
+        "bit": 1
+      },
+      {
+        "mass": [
+          11,
+          13,
+          12,
+          10,
+          6
+        ],
+        "action": [
+          1,
+          0,
+          -1,
+          0,
+          1
+        ],
+        "bit": 1
+      },
+      {
+        "mass": [
+          12,
+          11,
+          17,
+          22,
+          3
+        ],
+        "action": [
+          -1,
+          1,
+          0,
+          0,
+          0
+        ],
+        "bit": 1
+      },
+      {
+        "mass": [
+          9,
+          16,
+          18,
+          9,
+          1
+        ],
+        "action": [
+          -1,
+          1,
+          0,
+          0,
+          0
+        ],
+        "bit": 0
+      },
+      {
+        "mass": [
+          14,
+          22,
+          18,
+          13,
+          4
+        ],
+        "action": [
+          0,
+          1,
+          -1,
+          0,
+          -1
+        ],
+        "bit": 0
+      },
+      {
+        "mass": [
+          21,
+          20,
+          11,
+          19,
+          5
+        ],
+        "action": [
+          0,
+          -1,
+          1,
+          0,
+          1
+        ],
+        "bit": 0
+      },
+      {
+        "mass": [
+          18,
+          8,
+          8,
+          24,
+          1
+        ],
+        "action": [
+          0,
+          0,
+          1,
+          -1,
+          1
+        ],
+        "bit": 1
+      },
+      {
+        "mass": [
+          22,
+          11,
+          12,
+          21,
+          5
+        ],
+        "action": [
+          0,
+          1,
+          0,
+          -1,
+          0
+        ],
+        "bit": 1
+      },
+      {
+        "mass": [
+          12,
+          17,
+          10,
+          15,
+          6
+        ],
+        "action": [
+          1,
+          -1,
+          1,
+          -1,
+          1
+        ],
+        "bit": 1
+      },
+      {
+        "mass": [
+          19,
+          17,
+          21,
+          21,
+          5
+        ],
+        "action": [
+          1,
+          1,
+          -1,
+          -1,
+          0
+        ],
+        "bit": 1
+      },
+      {
+        "mass": [
+          10,
+          23,
+          17,
+          11,
+          5
+        ],
+        "action": [
+          0,
+          0,
+          1,
+          -1,
+          0
+        ],
+        "bit": 1
+      },
+      {
+        "mass": [
+          15,
+          18,
+          13,
+          21,
+          3
+        ],
+        "action": [
+          1,
+          0,
+          -1,
+          0,
+          -1
+        ],
+        "bit": 1
+      },
+      {
+        "mass": [
+          15,
+          11,
+          20,
+          14,
+          5
+        ],
+        "action": [
+          0,
+          -1,
+          0,
+          1,
+          0
+        ],
+        "bit": 0
+      },
+      {
+        "mass": [
+          22,
+          21,
+          20,
+          12,
+          6
+        ],
+        "action": [
+          1,
+          1,
+          -1,
+          -1,
+          1
+        ],
+        "bit": 1
+      },
+      {
+        "mass": [
+          21,
+          16,
+          11,
+          16,
+          1
+        ],
+        "action": [
+          1,
+          0,
+          -1,
+          0,
+          1
+        ],
+        "bit": 1
+      },
+      {
+        "mass": [
+          24,
+          24,
+          22,
+          15,
+          3
+        ],
+        "action": [
+          1,
+          0,
+          0,
+          -1,
+          1
+        ],
+        "bit": 0
+      },
+      {
+        "mass": [
+          13,
+          11,
+          17,
+          10,
+          2
+        ],
+        "action": [
+          -1,
+          0,
+          0,
+          1,
+          0
+        ],
+        "bit": 1
+      },
+      {
+        "mass": [
+          23,
+          12,
+          14,
+          22,
+          6
+        ],
+        "action": [
+          -1,
+          1,
+          -1,
+          1,
+          -1
+        ],
+        "bit": 0
+      },
+      {
+        "mass": [
+          10,
+          8,
+          10,
+          23,
+          2
+        ],
+        "action": [
+          0,
+          -1,
+          0,
+          1,
+          0
+        ],
+        "bit": 0
+      },
+      {
+        "mass": [
+          11,
+          13,
+          14,
+          14,
+          5
+        ],
+        "action": [
+          1,
+          0,
+          -1,
+          0,
+          0
+        ],
+        "bit": 0
+      },
+      {
+        "mass": [
+          15,
+          17,
+          20,
+          12,
+          6
+        ],
+        "action": [
+          1,
+          0,
+          -1,
+          0,
+          1
+        ],
+        "bit": 0
+      },
+      {
+        "mass": [
+          14,
+          13,
+          22,
+          9,
+          1
+        ],
+        "action": [
+          -1,
+          1,
+          1,
+          -1,
+          0
+        ],
+        "bit": 1
+      },
+      {
+        "mass": [
+          22,
+          18,
+          10,
+          11,
+          6
+        ],
+        "action": [
+          1,
+          -1,
+          0,
+          0,
+          0
+        ],
+        "bit": 0
+      },
+      {
+        "mass": [
+          14,
+          13,
+          10,
+          18,
+          3
+        ],
+        "action": [
+          0,
+          -1,
+          1,
+          0,
+          0
+        ],
+        "bit": 1
+      },
+      {
+        "mass": [
+          9,
+          22,
+          10,
+          23,
+          6
+        ],
+        "action": [
+          1,
+          -1,
+          1,
+          -1,
+          1
+        ],
+        "bit": 0
+      },
+      {
+        "mass": [
+          15,
+          19,
+          12,
+          24,
+          1
+        ],
+        "action": [
+          -1,
+          1,
+          1,
+          -1,
+          -1
+        ],
+        "bit": 1
+      },
+      {
+        "mass": [
+          24,
+          12,
+          13,
+          10,
+          5
+        ],
+        "action": [
+          -1,
+          1,
+          0,
+          0,
+          -1
+        ],
+        "bit": 0
+      },
+      {
+        "mass": [
+          11,
+          15,
+          18,
+          12,
+          2
+        ],
+        "action": [
+          0,
+          -1,
+          1,
+          0,
+          1
+        ],
+        "bit": 1
+      },
+      {
+        "mass": [
+          24,
+          10,
+          19,
+          18,
+          2
+        ],
+        "action": [
+          1,
+          0,
+          0,
+          -1,
+          1
+        ],
+        "bit": 0
+      },
+      {
+        "mass": [
+          9,
+          9,
+          19,
+          8,
+          6
+        ],
+        "action": [
+          1,
+          -1,
+          1,
+          -1,
+          1
+        ],
+        "bit": 1
+      },
+      {
+        "mass": [
+          23,
+          15,
+          18,
+          21,
+          2
+        ],
+        "action": [
+          0,
+          1,
+          -1,
+          0,
+          -1
+        ],
+        "bit": 0
+      },
+      {
+        "mass": [
+          11,
+          16,
+          21,
+          8,
+          3
+        ],
+        "action": [
+          -1,
+          1,
+          -1,
+          1,
+          0
+        ],
+        "bit": 1
+      },
+      {
+        "mass": [
+          9,
+          17,
+          17,
+          11,
+          6
+        ],
+        "action": [
+          1,
+          0,
+          0,
+          -1,
+          0
+        ],
+        "bit": 1
+      },
+      {
+        "mass": [
+          20,
+          18,
+          20,
+          20,
+          1
+        ],
+        "action": [
+          1,
+          -1,
+          1,
+          -1,
+          1
+        ],
+        "bit": 1
+      },
+      {
+        "mass": [
+          9,
+          16,
+          12,
+          21,
+          6
+        ],
+        "action": [
+          1,
+          1,
+          -1,
+          -1,
+          0
+        ],
+        "bit": 1
+      },
+      {
+        "mass": [
+          14,
+          22,
+          23,
+          23,
+          1
+        ],
+        "action": [
+          0,
+          -1,
+          0,
+          1,
+          0
+        ],
+        "bit": 1
+      },
+      {
+        "mass": [
+          18,
+          18,
+          11,
+          20,
+          1
+        ],
+        "action": [
+          0,
+          1,
+          0,
+          -1,
+          1
+        ],
+        "bit": 1
+      },
+      {
+        "mass": [
+          23,
+          21,
+          14,
+          21,
+          3
+        ],
+        "action": [
+          0,
+          0,
+          -1,
+          1,
+          -1
+        ],
+        "bit": 0
+      },
+      {
+        "mass": [
+          16,
+          22,
+          15,
+          20,
+          3
+        ],
+        "action": [
+          -1,
+          1,
+          1,
+          -1,
+          -1
+        ],
+        "bit": 1
+      },
+      {
+        "mass": [
+          23,
+          15,
+          8,
+          18,
+          4
+        ],
+        "action": [
+          -1,
+          1,
+          0,
+          0,
+          0
+        ],
+        "bit": 1
+      },
+      {
+        "mass": [
+          24,
+          8,
+          13,
+          13,
+          1
+        ],
+        "action": [
+          1,
+          0,
+          -1,
+          0,
+          0
+        ],
+        "bit": 1
+      },
+      {
+        "mass": [
+          14,
+          23,
+          22,
+          18,
+          4
+        ],
+        "action": [
+          -1,
+          1,
+          0,
+          0,
+          1
+        ],
+        "bit": 0
+      },
+      {
+        "mass": [
+          14,
+          18,
+          22,
+          15,
+          4
+        ],
+        "action": [
+          1,
+          1,
+          -1,
+          -1,
+          1
+        ],
+        "bit": 1
+      },
+      {
+        "mass": [
+          10,
+          19,
+          23,
+          22,
+          3
+        ],
+        "action": [
+          -1,
+          1,
+          -1,
+          1,
+          -1
+        ],
+        "bit": 1
+      },
+      {
+        "mass": [
+          10,
+          22,
+          15,
+          15,
+          2
+        ],
+        "action": [
+          0,
+          0,
+          -1,
+          1,
+          -1
+        ],
+        "bit": 1
+      },
+      {
+        "mass": [
+          18,
+          16,
+          11,
+          9,
+          5
+        ],
+        "action": [
+          0,
+          1,
+          -1,
+          0,
+          0
+        ],
+        "bit": 0
+      },
+      {
+        "mass": [
+          21,
+          15,
+          16,
+          15,
+          6
+        ],
+        "action": [
+          1,
+          -1,
+          1,
+          -1,
+          0
+        ],
+        "bit": 0
+      },
+      {
+        "mass": [
+          19,
+          17,
+          16,
+          11,
+          6
+        ],
+        "action": [
+          0,
+          1,
+          -1,
+          0,
+          0
+        ],
+        "bit": 0
+      },
+      {
+        "mass": [
+          20,
+          19,
+          11,
+          10,
+          5
+        ],
+        "action": [
+          0,
+          0,
+          1,
+          -1,
+          1
+        ],
+        "bit": 1
+      },
+      {
+        "mass": [
+          23,
+          18,
+          18,
+          22,
+          6
+        ],
+        "action": [
+          1,
+          -1,
+          1,
+          -1,
+          0
+        ],
+        "bit": 1
+      },
+      {
+        "mass": [
+          19,
+          12,
+          12,
+          12,
+          4
+        ],
+        "action": [
+          0,
+          -1,
+          0,
+          1,
+          1
+        ],
+        "bit": 0
+      },
+      {
+        "mass": [
+          8,
+          21,
+          20,
+          11,
+          6
+        ],
+        "action": [
+          0,
+          0,
+          -1,
+          1,
+          -1
+        ],
+        "bit": 0
+      },
+      {
+        "mass": [
+          9,
+          9,
+          17,
+          9,
+          1
+        ],
+        "action": [
+          -1,
+          0,
+          1,
+          0,
+          0
+        ],
+        "bit": 1
+      },
+      {
+        "mass": [
+          17,
+          20,
+          19,
+          21,
+          6
+        ],
+        "action": [
+          1,
+          1,
+          -1,
+          -1,
+          1
+        ],
+        "bit": 1
+      },
+      {
+        "mass": [
+          15,
+          19,
+          18,
+          24,
+          3
+        ],
+        "action": [
+          -1,
+          -1,
+          1,
+          1,
+          0
+        ],
+        "bit": 1
+      },
+      {
+        "mass": [
+          12,
+          19,
+          21,
+          11,
+          2
+        ],
+        "action": [
+          1,
+          0,
+          -1,
+          0,
+          1
+        ],
+        "bit": 0
+      },
+      {
+        "mass": [
+          19,
+          14,
+          15,
+          9,
+          5
+        ],
+        "action": [
+          0,
+          1,
+          -1,
+          0,
+          0
+        ],
+        "bit": 1
+      },
+      {
+        "mass": [
+          14,
+          24,
+          12,
+          21,
+          4
+        ],
+        "action": [
+          1,
+          -1,
+          1,
+          -1,
+          1
+        ],
+        "bit": 1
+      },
+      {
+        "mass": [
+          11,
+          12,
+          14,
+          23,
+          6
+        ],
+        "action": [
+          -1,
+          0,
+          0,
+          1,
+          1
+        ],
+        "bit": 0
+      },
+      {
+        "mass": [
+          10,
+          14,
+          12,
+          13,
+          5
+        ],
+        "action": [
+          -1,
+          0,
+          1,
+          0,
+          0
+        ],
+        "bit": 1
+      },
+      {
+        "mass": [
+          21,
+          18,
+          22,
+          24,
+          5
+        ],
+        "action": [
+          1,
+          -1,
+          0,
+          0,
+          -1
+        ],
+        "bit": 0
+      },
+      {
+        "mass": [
+          8,
+          16,
+          8,
+          10,
+          4
+        ],
+        "action": [
+          1,
+          -1,
+          0,
+          0,
+          0
+        ],
+        "bit": 1
+      },
+      {
+        "mass": [
+          24,
+          18,
+          11,
+          24,
+          5
+        ],
+        "action": [
+          0,
+          0,
+          1,
+          -1,
+          1
+        ],
+        "bit": 0
+      },
+      {
+        "mass": [
+          16,
+          22,
+          18,
+          9,
+          6
+        ],
+        "action": [
+          0,
+          1,
+          0,
+          -1,
+          -1
+        ],
+        "bit": 0
+      },
+      {
+        "mass": [
+          19,
+          11,
+          17,
+          22,
+          1
+        ],
+        "action": [
+          1,
+          1,
+          -1,
+          -1,
+          0
+        ],
+        "bit": 1
+      },
+      {
+        "mass": [
+          8,
+          15,
+          14,
+          17,
+          2
+        ],
+        "action": [
+          1,
+          -1,
+          -1,
+          1,
+          1
+        ],
+        "bit": 0
+      },
+      {
+        "mass": [
+          15,
+          18,
+          8,
+          15,
+          2
+        ],
+        "action": [
+          -1,
+          1,
+          -1,
+          1,
+          -1
+        ],
+        "bit": 1
+      },
+      {
+        "mass": [
+          18,
+          8,
+          14,
+          23,
+          4
+        ],
+        "action": [
+          -1,
+          1,
+          0,
+          0,
+          0
+        ],
+        "bit": 0
+      },
+      {
+        "mass": [
+          16,
+          12,
+          11,
+          11,
+          4
+        ],
+        "action": [
+          0,
+          1,
+          0,
+          -1,
+          0
+        ],
+        "bit": 1
+      },
+      {
+        "mass": [
+          18,
+          9,
+          16,
+          8,
+          2
+        ],
+        "action": [
+          0,
+          -1,
+          1,
+          0,
+          0
+        ],
+        "bit": 1
+      },
+      {
+        "mass": [
+          10,
+          18,
+          12,
+          22,
+          3
+        ],
+        "action": [
+          1,
+          1,
+          -1,
+          -1,
+          -1
+        ],
+        "bit": 1
+      },
+      {
+        "mass": [
+          14,
+          22,
+          24,
+          19,
+          4
+        ],
+        "action": [
+          1,
+          0,
+          -1,
+          0,
+          1
+        ],
+        "bit": 0
+      },
+      {
+        "mass": [
+          19,
+          15,
+          23,
+          10,
+          4
+        ],
+        "action": [
+          1,
+          -1,
+          -1,
+          1,
+          -1
+        ],
+        "bit": 0
+      },
+      {
+        "mass": [
+          24,
+          17,
+          15,
+          20,
+          1
+        ],
+        "action": [
+          0,
+          0,
+          1,
+          -1,
+          0
+        ],
+        "bit": 0
+      },
+      {
+        "mass": [
+          22,
+          22,
+          12,
+          12,
+          2
+        ],
+        "action": [
+          -1,
+          -1,
+          1,
+          1,
+          1
+        ],
+        "bit": 0
+      },
+      {
+        "mass": [
+          16,
+          8,
+          16,
+          19,
+          4
+        ],
+        "action": [
+          1,
+          0,
+          0,
+          -1,
+          -1
+        ],
+        "bit": 0
+      },
+      {
+        "mass": [
+          20,
+          9,
+          17,
+          11,
+          5
+        ],
+        "action": [
+          1,
+          -1,
+          -1,
+          1,
+          0
+        ],
+        "bit": 1
+      },
+      {
+        "mass": [
+          12,
+          13,
+          24,
+          17,
+          6
+        ],
+        "action": [
+          -1,
+          -1,
+          1,
+          1,
+          0
+        ],
+        "bit": 0
+      },
+      {
+        "mass": [
+          13,
+          18,
+          18,
+          20,
+          1
+        ],
+        "action": [
+          0,
+          0,
+          -1,
+          1,
+          0
+        ],
+        "bit": 0
+      },
+      {
+        "mass": [
+          22,
+          18,
+          22,
+          18,
+          1
+        ],
+        "action": [
+          1,
+          0,
+          0,
+          -1,
+          0
+        ],
+        "bit": 0
+      },
+      {
+        "mass": [
+          11,
+          19,
+          10,
+          8,
+          4
+        ],
+        "action": [
+          -1,
+          1,
+          0,
+          0,
+          -1
+        ],
+        "bit": 0
+      },
+      {
+        "mass": [
+          17,
+          23,
+          22,
+          9,
+          2
+        ],
+        "action": [
+          -1,
+          -1,
+          1,
+          1,
+          -1
+        ],
+        "bit": 0
+      },
+      {
+        "mass": [
+          9,
+          15,
+          11,
+          19,
+          2
+        ],
+        "action": [
+          0,
+          -1,
+          1,
+          0,
+          -1
+        ],
+        "bit": 1
+      },
+      {
+        "mass": [
+          16,
+          19,
+          21,
+          9,
+          1
+        ],
+        "action": [
+          1,
+          -1,
+          -1,
+          1,
+          -1
+        ],
+        "bit": 1
+      },
+      {
+        "mass": [
+          22,
+          14,
+          22,
+          9,
+          1
+        ],
+        "action": [
+          1,
+          -1,
+          1,
+          -1,
+          -1
+        ],
+        "bit": 1
+      },
+      {
+        "mass": [
+          20,
+          16,
+          8,
+          13,
+          1
+        ],
+        "action": [
+          -1,
+          -1,
+          1,
+          1,
+          0
+        ],
+        "bit": 0
+      },
+      {
+        "mass": [
+          23,
+          11,
+          24,
+          14,
+          3
+        ],
+        "action": [
+          -1,
+          1,
+          -1,
+          1,
+          1
+        ],
+        "bit": 1
+      },
+      {
+        "mass": [
+          12,
+          24,
+          15,
+          20,
+          4
+        ],
+        "action": [
+          1,
+          1,
+          -1,
+          -1,
+          0
+        ],
+        "bit": 1
+      },
+      {
+        "mass": [
+          19,
+          19,
+          22,
+          18,
+          3
+        ],
+        "action": [
+          0,
+          1,
+          0,
+          -1,
+          -1
+        ],
+        "bit": 1
+      },
+      {
+        "mass": [
+          18,
+          24,
+          21,
+          14,
+          1
+        ],
+        "action": [
+          0,
+          -1,
+          0,
+          1,
+          0
+        ],
+        "bit": 0
+      },
+      {
+        "mass": [
+          13,
+          24,
+          14,
+          24,
+          4
+        ],
+        "action": [
+          -1,
+          0,
+          0,
+          1,
+          -1
+        ],
+        "bit": 0
+      },
+      {
+        "mass": [
+          13,
+          20,
+          21,
+          9,
+          2
+        ],
+        "action": [
+          1,
+          0,
+          -1,
+          0,
+          -1
+        ],
+        "bit": 0
+      }
+    ],
+    "seed": 105002,
+    "sensor": {
+      "left": [
+        12,
+        13,
+        14,
+        12,
+        6
+      ],
+      "right": [
+        -8,
+        -8,
+        -13,
+        -8,
+        -7
+      ],
+      "offset": 18,
+      "gate": {
+        "op": "xor",
+        "a": {
+          "slot": 1,
+          "min": 16
+        },
+        "b": {
+          "slot": 3,
+          "min": 12
+        }
+      }
+    },
+    "trials": [
+      {
+        "key": 3,
+        "channel": "working"
+      },
+      {
+        "key": 3,
+        "channel": "working"
+      },
+      {
+        "key": 0,
+        "channel": "working"
+      },
+      {
+        "key": 3,
+        "channel": "disconnected"
+      },
+      {
+        "key": 3,
+        "channel": "working"
+      }
+    ]
+  }
+}

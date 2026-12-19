@@ -86,6 +86,11 @@ jobs:
           ./lab/talk/run.sh discovery-bench | diff - lab/talk/discovery-results.json
           ./lab/talk/run.sh discovery-lineage | diff - lab/talk/discovery-lineage.json
           ./lab/talk/run.sh discovery-check
+          ./lab/talk/run.sh structure-fixture | diff - lab/talk/structure-observations.json
+          ./lab/talk/run.sh structure-bench | diff - lab/talk/structure-results.json
+          ./lab/talk/run.sh structure-twins | diff - lab/talk/structure-twins.json
+          ./lab/talk/run.sh structure-check
+          go run -mod=readonly ./lab/structure/export -trial 2 < lab/talk/structure-evidence/trace.json | cmp - lab/talk/structure-evidence/model.wav
       - name: Check the tracked lab pages and their scripts
         run: |
           node <<'JS'

@@ -37,6 +37,10 @@ case "${1:-}" in
   trust-text) python3 -B trust.py text; exit ;;
   trust-serve) shift; python3 -B trust.py serve "$@"; exit ;;
   revision-bench) go run -mod=readonly ../revision/bench; exit ;;
+  structure-twins) go run -mod=readonly ../structure/twins; exit ;;
+  structure-bench) go run -mod=readonly ../structure/bench; exit ;;
+  structure-fixture) go run -mod=readonly ../structure/bench -fixture; exit ;;
+  structure-audit|structure-text|structure-check|structure-serve) mode=${1#structure-}; shift; python3 -B structure.py "$mode" "$@"; exit ;;
   discovery-bench) go run -mod=readonly ../discovery/bench; exit ;;
   discovery-lineage) go run -mod=readonly ../discovery/lineage; exit ;;
   discovery-fixture) go run -mod=readonly ../discovery/bench -fixture; exit ;;
@@ -97,6 +101,7 @@ case "${1:-}" in
   adaptive-demo) shift; voice adaptive.py demo "$@" ;;
   trust-demo) shift; voice trust.py demo "$@" ;;
   revision-demo) shift; voice revision.py demo "$@" ;;
+  structure-demo) shift; voice structure.py demo "$@" ;;
   discovery-demo) shift; voice discovery.py demo "$@" ;;
   invention-demo) shift; voice invention.py demo "$@" ;;
   verifier-demo) shift; voice verifier.py demo "$@" ;;

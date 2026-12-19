@@ -49,6 +49,8 @@ Two readings on the unknown load are additional to calibration. Probe measuremen
 
 The learned planner gained 50.12 percentage points over the same decoder with fixed tests (paired 95% interval +48.13 to +52.11). Its readings contained 1.951 of two possible bits about the key, conditional on the instrument and inventory. The disconnected control crossed each true location with all four decoy locations for 16,384 cases and zero bits of information. The nonlinear control flipped the sensor output whenever the loose weight was on either side. The decline shows the cost of the supplied linear assumption.
 
+[Next experiment](STRUCTURE.md) repeats that exact challenge and lets Atlas search for a rule that explains the reversal. The winning rule and its weights travel together to another machine.
+
 ## What passes between models?
 
 The [checkpoint](discovery-evidence/weights.wav) is the Fari score for trial 2. Message type 514 precedes eleven signed weights represented by adding 30,001 to each value. The weight payload is 22 bytes before the type and audio encoding. The WAV contains machine-readable data. Its signed provenance lives in the [trace](discovery-evidence/trace.json).

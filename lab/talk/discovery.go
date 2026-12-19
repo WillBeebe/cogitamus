@@ -82,6 +82,10 @@ type discoveryPeer struct {
 }
 
 func (p *discoveryPeer) join(c discoveryCommand, out *discoveryReply) error {
+	return p.joinWith(c, out, discoveryBundle(c.Role))
+}
+
+func (p *discoveryPeer) joinWith(c discoveryCommand, out *discoveryReply, bundle string) error {
 	ends, ok := discoveryChannels[c.Role]
 	idx := slices.Index(ends[:], p.role)
 	if !ok || idx < 0 || c.Peers[idx].ID() != p.core.public.ID() || p.links[c.Role] != nil {
@@ -93,7 +97,7 @@ func (p *discoveryPeer) join(c discoveryCommand, out *discoveryReply) error {
 		}
 	}
 	link := *p.core
-	if err := link.joinBundle(c.collectiveCommand, discoveryBundle(c.Role)); err != nil {
+	if err := link.joinBundle(c.collectiveCommand, bundle); err != nil {
 		return err
 	}
 	if p.links == nil {
@@ -183,6 +187,11 @@ func unpackSamples(t words) ([]d.Sample, error) {
 }
 
 func (p *discoveryPeer) answer(channel string, t words) (words, error) {
+	return p.answerWith(channel, t, p.bench.Calibration, p.bench.Sensor.Read)
+}
+
+// Both instrument studies use the same locked calibration and two-use budget.
+func (p *discoveryPeer) answerWith(channel string, t words, calibrate func(int) []d.Sample, read func([5]int, inv.Action) int) (words, error) {
 	if p.done {
 		return nil, errInquiry
 	}
@@ -191,7 +200,7 @@ func (p *discoveryPeer) answer(channel string, t words) (words, error) {
 		if p.n == 0 || p.calibrated || !slices.Equal(t, words{askCalibration}) {
 			return nil, errInquiry
 		}
-		rows := p.bench.Calibration(p.n)
+		rows := calibrate(p.n)
 		if len(rows) != p.n {
 			return nil, errInquiry
 		}
@@ -230,7 +239,7 @@ func (p *discoveryPeer) answer(channel string, t words) (words, error) {
 		if !inv.Valid(a) || a == p.first {
 			return nil, errInquiry
 		}
-		bit := p.bench.Sensor.Read(p.bench.Masses, a)
+		bit := read(p.bench.Masses, a)
 		if p.used == 0 {
 			p.first = a
 		}
@@ -254,6 +263,10 @@ func (p *discoveryPeer) ask(channel string, t words, q *verifierPacket) error {
 }
 
 func (p *discoveryPeer) advance(t words, out *discoveryReply) error {
+	return p.advanceWith(t, out, p.model)
+}
+
+func (p *discoveryPeer) advanceWith(t words, out *discoveryReply, m d.Scorer) error {
 	request := p.pending.Frame.Tokens
 	p.pending = nil
 	next := new(verifierPacket)
@@ -288,7 +301,7 @@ func (p *discoveryPeer) advance(t words, out *discoveryReply) error {
 		if _, err := discoveryInventory(k); err != nil {
 			return err
 		}
-		p.kit, p.tree = k, d.Design(k, p.model)
+		p.kit, p.tree = k, d.Design(k, m)
 		out.Question = next
 		return p.ask("scale", placement(1, p.tree.First), next)
 	case placeObjects:
@@ -301,7 +314,7 @@ func (p *discoveryPeer) advance(t words, out *discoveryReply) error {
 		if slot == 1 {
 			return p.ask("scale", placement(2, p.tree.Next[p.bits[0]]), next)
 		}
-		p.verdict = d.Evaluate(p.kit, p.model, p.tree, p.bits)
+		p.verdict = d.Evaluate(p.kit, m, p.tree, p.bits)
 		return p.ask("board", words{chooseParcel, uint16(p.verdict.Pick + 2)}, next)
 	case chooseParcel:
 		if !slices.Equal(t, words{ackParcel, request[1]}) {
@@ -315,6 +328,13 @@ func (p *discoveryPeer) advance(t words, out *discoveryReply) error {
 }
 
 func (p *discoveryPeer) receive(channel string, packet []byte, out *discoveryReply) error {
+	return p.receiveWith(channel, packet, out, p.answer, p.advance)
+}
+
+// Verify the pinned peer and pending request before either protocol can
+// process any payload. The callbacks operate only on accepted tokens.
+func (p *discoveryPeer) receiveWith(channel string, packet []byte, out *discoveryReply,
+	answer func(string, words) (words, error), advance func(words, *discoveryReply) error) error {
 	link := p.links[channel]
 	if link == nil || p.done {
 		return errInquiry
@@ -332,12 +352,12 @@ func (p *discoveryPeer) receive(channel string, packet []byte, out *discoveryRep
 		if f.Kind != "refer" || f.ReplyTo != p.pending.Frame.ID {
 			return errInquiry
 		}
-		return p.advance(f.Tokens, out)
+		return advance(f.Tokens, out)
 	}
 	if f.Kind != "say" || f.ReplyTo != "" {
 		return errInquiry
 	}
-	t, err := p.answer(channel, f.Tokens)
+	t, err := answer(channel, f.Tokens)
 	if err != nil {
 		return err
 	}

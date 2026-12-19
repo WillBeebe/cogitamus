@@ -1,0 +1,1255 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Can Atlas teach a nonlinear model? · Cogitamus</title>
+<link rel="icon" href="data:,">
+<style>
+:root {
+  color-scheme:light dark;
+  --paper:light-dark(#f4f3ed,#181917);
+  --ink:light-dark(#20211e,#f3f2e9);
+  --muted:light-dark(#555750,#bbbdb5);
+  --rule:light-dark(#b3b5ab,#585951);
+  --quiet:light-dark(#e6e6df,#2c2e29);
+  --accent:light-dark(#b73c12,#ff8e55);
+  --hot:light-dark(#d6450b,#ff905a);
+  --cool:light-dark(#406573,#9cbac5);
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  background:var(--paper);
+  color:var(--ink);
+  font:400 15px/1.45 "Helvetica Neue",Helvetica,Arial,sans-serif;
+  letter-spacing:-.015em;
+}
+* { box-sizing:border-box; min-width:0 }
+body,h1,h2,h3,p,figure,ol,dl,dd,fieldset { margin:0; padding:0 }
+[hidden] { display:none!important }
+button,select,a { color:inherit; background:transparent; font:inherit; letter-spacing:inherit }
+button,select,summary,a { cursor:pointer; touch-action:manipulation }
+button,select { border:0; border-radius:0; padding:0; min-height:42px; font-weight:550 }
+select { background-color:var(--paper); text-overflow:ellipsis; max-width:100%; border-bottom:1px solid var(--rule) }
+a { text-decoration:none }
+button:enabled:hover,select:hover,a:hover,summary:hover { color:var(--accent) }
+button:disabled { opacity:.38; cursor:default }
+:focus-visible { outline:2px solid var(--accent); outline-offset:4px }
+.skip { position:absolute; top:10px; left:10px; padding:10px; background:var(--paper); z-index:2 }
+.skip:not(:focus) { clip-path:inset(50%) }
+main { width:min(91.2%,1160px); margin:auto }
+p { text-wrap:pretty }
+strong,b { font-weight:550 }
+small,.note { color:var(--muted) }
+.note { font-size:14px; max-width:74ch; margin:8px 0 14px }
+.hot { color:var(--accent) }
+.cool { color:var(--cool) }
+header,.brand,nav,.line,.group,footer,.eyebrow { display:flex; align-items:center }
+header,.line,footer { justify-content:space-between; gap:12px }
+.line,footer { flex-wrap:wrap; row-gap:6px }
+header { min-height:69px; border-bottom:1.5px solid }
+.brand { font-weight:700; font-size:24px; letter-spacing:-.067em; gap:8px }
+nav { gap:26px; font-weight:530; font-size:14px }
+nav a:last-child { color:var(--accent) }
+.mono,small,.eyebrow,td { font:500 12px/1.4 var(--mono); letter-spacing:0; font-variant-numeric:tabular-nums }
+.eyebrow { text-transform:uppercase; letter-spacing:.1em; gap:9px; color:var(--accent); font-weight:650 }
+.eyebrow::before { content:""; flex:none; width:9px; height:9px; border-radius:50%; background:currentColor }
+.split { display:grid; grid-template-columns:1fr 1fr; gap:6% }
+.hero { padding:clamp(26px,4.5vh,50px) 0; align-items:center }
+h1 { font-size:clamp(40px,4.78vw,62px); line-height:.98; letter-spacing:-.069em; font-weight:600; margin-top:14px }
+h2 { font-size:clamp(26px,2.6vw,34px); letter-spacing:-.052em; line-height:1.15; font-weight:600; text-wrap:balance }
+h3 { font-size:22px; letter-spacing:-.04em; line-height:1.18; font-weight:550 }
+.lead { max-width:49ch; font-size:clamp(16px,1.47vw,19px); line-height:1.42; color:var(--muted) }
+.lead strong { color:var(--ink) }
+section { border-top:1.5px solid; padding:22px 0 }
+button[aria-pressed=true] { color:var(--accent) }
+summary { padding:15px 0; font-size:17px; letter-spacing:-.025em; font-weight:550 }
+button,select { font-variant-numeric:tabular-nums }
+#retry,footer a { color:var(--accent); text-decoration:underline; text-underline-offset:4px }
+#retry:hover,footer a:hover { color:var(--ink) }
+
+#chapters { display:grid; grid-auto-columns:1fr; grid-auto-flow:column; gap:14px; margin:0 0 16px }
+#chapters button { display:flex; align-items:center; gap:10px; text-align:left; line-height:1.2; border-bottom:2px solid var(--rule); padding:4px 0 8px; text-wrap:pretty }
+#chapters button[aria-pressed=true],#chapters button:hover { color:var(--accent); border-color:var(--hot) }
+#chapters .mono { font-weight:650; color:var(--muted) }
+#chapters button[aria-pressed=true] .mono { color:inherit }
+#sound { gap:14px }
+#audio-status:empty { display:none }
+#listen { background:var(--accent); color:var(--paper); padding:0 16px; border-radius:24px; display:flex; gap:9px; align-items:center; justify-content:center; min-width:158px }
+#listen::before { content:""; display:inline-block; border-block:6px solid transparent; border-left:10px solid currentColor }
+#listen[aria-pressed=true]::before { border:0; background:currentColor; width:10px; height:10px }
+#listen:hover { background:var(--ink); color:var(--paper) }
+details { border-top:1px solid var(--rule) }
+details p,dl { color:var(--muted); max-width:78ch; margin-bottom:16px }
+dt { margin-top:10px; font-weight:550; color:var(--ink) }
+table { width:100%; border-collapse:collapse; font-size:14px; text-align:right; margin-bottom:14px }
+th,td { border-bottom:1px solid var(--rule); padding:8px 0 }
+th { color:var(--muted); font-weight:500 }
+th:first-child { text-align:left }
+td { font-size:13px }
+#benchmarks { padding-top:28px }
+#settings { display:flex; flex-wrap:wrap; align-items:center; gap:8px 22px; margin:8px 0 }
+label { font-size:14px; color:var(--muted) }
+label select { margin-left:5px; color:var(--ink); font-size:16px }
+#comparison { margin:22px 0; align-items:start }
+#comparison h3 { margin-bottom:14px }
+#scores { list-style:none }
+#scores li { display:grid; grid-template-columns:minmax(133px,38%) 1fr 7ch; gap:12px; align-items:center; min-height:42px; border-top:1px solid var(--rule) }
+#scores li:last-child { border-bottom:1px solid var(--rule) }
+#scores .mono { text-align:right; font-size:14px }
+.bar { background:var(--quiet); height:10px; display:block }
+.bar i { display:block; height:100%; background:var(--cool) }
+.hot .bar i { background:var(--hot) }
+#delta { font-size:clamp(30px,3.2vw,43px); line-height:1.15; font-weight:550; letter-spacing:-.055em; margin:8px 0 }
+footer { border-top:1.5px solid; padding:20px 0 30px; color:var(--muted); font-size:14px }
+#replay { padding:14px 0 0 }
+#lead { margin-bottom:14px }
+#episode-title { font-size:clamp(22px,2.5vw,30px) }
+#steps { display:grid; grid-template-columns:repeat(4,1fr); gap:2px }
+#steps button { background:var(--quiet); min-height:42px; font-size:14px; padding:6px 4px }
+#steps button[aria-pressed=true] { background:var(--ink); color:var(--paper) }
+#steps button[aria-pressed=false]:hover { color:var(--accent) }
+
+#replay { padding-bottom:8px }
+#scene { display:grid; grid-template-columns:1.16fr 1fr; gap:4%; align-items:center; margin:20px 0 }
+#device { background:var(--quiet); padding:16px 18px 14px }
+#device h3 { font-size:18px; letter-spacing:-.03em }
+#device svg,#weights svg,#editor svg { width:100%; display:block; max-height:254px }
+svg text { font-family:var(--mono); font-weight:550; letter-spacing:0; text-anchor:middle }
+#readout { color:var(--accent); font-size:14px }
+#device figcaption { text-align:center; color:var(--muted); font-size:14px; line-height:1.35 }
+#headline { font-size:clamp(23px,2.25vw,29px) }
+#story { font-size:16px; line-height:1.42; margin:8px 0 12px; max-width:58ch }
+#weights svg,#editor svg { max-height:153px }
+.legend { display:flex; align-items:center; justify-content:center; column-gap:1.2em; font-size:13px; color:var(--muted) }
+.legend span::before { content:''; display:inline-block; width:9px; height:9px; margin-right:6px; background:var(--accent) }
+.legend span:nth-child(2)::before { background:var(--cool) }
+.legend span:nth-child(3)::before { background:var(--ink) }
+#forward,details a { display:inline-block; color:var(--accent); text-decoration:underline; text-underline-offset:4px }
+#forward { margin-top:4px; min-height:36px }
+#forward:hover,details a:hover { color:var(--ink) }
+#predictions { margin:0; table-layout:fixed }
+#predictions th,#predictions td { padding:6px 0; line-height:1.2 }
+#predictions th:first-child { width:26% }
+#predictions th:last-child { width:24% }
+#predictions td { font-size:14px }
+#predictions th[scope=row] { color:var(--ink); font-weight:550 }
+#predictions small { padding-left:7px }
+#predictions .off { color:var(--muted) }
+#reveal { margin-bottom:16px; background:var(--quiet); padding:16px 20px; border-left:3px solid var(--accent) }
+#reveal p { max-width:77ch; margin:6px 0 0 }
+#handoff { border-top:1px solid var(--rule); padding:14px 0; display:grid; grid-template-columns:1fr auto 1fr auto 1fr; gap:24px; align-items:center }
+#handoff h3 { font-size:18px; margin-bottom:4px }
+#handoff p { font-size:14px; color:var(--muted) }
+#handoff .arrow { color:var(--accent); font-size:22px }
+#packet { margin:5px 0 14px; font-size:14px; font-weight:600; display:flex; flex-wrap:wrap; gap:6px; font-family:var(--mono) }
+#packet span { padding:7px 8px; background:var(--quiet) }
+#packet b { font-size:12px; color:var(--muted); margin-right:6px }
+#workbench h2,#benchmarks h2 { margin:6px 0 10px }
+#workbench p { margin-bottom:10px; max-width:70ch }
+#sandbox { align-items:start; margin:22px 0 }
+#sandbox h3 { font-size:21px; margin-bottom:8px }
+#sandbox .line { min-height:36px }
+#sandbox strong { font-size:19px; letter-spacing:-.03em }
+input[type=range] { accent-color:var(--accent); width:100%; margin:0; cursor:pointer; height:30px }
+#sandbox label { font-size:16px; color:var(--ink) }
+#presets { display:flex; gap:4px; margin:0 0 14px }
+#presets button { flex:1; font-size:14px; background:var(--quiet); min-height:38px }
+#presets button[aria-pressed=true] { background:var(--ink); color:var(--paper) }
+#editor { background:var(--quiet); padding:10px }
+#editor figcaption { margin:4px 0 }
+#edit { margin-top:8px }
+#decision-table { table-layout:fixed }
+#decision-table th { line-height:1.1 }
+#decision-table td { font-size:14px }
+#decision-table th:first-child { width:17% }
+#decision-table th:nth-child(3) { width:40% }
+#decision-table td:nth-child(3) { font-family:inherit; letter-spacing:-.01em }
+#transfer,#conditions,#recovery,#twins,#corners { border-top:1px solid var(--rule); padding:21px 0 }
+:is(#transfer,#conditions,#recovery,#twins,#corners) h3 { margin-bottom:10px }
+:is(#transfer,#conditions,#recovery,#twins,#corners) p { margin:10px 0 0; max-width:66ch }
+:is(#transfer,#conditions,#recovery,#twins,#corners) td { font-size:14px }
+:is(#transfer,#conditions,#recovery,#twins,#corners) th:first-child { width:38% }
+#finding { max-width:76ch }
+#example { display:flex; align-items:center; justify-content:space-between; gap:8px; padding-top:8px; border-top:1px solid var(--rule); margin-top:10px }
+#example button { min-height:34px; font-size:14px; white-space:nowrap }
+#example .mono { font-size:13px; color:var(--muted); white-space:nowrap }
+#example div { display:flex; align-items:center; gap:14px }
+#example button:last-child { color:var(--accent) }
+#example button:last-child:hover { color:var(--ink) }
+#device:has(#example:not([hidden])) figcaption { margin:2px 0 0; font:500 13px/1.4 var(--mono) }
+#weights { margin:2px 0 10px }
+#transfer { align-items:start }
+#transfer .legend { margin-bottom:14px }
+#packet { gap:5px }
+#packet .gate { color:var(--accent) }
+#packet .model { color:var(--cool) }
+#presets { margin:14px 0 }
+#presets button { padding:4px 6px; line-height:1.25 }
+#gate-selects { display:grid; grid-template-columns:1fr auto 1fr; gap:10px; margin:8px 0; align-items:end }
+#gate-selects select { width:100%; margin:0; font:500 15px/1.4 var(--mono) }
+#gate-selects label { font-size:14px }
+#changed { margin-top:8px }
+#status { margin-top:14px }
+#program-name { margin:4px 0 6px }
+#program-name strong { font:600 14px/1.4 var(--mono) }
+#program-name span { font-weight:650; color:var(--accent); margin:0 8px }
+details table { max-width:742px }
+#search-table { margin:0 0 14px }
+#search-table th:first-child { text-align:left; width:48% }
+#search-table .mono { letter-spacing:-.2px }
+#search-table tbody th { color:var(--ink) }
+#search-table tbody .hot { color:var(--accent) }
+#recovery { padding-bottom:12px }
+#control-label { font-size:15px }
+#compare-wrap { display:flex; gap:8px; align-items:center }
+#model-link { color:var(--accent); text-decoration:underline; text-underline-offset:4px }
+@media(max-width:520px) {
+  #example .mono { font-size:11px }
+  #example div { gap:8px }
+  #example button { font-size:13px }
+  #gate-selects { gap:6px }
+  #gate-selects select { font-size:13px }
+  #gate-selects label { font-size:13px }
+  #search-table th { font-size:13px }
+  #search-table th:first-child { width:40% }
+  #packet { font-size:13px }
+  #packet span { padding:6px }
+  #program-name { font-size:13px }
+  #program-name strong { font-size:13px }
+  #compare-wrap { display:block }
+  #program-name span { margin:0 3px }
+}
+@media(max-width:960px) {
+  .split { gap:4% }
+  #scene { gap:3%; grid-template-columns:1fr 1fr }
+  #device { padding:12px }
+  #story { font-size:15px }
+  #chapters { gap:10px }
+  #chapters button { gap:6px; font-size:14px }
+  #handoff { gap:15px }
+}
+@media(max-width:800px) {
+  .split,#scene { grid-template-columns:1fr; gap:18px }
+  .hero { gap:12px; padding:28px 0 }
+  .hero h1 { font-size:clamp(40px,8vw,54px); margin-top:8px }
+  .lead { max-width:64ch }
+  #scene { margin:12px 0 }
+  #chapters { gap:8px; margin:0 0 12px }
+  #chapters button { flex-direction:column; gap:2px; justify-content:end; align-items:start; font-size:13px }
+  #story { margin:6px 0; font-size:16px }
+  #steps button span { display:none }
+  :is(#conditions,#transfer,#recovery,#twins,#corners) { gap:8px }
+  #comparison { margin:14px 0 18px; gap:4px }
+  #sandbox { margin:12px 0 }
+  #decision-table { margin-bottom:8px }
+}
+@media(max-width:570px) {
+  header { min-height:58px }
+  .brand { font-size:21px; gap:5px }
+  .brand svg { width:29px }
+  nav { gap:16px; font-size:13px }
+  nav a:first-child { display:none }
+  .hero { padding:22px 0 }
+  .hero h1 { font-size:clamp(30px,9.65vw,47px) }
+  .lead { font-size:16px }
+  #replay { padding-top:8px }
+  #chapters { gap:5px }
+  #chapters button { font-size:12px; align-self:stretch; justify-content:start; text-wrap:balance; letter-spacing:-.025em }
+  #chapters .mono { font-size:10px }
+  #lead { gap:6px; flex-wrap:nowrap; margin-bottom:12px }
+  #episode-title { font-size:20px; max-width:17ch }
+  #sound { gap:0; flex-direction:column-reverse; align-items:end }
+  #audio-status { font-size:10px; max-width:14ch }
+  #listen { font-size:13px; min-width:0; padding:0 12px; white-space:nowrap; min-height:38px }
+  #steps button { font-size:13px }
+  #device h3 { font-size:16px }
+  #readout { font-size:12px }
+  #device figcaption { font-size:13px }
+  #predictions th:first-child { width:28% }
+  #predictions small { font-size:11px }
+  #handoff { grid-template-columns:1fr; gap:12px }
+  #handoff .arrow { display:none }
+  #scores li { gap:7px; grid-template-columns:minmax(118px,37%) 1fr 7.4ch; font-size:14px }
+  #scores .mono { font-size:13px }
+  #settings { gap:6px; margin:0 }
+  #settings label { display:grid; align-items:center; grid-template-columns:83px 1fr }
+  :is(#transfer,#recovery) td,#conditions td { font-size:13px }
+  #decision-table th,#decision-table td { font-size:13px }
+  #presets button { font-size:13px }
+  footer { font-size:13px }
+}
+@media(max-width:369px) {
+  nav a:nth-child(2) { display:none }
+  #listen { padding:0 10px; font-size:12px }
+  #chapters { grid-auto-flow:row; grid-template-columns:repeat(3,1fr) }
+  #chapters button { flex-direction:row; gap:6px; align-items:center; font-size:13px; padding:4px 0 }
+  #chapters button:last-child { grid-column:span 2 }
+  #episode-title { font-size:18px }
+  #steps button { font-size:12px }
+  #device .line { gap:3px }
+  #device h3 { font-size:15px }
+  #presets button { font-size:12px }
+}
+@media(forced-colors:active) {
+  .bar i { background:CanvasText }
+  button[aria-pressed=true] { outline:2px solid Highlight }
+}
+#corners,#twins { align-items:start }
+#corners { margin-top:27px }
+#matrix { display:grid; grid-template-columns:1fr 1fr; gap:5px }
+#matrix button { background:var(--quiet); padding:12px 6px; display:grid; gap:6px; justify-items:center }
+#matrix button[aria-pressed=true] { outline:2px solid var(--accent); outline-offset:-2px }
+#matrix strong { font:600 30px/1 var(--mono) }
+#matrix strong.one { color:var(--accent) }
+#matrix small { font:500 12px/1.5 var(--mono) }
+#twins table { table-layout:fixed }
+#twins th,#twins td { padding:9px 3px }
+#twins th { overflow-wrap:anywhere }
+#twins th:first-child { width:28% }
+#twins .note,#corners .note { font-size:14px }
+</style>
+</head>
+<body>
+<a href="#replay" class="skip">Skip to the replay</a>
+<main>
+  <header>
+    <div class="brand">
+      <svg width="35" height="35" viewBox="-18 -18 36 36" fill="none" stroke="currentColor" stroke-width="2.7" aria-hidden="true">
+        <path d="M12 -10a15.5 15.5 0 1 0 0 20 M8 -6a10 10 0 1 0 0 12"/>
+        <circle r="3.9" fill="var(--accent)" stroke="none"/>
+      </svg>cogitamus
+    </div>
+    <nav><a href="#replay">Replay</a><a href="#workbench">Try it</a><a href="#checkpoint">Fari</a><a href="#benchmarks">Benchmarks ↓</a></nav>
+  </header>
+  <div class="split hero">
+    <div>
+      <div class="eyebrow">Learning structure</div>
+      <h1>Can Atlas teach<br>a nonlinear model?</h1>
+    </div>
+    <p class="lead">Sometimes a balance reverses its answer. Can one Atlas discover <strong>when the bit flips</strong> and teach a second Atlas on another machine? Only a <strong>rule and 11 weights</strong> cross the teaching link.</p>
+  </div>
+  <section id="loading">
+    <p id="message" role="status">Loading the signed replay…</p>
+    <button id="retry" hidden>Retry replay</button>
+    <noscript>Enable JavaScript to explore the investigation.</noscript>
+  </section>
+  <div id="lab" hidden>
+    <section id="replay" aria-labelledby="episode-title">
+      <div id="chapters" role="group" aria-label="Signed trials"></div>
+      <div class="line" id="lead">
+        <h2 id="episode-title"></h2>
+        <div id="sound" class="group">
+          <small id="audio-status" role="status"></small>
+          <button id="listen" aria-pressed="false">Play narration</button>
+        </div>
+      </div>
+      <div id="steps" role="group" aria-label="Replay steps">
+        <button><span>01 · </span>Teach</button>
+        <button><span>02 · </span>First test</button>
+        <button><span>03 · </span>Second test</button>
+        <button><span>04 · </span>Decision</button>
+      </div>
+      <div id="scene">
+        <figure id="device">
+          <div class="line">
+            <h3 id="phase"></h3>
+            <small id="readout"></small>
+          </div>
+          <div id="machine"></div>
+          <figcaption id="placement"></figcaption>
+          <div id="example">
+            <span class="mono" id="sample-no"></span>
+            <div><button id="prev" aria-label="Previous calibration example">← Prev</button><button id="next" aria-label="Next calibration example">Next →</button></div>
+          </div>
+        </figure>
+        <div>
+          <div role="status" aria-atomic="true">
+            <h2 id="headline"></h2>
+            <p id="story"></p>
+          </div>
+          <figure id="weights">
+            <div id="program-name"></div>
+            <div id="trained"></div>
+            <figcaption class="legend"><span>Left pad</span><span>Right pad</span><span>Bias</span></figcaption>
+          </figure>
+          <table id="predictions" aria-label="Predicted readings with the key in each parcel" hidden>
+            <thead><tr><th scope="col">Empty</th><th scope="col">Test 1</th><th scope="col">Test 2</th><th scope="col">Fits?</th></tr></thead>
+            <tbody id="guesses"></tbody>
+          </table>
+          <button id="forward"></button>
+        </div>
+      </div>
+      <div id="reveal" hidden role="status" aria-atomic="true">
+        <h3 id="truth"></h3>
+        <p id="explanation"></p>
+      </div>
+      <div id="handoff">
+        <div><h3>Instrument · Mac</h3><p>256 known loads. One observed bit each.</p></div>
+        <span class="arrow" aria-hidden="true">→</span>
+        <div><h3>Learner · Mac</h3><p id="edits"></p></div>
+        <span class="arrow" aria-hidden="true">→</span>
+        <div><h3>Planner · Elora</h3><p id="search"></p></div>
+      </div>
+      <details id="checkpoint">
+        <summary>Read the Fari message</summary>
+        <p id="packet-note"></p>
+        <div id="packet" aria-label="Model reply tokens in transmission order"></div>
+        <p>524 marks a model reply. Version 1 comes next. The <strong class="hot">orange instructions</strong> tell the receiver when to reverse the weighted prediction. A 5 ends the instructions. The <strong class="cool">blue numbers</strong> encode the weights. Subtract 30,001 from each to recover its signed value.</p>
+        <p>Instruction 1 means never reverse. Instruction 2 reads an object number (A, B, C, D and W use 1 through 5) and a minimum mass plus one. The object must be on a pad. A minimum of zero means any mass. After two conditions, 3 means both must hold (AND), and 4 means exactly one must hold (XOR).</p>
+        <p>Each object has a left and a right coefficient. W is the loose weight. The receiver multiplies each mass on a pad by the corresponding coefficient, adds ten times the final bias and predicts 1 for a positive score. If the rule fires, 0 becomes 1 and 1 becomes 0.</p>
+        <p><a href="/model.wav" download="model.wav">Download the Fari model from trial 02 ↓</a> · The WAV carries machine-readable tokens. The signature stays in the <a href="/trace.json" download="structure-trace.json">signed trace ↓</a>.</p>
+      </details>
+      <details id="selection">
+        <summary>How did Atlas choose a rule?</summary>
+        <p>The search tries 242 programs. One never flips the prediction. Seventeen test a single condition. The remaining 224 combine two conditions on different objects using AND or XOR. A condition can ask whether an object is on a pad or whether a placed parcel weighs at least 12, 16 or 20 grams.</p>
+        <p>For each rule, Atlas reverses the training bits where the rule says to flip. It learns eleven weights from the first 192 examples, then predicts the last 64. Each error costs one point. Each condition costs another two. Lowest cost wins. The learner breaks ties by search order and refits the weights on all 256 examples.</p>
+        <h3>Which rule won on this instrument?</h3>
+        <p id="ranking"></p>
+        <table id="search-table" aria-label="Best scoring programs and linear comparison">
+          <thead><tr><th scope="col">Flip when</th><th scope="col">Misses</th><th scope="col">Penalty</th><th scope="col">Cost</th></tr></thead>
+          <tbody id="finalists"></tbody>
+        </table>
+        <p>The lab supplies a language of operations, the update procedure and the search strategy. Atlas chooses a program in that language. The recipient already knows how to run the instructions. The learner sends no examples, instrument settings or key labels in the model.</p>
+      </details>
+      <details>
+        <summary>How does a model become a test?</summary>
+        <p>The planner knows the empty masses and that one key adds 6 g to one parcel. It predicts the instrument’s response for each possible key location. A conditional rule can flip the bit for just one of those locations.</p>
+        <p>Each pad must hold the same number of parcels, either one or two. The loose weight can go on either pad or stay off. Atlas considers 54 openings and 53 follow-ups for each first reply. It favors plans that distinguish the most locations. Ties favor predictions farther from the decision boundary.</p>
+        <p>Atlas drops locations that disagree with the readings. A tie favors the reported parcel if it still fits, then the first remaining parcel alphabetically. If every prediction fails, Atlas defers and the public claim stands.</p>
+      </details>
+      <details>
+        <summary>Inspect the signed trials and narration</summary>
+        <p id="source"></p>
+        <p>The Mac runs a simulated instrument, a learner and a board with the public inventory. A separate planner starts on Elora, a Linux machine. Once the planner accepts the model, it receives the public information and may ask for two readings of the unknown load. Speech comes afterwards. These five trials illustrate selected outcomes. The <a href="#benchmarks">benchmark</a> covers the full sample.</p>
+        <dl id="transcript"></dl>
+        <p><a href="/trace.json" download="structure-trace.json">Download the signed trace ↓</a></p>
+      </details>
+    </section>
+    <section id="workbench" aria-labelledby="designer-title">
+      <div class="eyebrow" id="kit-title"></div>
+      <h2 id="designer-title">What if only the weights arrived?</h2>
+      <p class="lead">Remove the rule or change what it tests. The planner designs both tests again on the same instrument. Try to find the key in all four locations.</p>
+      <div class="split" id="sandbox">
+        <div>
+          <div id="presets" role="group" aria-label="Change the received model">
+            <button id="strip" aria-pressed="false">Remove rule</button>
+            <button id="invert">Swap logic</button>
+            <button id="scramble" aria-pressed="false">Mix weights</button>
+            <button id="reset">Restore</button>
+          </div>
+          <div id="gate-selects">
+            <label>Condition 1<select id="first-atom"></select></label>
+            <label>Logic<select id="op"><option value="none">None</option><option value="one">One</option><option value="and">AND</option><option value="xor">XOR</option></select></label>
+            <label>Condition 2<select id="second-atom"></select></label>
+          </div>
+          <p id="changed" class="note"></p>
+          <figure id="editor">
+            <div id="draft"></div>
+            <figcaption class="legend"><span>Left pad</span><span>Right pad</span><span>Bias</span></figcaption>
+          </figure>
+          <div class="line" id="edit">
+            <label>Edit <select id="parameter"></select></label>
+            <strong id="amount" class="hot"></strong>
+          </div>
+          <input type="range" id="value" min="-500" max="500" value="0">
+          <p class="note">A condition applies only when its object is on a pad. W is the loose weight. Edits stay in this tab and leave the recording intact.</p>
+        </div>
+        <div>
+          <h3 id="opening"></h3>
+          <p id="paths"></p>
+          <table id="decision-table" aria-label="Observed replies and final choices for each possible key">
+            <thead><tr><th scope="col">Key</th><th scope="col">Bit 1</th><th scope="col">Second placement</th><th scope="col">Bit 2</th><th scope="col">Pick</th></tr></thead>
+            <tbody id="target"></tbody>
+          </table>
+          <div role="status" id="status" aria-atomic="true">
+            <h3 id="accuracy" class="hot"></h3>
+            <p id="outcome"></p>
+          </div>
+          <p class="note" id="inventory"></p>
+          <p class="note">The workbench connects the instrument to the parcels even if the recorded trial used a decoy. The <a href="#benchmarks" id="model-link">benchmark</a> tests how well the same approach works on new cases.</p>
+        </div>
+      </div>
+      <div id="corners" class="split">
+        <div>
+          <h3>Why can’t a straight line do this?</h3>
+          <p>Take the first placement from trial 02. Keep A and C at 10 g each and the loose weight at 5 g. Try four known loads by changing only B and D. These are simulated standards, separate from the two key tests.</p>
+          <p>The ones occupy opposite corners. So do the zeros. Both diagonals share a midpoint, so a single straight line cannot separate the two answers.</p>
+          <p class="note">Choose a load to see the calculation from the transferred model. The instrument agrees on all four.</p>
+        </div>
+        <div>
+          <div id="matrix" role="group" aria-label="Four loads for the model from trial two"></div>
+          <p id="corner-answer" role="status"></p>
+        </div>
+      </div>
+    </section>
+    <section id="benchmarks" aria-labelledby="benchmark-title">
+      <div class="eyebrow" id="sample"></div>
+      <h2 id="benchmark-title">Does a rule help on other instruments?</h2>
+      <p class="lead" id="finding"></p>
+      <div id="settings">
+        <label>Instrument <select id="family">
+          <option value="linear">No reversal</option>
+          <option value="loose">Loose weight</option>
+          <option value="threshold">One threshold</option>
+          <option value="composite" selected>Two conditions</option>
+          <option value="triple">Three conditions</option>
+        </select></label>
+        <label>Measure <select id="metric">
+          <option value="accuracy">Find the key</option>
+          <option value="strict_accuracy">Count deferrals as misses</option>
+          <option value="bit_accuracy">Predict a reading</option>
+        </select></label>
+      </div>
+      <div class="split" id="comparison">
+        <div>
+          <h3 id="results-title"></h3>
+          <ol id="scores"></ol>
+          <p class="note" id="meaning"></p>
+        </div>
+        <div>
+          <h3>Gain in key accuracy</h3>
+          <label id="compare-wrap">Compare with <select id="other"></select></label>
+          <p class="note" id="method"></p>
+          <div role="status" aria-atomic="true">
+            <div id="delta" class="hot"></div>
+            <p id="interval"></p>
+            <p class="note" id="budget"></p>
+          </div>
+        </div>
+      </div>
+      <div class="split" id="recovery">
+        <div>
+          <h3>Did it recover the hidden structure?</h3>
+          <p id="matched"></p>
+          <p class="note" id="criterion"></p>
+        </div>
+        <table aria-label="How often the learned rule matches the hidden rule">
+          <thead><tr><th scope="col">Instrument</th><th scope="col">Exact</th><th scope="col">Equivalent</th><th scope="col">Keys</th></tr></thead>
+          <tbody id="matches"></tbody>
+        </table>
+      </div>
+      <div class="split" id="conditions">
+        <div>
+          <h3>Where does the rule fail?</h3>
+          <p id="failure"></p>
+          <p class="note">In the decoy trials, a working instrument measures a different set of parcels. No rule can recover information about the real key from that reading alone.</p>
+        </div>
+        <div>
+          <table aria-label="Key accuracy by instrument and connection">
+            <thead><tr><th scope="col">Instrument</th><th scope="col">Linear</th><th scope="col">Search</th><th scope="col">Decoy</th></tr></thead>
+            <tbody id="stress"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="split" id="twins">
+        <div>
+          <h3>What can one part tell you?</h3>
+          <p>Two instruments can yield identical weights but follow different rules. Others can share a rule while their weights point in opposite directions.</p>
+          <p>Give both instruments the same load. When their answers differ, a planner with only the shared part must make the same prediction twice. It gets exactly one right.</p>
+          <p class="note">This comparison counts probe readings, not hidden keys. Each row uses only pairs with an exact match on the named part and only probes where the instruments disagree.</p>
+        </div>
+        <div>
+          <table aria-label="Accuracy on paired probes with conflicting answers">
+            <thead><tr><th scope="col">Shared part</th><th scope="col">Probe pairs</th><th scope="col">Shared only</th><th scope="col">Full model</th></tr></thead>
+            <tbody id="paired-bits"></tbody>
+          </table>
+          <p class="note" id="paired-total"></p>
+        </div>
+      </div>
+      <details>
+        <summary>Inspect the controls and sample sizes</summary>
+        <p id="design"></p>
+        <dl id="policies"></dl>
+        <p id="sample-note"></p>
+      </details>
+    </section>
+  </div>
+  <footer>
+    <span>Cogitamus · Learning structure</span>
+    <a href="#replay">Back to the replay ↑</a>
+  </footer>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const el=(tag,text,cls)=>{
+  const node=document.createElement(tag);
+  if (text!==undefined) node.textContent=text;
+  if (cls) node.className=cls;
+  return node;
+};
+const pad=n=>String(n).padStart(2,'0');
+const count=x=>x.toLocaleString('en-US');
+const pct=(x,d=1)=>(100*x).toFixed(d)+'%';
+const letter=i=>'ABCD'[i];
+const positions=[1,0,-1];
+const legal=a=>a.length===5 && a.every(x=>positions.includes(x)) &&
+  a.slice(0,4).some(Boolean) && !a.slice(0,4).reduce((x,y)=>x+y,0);
+const same=(a,b)=>a.length===b.length&&a.every((v,i)=>v===b[i]);
+const choices=Array.from({length:243},(_,code)=>
+  Array.from({length:5},(_,i)=>Math.floor(code/3**i)%3-1)).filter(legal);
+const names=(kit,p,side)=>p.flatMap((x,i)=>x===side?[i===4?kit.weight+' g':letter(i)]:[]).join(' + ');
+const caption=(kit,p)=>names(kit,p,1)+' vs '+names(kit,p,-1);
+const signed=n=>n<0?'−'+Math.abs(n):n>0?'+'+n:'0';
+const keys=[0,1,2,3], labels=['A','B','C','D','W'];
+const channels=labels.flatMap(name=>[name+' left',name+' right']).concat('Bias');
+let data,runIndex=-1,step=1,clip=null,draft,mixed,example=0;
+
+const atomName=x=>labels[x.slot]+(x.min?' ≥ '+x.min+' g':' on pad');
+const paired=g=>g.op==='and'||g.op==='xor';
+const expression=g=>g.op==='none'?'Never':g.op==='one'?atomName(g.a):atomName(g.a)+' '+g.op.toUpperCase()+' '+atomName(g.b);
+const active=(x,m,a)=>a[x.slot]!==0 && m[x.slot]>=x.min;
+function fires(g,m,a) {
+  if (g.op==='none') return false;
+  const x=active(g.a,m,a);
+  if (g.op==='one') return x;
+  const y=active(g.b,m,a);
+  return g.op==='and'?x&&y:x!==y;
+}
+function base(weights,m,a) {
+  return m.reduce((sum,mass,i)=>a[i]?sum+mass*weights[2*i+Number(a[i]===-1)]:sum,10*weights[10]);
+}
+const gross=(kit,key)=>kit.tare.map((t,j)=>t+(key===j?6:0)).concat(kit.weight);
+const scores=(kit,model,a)=>keys.map(k=>{
+  const m=gross(kit,k),z=base(model.weights,m,a);
+  return fires(model.gate,m,a)?1-z:z;
+});
+function encode(model) {
+  const g=model.gate;
+  const atom=x=>[2,x.slot+1,x.min+1];
+  const code=g.op==='none'?[1]:g.op==='one'?atom(g.a):[...atom(g.a),...atom(g.b),g.op==='and'?3:4];
+  return [524,1,...code,5,...model.weights.map(x=>x+30001)];
+}
+const predict=(kit,w,a)=>scores(kit,w,a).map(s=>Number(s>0));
+function design(kit,w) {
+  const table=choices.map(a=>scores(kit,w,a));
+  const better=(a,b)=>!b||a.score>b.score||a.score===b.score&&a.margin>b.margin;
+  let best;
+  for (const [i,first] of table.entries()) {
+    const groups=[0,1].map(b=>keys.filter(k=>Number(first[k]>0)===b));
+    const branches=groups.map(group=>{
+      let top;
+      for (const [j,second] of table.entries()) {
+        if (i===j) continue;
+        const score=new Set(group.map(k=>second[k]>0)).size;
+        const margin=group.reduce((n,k)=>n+Math.min(Math.abs(first[k]),Math.abs(second[k])),0);
+        const item={score,margin,action:choices[j]};
+        if (better(item,top)) top=item;
+      }
+      return top;
+    });
+    const [a,b]=branches;
+    const plan={first:choices[i],next:[a.action,b.action],score:a.score+b.score,margin:a.margin+b.margin};
+    if (better(plan,best)) best=plan;
+  }
+  return best;
+}
+function evaluate(kit,w,tree,bits) {
+  const counts=[[1,1,1,1]];
+  const guesses=[tree.first,tree.next[bits[0]]].map(a=>predict(kit,w,a));
+  guesses.forEach((g,i)=>counts.push(g.map((bit,k)=>bit===bits[i]?counts[i][k]:0)));
+  const last=counts[2],pick=last[kit.claim]?kit.claim:last.indexOf(1);
+  return {counts,pick,guesses};
+}
+// Only the workbench's instrument and the post-trial audit see the simulator.
+function read(sensor,mass,action) {
+  const sum=mass.reduce((s,g,i)=>s+g*(action[i]===1?sensor.left[i]:action[i]===-1?sensor.right[i]:0),sensor.offset);
+  return Number(sum>0)^Number(fires(sensor.gate,mass,action));
+}
+function test(sensor,kit,key,t) {
+  const mass=gross(kit,key);
+  const first=read(sensor,mass,t.first);
+  return [first,read(sensor,mass,t.next[first])];
+}
+function validate(d) {
+  if (d.runs.length!==5||choices.length!==54||d.validation.length!==242) throw Error();
+  const {calibration,sensor}=d.results.replay;
+  if (calibration.length!==256||calibration.some(s=>!legal(s.action)||read(sensor,s.mass,s.action)!==s.bit)) throw Error();
+  for (const r of d.runs) {
+    const {kit,tree,gate,weights,bits,verdict}=r;
+    if (!r.narration||!letter(r.key)||!letter(kit.claim)||weights.length!==11||
+        bits.length!==2||bits.some(x=>x!==0&&x!==1)||!same(encode(r),r.checkpoint)) throw Error();
+    if (r.mode==='search'&&expression(d.validation[0].gate)!==expression(gate)) throw Error();
+    const t=design(kit,r);
+    if (!same(t.first,tree.first)||!t.next.every((a,i)=>same(a,tree.next[i]))||t.score!==tree.score) throw Error();
+    const v=evaluate(kit,r,t,bits);
+    if (v.pick!==verdict.pick||v.counts.some((n,i)=>!same(n,verdict.counts[i]))) throw Error();
+    if (r.channel==='working'&&!same(test(sensor,kit,r.key,t),bits)) throw Error();
+  }
+}
+
+function canvas(width,height,name) {
+  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+  svg.setAttribute('viewBox','0 0 '+width+' '+height);
+  svg.setAttribute('role','img');
+  svg.setAttribute('aria-label',name);
+  function mark(tag,attrs,txt) {
+    const node=document.createElementNS(svg.namespaceURI,tag);
+    for (const [k,v] of Object.entries(attrs)) node.setAttribute(k,v);
+    if (txt!==undefined) node.textContent=txt;
+    svg.append(node);
+    return node;
+  }
+  const path=(d,stroke='none',sw=1.6,fill='none',opts={})=>mark('path',{d,stroke,'stroke-width':sw,fill,'stroke-linejoin':'round',...opts});
+  const rect=(x,y,width,height,fill,rx=0,stroke='none',sw=1.6)=>mark('rect',{x,y,width,height,rx,fill,stroke,'stroke-width':sw});
+  const text=(x,y,size,fill,label)=>mark('text',{x,y,fill,'font-size':size},label);
+  const dot=(cx,cy,r,fill)=>mark('circle',{cx,cy,r,fill});
+  return {svg,path,rect,text,dot};
+}
+const ink='var(--ink)',paper='var(--paper)',bg='var(--quiet)',warm='var(--accent)',cool='var(--cool)',rule='var(--rule)';
+function chart(id,w) {
+  const {svg,path,rect,text}=canvas(520,153,channels.map((x,i)=>x+' '+signed(w[i])).join(', '));
+  const span=Math.max(...w.map(Math.abs),1);
+  for (const y of [30,63,96]) path('M3 '+y+' H517',y===63?ink:rule,1,'none',{'stroke-dasharray':y===63?'none':'3 5'});
+  for (const [i,z] of w.entries()) {
+    const x=26+Math.floor(i/2)*93+(i%2)*37;
+    const h=Math.abs(z)*40/span,y=z<0?63:63-h,c=i===10?ink:i%2?cool:warm;
+    rect(x-12,y,24,Math.max(h,1),c,1);
+    text(x,z<0?80+h:56-h,15,c,signed(z));
+    if (i%2===0) text(i===10?x:x+18.5,147,17,ink,i===10?'Bias':labels[i/2]);
+  }
+  $(id).replaceChildren(svg);
+}
+function instrument(action,bit,mass,standards) {
+  const {svg,path,rect,text,dot}=canvas(530,226,$('placement').textContent+'. Reading '+bit+'.');
+  // A fixed deck with one digital output. There is no angle or extra magnitude cue.
+  for (let y=15;y<213;y+=15) for (let x=10;x<530;x+=15) dot(x,y,.85,rule);
+  path('M12 209 H517',rule,1.5);
+  for (const x of [46,428]) rect(x,194,56,15,ink,3);
+  rect(23,134,484,65,ink,8);
+  path('M23 140 L32 119 H498 L507 140 Z',ink,2,paper);
+  rect(23,135,484,59,paper,7,ink,2.4);
+  for (const x of [36,494]) for (const y of [148,182]) {
+    dot(x,y,4,rule);
+    path('M'+(x-2)+' '+(y+2)+' l4 -4',ink,1.2);
+  }
+  for (const side of [1,-1]) {
+    const cx=265-137*side,c=side===1?warm:cool;
+    rect(cx-18,100,36,25,ink,2);
+    rect(cx-12,109,24,11,paper);
+    path('M'+(cx-103)+' 91 l9 -12 h188 l9 12 Z',ink,1.9,paper);
+    rect(cx-103,91,206,12,c,1,ink,2);
+    const items=action.flatMap((v,i)=>v===side?[i]:[]);
+    const step=62,left=cx-items.length*step/2;
+    for (const [idx,i] of items.entries()) {
+      const x=left+step*idx+step/2;
+      if (i===4) {
+        dot(x,50,9,ink);
+        dot(x,50,5,bg);
+        path('M'+(x-26)+' 87 l6 -30 h40 l6 30 Z',ink,2,ink);
+        text(x,79,18,paper,mass[4]+'g');
+      } else {
+        const h=standards?61:56,y=87-h;
+        path('M'+(x-28)+' '+y+' l6 -9 h49 l-6 9 Z',ink,1.7,paper);
+        path('M'+(x+21)+' '+y+' l6 -9 v'+h+' l-6 9 Z',ink,1.7,c);
+        rect(x-28,y,49,h,paper,0,ink,1.8);
+        path('M'+(x-10)+' '+(y+11)+' v-11 l6 -9 h13 l-6 9 v11 Z',ink,1,ink);
+        text(x-3,standards?65:74,27,c,letter(i));
+        if (standards) text(x-3,82,15,ink,mass[i]+'g');
+      }
+    }
+    text(cx,165,17,c,side===1?'LEFT':'RIGHT');
+    for (let j=-4;j<=4;j++) rect(cx+j*9-2.5,174,5,5,rule,1);
+  }
+  rect(206,116,118,78,ink,7,ink,2);
+  rect(211,121,108,68,'#191c1b',4,rule,1.4);
+  rect(238,128,54,54,'#2a221d',4);
+  // Seven-segment display with dim inactive segments.
+  const display=['M252 136 l3 -3 h20 l3 3 -3 3 h-20 Z','M279 137 l3 3 v11 l-3 3 -3 -3 v-11 Z',
+    'M279 156 l3 3 v11 l-3 3 -3 -3 v-11 Z','M252 174 l3 -3 h20 l3 3 -3 3 h-20 Z',
+    'M251 156 l3 3 v11 l-3 3 -3 -3 v-11 Z','M251 137 l3 3 v11 l-3 3 -3 -3 v-11 Z','M252 155 l3 -3 h20 l3 3 -3 3 h-20 Z'];
+  display.forEach((d,i)=>path(d,'none',0,(bit?i===1||i===2:i!==6)?'#ff8e55':'#473128'));
+  for (const x of [224,306]) for (const y of [136,145,154,163,172]) dot(x,y,1.7,'#8b8d7f');
+  $('machine').replaceChildren(svg);
+}
+const titles=['Linear','Rule + weights','Other branch','Decoy','Model miss'];
+function circuit(r) {
+  const {gate:g,weights}=r;
+  const {mass:m,action:a,bit}=data.results.replay.calibration[example];
+  const flip=fires(g,m,a),sum=base(weights,m,a),prior=Number(sum>0),pred=prior^Number(flip);
+  $('sample-no').textContent='Example '+(example+1)+' of 256';
+  $('phase').textContent='Predicted '+pred+' · observed '+bit;
+  $('readout').textContent=flip?'Bit reversed':'Bit unchanged';
+  $('placement').textContent=caption({weight:m[4]},a)+' · Known masses';
+  const {svg,path,rect,text,dot}=canvas(528,227,expression(g)+'. Weighted bit '+prior+'. '+$('readout').textContent+'. '+$('phase').textContent+'.');
+  for (let y=8;y<227;y+=14) for (let x=6;x<528;x+=14) dot(x,y,.85,rule);
+  const wire=(d,on)=>path(d,on?warm:cool,on?3.5:2.2,'none',on?{}:{'stroke-dasharray':'5 4'});
+  const junction=(x,y,on)=>dot(x,y,4.5,on?warm:cool);
+  const atom=(item,y)=>{
+    const on=active(item,m,a),col=on?warm:cool;
+    rect(8,y-28,171,56,paper,5,col,1.8);
+    const object=labels[item.slot],load=a[item.slot]?m[item.slot]+' g':'off';
+    text(76,y-4,17,ink,atomName(item));
+    text(76,y+16,15,col,object+' · '+load);
+    path('M139 '+(y-20)+' v40',rule);
+    text(158,y+9,25,col,Number(on));
+    return on;
+  };
+  if (paired(g)) {
+    const x=atom(g.a,40),y=atom(g.b,114);
+    wire('M179 40 H202 Q209 40 209 47 V54 Q209 62 217 62 H245',x);
+    wire('M179 114 H202 Q209 114 209 107 V100 Q209 92 217 92 H245',y);
+    junction(179,40,x); junction(179,114,y);
+    // A pair of tests feeds the learned logic operation.
+    const col=flip?warm:cool;
+    if (g.op==='and') path('M239 44 H279 A33 33 0 0 1 279 110 H239 Z',col,2,paper);
+    else {
+      path('M234 44 Q257 77 234 110',col,2);
+      path('M241 44 Q301 44 324 77 Q301 110 241 110 Q265 77 241 44 Z',col,2,paper);
+    }
+    text(g.op==='and'?272:281,84,20,col,g.op.toUpperCase());
+    wire('M'+(g.op==='and'?312:324)+' 77 H375',flip);
+  } else if (g.op==='one') {
+    atom(g.a,77);
+    wire('M179 77 H375',flip);
+  } else {
+    rect(8,49,294,56,paper,5,rule,1.7);
+    text(155,84,19,ink,'No reversal rule');
+    wire('M302 77 H375',false);
+  }
+  const tone=flip?warm:cool;
+  rect(375,52,142,50,tone,5);
+  text(446,84,20,paper,flip?'FLIP':'KEEP');
+  wire('M446 102 V143',flip);
+  junction(446,103,flip);
+  path('M438 137 L446 149 L454 137 Z','none',0,tone);
+  rect(8,158,171,58,paper,5,ink);
+  text(93,181,17,ink,'11 weights');
+  text(93,202,15,ink,'Score '+signed(sum));
+  path('M179 187 H236 M317 187 H368',ink,2.2);
+  dot(179,187,4.5,ink);
+  path('M361 180 L373 187 L361 194 Z','none',0,ink);
+  rect(230,158,91,58,paper,5,ink);
+  text(275,178,14,ink,'BASE');
+  text(275,205,25,ink,prior);
+  rect(375,150,142,70,ink,6,ink,2);
+  text(414,191,15,paper,'OUT');
+  text(474,200,44,paper,pred);
+  $('machine').replaceChildren(svg);
+}
+function transition(list) {
+  return list.length>1?list.slice(0,-1).join(', ')+' and '+list.at(-1):list[0];
+}
+function describe(r) {
+  const {kit,gate,weights,tree,bits,verdict,checkpoint}=r;
+  const searching=r.mode==='search';
+  $('episode-title').textContent='The report names parcel '+letter(kit.claim);
+  $('weights').hidden=$('example').hidden=step!==1;
+  $('predictions').hidden=step===1;
+  $('reveal').hidden=true;
+  $('edits').textContent=searching?'242 rules scored. One signed model sent.':'Eleven weights learned with no reversal rule.';
+  $('search').textContent=checkpoint.length+' model tokens received. Two tests allowed.';
+  $('packet-note').textContent='Trial '+pad(runIndex+1)+' · '+checkpoint.length+' tokens. The rule occupies '+(checkpoint.length-14)+' of them. The planner reads the conditions first and then applies the operation that follows them.';
+  const blocks=[['Type',[524]],['Version',[1]]];
+  const atom=x=>[2,x.slot+1,x.min+1];
+  if (gate.op==='none') blocks.push(['Never',[1],'gate']);
+  else {
+    blocks.push([atomName(gate.a),atom(gate.a),'gate']);
+    if (paired(gate)) blocks.push([atomName(gate.b),atom(gate.b),'gate'],[gate.op.toUpperCase(),[gate.op==='and'?3:4],'gate']);
+  }
+  blocks.push(['End',[5]]);
+  weights.forEach((v,i)=>blocks.push([i===10?'Bias':labels[Math.floor(i/2)]+(i%2?'R':'L'),[v+30001],'model']));
+  $('packet').replaceChildren(...blocks.map(([label,tokens,cls])=>{
+    const token=el('span',undefined,cls);
+    token.append(el('b',label),tokens.join(' '));
+    return token;
+  }));
+  if (step===1) {
+    circuit(r);
+    $('headline').textContent=searching?'Flip when just one condition holds':'One score for every placement';
+    $('story').textContent=searching?
+      'On the pads, B counts at 16 g and D at 12 g. If exactly one qualifies, reverse the prediction from the weights. Atlas sends both parts through Fari.':
+      'Atlas learns eleven weights from 256 readings. A positive score predicts 1. This version has no way to reverse its answer when a condition changes.';
+    const rule=$('program-name');
+    rule.replaceChildren();
+    if (paired(gate)) rule.append(el('strong',atomName(gate.a)),el('span',gate.op.toUpperCase()),el('strong',atomName(gate.b)));
+    else rule.append(el('strong',searching?expression(gate):'Linear prediction only'));
+    chart('trained',weights);
+  } else {
+    const n=step===2?1:2,a=n===1?tree.first:tree.next[bits[0]];
+    $('phase').textContent='Test '+n+' of 2';
+    $('readout').textContent='Reading '+bits[n-1];
+    $('placement').textContent=caption(kit,a)+' · Sealed parcels';
+    instrument(a,bits[n-1],[...kit.tare,kit.weight],false);
+    const v=evaluate(kit,r,tree,bits);
+    const remain=v.counts[n].flatMap((c,i)=>c?[letter(i)]:[]);
+    const left=remain.length===0?'No parcel fits.':remain.length===1?'Only '+remain[0]+' still fits.':transition(remain)+' still fit.';
+    const claim=letter(kit.claim);
+    if (step===2) {
+      $('headline').textContent='Four possible hiding places';
+      $('story').textContent='The key adds 6 g. '+(searching?'A ↻ marks a prediction the rule reverses. ':'')+'The first test returns '+bits[0]+'. '+left;
+    } else if (step===3) {
+      $('headline').textContent='The first bit chooses the test';
+      $('story').textContent=(same(...tree.next)?'Both paths use the same follow-up.':
+        'A '+(1-bits[0])+' would have led to '+caption(kit,tree.next[1-bits[0]])+'. Instead, Atlas tries '+caption(kit,a)+'.')+' The instrument returns '+bits[1]+'. '+left;
+    } else {
+      const pick=letter(verdict.pick);
+      $('headline').textContent=pick?'Atlas chooses '+pick:'Atlas defers';
+      $('story').textContent=pick?'The pair '+bits.join(' then ')+' matches '+transition(remain)+'. Atlas '+(pick===claim?'keeps the original claim.':'overrides the report of '+claim+'.')+
+        ' The model can still be wrong.':'No parcel fits both readings. The public claim stands.';
+    }
+    $('guesses').replaceChildren(...keys.map(k=>{
+      const tr=el('tr'),th=el('th',letter(k));
+      th.scope='row';
+      th.append(el('small',kit.tare[k]+' g'));
+      tr.append(th);
+      for (const i of [0,1]) {
+        const show=i<n&&v.counts[i][k];
+        const flip=show&&fires(gate,gross(kit,k),i?tree.next[bits[0]]:tree.first);
+        const td=el('td',show?(flip?'↻ ':'')+v.guesses[i][k]:'—',show&&v.counts[i+1][k]?'hot':'off');
+        const title=show?(flip?'Reversed. ':'')+'Predicted '+v.guesses[i][k]+' for reading '+bits[i]:i>=n?'Test pending':'Eliminated on first test';
+        td.setAttribute('aria-label',title);
+        td.title=title;
+        tr.append(td);
+      }
+      tr.append(el('td',v.counts[n][k]?'Yes':'No',v.counts[n][k]?'hot':'off'));
+      return tr;
+    }));
+  }
+  $('forward').textContent=['','See the first test →','See the second test →','See the decision →','Reveal the key →'][step];
+}
+function reveal() {
+  const r=data.runs[runIndex];
+  const actual=r.verdict.pick<0?r.kit.claim:r.verdict.pick;
+  $('truth').textContent='The key was in '+letter(r.key)+'. Atlas '+(actual===r.key?'got it right.':'missed it.');
+  const findings=[
+    'With the rule disabled throughout training, Atlas kept the wrong claim. Trial 02 gives the learner exactly the same calibration readings and a choice of rules.',
+    'The key brought D from 10 g to 16 g. Only D met its threshold on the first placement, so the instrument reversed the bit. The model accounted for that reversal.',
+    'A different key changed which conditions held. The first bit sent Atlas down the other branch of the same plan. This time the claim was correct.',
+    'The instrument measured a different set of parcels. Its message contents match trial 03 exactly. No method using just those messages can distinguish the two cases.',
+    'The instrument was connected. Even with the right reversal rule, approximate weights can send a decision the wrong way.'
+  ];
+  $('explanation').textContent=findings[runIndex];
+  $('reveal').hidden=!$('reveal').hidden;
+  $('forward').textContent=$('reveal').hidden?'Reveal the key →':'Hide the key ↑';
+}
+function show(index,stage,save=true) {
+  if (!data.runs[index]||![1,2,3,4].includes(stage)) return;
+  const changed=index!==runIndex;
+  if (changed) stopAudio();
+  runIndex=index;
+  step=stage;
+  [...$('chapters').children].forEach((b,i)=>b.setAttribute('aria-pressed',String(i===index)));
+  [...$('steps').children].forEach((b,i)=>b.setAttribute('aria-pressed',String(i+1===stage)));
+  describe(data.runs[index]);
+  if (changed) setupWorkbench();
+  if (save) history.replaceState(null,'','#run-'+(index+1)+(stage===1?'':'-step-'+stage));
+}
+function episodes() {
+  $('chapters').replaceChildren(...titles.map((name,i)=>{
+    const button=el('button');
+    button.setAttribute('aria-label','Trial '+(i+1)+', '+name);
+    button.append(el('span',pad(i+1),'mono'),name);
+    button.onclick=()=>show(i,1);
+    return button;
+  }));
+  [...$('steps').children].forEach((button,i)=>button.onclick=()=>show(runIndex,i+1));
+  $('forward').onclick=()=>step===4?reveal():show(runIndex,step+1);
+  $('listen').onclick=listen;
+  const rows=data.results.replay.calibration;
+  const m=data.runs[1];
+  // Show a recorded reversal first. The arrow controls step through all 256.
+  const focus=rows.findIndex(r=>fires(m.gate,r.mass,r.action)&&r.action[m.gate.a.slot]&&r.action[m.gate.b.slot]&&r.bit===1&&base(m.weights,r.mass,r.action)<=0);
+  example=Math.max(0,focus);
+  for (const [id,d] of [['prev',-1],['next',1]]) $(id).onclick=()=>{
+    example=(example+rows.length+d)%rows.length;
+    circuit(data.runs[runIndex]);
+  };
+  $('source').textContent='Across '+data.runs.length+' trials the participants exchanged '+data.frames+' signed Fari messages on '+data.streams+' streams. Each trial has fresh identities.';
+  $('transcript').replaceChildren(...data.runs.flatMap((r,i)=>[el('dt',pad(i+1)+' · '+titles[i]),el('dd',r.narration)]));
+}
+const atoms=labels.flatMap((_,slot)=>(slot===4?[0]:[0,12,16,20]).map(min=>({slot,min})));
+const atomIndex=x=>atoms.findIndex(t=>x.slot===t.slot&&x.min===t.min);
+function selectWeight() {
+  const i=+$('parameter').value;
+  $('value').setAttribute('aria-label',channels[i]+' weight');
+  $('value').value=draft.weights[i];
+  $('amount').textContent=signed(draft.weights[i]);
+}
+function updateDraft() {
+  const r=data.runs[runIndex],kit=r.kit,g=draft.gate;
+  const t=design(kit,draft);
+  chart('draft',draft.weights);
+  selectWeight();
+  $('first-atom').disabled=g.op==='none';
+  $('second-atom').disabled=!paired(g);
+  $('invert').disabled=!paired(g);
+  $('strip').disabled=g.op==='none';
+  $('strip').setAttribute('aria-pressed',String(g.op==='none'));
+  $('scramble').setAttribute('aria-pressed',String(mixed));
+  $('changed').textContent=(g.op==='none'?'No reversal.':g.op==='one'?'Flip when the condition holds.':
+    g.op==='and'?'Flip when both conditions hold.':'Flip when exactly one condition holds.')+
+    (mixed?' The ten pad weights have been rearranged.':'');
+  $('opening').textContent='First test · '+caption(kit,t.first);
+  $('paths').textContent=same(...t.next)?'Either way, follow with '+caption(kit,t.next[0])+'.':
+    'After 0, try '+caption(kit,t.next[0])+'. After 1, try '+caption(kit,t.next[1])+'.';
+  let correct=0,deferred=0,changed=0;
+  $('target').replaceChildren(...keys.map(k=>{
+    const sensor=data.results.replay.sensor;
+    const bits=test(sensor,kit,k,t);
+    const {pick,guesses}=evaluate(kit,draft,t,bits);
+    const actual=pick<0?kit.claim:pick;
+    if (pick<0) deferred++;
+    const hit=actual===k;
+    if (hit) correct++;
+    const tr=el('tr'),th=el('th',letter(k));
+    th.scope='row';
+    const bit=i=>{
+      const guess=guesses[i][k],b=bits[i];
+      if (guess!==b) changed++;
+      const td=el('td',guess===b?b:guess+'→'+b,guess===b?'':'hot');
+      td.title='Predicted '+guess+', measured '+b;
+      td.setAttribute('aria-label',td.title);
+      return td;
+    };
+    tr.append(th,bit(0),el('td',caption(kit,t.next[bits[0]])),bit(1),
+      el('td',letter(actual)+(pick<0?'*':'')+(hit?' ✓':' ×'),hit?'hot':''));
+    return tr;
+  }));
+  $('accuracy').textContent=correct+' of 4 final choices correct';
+  $('outcome').textContent=(changed?'An arrow marks a mismatch between the predicted and observed bit.':'All eight predictions match the readings.')+
+    (deferred?' *Atlas deferred, so the claim stood.':'');
+}
+function programChange() {
+  const op=$('op').value,a=atoms[+$('first-atom').value];
+  const second=$('second-atom');
+  for (const o of second.options) o.disabled=atoms[+o.value].slot===a.slot;
+  if (second.selectedIndex<0||atoms[+second.value].slot===a.slot) second.value=a.slot?'0':'4';
+  draft.gate={op,a,b:atoms[+second.value]};
+  updateDraft();
+}
+function restore() {
+  const r=data.runs[runIndex];
+  mixed=false;
+  draft={weights:r.weights.slice()};
+  const g=r.gate.op==='none'?data.runs[1].gate:r.gate;
+  $('first-atom').value=String(atomIndex(g.a));
+  $('second-atom').value=String(atomIndex(g.b));
+  $('op').value=r.gate.op;
+  programChange();
+}
+function setupWorkbench() {
+  const {kit}=data.runs[runIndex];
+  $('kit-title').textContent='Workbench · Trial '+pad(runIndex+1);
+  $('inventory').textContent='Empty masses '+kit.tare.map((m,i)=>letter(i)+' '+m+' g').join(', ')+'. Loose weight '+kit.weight+' g. Reported parcel '+letter(kit.claim)+'.';
+  const populate=(id,names)=>$(id).replaceChildren(...names.map((name,i)=>{
+    const option=el('option',name);
+    option.value=i;
+    return option;
+  }));
+  populate('parameter',channels);
+  for (const id of ['first-atom','second-atom']) populate(id,atoms.map(atomName));
+  for (const id of ['op','first-atom','second-atom']) $(id).onchange=programChange;
+  $('parameter').onchange=selectWeight;
+  $('value').oninput=()=>{
+    draft.weights[+$('parameter').value]=+$('value').value;
+    updateDraft();
+  };
+  $('strip').onclick=()=>{
+    $('op').value='none';
+    programChange();
+  };
+  $('invert').onclick=()=>{
+    $('op').value=draft.gate.op==='xor'?'and':'xor';
+    programChange();
+  };
+  $('reset').onclick=restore;
+  $('scramble').onclick=()=>{
+    // A reversible permutation swaps five pairs. The bias stays fixed.
+    const w=draft.weights;
+    for (const [a,b] of [[0,7],[1,4],[2,3],[5,8],[6,9]]) [w[a],w[b]]=[w[b],w[a]];
+    mixed=!mixed;
+    updateDraft();
+  };
+  restore();
+}
+function stopAudio() {
+  $('audio-status').textContent='';
+  if (!clip) return;
+  const old=clip;
+  clip=null;
+  old.abort.abort();
+  old.player?.pause();
+  if (old.url) URL.revokeObjectURL(old.url);
+  $('listen').setAttribute('aria-pressed','false');
+  $('listen').textContent='Play narration';
+}
+async function listen() {
+  if (clip) return stopAudio();
+  const active={abort:new AbortController()};
+  clip=active;
+  $('listen').setAttribute('aria-pressed','true');
+  $('listen').textContent='Stop audio';
+  $('audio-status').textContent='Loading…';
+  function failed() {
+    if (active!==clip) return;
+    stopAudio();
+    $('audio-status').textContent='Audio unavailable. Try again.';
+  }
+  try {
+    const response=await fetch('/audio/'+(runIndex+1)+'.wav',{mode:'same-origin',redirect:'error',signal:active.abort.signal});
+    if (!response.ok) throw Error();
+    const blob=await response.blob();
+    if (active!==clip) return;
+    active.url=URL.createObjectURL(blob);
+    const player=active.player=new Audio(active.url);
+    player.onended=()=>{ if (active===clip) stopAudio(); };
+    player.onerror=failed;
+    $('audio-status').textContent='';
+    await player.play();
+  } catch { failed(); }
+}
+
+
+const points=x=>signed(+(x*100).toFixed(2));
+const interval=d=>points(d.lower_95)+' to '+points(d.upper_95)+' percentage points';
+function row(name,values,highlight=false) {
+  const tr=el('tr'),th=el('th',name);
+  th.scope='row';
+  if (highlight) th.className='hot';
+  tr.append(th,...values.map(x=>el('td',x,highlight?'hot':'')));
+  return tr;
+}
+function ranking() {
+  const ranked=data.validation,plain=ranked.find(x=>x.gate.op==='none');
+  const finalists=ranked.slice(0,4);
+  if (!finalists.includes(plain)) finalists.push(plain);
+  $('ranking').textContent='Trial 01 always uses the linear model. Trials 02–05 ran the search. Their winning rule missed '+ranked[0].errors+' of 64 validation bits. The linear model missed '+plain.errors+'.';
+  $('finalists').replaceChildren(...finalists.map((c,i)=>row(expression(c.gate),[c.errors,c.cost-c.errors,c.cost],i===0)));
+}
+const instruments={
+  linear:['No reversal','The weighted comparison always determines the output.'],
+  loose:['Loose weight','Placing the loose weight on either pad reverses the output. This repeats the previous experiment’s nonlinear challenge.'],
+  threshold:['One threshold','An object on a pad reaching a particular mass reverses the output.'],
+  composite:['Two conditions','A pair of placement or mass conditions decides when to reverse the bit. Half of these instruments require both conditions, the rest require exactly one.'],
+  triple:['Three conditions','Three different parcels are tested at 16 g. An odd number of true conditions reverses the output. Atlas can express at most two conditions.']
+};
+const policies={
+  learned:['Rule + weights','Search for a reversal rule, refit the coefficients and send both to a fresh planner.'],
+  linear:['Train linear','Learn the weights from scratch with no reversal rule. This is the comparison in trial 01.'],
+  stripped:['Remove rule','Train the full model and remove just its rule at handoff. Keep the same eleven learned weights.'],
+  permuted:['Mix weights','Keep the learned rule and bias. Randomly reassign the ten pad coefficients at handoff.'],
+  fixed:['Fixed rule','Always reverse when the loose weight is on either pad. Fit the weights under this assumption.'],
+  shuffled:['Shuffle replies','Shuffle the calibration bits across placements before searching for a rule and fitting weights.'],
+  oracle:['Exact model','Supply the simulator’s exact coefficients and reversal rule. This planner can use the third condition.']
+};
+const keyRate=x=>x.correct/x.cases;
+function compare() {
+  const family=$('family').value,{scores,paired,recovery}=data.results.families[family];
+  const atlas=scores.learned,metric=$('metric').value,keys=metric!=='bit_accuracy';
+  $('finding').textContent=instruments[family][1];
+  $('results-title').textContent=keys?'Key location · '+count(atlas.cases)+' trials':'Single reading · '+count(atlas.bit_cases)+' probes';
+  $('scores').replaceChildren(...Object.entries(policies).map(([id,[title]])=>{
+    const x=scores[id],value=!keys?x.bit_correct/x.bit_cases:metric==='strict_accuracy'?x.strict_correct/x.cases:keyRate(x);
+    const li=el('li',undefined,id==='learned'?'hot':'');
+    const bar=el('span',undefined,'bar'),fill=el('i');
+    bar.setAttribute('aria-hidden','true');
+    fill.style.width=pct(value,3);
+    bar.append(fill);
+    li.append(el('span',title),bar,el('span',pct(value,2),'mono'));
+    return li;
+  }));
+  $('meaning').textContent=!keys?'Predict the bit on independent placements of known masses. No probe updates the model.':
+    metric==='strict_accuracy'?'Two tests per key. Each deferral counts as a miss.':'Two tests per key. If Atlas defers, the public claim stands.';
+  const other=$('other').value,d=paired['learned_minus_'+other];
+  $('method').textContent=policies[other][1];
+  $('delta').textContent=points(d.mean)+' points';
+  $('interval').textContent='Paired 95% interval from '+interval(d)+'. The comparison keeps the original claim on deferral.';
+  $('budget').textContent='The full model found '+count(atlas.correct)+' of '+count(atlas.cases)+' keys. It deferred '+count(atlas.deferred)+' times.';
+  $('matched').textContent='For “'+instruments[family][0]+'”, Atlas chose no reversal on '+recovery.none+' instruments, a single condition on '+recovery.one+', AND on '+recovery.and+' and XOR on '+recovery.xor+'.';
+  $('matches').replaceChildren(...Object.entries(instruments).map(([id,[name]])=>{
+    const {recovery:r,scores:s}=data.results.families[id];
+    return row(name,[r.exact,r.functional,pct(keyRate(s.learned),2)],family===id);
+  }));
+}
+function evidence() {
+  const trial=data.runs[1],a=trial.tree.first,grid=$('matrix');
+  const buttons=[];
+  for (const b of [13,19]) for (const d of [10,16]) {
+    const mass=[10,b,10,d,5],score=base(trial.weights,mass,a),flip=fires(trial.gate,mass,a);
+    const bit=Number(score>0)^Number(flip);
+    if (read(data.results.replay.sensor,mass,a)!==bit) throw Error();
+    const label='B '+b+' g · D '+d+' g';
+    const button=el('button');
+    button.append(el('small',label),el('strong',bit,bit?'one':''));
+    button.onclick=()=>{
+      for (const item of buttons) item.setAttribute('aria-pressed',String(item===button));
+      const why=b>=16?(d>=12?'Both conditions hold':'Only B reaches its threshold'):
+        (d>=12?'Only D reaches its threshold':'Neither condition holds');
+      $('corner-answer').textContent='The score is '+signed(score)+'. '+why+', so the rule '+(flip?'flips 1 to 0.':'keeps the 1.');
+    };
+    buttons.push(button);
+  }
+  grid.replaceChildren(...buttons);
+  buttons[1].onclick();
+  const t=data.twins,w=t.identical_weights,g=t.identical_program;
+  const report=(name,x)=>row(name,[count(x.different_answers),'50%',pct(x.correct_on_differences/(2*x.different_answers),2)]);
+  $('paired-bits').replaceChildren(report('Weights',w),report('Rule',g));
+  $('paired-total').textContent='Among '+t.trios+' new sets of three instruments, '+w.shared_component+' pairs shared all eleven weights and '+g.shared_component+' pairs shared a rule. Each pair received '+t.probes_per_pair+' matching probes.';
+}
+function benchmarks() {
+  evidence();
+  const {families:f,design:d}=data.results,trial=f.composite;
+  $('sample').textContent=Object.keys(instruments).length+' families · '+d.seeds+' instruments each';
+  $('other').replaceChildren(...Object.keys(policies).filter(id=>id!=='learned').map(id=>{
+    const option=el('option',policies[id][0]);
+    option.value=id;
+    return option;
+  }));
+  $('metric').onchange=$('family').onchange=$('other').onchange=compare;
+  compare();
+  const op=trial.by_operator;
+  $('criterion').textContent='Each row covers '+d.seeds+' hidden rules. Exact means the same expression. Equivalent means the same reversals across every legal placement and all 256 threshold regions. Both comparisons ignore the weights.';
+  $('failure').textContent='On the three-condition instrument, the search reached '+pct(keyRate(f.triple.scores.learned),2)+' key accuracy. With the full rule and exact weights, the same planner reached '+pct(keyRate(f.triple.scores.oracle),2)+'.';
+  $('stress').replaceChildren(...Object.entries(instruments).map(([id,[name]])=>{
+    const s=f[id].scores;
+    return row(name,[s.linear,s.learned,s.disconnected].map(x=>pct(keyRate(x),2)));
+  }));
+  $('design').textContent='Each instrument has '+d.calibration+' calibration readings, '+d.bit_probes+' separate probes and '+d.kits_per_seed+' inventories. The lab tries all four key locations. The decoy control crosses each case with all four decoy locations. These policies share cases.';
+  $('policies').replaceChildren(...Object.values(policies).flatMap(([name,note])=>[el('dt',name),el('dd',note)]));
+  $('sample-note').textContent='Two-condition instruments include '+op.and.instruments+' AND rules and '+op.xor.instruments+' XOR rules. The full model recovered '+op.and.exact+' AND rules and '+op.xor.exact+' XOR rules exactly. Intervals use paired differences in mean key accuracy across instruments.';
+}
+function linked() {
+  const match=/^#run-(\d+)(?:-step-([1-4]))?$/.exec(location.hash);
+  if (!match || !data.runs[+match[1]-1]) return false;
+  show(+match[1]-1,+(match[2]||1),false);
+  $('replay').scrollIntoView();
+  return true;
+}
+function sectionLink() {
+  if (!['#replay','#benchmarks','#corners','#twins','#recovery','#transfer','#checkpoint','#selection','#workbench'].includes(location.hash)) return;
+  const section=$(location.hash.slice(1));
+  if (!section) return;
+  if (section.tagName==='DETAILS') section.open=true;
+  section.scrollIntoView();
+}
+async function load() {
+  $('retry').hidden=true;
+  $('message').textContent='Loading the signed replay…';
+  try {
+    const response=await fetch('/replay',{mode:'same-origin',cache:'no-store',redirect:'error'});
+    if (!response.ok) throw Error();
+    data=await response.json();
+    validate(data);
+    episodes();
+    ranking();
+    benchmarks();
+    show(1,1,false);
+    $('lab').hidden=false;
+    $('loading').hidden=true;
+    if (!linked()) sectionLink();
+  } catch {
+    $('lab').hidden=true;
+    $('loading').hidden=false;
+    $('message').textContent='Could not load a complete run. Check the local lab server and try again.';
+    $('retry').hidden=false;
+  }
+}
+$('retry').onclick=load;
+window.addEventListener('hashchange',()=>{if (!$('lab').hidden&&!linked()) sectionLink();});
+document.addEventListener('visibilitychange',()=>{if (document.hidden) stopAudio();});
+window.addEventListener('pagehide',stopAudio);
+load();
+</script>
+</body>
+</html>

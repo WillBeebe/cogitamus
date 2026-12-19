@@ -27,10 +27,11 @@ The [interactive replay](https://cogitamus.fyi/) shows what happened when two te
 | [Verifying the verifier](talk/VERIFIER.md) | Ask a third source about suspected shared errors with the same two checks. | [Signed runs](talk/verifier-evidence/trace.json) · [Initial study](talk/verifier-results.json) · [Fresh trials](talk/verifier-holdout.json) |
 | [Inventing an independent test](talk/INVENTION.md) | Build two weighings from scratch when three witnesses share a mistake. | [Signed trials](talk/invention-evidence/trace.json) · [Four conditions](talk/invention-results.json) |
 | [Learning the instrument](talk/DISCOVERY.md) | Learn an unfamiliar sensor from calibration bits. Send eleven weights to a new planner and test what accumulates. | [Signed trials](talk/discovery-evidence/trace.json) · [Model](talk/discovery-evidence/weights.wav) · [Eight stages](talk/discovery-lineage.json) |
+| [Learning a nonlinear model](talk/STRUCTURE.md) | Choose a reversal rule, fit its weights and send both through Fari to another machine. | [Signed trials](talk/structure-evidence/trace.json) · [Model](talk/structure-evidence/model.wav) · [Paired instruments](talk/structure-twins.json) |
 
 ## Lab pages
 
-Each link in the first column opens the checked-in HTML source. Use the corresponding launcher from the repository root to serve its data and audio. The voice and live device consoles have additional setup instructions in the linked guides. The twelve most recent replays work offline once Go dependencies are cached.
+Each link in the first column opens the checked-in HTML source. Use the corresponding launcher from the repository root to serve its data and audio. The voice and live device consoles have additional setup instructions in the linked guides. The thirteen most recent replays work offline once Go dependencies are cached.
 
 | Page source | Launcher or setup | Local address |
 |---|---|---|
@@ -50,6 +51,7 @@ Each link in the first column opens the checked-in HTML source. Use the correspo
 | [Verifying the verifier](talk/verifier.html) | `./lab/talk/run.sh verifier-serve` | [8191](http://127.0.0.1:8191/) |
 | [Inventing an independent test](talk/invention.html) | `./lab/talk/run.sh invention-serve` | [8192](http://127.0.0.1:8192/) |
 | [Learning the instrument](talk/discovery.html) | `./lab/talk/run.sh discovery-serve` | [8193](http://127.0.0.1:8193/) |
+| [Learning a nonlinear model](talk/structure.html) | `./lab/talk/run.sh structure-serve` | [8194](http://127.0.0.1:8194/) |
 
 The voice experiments have independent launchers and tests. Run `./lab/talk/run.sh text` from the repository root for a terminal conversation using only Python 3 and Go. The browser microphone and speech models are optional.
 

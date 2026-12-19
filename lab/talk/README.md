@@ -40,6 +40,8 @@ The [collective conversation experiment](COLLECTIVE.md) extends this lab to two 
 
 [Learning the instrument](DISCOVERY.md) removes the supplied sensor coefficients. Run `./lab/talk/run.sh discovery-serve` to [see the signed handoff](http://127.0.0.1:8193/), [edit the model](http://127.0.0.1:8193/#workbench) or [compare eight successive learners](http://127.0.0.1:8193/#lineage).
 
+[Learning a nonlinear model](STRUCTURE.md) lets a second Atlas execute a learned rule and weights over Fari. Run `./lab/talk/run.sh structure-serve` to [watch the handoff](http://127.0.0.1:8194/), [try the four corners](http://127.0.0.1:8194/#corners) or [remove the rule](http://127.0.0.1:8194/#workbench).
+
 ## Try a conversation
 
 Choose **Try a conversation** to run six spoken turns with two synthetic voices. The recognizer receives a recording on every turn. The third and fifth prompts are identical WAV files. Try continuing the conversation yourself.

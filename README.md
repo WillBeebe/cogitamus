@@ -16,6 +16,12 @@
   <a href="LICENSE">Apache 2.0</a>
 </p>
 
+## Can Atlas teach a nonlinear model?
+
+When an instrument reverses its answer, eleven weights alone can miss the pattern. One Atlas searches for a rule and sends the rule and its fitted weights through Fari. A second Atlas on another machine uses the model to find a hidden key.
+
+[Explore the experiment](lab/talk/STRUCTURE.md) · [Hear the rule](lab/talk/structure-evidence/2.wav) · [Compare the models](lab/talk/structure-results.json)
+
 ## Can Atlas learn the instrument?
 
 A sensor gives one bit per placement. Atlas calibrates it, sends eleven weights to a fresh planner and gives that planner two measurements to find a hidden key. Try changing the weights, then follow what eight successive learners can pass along.

@@ -24,9 +24,15 @@ func Actions() []inv.Action {
 	return choices
 }
 
+// Scorer supplies a signed prediction without revealing the instrument.
+// A score greater than zero predicts bit one.
+type Scorer interface {
+	Score([5]int, inv.Action) int
+}
+
 // Predict evaluates the four candidate gross inventories, each with the
 // known 6 g addition in one place. No actual reading is requested here.
-func Predict(k inv.Kit, m Model, a inv.Action) (scores [4]int) {
+func Predict(k inv.Kit, m Scorer, a inv.Action) (scores [4]int) {
 	mass := [5]int{4: k.Weight}
 	copy(mass[:], k.Tare[:])
 	for i := range scores {
@@ -55,7 +61,7 @@ func abs(v int) int {
 // occupied leaf under a uniform prior). Break ties by the sum of each
 // key's smaller absolute margin along its predicted path. This heuristic
 // favors readings away from the threshold. It is not a probability.
-func Design(k inv.Kit, m Model) inv.Tree {
+func Design(k inv.Kit, m Scorer) inv.Tree {
 	actions := Actions()
 	scores := make([][4]int, len(actions))
 	for i, a := range actions {
@@ -101,7 +107,7 @@ func Design(k inv.Kit, m Model) inv.Tree {
 
 // Evaluate uses the same frozen model for both cuts. With no consistent
 // candidate, abstain. The public claim can only break a tie.
-func Evaluate(k inv.Kit, m Model, t inv.Tree, readings [2]int) inv.Verdict {
+func Evaluate(k inv.Kit, m Scorer, t inv.Tree, readings [2]int) inv.Verdict {
 	v := inv.Verdict{Pick: -1}
 	v.Counts[0] = [4]int{1, 1, 1, 1}
 	a := t.First
