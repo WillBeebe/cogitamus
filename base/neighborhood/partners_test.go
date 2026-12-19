@@ -113,3 +113,61 @@ func TestLearningIsExplicit(t *testing.T) {
 		t.Fatal("implicit training enabled")
 	}
 }
+
+func TestFailedArchivePassChangesLocalSearch(t *testing.T) {
+	room := n.NewRoom()
+	for i := range room.Counts {
+		room.Counts[i][0][1] = 128
+		room.Counts[i][1][7] = 128
+	}
+	model, err := room.Freeze()
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, mode := range []p.Strategy{p.Responsive, p.ResponsiveCouncil} {
+		mem, err := p.New(model, 51, mode)
+		if err != nil {
+			t.Fatal(err)
+		}
+		r, err := NewAdaptive(model, mem)
+		if err != nil {
+			t.Fatal(err)
+		}
+		peer := int(mem.Routes()[0])
+		for tick := uint64(1); tick <= 15; tick++ {
+			if err := r.Begin(tick); err != nil {
+				t.Fatal(err)
+			}
+			for i := n.Leaves - 1; i >= 0; i-- {
+				v := uint8(0)
+				if i == 0 || tick <= 4 && i == peer*n.Branch {
+					v = n.Nodes
+				}
+				if _, err := r.Offer(Report{tick, i, v}); err != nil {
+					t.Fatal(err)
+				}
+			}
+			if tick == 14 {
+				if _, err := r.Resolve(nil, nil); err != nil {
+					t.Fatal(err)
+				}
+				b, err := mem.Preference(0)
+				if err != nil || b.Score != 2 || mem.Last() != 13 {
+					t.Fatal("held-out reply changed pacing", b, err)
+				}
+				continue
+			}
+			if _, err := r.Practice(nil); err != nil {
+				t.Fatal(err)
+			}
+		}
+		b, err := mem.Preference(0)
+		if err != nil || b.Score != 1 || b.Revisits != 1 || b.Skipped != 1 {
+			t.Fatal("missing failed pass", b, err)
+		}
+		idle, err := mem.Preference(1)
+		if err != nil || idle.Score != 2 || idle.Searches != 0 {
+			t.Fatal("updated idle group", idle, err)
+		}
+	}
+}
