@@ -16,6 +16,12 @@
   <a href="LICENSE">Apache 2.0</a>
 </p>
 
+## Can Atlas choose its own experiments?
+
+Eight generations get twelve readings each. Each mind chooses where to measure and hands its successor a signed Fari lesson. On two sets of synthetic sensors, Atlas beat balanced practice and starting over. Letting the planner read older lessons showed no clear advantage once both systems could pool the evidence. On unrelated sensors, inheritance hurt.
+
+[Run the study](lab/curriculum/README.md) · [Read the plan](lab/curriculum/protocol.md) · [Check all four panels](lab/curriculum/results.json) · [Open the local replay](http://127.0.0.1:8200/)
+
 ## Cogitamus Base v0.1
 
 Can practice with a scale change the question a new mind asks? A Go learner updates a Memoria room after each training block. It sends two learned parameters through Fari. On a second machine, a fresh mind uses them to choose one question per turn. Explore the gains when a witness changes specialties and the cost when the witness stays consistent.
