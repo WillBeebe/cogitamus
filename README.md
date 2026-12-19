@@ -16,6 +16,12 @@
   <a href="LICENSE">Apache 2.0</a>
 </p>
 
+## Can Atlas invent a test?
+
+Every witness says the key is in parcel A. Atlas has two uses of a balance, four sealed parcels and one loose weight. Follow the experiment it designed, try your own arrangement and see what happens when the balance weighs a decoy.
+
+[Explore the study](lab/talk/INVENTION.md) · [Hear Atlas find the key](lab/talk/invention-evidence/2.wav) · [Compare the designs](lab/talk/invention-results.json)
+
 ## Who checks the verifier?
 
 When a verifier starts repeating the original instrument’s mistakes, Atlas can spend both checks on one station to hear a third opinion. See when it switches, how it handles genuine agreement and what happens if all three sources share the error.

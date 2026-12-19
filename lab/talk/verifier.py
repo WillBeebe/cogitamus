@@ -6,7 +6,6 @@ from http.server import HTTPServer
 import json
 import os
 from pathlib import Path
-import subprocess
 import uuid
 
 from device import Device, sha
@@ -77,26 +76,10 @@ def collect(args):
     return dict(observations_sha256=sha(raw), sessions=sessions)
 
 
-def verify_links(data):
-    peers, links = data['peers'], data['links']
-    assert set(peers) == {'atlas', *CHANNELS} and set(links) == set(CHANNELS)
-    assert len({x['author'] for x in peers.values()}) == 4
-    for role, link in links.items():
-        assert link['circuit']['pins'] == [peers['atlas']['public'], peers[role]['public']]
-        subprocess.run([os.environ['TALK_MIND'], '--verifier-'+role+'-audit'],
-                       input=json.dumps(link), text=True, stdout=subprocess.PIPE, check=True)
-        for tx in link['transfers']:
-            q, a = tx['request'], tx['response']
-            assert q['sender'] == peers['atlas']['author'] and q['kind'] == 'say'
-            assert a['sender'] == peers[role]['author'] and a['kind'] == 'refer'
-            assert a['reply_to'] == q['id']
-    return {role: iter(link['transfers']) for role, link in links.items()}
-
-
 def reconstruct(mode, shifts, data):
     """Recompute in exact fractions from purchased bits. Ignore every saved
     decision until its purchases, probabilities and settings are derived."""
-    streams = verify_links(data)
+    streams = lab.verify_links(data, CHANNELS, 'verifier')
 
     def exchange(role, request, response):
         tx = next(streams[role])

@@ -79,6 +79,9 @@ jobs:
           ./lab/talk/run.sh verifier-bench | diff - lab/talk/verifier-results.json
           ./lab/talk/run.sh verifier-holdout | diff - lab/talk/verifier-holdout.json
           ./lab/talk/run.sh verifier-check
+          ./lab/talk/run.sh invention-fixture | diff - lab/talk/invention-observations.json
+          ./lab/talk/run.sh invention-bench | diff - lab/talk/invention-results.json
+          ./lab/talk/run.sh invention-check
       - name: Check the tracked lab pages and their scripts
         run: |
           node <<'JS'

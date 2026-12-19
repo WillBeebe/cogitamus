@@ -71,6 +71,23 @@ def transfer(link, sent, response, ack):
         matching_root=ack['root']))
 
 
+def verify_links(data, channels, experiment):
+    """Reopen separate signed streams in order for a star of peers around Atlas."""
+    peers, links = data['peers'], data['links']
+    assert set(peers) == {'atlas', *channels} and set(links) == set(channels)
+    assert len({x['author'] for x in peers.values()}) == len(channels)+1
+    for role, link in links.items():
+        assert link['circuit']['pins'] == [peers['atlas']['public'], peers[role]['public']]
+        subprocess.run([os.environ['TALK_MIND'], '--'+experiment+'-'+role+'-audit'],
+                       input=json.dumps(link), text=True, stdout=subprocess.PIPE, check=True)
+        for tx in link['transfers']:
+            q, a = tx['request'], tx['response']
+            assert q['sender'] == peers['atlas']['author'] and q['kind'] == 'say'
+            assert a['sender'] == peers[role]['author'] and a['kind'] == 'refer'
+            assert a['reply_to'] == q['id']
+    return {role: iter(link['transfers']) for role, link in links.items()}
+
+
 def trial(args, readings, panels=None, *, policy=None, model=MODEL, intervention=None, verification=None):
     with ExitStack() as stack:
         programs = [command(args, i) for i in range(5)]

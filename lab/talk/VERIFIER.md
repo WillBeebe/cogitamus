@@ -53,6 +53,8 @@ Delay counts shifts from 33 through the first switch, among runs that switched i
 - **The price of caution.** Waiting for stronger evidence missed 63 intermittent-copy runs by shift 64. Even without switching, testing a single target can leave a second station unchecked. After genuine improvement the stricter policy lost 0.56 points against verifier only.
 - **No independent witness.** When both checkers copied the original, 3,098 paired targets were shared mistakes and there were no conflicts. The same three matching bits can arise from a correct original or a faulty original and two copies. The messages alone cannot distinguish them. Signatures authenticate senders. Independence is a separate assumption.
 
+The [next experiment](INVENTION.md) gives Atlas a physical relation it can test in a simulation. Can two weighings expose a unanimous mistake?
+
 ## How the stricter test works
 
 For a target chosen **before** either reply, independent checkers at the stated reliabilities produce the conflict pattern with probability 0.90 × 0.20 = 0.18 when the original is right, or 0.10 × 0.80 = 0.08 when it is wrong. Either way the conditional probability is at most 0.18. This holds even when Atlas preferentially selects suspicious targets, provided fresh checker errors remain conditionally independent.

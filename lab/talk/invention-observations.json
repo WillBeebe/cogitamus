@@ -1,0 +1,140 @@
+{
+  "seed": 95001,
+  "trials": [
+    {
+      "kit": {
+        "tare": [
+          14,
+          8,
+          16,
+          17
+        ],
+        "weight": 2,
+        "claim": 0
+      },
+      "mode": "textbook",
+      "bench": {
+        "masses": [
+          14,
+          8,
+          16,
+          23
+        ],
+        "weight": 2,
+        "bias": 2,
+        "flip": [
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "kit": {
+        "tare": [
+          14,
+          8,
+          16,
+          17
+        ],
+        "weight": 2,
+        "claim": 0
+      },
+      "mode": "adaptive",
+      "bench": {
+        "masses": [
+          14,
+          8,
+          16,
+          23
+        ],
+        "weight": 2,
+        "bias": 2,
+        "flip": [
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "kit": {
+        "tare": [
+          14,
+          8,
+          16,
+          17
+        ],
+        "weight": 2,
+        "claim": 0
+      },
+      "mode": "adaptive",
+      "bench": {
+        "masses": [
+          20,
+          8,
+          16,
+          17
+        ],
+        "weight": 2,
+        "bias": 2,
+        "flip": [
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "kit": {
+        "tare": [
+          14,
+          8,
+          16,
+          17
+        ],
+        "weight": 2,
+        "claim": 0
+      },
+      "mode": "adaptive",
+      "bench": {
+        "masses": [
+          20,
+          8,
+          16,
+          17
+        ],
+        "weight": 2,
+        "bias": 2,
+        "flip": [
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "kit": {
+        "tare": [
+          9,
+          11,
+          9,
+          17
+        ],
+        "weight": 1,
+        "claim": 0
+      },
+      "mode": "adaptive",
+      "bench": {
+        "masses": [
+          9,
+          17,
+          9,
+          17
+        ],
+        "weight": 1,
+        "bias": 2,
+        "flip": [
+          0,
+          0
+        ]
+      }
+    }
+  ]
+}
