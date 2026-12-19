@@ -18,6 +18,8 @@
 
 ## Cogitamus Base v0.1
 
+[Recursive neighborhoods](base/neighborhood/README.md) let a reader check an isolated surprise with a distant peer before waking the wider graph. Try three windows with the pinned Memoria room or [compare four routes](https://fari.fyi/memoria/neighborhood.html).
+
 Can practice with a scale change the question a new mind asks? A Go learner updates a Memoria room after each training block. It sends two learned parameters through Fari. On a second machine, a fresh mind uses them to choose one question per turn. Explore the gains when a witness changes specialties and the cost when the witness stays consistent.
 
 [Run Base](lab/base/README.md) · [Inspect the signed lesson](lab/base/lesson.json) · [Compare policies](lab/base/results.json) · [Open the local replay](http://127.0.0.1:8199/)

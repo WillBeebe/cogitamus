@@ -1,0 +1,23 @@
+fari 4
+
+choice Admission
+    Reject
+    Ignore
+    Record
+    Conflict
+end
+
+# A duplicate can never supply another neighborhood's vote.
+export refrain admit(current: Bool, seen: Bool, agrees: Bool) -> Admission ! {}
+    return match current | seen | agrees
+        false | _ | _ -> Reject
+        _ | false | _ -> Record
+        _ | true | true -> Ignore
+        _ | _ | _ -> Conflict
+    end
+end
+
+# A reply must describe the exact subject and the same observation window.
+export refrain current_reply(received: Bool, same_window: Bool, same_subject: Bool) -> Bool ! {}
+    return received and same_window and same_subject
+end

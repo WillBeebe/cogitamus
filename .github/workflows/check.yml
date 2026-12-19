@@ -116,6 +116,7 @@ jobs:
         run: |
           go test -race -mod=readonly ./base/... ./cmd/...
           go vet -mod=readonly ./base/... ./cmd/...
+          go run -mod=readonly ./base/neighborhood/example "$(go list -m -f '{{.Dir}}' github.com/WillBeebe/memoria)/neighborhood/results/room.json"
           ./lab/base/check.sh
           node lab/base/test.mjs
       - name: Check the tracked lab pages and their scripts
