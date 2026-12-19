@@ -16,6 +16,12 @@
   <a href="LICENSE">Apache 2.0</a>
 </p>
 
+## Which teachers should Atlas question?
+
+Eight teachers send models through Fari. Atlas gets two independent checks. A teacher reporting one error in 64 looks reliable, but Atlas remembers 18 disagreements in 44 encounters. Watch what happens when it checks again.
+
+[Replay independent skepticism](lab/talk/SKEPTICISM.md) · [Hear Elora](lab/talk/skepticism-evidence/2.wav) · [Inspect the signed sessions](lab/talk/skepticism-evidence/trace.json) · [Compare the replication](lab/talk/skepticism-holdout.json)
+
 ## Can Atlas teach another mind when to doubt a model?
 
 The same lesson crosses two computers twice. One Fari token changes. When it carries the teacher’s error count, the pupil requests new observations, proposes its own revision and tests it on 32 reserved readings. Follow the handoff, change the acceptance threshold and see when a confident teacher can still mislead the pupil.

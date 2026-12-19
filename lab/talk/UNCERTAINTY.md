@@ -80,6 +80,8 @@ Five-condition instruments account for 121 of 122 original warnings and 128 of 1
 
 With every bit reversed, the teacher can predict its own wrong readings consistently. It raises just one warning. Independent review helps if it happens, but reliance on the report prevents almost all reviews. The experiment leaves open how a pupil should audit apparently reliable teachers under a limited budget.
 
+[Independent skepticism](SKEPTICISM.md) takes up this failure. Elora learns from a limited number of independent readings over repeated encounters with eight teachers.
+
 ## Reproduce
 
 From the repository root with Go and Python installed, run the commands below. The [audit](uncertainty.py) checks 66 signed frames across 20 streams, reproduces the teacher's count and weights, independently refits the proposals, checks validation, and reconstructs the measurements, decisions and narration. A blind run repeats the search without saved results.

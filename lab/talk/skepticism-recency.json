@@ -1,0 +1,164 @@
+{
+  "design": {
+    "checks": 2,
+    "comparison": "Exploratory third pool. Same stable and change regimes as the original. Learn keeps all paid disagreements. Recent keeps the last four checks per teacher for both ranking and correction. Neither knows when rates change. Intervals are learn minus recent.",
+    "first_seed": 5170000,
+    "instruments": 512,
+    "rounds": 64,
+    "schedules": 128,
+    "teachers": 8,
+    "window": 4
+  },
+  "scenarios": {
+    "change": {
+      "paired": {
+        "recent": {
+          "lower": -0.087262,
+          "mean": -0.082779,
+          "upper": -0.078296
+        }
+      },
+      "scores": {
+        "learn": {
+          "accuracy": 0.657486,
+          "cases": 262144,
+          "checks": 16384,
+          "correct": 172356,
+          "early": 0.758057,
+          "flips": 18761,
+          "harmed": 6226,
+          "helped": 12473,
+          "inverted_lessons": 25331,
+          "late": 0.581223,
+          "ordinary_accuracy": 0.782129,
+          "quarters": [
+            0.758057,
+            0.841248,
+            0.449417,
+            0.581223
+          ],
+          "quiet_accuracy": 0.459809,
+          "quiet_inversions": 25180,
+          "unchecked": 0.580928,
+          "volatile": 0.322632,
+          "volatile_by_quarter": [
+            0.387451,
+            0.612305,
+            0.115234,
+            0.175537
+          ],
+          "zero_accuracy": 0.467698,
+          "zero_checks": 236,
+          "zero_inversions": 921
+        },
+        "recent": {
+          "accuracy": 0.740265,
+          "cases": 262144,
+          "checks": 16384,
+          "correct": 194056,
+          "early": 0.75531,
+          "flips": 16738,
+          "harmed": 2273,
+          "helped": 14414,
+          "inverted_lessons": 25331,
+          "late": 0.763168,
+          "ordinary_accuracy": 0.872447,
+          "quarters": [
+            0.75531,
+            0.817474,
+            0.625107,
+            0.763168
+          ],
+          "quiet_accuracy": 0.530888,
+          "quiet_inversions": 25180,
+          "unchecked": 0.691772,
+          "volatile": 0.31665,
+          "volatile_by_quarter": [
+            0.333496,
+            0.369385,
+            0.216309,
+            0.347412
+          ],
+          "zero_accuracy": 0.551031,
+          "zero_checks": 337,
+          "zero_inversions": 921
+        }
+      }
+    },
+    "stable": {
+      "paired": {
+        "recent": {
+          "lower": 0.025095,
+          "mean": 0.028103,
+          "upper": 0.03111
+        }
+      },
+      "scores": {
+        "learn": {
+          "accuracy": 0.826344,
+          "cases": 262144,
+          "checks": 16384,
+          "correct": 216621,
+          "early": 0.758057,
+          "flips": 21392,
+          "harmed": 1551,
+          "helped": 19784,
+          "inverted_lessons": 25361,
+          "late": 0.854767,
+          "ordinary_accuracy": 0.889695,
+          "quarters": [
+            0.758057,
+            0.841248,
+            0.851303,
+            0.854767
+          ],
+          "quiet_accuracy": 0.726736,
+          "quiet_inversions": 25200,
+          "unchecked": 0.806061,
+          "volatile": 0.620972,
+          "volatile_by_quarter": [
+            0.387451,
+            0.612305,
+            0.717773,
+            0.766357
+          ],
+          "zero_accuracy": 0.751608,
+          "zero_checks": 301,
+          "zero_inversions": 933
+        },
+        "recent": {
+          "accuracy": 0.798241,
+          "cases": 262144,
+          "checks": 16384,
+          "correct": 209254,
+          "early": 0.75531,
+          "flips": 18840,
+          "harmed": 1272,
+          "helped": 17513,
+          "inverted_lessons": 25361,
+          "late": 0.808456,
+          "ordinary_accuracy": 0.895999,
+          "quarters": [
+            0.75531,
+            0.817474,
+            0.811722,
+            0.808456
+          ],
+          "quiet_accuracy": 0.643958,
+          "quiet_inversions": 25200,
+          "unchecked": 0.768957,
+          "volatile": 0.34314,
+          "volatile_by_quarter": [
+            0.333496,
+            0.369385,
+            0.336426,
+            0.333252
+          ],
+          "zero_accuracy": 0.665059,
+          "zero_checks": 360,
+          "zero_inversions": 933
+        }
+      }
+    }
+  }
+}

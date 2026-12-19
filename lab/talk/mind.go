@@ -450,7 +450,8 @@ func parse(line []byte) words {
 func main() {
 	if len(os.Args) == 2 {
 		if runHumility(os.Args[1]) || runVerifier(os.Args[1]) || runInvention(os.Args[1]) ||
-			runDiscovery(os.Args[1]) || runStructure(os.Args[1]) || runRecursive(os.Args[1]) || runUncertainty(os.Args[1]) {
+			runDiscovery(os.Args[1]) || runStructure(os.Args[1]) || runRecursive(os.Args[1]) || runUncertainty(os.Args[1]) ||
+			runSkepticism(os.Args[1]) {
 			return
 		}
 		switch os.Args[1] {

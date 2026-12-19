@@ -102,6 +102,11 @@ jobs:
           ./lab/talk/run.sh uncertainty-stress | diff - lab/talk/uncertainty-stress.json
           ./lab/talk/run.sh uncertainty-check
           go run -mod=readonly ./lab/uncertainty/export -trial 2 < lab/talk/uncertainty-evidence/trace.json | cmp - lab/talk/uncertainty-evidence/model.wav
+          ./lab/talk/run.sh skepticism-fixture | diff - lab/talk/skepticism-observations.json
+          ./lab/talk/run.sh skepticism-bench | diff - lab/talk/skepticism-results.json
+          ./lab/talk/run.sh skepticism-holdout | diff - lab/talk/skepticism-holdout.json
+          ./lab/talk/run.sh skepticism-recency | diff - lab/talk/skepticism-recency.json
+          ./lab/talk/run.sh skepticism-check
       - name: Check the tracked lab pages and their scripts
         run: |
           node <<'JS'

@@ -46,6 +46,8 @@ The [collective conversation experiment](COLLECTIVE.md) extends this lab to two 
 
 [Teaching uncertainty](UNCERTAINTY.md) lets the receiver decide whether to investigate and revise a lesson. Run `./lab/talk/run.sh uncertainty-serve` to [compare two messages](http://127.0.0.1:8196/#run-2), [try a different threshold](http://127.0.0.1:8196/#workbench) or [reverse the teacher’s calibration](http://127.0.0.1:8196/#noise).
 
+[Independent skepticism](SKEPTICISM.md) gives Elora two independent checks across eight recurring teachers. Run `./lab/talk/run.sh skepticism-serve` and [watch a confident error](http://127.0.0.1:8197/#round-54), [spend the checks yourself](http://127.0.0.1:8197/#workbench) or [see what happens when teachers change](http://127.0.0.1:8197/#recency).
+
 ## Try a conversation
 
 Choose **Try a conversation** to run six spoken turns with two synthetic voices. The recognizer receives a recording on every turn. The third and fifth prompts are identical WAV files. Try continuing the conversation yourself.

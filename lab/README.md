@@ -30,6 +30,7 @@ The [interactive replay](https://cogitamus.fyi/) shows what happened when two te
 | [Learning a nonlinear model](talk/STRUCTURE.md) | Choose a reversal rule, fit its weights and send both through Fari to another machine. | [Signed trials](talk/structure-evidence/trace.json) · [Model](talk/structure-evidence/model.wav) · [Paired instruments](talk/structure-twins.json) |
 | [Recursive model discovery](talk/RECURSIVE.md) | Decide when to expand a model, test the replacement, and teach the result to a new planner. | [Signed trials](talk/recursive-evidence/trace.json) · [Model](talk/recursive-evidence/model.wav) · [Fresh instruments](talk/recursive-holdout.json) |
 | [Teaching uncertainty](talk/UNCERTAINTY.md) | Send a teacher’s error count through Fari. Let the pupil check and revise its inherited model before testing. | [Signed trials](talk/uncertainty-evidence/trace.json) · [Lesson](talk/uncertainty-evidence/model.wav) · [Stress test](talk/uncertainty-stress.json) |
+| [Independent skepticism](talk/SKEPTICISM.md) | Spend two independent checks on eight teachers. Learn whose model to reverse from memory and when to check again. | [Signed sessions](talk/skepticism-evidence/trace.json) · [Results](talk/skepticism-results.json) · [Forgetting](talk/skepticism-recency.json) |
 
 ## Lab pages
 
@@ -56,6 +57,7 @@ Each link in the first column opens the checked-in HTML source. Use the correspo
 | [Learning a nonlinear model](talk/structure.html) | `./lab/talk/run.sh structure-serve` | [8194](http://127.0.0.1:8194/) |
 | [Recursive model discovery](talk/recursive.html) | `./lab/talk/run.sh recursive-serve` | [8195](http://127.0.0.1:8195/) |
 | [Teaching uncertainty](talk/uncertainty.html) | `./lab/talk/run.sh uncertainty-serve` | [8196](http://127.0.0.1:8196/) |
+| [Independent skepticism](talk/skepticism.html) | `./lab/talk/run.sh skepticism-serve` | [8197](http://127.0.0.1:8197/) |
 
 The voice experiments have independent launchers and tests. Run `./lab/talk/run.sh text` from the repository root for a terminal conversation using only Python 3 and Go. The browser microphone and speech models are optional.
 

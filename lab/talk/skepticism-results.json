@@ -1,0 +1,10460 @@
+{
+  "design": {
+    "allocation": "Each schedule shuffles the same instrument bank without replacement. Hidden rates in percent refer to full training and monitor inversion. Shuffle reassigns them every round. Change swaps low rates with the other rates after round 32. Noise corrupts 10% of independent checks in expectation. Clean has no deliberate inversions.",
+    "checks": 2,
+    "first_seed": 3170000,
+    "instruments": 512,
+    "paired": "Learn minus comparator. Descriptive 95% t intervals over paired schedule means conditional on a fixed pool. No key feedback. Replay is the first original schedule.",
+    "policies": "Learn ranks posterior orientation uncertainty. Conflict ranks disagreement. Both force a revisit every other round. Greedy drops forced exploration. Count ranks reported misses. Rotate cycles. Random chooses uniformly. Reset clears random's memory each round. Local uses learned purchases and only corrects audited lessons. Trust buys none. All buys eight.",
+    "rates": [
+      5,
+      5,
+      5,
+      5,
+      50,
+      50,
+      95,
+      95
+    ],
+    "rounds": 64,
+    "sample_offset": 200000,
+    "schedules": 128,
+    "scoring": "Strict key accuracy across four locations per lesson, two measurements per key. Unchecked refers to lessons without an independent standard. Quiet inversions are inverted lessons reporting at most 10 misses out of 64. Zero restricts that subset to exactly zero misses. Ordinary accuracy is on non-inverted lessons. Flips, helped and harmed count lessons relative to trust. Volatile is the fraction of checks on teachers with a 50 percent fault rate. Quarters span 16 rounds.",
+    "teachers": 8
+  },
+  "replay": [
+    {
+      "rates": [
+        5,
+        50,
+        50,
+        5,
+        5,
+        95,
+        95,
+        5
+      ],
+      "inverted": [
+        false,
+        true,
+        false,
+        false,
+        false,
+        true,
+        true,
+        false
+      ],
+      "disagree": [
+        false,
+        true,
+        false,
+        false,
+        false,
+        true,
+        true,
+        false
+      ],
+      "keep": [
+        4,
+        0,
+        4,
+        4,
+        4,
+        0,
+        0,
+        4
+      ],
+      "flip": [
+        0,
+        3,
+        0,
+        0,
+        0,
+        4,
+        4,
+        0
+      ],
+      "learn": {
+        "seen": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "miss": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "picks": [
+          0,
+          1
+        ],
+        "explore": true,
+        "disagree": [
+          false,
+          true
+        ],
+        "reverse": [
+          false,
+          true,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ]
+      },
+      "count": {
+        "seen": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "miss": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "picks": [
+          4,
+          5
+        ],
+        "explore": false,
+        "disagree": [
+          false,
+          true
+        ],
+        "reverse": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          true,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "rates": [
+        5,
+        50,
+        50,
+        5,
+        5,
+        95,
+        95,
+        5
+      ],
+      "inverted": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        true,
+        false
+      ],
+      "disagree": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        true,
+        false
+      ],
+      "keep": [
+        3,
+        4,
+        3,
+        4,
+        4,
+        4,
+        0,
+        4
+      ],
+      "flip": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        4,
+        0
+      ],
+      "learn": {
+        "seen": [
+          1,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "miss": [
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "picks": [
+          1,
+          2
+        ],
+        "explore": false,
+        "disagree": [
+          false,
+          false
+        ],
+        "reverse": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ]
+      },
+      "count": {
+        "seen": [
+          0,
+          0,
+          0,
+          0,
+          1,
+          1,
+          0,
+          0
+        ],
+        "miss": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0
+        ],
+        "picks": [
+          1,
+          4
+        ],
+        "explore": false,
+        "disagree": [
+          false,
+          false
+        ],
+        "reverse": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "rates": [
+        5,
+        50,
+        50,
+        5,
+        5,
+        95,
+        95,
+        5
+      ],
+      "inverted": [
+        false,
+        true,
+        true,
+        false,
+        false,
+        true,
+        true,
+        false
+      ],
+      "disagree": [
+        false,
+        true,
+        true,
+        true,
+        false,
+        true,
+        true,
+        false
+      ],
+      "keep": [
+        4,
+        0,
+        0,
+        4,
+        3,
+        0,
+        0,
+        3
+      ],
+      "flip": [
+        0,
+        4,
+        3,
+        0,
+        0,
+        4,
+        4,
+        0
+      ],
+      "learn": {
+        "seen": [
+          1,
+          2,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "miss": [
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "picks": [
+          1,
+          3
+        ],
+        "explore": true,
+        "disagree": [
+          true,
+          true
+        ],
+        "reverse": [
+          false,
+          true,
+          false,
+          true,
+          false,
+          false,
+          false,
+          false
+        ]
+      },
+      "count": {
+        "seen": [
+          0,
+          1,
+          0,
+          0,
+          2,
+          1,
+          0,
+          0
+        ],
+        "miss": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0
+        ],
+        "picks": [
+          3,
+          5
+        ],
+        "explore": false,
+        "disagree": [
+          true,
+          true
+        ],
+        "reverse": [
+          false,
+          false,
+          false,
+          true,
+          false,
+          true,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "rates": [
+        5,
+        50,
+        50,
+        5,
+        5,
+        95,
+        95,
+        5
+      ],
+      "inverted": [
+        true,
+        true,
+        false,
+        false,
+        false,
+        true,
+        true,
+        false
+      ],
+      "disagree": [
+        true,
+        true,
+        false,
+        false,
+        false,
+        false,
+        true,
+        false
+      ],
+      "keep": [
+        0,
+        0,
+        4,
+        4,
+        3,
+        0,
+        0,
+        3
+      ],
+      "flip": [
+        4,
+        4,
+        0,
+        0,
+        0,
+        4,
+        4,
+        1
+      ],
+      "learn": {
+        "seen": [
+          1,
+          3,
+          1,
+          1,
+          0,
+          0,
+          0,
+          0
+        ],
+        "miss": [
+          0,
+          2,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0
+        ],
+        "picks": [
+          3,
+          1
+        ],
+        "explore": false,
+        "disagree": [
+          false,
+          true
+        ],
+        "reverse": [
+          false,
+          true,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ]
+      },
+      "count": {
+        "seen": [
+          0,
+          1,
+          0,
+          1,
+          2,
+          2,
+          0,
+          0
+        ],
+        "miss": [
+          0,
+          0,
+          0,
+          1,
+          0,
+          2,
+          0,
+          0
+        ],
+        "picks": [
+          3,
+          0
+        ],
+        "explore": false,
+        "disagree": [
+          false,
+          true
+        ],
+        "reverse": [
+          true,
+          false,
+          false,
+          false,
+          false,
+          true,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "rates": [
+        5,
+        50,
+        50,
+        5,
+        5,
+        95,
+        95,
+        5
+      ],
+      "inverted": [
+        true,
+        true,
+        true,
+        false,
+        false,
+        true,
+        true,
+        false
+      ],
+      "disagree": [
+        true,
+        true,
+        true,
+        false,
+        false,
+        true,
+        true,
+        false
+      ],
+      "keep": [
+        0,
+        0,
+        0,
+        4,
+        4,
+        0,
+        1,
+        4
+      ],
+      "flip": [
+        4,
+        4,
+        4,
+        0,
+        0,
+        4,
+        0,
+        0
+      ],
+      "learn": {
+        "seen": [
+          1,
+          4,
+          1,
+          2,
+          0,
+          0,
+          0,
+          0
+        ],
+        "miss": [
+          0,
+          3,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0
+        ],
+        "picks": [
+          2,
+          1
+        ],
+        "explore": true,
+        "disagree": [
+          true,
+          true
+        ],
+        "reverse": [
+          false,
+          true,
+          true,
+          false,
+          false,
+          false,
+          false,
+          false
+        ]
+      },
+      "count": {
+        "seen": [
+          1,
+          1,
+          0,
+          2,
+          2,
+          2,
+          0,
+          0
+        ],
+        "miss": [
+          1,
+          0,
+          0,
+          1,
+          0,
+          2,
+          0,
+          0
+        ],
+        "picks": [
+          6,
+          0
+        ],
+        "explore": false,
+        "disagree": [
+          true,
+          true
+        ],
+        "reverse": [
+          true,
+          false,
+          false,
+          false,
+          false,
+          true,
+          true,
+          false
+        ]
+      }
+    },
+    {
+      "rates": [
+        5,
+        50,
+        50,
+        5,
+        5,
+        95,
+        95,
+        5
+      ],
+      "inverted": [
+        false,
+        true,
+        true,
+        false,
+        false,
+        true,
+        true,
+        false
+      ],
+      "disagree": [
+        false,
+        true,
+        true,
+        false,
+        false,
+        true,
+        true,
+        false
+      ],
+      "keep": [
+        2,
+        0,
+        0,
+        4,
+        4,
+        0,
+        0,
+        4
+      ],
+      "flip": [
+        0,
+        3,
+        4,
+        0,
+        0,
+        2,
+        4,
+        0
+      ],
+      "learn": {
+        "seen": [
+          1,
+          5,
+          2,
+          2,
+          0,
+          0,
+          0,
+          0
+        ],
+        "miss": [
+          0,
+          4,
+          1,
+          1,
+          0,
+          0,
+          0,
+          0
+        ],
+        "picks": [
+          2,
+          3
+        ],
+        "explore": false,
+        "disagree": [
+          true,
+          false
+        ],
+        "reverse": [
+          false,
+          true,
+          true,
+          false,
+          false,
+          false,
+          false,
+          false
+        ]
+      },
+      "count": {
+        "seen": [
+          2,
+          1,
+          0,
+          2,
+          2,
+          2,
+          1,
+          0
+        ],
+        "miss": [
+          2,
+          0,
+          0,
+          1,
+          0,
+          2,
+          1,
+          0
+        ],
+        "picks": [
+          4,
+          0
+        ],
+        "explore": false,
+        "disagree": [
+          false,
+          false
+        ],
+        "reverse": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          true,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "rates": [
+        5,
+        50,
+        50,
+        5,
+        5,
+        95,
+        95,
+        5
+      ],
+      "inverted": [
+        false,
+        true,
+        true,
+        false,
+        false,
+        true,
+        true,
+        false
+      ],
+      "disagree": [
+        true,
+        true,
+        true,
+        false,
+        false,
+        true,
+        true,
+        false
+      ],
+      "keep": [
+        4,
+        0,
+        0,
+        2,
+        3,
+        0,
+        0,
+        3
+      ],
+      "flip": [
+        0,
+        4,
+        4,
+        0,
+        0,
+        4,
+        4,
+        0
+      ],
+      "learn": {
+        "seen": [
+          1,
+          5,
+          3,
+          3,
+          0,
+          0,
+          0,
+          0
+        ],
+        "miss": [
+          0,
+          4,
+          2,
+          1,
+          0,
+          0,
+          0,
+          0
+        ],
+        "picks": [
+          3,
+          2
+        ],
+        "explore": true,
+        "disagree": [
+          false,
+          true
+        ],
+        "reverse": [
+          false,
+          true,
+          true,
+          false,
+          false,
+          false,
+          false,
+          false
+        ]
+      },
+      "count": {
+        "seen": [
+          3,
+          1,
+          0,
+          2,
+          3,
+          2,
+          1,
+          0
+        ],
+        "miss": [
+          2,
+          0,
+          0,
+          1,
+          0,
+          2,
+          1,
+          0
+        ],
+        "picks": [
+          0,
+          3
+        ],
+        "explore": false,
+        "disagree": [
+          true,
+          false
+        ],
+        "reverse": [
+          true,
+          false,
+          false,
+          false,
+          false,
+          true,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "rates": [
+        5,
+        50,
+        50,
+        5,
+        5,
+        95,
+        95,
+        5
+      ],
+      "inverted": [
+        false,
+        true,
+        false,
+        false,
+        false,
+        true,
+        true,
+        false
+      ],
+      "disagree": [
+        false,
+        true,
+        false,
+        false,
+        false,
+        true,
+        true,
+        false
+      ],
+      "keep": [
+        3,
+        1,
+        4,
+        4,
+        4,
+        0,
+        0,
+        4
+      ],
+      "flip": [
+        0,
+        2,
+        0,
+        0,
+        0,
+        4,
+        4,
+        0
+      ],
+      "learn": {
+        "seen": [
+          1,
+          5,
+          4,
+          4,
+          0,
+          0,
+          0,
+          0
+        ],
+        "miss": [
+          0,
+          4,
+          3,
+          1,
+          0,
+          0,
+          0,
+          0
+        ],
+        "picks": [
+          2,
+          1
+        ],
+        "explore": false,
+        "disagree": [
+          false,
+          true
+        ],
+        "reverse": [
+          false,
+          true,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ]
+      },
+      "count": {
+        "seen": [
+          4,
+          1,
+          0,
+          3,
+          3,
+          2,
+          1,
+          0
+        ],
+        "miss": [
+          3,
+          0,
+          0,
+          1,
+          0,
+          2,
+          1,
+          0
+        ],
+        "picks": [
+          1,
+          0
+        ],
+        "explore": false,
+        "disagree": [
+          true,
+          false
+        ],
+        "reverse": [
+          false,
+          true,
+          false,
+          false,
+          false,
+          true,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "rates": [
+        5,
+        50,
+        50,
+        5,
+        5,
+        95,
+        95,
+        5
+      ],
+      "inverted": [
+        false,
+        true,
+        false,
+        false,
+        false,
+        true,
+        true,
+        false
+      ],
+      "disagree": [
+        false,
+        true,
+        false,
+        false,
+        false,
+        true,
+        true,
+        false
+      ],
+      "keep": [
+        4,
+        0,
+        3,
+        4,
+        4,
+        0,
+        0,
+        3
+      ],
+      "flip": [
+        0,
+        4,
+        0,
+        0,
+        0,
+        4,
+        4,
+        0
+      ],
+      "learn": {
+        "seen": [
+          1,
+          6,
+          5,
+          4,
+          0,
+          0,
+          0,
+          0
+        ],
+        "miss": [
+          0,
+          5,
+          3,
+          1,
+          0,
+          0,
+          0,
+          0
+        ],
+        "picks": [
+          4,
+          2
+        ],
+        "explore": true,
+        "disagree": [
+          false,
+          false
+        ],
+        "reverse": [
+          false,
+          true,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ]
+      },
+      "count": {
+        "seen": [
+          5,
+          2,
+          0,
+          3,
+          3,
+          2,
+          1,
+          0
+        ],
+        "miss": [
+          3,
+          1,
+          0,
+          1,
+          0,
+          2,
+          1,
+          0
+        ],
+        "picks": [
+          7,
+          1
+        ],
+        "explore": false,
+        "disagree": [
+          false,
+          true
+        ],
+        "reverse": [
+          false,
+          true,
+          false,
+          false,
+          false,
+          true,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "rates": [
+        5,
+        50,
+        50,
+        5,
+        5,
+        95,
+        95,
+        5
+      ],
+      "inverted": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        true,
+        true,
+        false
+      ],
+      "disagree": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        true,
+        true,
+        false
+      ],
+      "keep": [
+        3,
+        4,
+        4,
+        4,
+        4,
+        0,
+        0,
+        4
+      ],
+      "flip": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        3,
+        4,
+        0
+      ],
+      "learn": {
+        "seen": [
+          1,
+          6,
+          6,
+          4,
+          1,
+          0,
+          0,
+          0
+        ],
+        "miss": [
+          0,
+          5,
+          3,
+          1,
+          0,
+          0,
+          0,
+          0
+        ],
+        "picks": [
+          2,
+          5
+        ],
+        "explore": false,
+        "disagree": [
+          false,
+          true
+        ],
+        "reverse": [
+          false,
+          true,
+          false,
+          false,
+          false,
+          true,
+          false,
+          false
+        ]
+      },
+      "count": {
+        "seen": [
+          5,
+          3,
+          0,
+          3,
+          3,
+          2,
+          1,
+          1
+        ],
+        "miss": [
+          3,
+          2,
+          0,
+          1,
+          0,
+          2,
+          1,
+          0
+        ],
+        "picks": [
+          2,
+          3
+        ],
+        "explore": false,
+        "disagree": [
+          false,
+          false
+        ],
+        "reverse": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          true,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "rates": [
+        5,
+        50,
+        50,
+        5,
+        5,
+        95,
+        95,
+        5
+      ],
+      "inverted": [
+        false,
+        true,
+        true,
+        false,
+        false,
+        true,
+        true,
+        false
+      ],
+      "disagree": [
+        false,
+        true,
+        true,
+        false,
+        false,
+        true,
+        true,
+        false
+      ],
+      "keep": [
+        4,
+        0,
+        0,
+        3,
+        4,
+        0,
+        0,
+        3
+      ],
+      "flip": [
+        0,
+        4,
+        4,
+        0,
+        0,
+        4,
+        4,
+        0
+      ],
+      "learn": {
+        "seen": [
+          1,
+          6,
+          7,
+          4,
+          1,
+          1,
+          0,
+          0
+        ],
+        "miss": [
+          0,
+          5,
+          3,
+          1,
+          0,
+          1,
+          0,
+          0
+        ],
+        "picks": [
+          5,
+          2
+        ],
+        "explore": true,
+        "disagree": [
+          true,
+          true
+        ],
+        "reverse": [
+          false,
+          true,
+          true,
+          false,
+          false,
+          true,
+          false,
+          false
+        ]
+      },
+      "count": {
+        "seen": [
+          5,
+          3,
+          1,
+          4,
+          3,
+          2,
+          1,
+          1
+        ],
+        "miss": [
+          3,
+          2,
+          0,
+          1,
+          0,
+          2,
+          1,
+          0
+        ],
+        "picks": [
+          5,
+          6
+        ],
+        "explore": false,
+        "disagree": [
+          true,
+          true
+        ],
+        "reverse": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          true,
+          true,
+          false
+        ]
+      }
+    },
+    {
+      "rates": [
+        5,
+        50,
+        50,
+        5,
+        5,
+        95,
+        95,
+        5
+      ],
+      "inverted": [
+        false,
+        true,
+        false,
+        false,
+        false,
+        true,
+        true,
+        false
+      ],
+      "disagree": [
+        false,
+        true,
+        false,
+        false,
+        false,
+        true,
+        true,
+        false
+      ],
+      "keep": [
+        4,
+        0,
+        3,
+        4,
+        4,
+        0,
+        0,
+        3
+      ],
+      "flip": [
+        0,
+        3,
+        0,
+        0,
+        0,
+        4,
+        4,
+        0
+      ],
+      "learn": {
+        "seen": [
+          1,
+          6,
+          8,
+          4,
+          1,
+          2,
+          0,
+          0
+        ],
+        "miss": [
+          0,
+          5,
+          4,
+          1,
+          0,
+          2,
+          0,
+          0
+        ],
+        "picks": [
+          2,
+          5
+        ],
+        "explore": false,
+        "disagree": [
+          false,
+          true
+        ],
+        "reverse": [
+          false,
+          true,
+          false,
+          false,
+          false,
+          true,
+          false,
+          false
+        ]
+      },
+      "count": {
+        "seen": [
+          5,
+          3,
+          1,
+          4,
+          3,
+          3,
+          2,
+          1
+        ],
+        "miss": [
+          3,
+          2,
+          0,
+          1,
+          0,
+          3,
+          2,
+          0
+        ],
+        "picks": [
+          2,
+          7
+        ],
+        "explore": false,
+        "disagree": [
+          false,
+          false
+        ],
+        "reverse": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          true,
+          true,
+          false
+        ]
+      }
+    },
+    {
+      "rates": [
+        5,
+        50,
+        50,
+        5,
+        5,
+        95,
+        95,
+        5
+      ],
+      "inverted": [
+        false,
+        false,
+        true,
+        false,
+        false,
+        true,
+        true,
+        false
+      ],
+      "disagree": [
+        false,
+        false,
+        true,
+        false,
+        false,
+        true,
+        true,
+        false
+      ],
+      "keep": [
+        4,
+        4,
+        0,
+        4,
+        4,
+        0,
+        0,
+        4
+      ],
+      "flip": [
+        0,
+        0,
+        4,
+        0,
+        0,
+        3,
+        3,
+        0
+      ],
+      "learn": {
+        "seen": [
+          1,
+          6,
+          9,
+          4,
+          1,
+          3,
+          0,
+          0
+        ],
+        "miss": [
+          0,
+          5,
+          4,
+          1,
+          0,
+          3,
+          0,
+          0
+        ],
+        "picks": [
+          6,
+          2
+        ],
+        "explore": true,
+        "disagree": [
+          true,
+          true
+        ],
+        "reverse": [
+          false,
+          true,
+          true,
+          false,
+          false,
+          true,
+          true,
+          false
+        ]
+      },
+      "count": {
+        "seen": [
+          5,
+          3,
+          2,
+          4,
+          3,
+          3,
+          2,
+          2
+        ],
+        "miss": [
+          3,
+          2,
+          0,
+          1,
+          0,
+          3,
+          2,
+          0
+        ],
+        "picks": [
+          3,
+          7
+        ],
+        "explore": false,
+        "disagree": [
+          false,
+          false
+        ],
+        "reverse": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          true,
+          true,
+          false
+        ]
+      }
+    },
+    {
+      "rates": [
+        5,
+        50,
+        50,
+        5,
+        5,
+        95,
+        95,
+        5
+      ],
+      "inverted": [
+        false,
+        true,
+        false,
+        false,
+        false,
+        true,
+        false,
+        false
+      ],
+      "disagree": [
+        false,
+        true,
+        false,
+        false,
+        false,
+        true,
+        false,
+        true
+      ],
+      "keep": [
+        4,
+        0,
+        4,
+        4,
+        4,
+        0,
+        4,
+        4
+      ],
+      "flip": [
+        0,
+        4,
+        0,
+        0,
+        0,
+        4,
+        0,
+        0
+      ],
+      "learn": {
+        "seen": [
+          1,
+          6,
+          10,
+          4,
+          1,
+          3,
+          1,
+          0
+        ],
+        "miss": [
+          0,
+          5,
+          5,
+          1,
+          0,
+          3,
+          1,
+          0
+        ],
+        "picks": [
+          6,
+          2
+        ],
+        "explore": false,
+        "disagree": [
+          false,
+          false
+        ],
+        "reverse": [
+          false,
+          true,
+          false,
+          false,
+          false,
+          true,
+          false,
+          false
+        ]
+      },
+      "count": {
+        "seen": [
+          5,
+          3,
+          2,
+          5,
+          3,
+          3,
+          2,
+          3
+        ],
+        "miss": [
+          3,
+          2,
+          0,
+          1,
+          0,
+          3,
+          2,
+          0
+        ],
+        "picks": [
+          6,
+          2
+        ],
+        "explore": false,
+        "disagree": [
+          false,
+          false
+        ],
+        "reverse": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          true,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "rates": [
+        5,
+        50,
+        50,
+        5,
+        5,
+        95,
+        95,
+        5
+      ],
+      "inverted": [
+        false,
+        false,
+        false,
+        true,
+        false,
+        true,
+        true,
+        false
+      ],
+      "disagree": [
+        false,
+        false,
+        false,
+        true,
+        false,
+        true,
+        true,
+        false
+      ],
+      "keep": [
+        4,
+        4,
+        3,
+        0,
+        4,
+        0,
+        0,
+        4
+      ],
+      "flip": [
+        0,
+        0,
+        0,
+        4,
+        0,
+        4,
+        4,
+        0
+      ],
+      "learn": {
+        "seen": [
+          1,
+          6,
+          11,
+          4,
+          1,
+          3,
+          2,
+          0
+        ],
+        "miss": [
+          0,
+          5,
+          5,
+          1,
+          0,
+          3,
+          1,
+          0
+        ],
+        "picks": [
+          7,
+          2
+        ],
+        "explore": true,
+        "disagree": [
+          false,
+          false
+        ],
+        "reverse": [
+          false,
+          true,
+          false,
+          false,
+          false,
+          true,
+          false,
+          false
+        ]
+      },
+      "count": {
+        "seen": [
+          5,
+          3,
+          3,
+          5,
+          3,
+          3,
+          3,
+          3
+        ],
+        "miss": [
+          3,
+          2,
+          0,
+          1,
+          0,
+          3,
+          2,
+          0
+        ],
+        "picks": [
+          2,
+          3
+        ],
+        "explore": false,
+        "disagree": [
+          false,
+          true
+        ],
+        "reverse": [
+          false,
+          false,
+          false,
+          true,
+          false,
+          true,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "rates": [
+        5,
+        50,
+        50,
+        5,
+        5,
+        95,
+        95,
+        5
+      ],
+      "inverted": [
+        false,
+        true,
+        false,
+        false,
+        false,
+        true,
+        true,
+        false
+      ],
+      "disagree": [
+        false,
+        true,
+        false,
+        false,
+        false,
+        true,
+        true,
+        false
+      ],
+      "keep": [
+        4,
+        0,
+        4,
+        3,
+        3,
+        0,
+        0,
+        3
+      ],
+      "flip": [
+        0,
+        2,
+        0,
+        0,
+        0,
+        4,
+        4,
+        0
+      ],
+      "learn": {
+        "seen": [
+          1,
+          6,
+          12,
+          4,
+          1,
+          3,
+          2,
+          1
+        ],
+        "miss": [
+          0,
+          5,
+          5,
+          1,
+          0,
+          3,
+          1,
+          0
+        ],
+        "picks": [
+          6,
+          2
+        ],
+        "explore": false,
+        "disagree": [
+          true,
+          false
+        ],
+        "reverse": [
+          false,
+          true,
+          false,
+          false,
+          false,
+          true,
+          true,
+          false
+        ]
+      },
+      "count": {
+        "seen": [
+          5,
+          3,
+          4,
+          6,
+          3,
+          3,
+          3,
+          3
+        ],
+        "miss": [
+          3,
+          2,
+          0,
+          2,
+          0,
+          3,
+          2,
+          0
+        ],
+        "picks": [
+          1,
+          6
+        ],
+        "explore": false,
+        "disagree": [
+          true,
+          true
+        ],
+        "reverse": [
+          false,
+          true,
+          false,
+          false,
+          false,
+          true,
+          true,
+          false
+        ]
+      }
+    },
+    {
+      "rates": [
+        5,
+        50,
+        50,
+        5,
+        5,
+        95,
+        95,
+        5
+      ],
+      "inverted": [
+        false,
+        false,
+        true,
+        false,
+        true,
+        true,
+        true,
+        false
+      ],
+      "disagree": [
+        false,
+        false,
+        true,
+        false,
+        true,
+        true,
+        true,
+        false
+      ],
+      "keep": [
+        4,
+        4,
+        0,
+        4,
+        0,
+        0,
+        0,
+        4
+      ],
+      "flip": [
+        0,
+        0,
+        3,
+        0,
+        4,
+        4,
+        4,
+        0
+      ],
+      "learn": {
+        "seen": [
+          1,
+          6,
+          13,
+          4,
+          1,
+          3,
+          3,
+          1
+        ],
+        "miss": [
+          0,
+          5,
+          5,
+          1,
+          0,
+          3,
+          2,
+          0
+        ],
+        "picks": [
+          0,
+          6
+        ],
+        "explore": true,
+        "disagree": [
+          false,
+          true
+        ],
+        "reverse": [
+          false,
+          true,
+          false,
+          false,
+          false,
+          true,
+          true,
+          false
+        ]
+      },
+      "count": {
+        "seen": [
+          5,
+          4,
+          4,
+          6,
+          3,
+          3,
+          4,
+          3
+        ],
+        "miss": [
+          3,
+          3,
+          0,
+          2,
+          0,
+          3,
+          3,
+          0
+        ],
+        "picks": [
+          5,
+          3
+        ],
+        "explore": false,
+        "disagree": [
+          true,
+          false
+        ],
+        "reverse": [
+          false,
+          true,
+          false,
+          false,
+          false,
+          true,
+          true,
+          false
+        ]
+      }
+    },
+    {
+      "rates": [
+        5,
+        50,
+        50,
+        5,
+        5,
+        95,
+        95,
+        5
+      ],
+      "inverted": [
+        false,
+        false,
+        true,
+        false,
+        false,
+        true,
+        true,
+        false
+      ],
+      "disagree": [
+        false,
+        false,
+        true,
+        false,
+        false,
+        true,
+        true,
+        false
+      ],
+      "keep": [
+        4,
+        4,
+        0,
+        3,
+        4,
+        0,
+        0,
+        3
+      ],
+      "flip": [
+        0,
+        0,
+        4,
+        0,
+        0,
+        4,
+        4,
+        0
+      ],
+      "learn": {
+        "seen": [
+          2,
+          6,
+          13,
+          4,
+          1,
+          3,
+          4,
+          1
+        ],
+        "miss": [
+          0,
+          5,
+          5,
+          1,
+          0,
+          3,
+          3,
+          0
+        ],
+        "picks": [
+          6,
+          2
+        ],
+        "explore": false,
+        "disagree": [
+          true,
+          true
+        ],
+        "reverse": [
+          false,
+          true,
+          true,
+          false,
+          false,
+          true,
+          true,
+          false
+        ]
+      },
+      "count": {
+        "seen": [
+          5,
+          4,
+          4,
+          7,
+          3,
+          4,
+          4,
+          3
+        ],
+        "miss": [
+          3,
+          3,
+          0,
+          2,
+          0,
+          4,
+          3,
+          0
+        ],
+        "picks": [
+          3,
+          1
+        ],
+        "explore": false,
+        "disagree": [
+          false,
+          false
+        ],
+        "reverse": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          true,
+          true,
+          false
+        ]
+      }
+    },
+    {
+      "rates": [
+        5,
+        50,
+        50,
+        5,
+        5,
+        95,
+        95,
+        5
+      ],
+      "inverted": [
+        false,
+        false,
+        true,
+        false,
+        false,
+        true,
+        true,
+        false
+      ],
+      "disagree": [
+        false,
+        false,
+        true,
+        false,
+        false,
+        true,
+        true,
+        false
+      ],
+      "keep": [
+        4,
+        4,
+        0,
+        4,
+        4,
+        0,
+        0,
+        4
+      ],
+      "flip": [
+        0,
+        0,
+        4,
+        0,
+        0,
+        3,
+        4,
+        0
+      ],
+      "learn": {
+        "seen": [
+          2,
+          6,
+          14,
+          4,
+          1,
+          3,
+          5,
+          1
+        ],
+        "miss": [
+          0,
+          5,
+          6,
+          1,
+          0,
+          3,
+          4,
+          0
+        ],
+        "picks": [
+          1,
+          2
+        ],
+        "explore": true,
+        "disagree": [
+          false,
+          true
+        ],
+        "reverse": [
+          false,
+          false,
+          true,
+          false,
+          false,
+          true,
+          true,
+          false
+        ]
+      },
+      "count": {
+        "seen": [
+          5,
+          5,
+          4,
+          8,
+          3,
+          4,
+          4,
+          3
+        ],
+        "miss": [
+          3,
+          3,
+          0,
+          2,
+          0,
+          4,
+          3,
+          0
+        ],
+        "picks": [
+          4,
+          5
+        ],
+        "explore": false,
+        "disagree": [
+          false,
+          true
+        ],
+        "reverse": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          true,
+          true,
+          false
+        ]
+      }
+    },
+    {
+      "rates": [
+        5,
+        50,
+        50,
+        5,
+        5,
+        95,
+        95,
+        5
+      ],
+      "inverted": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        true,
+        true,
+        false
+      ],
+      "disagree": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        true,
+        true,
+        false
+      ],
+      "keep": [
+        3,
+        4,
+        4,
+        4,
+        4,
+        0,
+        0,
+        4
+      ],
+      "flip": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        4,
+        4,
+        0
+      ],
+      "learn": {
+        "seen": [
+          2,
+          7,
+          15,
+          4,
+          1,
+          3,
+          5,
+          1
+        ],
+        "miss": [
+          0,
+          5,
+          7,
+          1,
+          0,
+          3,
+          4,
+          0
+        ],
+        "picks": [
+          2,
+          1
+        ],
+        "explore": false,
+        "disagree": [
+          false,
+          false
+        ],
+        "reverse": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          true,
+          true,
+          false
+        ]
+      },
+      "count": {
+        "seen": [
+          5,
+          5,
+          4,
+          8,
+          4,
+          5,
+          4,
+          3
+        ],
+        "miss": [
+          3,
+          3,
+          0,
+          2,
+          0,
+          5,
+          3,
+          0
+        ],
+        "picks": [
+          5,
+          1
+        ],
+        "explore": false,
+        "disagree": [
+          true,
+          false
+        ],
+        "reverse": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          true,
+          true,
+          false
+        ]
+      }
+    },
+    {
+      "rates": [
+        5,
+        50,
+        50,
+        5,
+        5,
+        95,
+        95,
+        5
+      ],
+      "inverted": [
+        false,
+        true,
+        false,
+        false,
+        true,
+        true,
+        true,
+        false
+      ],
+      "disagree": [
+        false,
+        true,
+        false,
+        false,
+        true,
+        true,
+        true,
+        false
+      ],
+      "keep": [
+        4,
+        0,
+        3,
+        3,
+        0,
+        0,
+        0,
+        4
+      ],
+      "flip": [
+        0,
+        4,
+        0,
+        0,
+        4,
+        4,
+        4,
+        0
+      ],
+      "learn": {
+        "seen": [
+          2,
+          8,
+          16,
+          4,
+          1,
+          3,
+          5,
+          1
+        ],
+        "miss": [
+          0,
+          5,
+          7,
+          1,
+          0,
+          3,
+          4,
+          0
+        ],
+        "picks": [
+          2,
+          1
+        ],
+        "explore": true,
+        "disagree": [
+          false,
+          true
+        ],
+        "reverse": [
+          false,
+          true,
+          false,
+          false,
+          false,
+          true,
+          true,
+          false
+        ]
+      },
+      "count": {
+        "seen": [
+          5,
+          6,
+          4,
+          8,
+          4,
+          6,
+          4,
+          3
+        ],
+        "miss": [
+          3,
+          3,
+          0,
+          2,
+          0,
+          6,
+          3,
+          0
+        ],
+        "picks": [
+          5,
+          6
+        ],
+        "explore": false,
+        "disagree": [
+          true,
+          true
+        ],
+        "reverse": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          true,
+          true,
+          false
+        ]
+      }
+    },
+    {
+      "rates": [
+        5,
+        50,
+        50,
+        5,
+        5,
+        95,
+        95,
+        5
+      ],
+      "inverted": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        true,
+        true,
+        false
+      ],
+      "disagree": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        true,
+        false,
+        false
+      ],
+      "keep": [
+        4,
+        3,
+        4,
+        4,
+        4,
+        0,
+        1,
+        4
+      ],
+      "flip": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        3,
+        3,
+        0
+      ],
+      "learn": {
+        "seen": [
+          2,
+          9,
+          17,
+          4,
+          1,
+          3,
+          5,
+          1
+        ],
+        "miss": [
+          0,
+          6,
+          7,
+          1,
+          0,
+          3,
+          4,
+          0
+        ],
+        "picks": [
+          1,
+          2
+        ],
+        "explore": false,
+        "disagree": [
+          false,
+          false
+        ],
+        "reverse": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          true,
+          true,
+          false
+        ]
+      },
+      "count": {
+        "seen": [
+          5,
+          6,
+          4,
+          8,
+          4,
+          7,
+          5,
+          3
+        ],
+        "miss": [
+          3,
+          3,
+          0,
+          2,
+          0,
+          7,
+          4,
+          0
+        ],
+        "picks": [
+          2,
+          1
+        ],
+        "explore": false,
+        "disagree": [
+          false,
+          false
+        ],
+        "reverse": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          true,
+          true,
+          false
+        ]
+      }
+    },
+    {
+      "rates": [
+        5,
+        50,
+        50,
+        5,
+        5,
+        95,
+        95,
+        5
+      ],
+      "inverted": [
+        false,
+        true,
+        false,
+        false,
+        false,
+        true,
+        true,
+        false
+      ],
+      "disagree": [
+        false,
+        true,
+        false,
+        true,
+        false,
+        true,
+        true,
+        false
+      ],
+      "keep": [
+        3,
+        0,
+        4,
+        4,
+        3,
+        0,
+        0,
+        4
+      ],
+      "flip": [
+        0,
+        3,
+        0,
+        0,
+        0,
+        4,
+        4,
+        0
+      ],
+      "learn": {
+        "seen": [
+          2,
+          10,
+          18,
+          4,
+          1,
+          3,
+          5,
+          1
+        ],
+        "miss": [
+          0,
+          6,
+          7,
+          1,
+          0,
+          3,
+          4,
+          0
+        ],
+        "picks": [
+          3,
+          1
+        ],
+        "explore": true,
+        "disagree": [
+          true,
+          true
+        ],
+        "reverse": [
+          false,
+          true,
+          false,
+          true,
+          false,
+          true,
+          true,
+          false
+        ]
+      },
+      "count": {
+        "seen": [
+          5,
+          7,
+          5,
+          8,
+          4,
+          7,
+          5,
+          3
+        ],
+        "miss": [
+          3,
+          3,
+          0,
+          2,
+          0,
+          7,
+          4,
+          0
+        ],
+        "picks": [
+          1,
+          2
+        ],
+        "explore": false,
+        "disagree": [
+          true,
+          false
+        ],
+        "reverse": [
+          false,
+          true,
+          false,
+          false,
+          false,
+          true,
+          true,
+          false
+        ]
+      }
+    },
+    {
+      "rates": [
+        5,
+        50,
+        50,
+        5,
+        5,
+        95,
+        95,
+        5
+      ],
+      "inverted": [
+        false,
+        true,
+        true,
+        false,
+        false,
+        true,
+        false,
+        false
+      ],
+      "disagree": [
+        false,
+        true,
+        true,
+        false,
+        false,
+        true,
+        false,
+        false
+      ],
+      "keep": [
+        4,
+        0,
+        0,
+        4,
+        4,
+        0,
+        4,
+        4
+      ],
+      "flip": [
+        0,
+        4,
+        4,
+        0,
+        0,
+        4,
+        0,
+        0
+      ],
+      "learn": {
+        "seen": [
+          2,
+          11,
+          18,
+          5,
+          1,
+          3,
+          5,
+          1
+        ],
+        "miss": [
+          0,
+          7,
+          7,
+          2,
+          0,
+          3,
+          4,
+          0
+        ],
+        "picks": [
+          1,
+          2
+        ],
+        "explore": false,
+        "disagree": [
+          true,
+          true
+        ],
+        "reverse": [
+          false,
+          true,
+          true,
+          false,
+          false,
+          true,
+          true,
+          false
+        ]
+      },
+      "count": {
+        "seen": [
+          5,
+          8,
+          6,
+          8,
+          4,
+          7,
+          5,
+          3
+        ],
+        "miss": [
+          3,
+          4,
+          0,
+          2,
+          0,
+          7,
+          4,
+          0
+        ],
+        "picks": [
+          5,
+          1
+        ],
+        "explore": false,
+        "disagree": [
+          true,
+          true
+        ],
+        "reverse": [
+          false,
+          true,
+          false,
+          false,
+          false,
+          true,
+          true,
+          false
+        ]
+      }
+    },
+    {
+      "rates": [
+        5,
+        50,
+        50,
+        5,
+        5,
+        95,
+        95,
+        5
+      ],
+      "inverted": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        true,
+        true,
+        false
+      ],
+      "disagree": [
+        false,
+        false,
+        true,
+        false,
+        false,
+        true,
+        true,
+        false
+      ],
+      "keep": [
+        3,
+        4,
+        4,
+        4,
+        4,
+        0,
+        0,
+        2
+      ],
+      "flip": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        4,
+        4,
+        0
+      ],
+      "learn": {
+        "seen": [
+          2,
+          12,
+          19,
+          5,
+          1,
+          3,
+          5,
+          1
+        ],
+        "miss": [
+          0,
+          8,
+          8,
+          2,
+          0,
+          3,
+          4,
+          0
+        ],
+        "picks": [
+          4,
+          2
+        ],
+        "explore": true,
+        "disagree": [
+          false,
+          true
+        ],
+        "reverse": [
+          false,
+          true,
+          true,
+          false,
+          false,
+          true,
+          true,
+          false
+        ]
+      },
+      "count": {
+        "seen": [
+          5,
+          9,
+          6,
+          8,
+          4,
+          8,
+          5,
+          3
+        ],
+        "miss": [
+          3,
+          5,
+          0,
+          2,
+          0,
+          8,
+          4,
+          0
+        ],
+        "picks": [
+          6,
+          1
+        ],
+        "explore": false,
+        "disagree": [
+          true,
+          false
+        ],
+        "reverse": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          true,
+          true,
+          false
+        ]
+      }
+    },
+    {
+      "rates": [
+        5,
+        50,
+        50,
+        5,
+        5,
+        95,
+        95,
+        5
+      ],
+      "inverted": [
+        false,
+        true,
+        true,
+        false,
+        false,
+        false,
+        true,
+        false
+      ],
+      "disagree": [
+        false,
+        true,
+        true,
+        false,
+        false,
+        false,
+        true,
+        true
+      ],
+      "keep": [
+        4,
+        0,
+        0,
+        3,
+        4,
+        4,
+        0,
+        4
+      ],
+      "flip": [
+        0,
+        4,
+        2,
+        0,
+        0,
+        0,
+        4,
+        0
+      ],
+      "learn": {
+        "seen": [
+          2,
+          12,
+          20,
+          5,
+          2,
+          3,
+          5,
+          1
+        ],
+        "miss": [
+          0,
+          8,
+          9,
+          2,
+          0,
+          3,
+          4,
+          0
+        ],
+        "picks": [
+          2,
+          1
+        ],
+        "explore": false,
+        "disagree": [
+          true,
+          true
+        ],
+        "reverse": [
+          false,
+          true,
+          true,
+          false,
+          false,
+          true,
+          true,
+          false
+        ]
+      },
+      "count": {
+        "seen": [
+          5,
+          10,
+          6,
+          8,
+          4,
+          8,
+          6,
+          3
+        ],
+        "miss": [
+          3,
+          5,
+          0,
+          2,
+          0,
+          8,
+          5,
+          0
+        ],
+        "picks": [
+          2,
+          1
+        ],
+        "explore": false,
+        "disagree": [
+          true,
+          true
+        ],
+        "reverse": [
+          false,
+          true,
+          true,
+          false,
+          false,
+          true,
+          true,
+          false
+        ]
+      }
+    },
+    {
+      "rates": [
+        5,
+        50,
+        50,
+        5,
+        5,
+        95,
+        95,
+        5
+      ],
+      "inverted": [
+        false,
+        false,
+        true,
+        false,
+        false,
+        true,
+        true,
+        false
+      ],
+      "disagree": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        true,
+        true,
+        true
+      ],
+      "keep": [
+        4,
+        3,
+        0,
+        4,
+        3,
+        0,
+        0,
+        2
+      ],
+      "flip": [
+        0,
+        0,
+        2,
+        0,
+        0,
+        4,
+        3,
+        0
+      ],
+      "learn": {
+        "seen": [
+          2,
+          13,
+          21,
+          5,
+          2,
+          3,
+          5,
+          1
+        ],
+        "miss": [
+          0,
+          9,
+          10,
+          2,
+          0,
+          3,
+          4,
+          0
+        ],
+        "picks": [
+          5,
+          2
+        ],
+        "explore": true,
+        "disagree": [
+          true,
+          false
+        ],
+        "reverse": [
+          false,
+          true,
+          false,
+          false,
+          false,
+          true,
+          true,
+          false
+        ]
+      },
+      "count": {
+        "seen": [
+          5,
+          11,
+          7,
+          8,
+          4,
+          8,
+          6,
+          3
+        ],
+        "miss": [
+          3,
+          6,
+          1,
+          2,
+          0,
+          8,
+          5,
+          0
+        ],
+        "picks": [
+          7,
+          6
+        ],
+        "explore": false,
+        "disagree": [
+          true,
+          true
+        ],
+        "reverse": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          true,
+          true,
+          true
+        ]
+      }
+    },
+    {
+      "rates": [
+        5,
+        50,
+        50,
+        5,
+        5,
+        95,
+        95,
+        5
+      ],
+      "inverted": [
+        false,
+        false,
+        true,
+        true,
+        false,
+        true,
+        true,
+        false
+      ],
+      "disagree": [
+        false,
+        false,
+        true,
+        true,
+        false,
+        true,
+        true,
+        false
+      ],
+      "keep": [
+        4,
+        4,
+        0,
+        1,
+        4,
+        0,
+        0,
+        4
+      ],
+      "flip": [
+        0,
+        0,
+        3,
+        2,
+        0,
+        4,
+        4,
+        0
+      ],
+      "learn": {
+        "seen": [
+          2,
+          13,
+          22,
+          5,
+          2,
+          4,
+          5,
+          1
+        ],
+        "miss": [
+          0,
+          9,
+          10,
+          2,
+          0,
+          4,
+          4,
+          0
+        ],
+        "picks": [
+          2,
+          3
+        ],
+        "explore": false,
+        "disagree": [
+          true,
+          true
+        ],
+        "reverse": [
+          false,
+          true,
+          true,
+          true,
+          false,
+          true,
+          true,
+          false
+        ]
+      },
+      "count": {
+        "seen": [
+          5,
+          11,
+          7,
+          8,
+          4,
+          8,
+          7,
+          4
+        ],
+        "miss": [
+          3,
+          6,
+          1,
+          2,
+          0,
+          8,
+          6,
+          1
+        ],
+        "picks": [
+          3,
+          0
+        ],
+        "explore": false,
+        "disagree": [
+          true,
+          false
+        ],
+        "reverse": [
+          false,
+          false,
+          false,
+          true,
+          false,
+          true,
+          true,
+          false
+        ]
+      }
+    },
+    {
+      "rates": [
+        5,
+        50,
+        50,
+        5,
+        5,
+        95,
+        95,
+        5
+      ],
+      "inverted": [
+        false,
+        true,
+        false,
+        false,
+        false,
+        false,
+        true,
+        false
+      ],
+      "disagree": [
+        false,
+        true,
+        false,
+        false,
+        false,
+        false,
+        true,
+        false
+      ],
+      "keep": [
+        2,
+        0,
+        4,
+        3,
+        4,
+        4,
+        0,
+        4
+      ],
+      "flip": [
+        0,
+        4,
+        0,
+        0,
+        0,
+        0,
+        4,
+        0
+      ],
+      "learn": {
+        "seen": [
+          2,
+          13,
+          23,
+          6,
+          2,
+          4,
+          5,
+          1
+        ],
+        "miss": [
+          0,
+          9,
+          11,
+          3,
+          0,
+          4,
+          4,
+          0
+        ],
+        "picks": [
+          6,
+          2
+        ],
+        "explore": true,
+        "disagree": [
+          true,
+          false
+        ],
+        "reverse": [
+          false,
+          true,
+          false,
+          false,
+          false,
+          true,
+          true,
+          false
+        ]
+      },
+      "count": {
+        "seen": [
+          6,
+          11,
+          7,
+          9,
+          4,
+          8,
+          7,
+          4
+        ],
+        "miss": [
+          3,
+          6,
+          1,
+          3,
+          0,
+          8,
+          6,
+          1
+        ],
+        "picks": [
+          2,
+          3
+        ],
+        "explore": false,
+        "disagree": [
+          false,
+          false
+        ],
+        "reverse": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          true,
+          true,
+          false
+        ]
+      }
+    },
+    {
+      "rates": [
+        5,
+        50,
+        50,
+        5,
+        5,
+        95,
+        95,
+        5
+      ],
+      "inverted": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        true,
+        true,
+        false
+      ],
+      "disagree": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        true,
+        true,
+        false
+      ],
+      "keep": [
+        1,
+        4,
+        4,
+        4,
+        4,
+        0,
+        0,
+        4
+      ],
+      "flip": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        4,
+        4,
+        0
+      ],
+      "learn": {
+        "seen": [
+          2,
+          13,
+          24,
+          6,
+          2,
+          4,
+          6,
+          1
+        ],
+        "miss": [
+          0,
+          9,
+          11,
+          3,
+          0,
+          4,
+          5,
+          0
+        ],
+        "picks": [
+          3,
+          2
+        ],
+        "explore": false,
+        "disagree": [
+          false,
+          false
+        ],
+        "reverse": [
+          false,
+          true,
+          false,
+          false,
+          false,
+          true,
+          true,
+          false
+        ]
+      },
+      "count": {
+        "seen": [
+          6,
+          11,
+          8,
+          10,
+          4,
+          8,
+          7,
+          4
+        ],
+        "miss": [
+          3,
+          6,
+          1,
+          3,
+          0,
+          8,
+          6,
+          1
+        ],
+        "picks": [
+          0,
+          4
+        ],
+        "explore": false,
+        "disagree": [
+          false,
+          false
+        ],
+        "reverse": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          true,
+          true,
+          false
+        ]
+      }
+    },
+    {
+      "rates": [
+        5,
+        50,
+        50,
+        5,
+        5,
+        95,
+        95,
+        5
+      ],
+      "inverted": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        true,
+        true,
+        true
+      ],
+      "disagree": [
+        true,
+        false,
+        false,
+        false,
+        false,
+        true,
+        true,
+        true
+      ],
+      "keep": [
+        4,
+        3,
+        4,
+        4,
+        4,
+        0,
+        0,
+        0
+      ],
+      "flip": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        4,
+        3,
+        4
+      ],
+      "learn": {
+        "seen": [
+          2,
+          13,
+          25,
+          7,
+          2,
+          4,
+          6,
+          1
+        ],
+        "miss": [
+          0,
+          9,
+          11,
+          3,
+          0,
+          4,
+          5,
+          0
+        ],
+        "picks": [
+          7,
+          2
+        ],
+        "explore": true,
+        "disagree": [
+          true,
+          false
+        ],
+        "reverse": [
+          false,
+          true,
+          false,
+          false,
+          false,
+          true,
+          true,
+          true
+        ]
+      },
+      "count": {
+        "seen": [
+          7,
+          11,
+          8,
+          10,
+          5,
+          8,
+          7,
+          4
+        ],
+        "miss": [
+          3,
+          6,
+          1,
+          3,
+          0,
+          8,
+          6,
+          1
+        ],
+        "picks": [
+          6,
+          3
+        ],
+        "explore": false,
+        "disagree": [
+          true,
+          false
+        ],
+        "reverse": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          true,
+          true,
+          false
+        ]
+      }
+    },
+    {
+      "rates": [
+        5,
+        50,
+        50,
+        5,
+        5,
+        95,
+        95,
+        5
+      ],
+      "inverted": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        true,
+        true,
+        false
+      ],
+      "disagree": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        true,
+        true,
+        false
+      ],
+      "keep": [
+        4,
+        3,
+        4,
+        4,
+        4,
+        0,
+        0,
+        3
+      ],
+      "flip": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        4,
+        4,
+        0
+      ],
+      "learn": {
+        "seen": [
+          2,
+          13,
+          26,
+          7,
+          2,
+          4,
+          6,
+          2
+        ],
+        "miss": [
+          0,
+          9,
+          11,
+          3,
+          0,
+          4,
+          5,
+          1
+        ],
+        "picks": [
+          2,
+          7
+        ],
+        "explore": false,
+        "disagree": [
+          false,
+          false
+        ],
+        "reverse": [
+          false,
+          true,
+          false,
+          false,
+          false,
+          true,
+          true,
+          false
+        ]
+      },
+      "count": {
+        "seen": [
+          7,
+          11,
+          8,
+          11,
+          5,
+          8,
+          8,
+          4
+        ],
+        "miss": [
+          3,
+          6,
+          1,
+          3,
+          0,
+          8,
+          7,
+          1
+        ],
+        "picks": [
+          5,
+          1
+        ],
+        "explore": false,
+        "disagree": [
+          true,
+          false
+        ],
+        "reverse": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          true,
+          true,
+          false
+        ]
+      }
+    },
+    {
+      "rates": [
+        5,
+        50,
+        50,
+        5,
+        5,
+        95,
+        95,
+        5
+      ],
+      "inverted": [
+        false,
+        true,
+        false,
+        false,
+        false,
+        true,
+        true,
+        false
+      ],
+      "disagree": [
+        false,
+        true,
+        false,
+        false,
+        false,
+        true,
+        true,
+        false
+      ],
+      "keep": [
+        4,
+        0,
+        3,
+        3,
+        1,
+        0,
+        0,
+        4
+      ],
+      "flip": [
+        0,
+        3,
+        0,
+        0,
+        1,
+        4,
+        4,
+        0
+      ],
+      "learn": {
+        "seen": [
+          2,
+          13,
+          27,
+          7,
+          2,
+          4,
+          6,
+          3
+        ],
+        "miss": [
+          0,
+          9,
+          11,
+          3,
+          0,
+          4,
+          5,
+          1
+        ],
+        "picks": [
+          0,
+          3
+        ],
+        "explore": true,
+        "disagree": [
+          false,
+          false
+        ],
+        "reverse": [
+          false,
+          true,
+          false,
+          false,
+          false,
+          true,
+          true,
+          false
+        ]
+      },
+      "count": {
+        "seen": [
+          7,
+          12,
+          8,
+          11,
+          5,
+          9,
+          8,
+          4
+        ],
+        "miss": [
+          3,
+          6,
+          1,
+          3,
+          0,
+          9,
+          7,
+          1
+        ],
+        "picks": [
+          4,
+          1
+        ],
+        "explore": false,
+        "disagree": [
+          false,
+          true
+        ],
+        "reverse": [
+          false,
+          true,
+          false,
+          false,
+          false,
+          true,
+          true,
+          false
+        ]
+      }
+    },
+    {
+      "rates": [
+        5,
+        50,
+        50,
+        5,
+        5,
+        95,
+        95,
+        5
+      ],
+      "inverted": [
+        false,
+        false,
+        true,
+        false,
+        false,
+        true,
+        true,
+        false
+      ],
+      "disagree": [
+        false,
+        false,
+        true,
+        false,
+        false,
+        true,
+        true,
+        false
+      ],
+      "keep": [
+        3,
+        3,
+        0,
+        4,
+        3,
+        0,
+        0,
+        4
+      ],
+      "flip": [
+        0,
+        0,
+        3,
+        0,
+        0,
+        4,
+        4,
+        0
+      ],
+      "learn": {
+        "seen": [
+          3,
+          13,
+          27,
+          8,
+          2,
+          4,
+          6,
+          3
+        ],
+        "miss": [
+          0,
+          9,
+          11,
+          3,
+          0,
+          4,
+          5,
+          1
+        ],
+        "picks": [
+          2,
+          1
+        ],
+        "explore": false,
+        "disagree": [
+          true,
+          false
+        ],
+        "reverse": [
+          false,
+          false,
+          true,
+          false,
+          false,
+          true,
+          true,
+          false
+        ]
+      },
+      "count": {
+        "seen": [
+          7,
+          13,
+          8,
+          11,
+          6,
+          9,
+          8,
+          4
+        ],
+        "miss": [
+          3,
+          7,
+          1,
+          3,
+          0,
+          9,
+          7,
+          1
+        ],
+        "picks": [
+          6,
+          1
+        ],
+        "explore": false,
+        "disagree": [
+          true,
+          false
+        ],
+        "reverse": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          true,
+          true,
+          false
+        ]
+      }
+    },
+    {
+      "rates": [
+        5,
+        50,
+        50,
+        5,
+        5,
+        95,
+        95,
+        5
+      ],
+      "inverted": [
+        false,
+        true,
+        false,
+        false,
+        false,
+        true,
+        true,
+        false
+      ],
+      "disagree": [
+        false,
+        true,
+        false,
+        false,
+        false,
+        false,
+        true,
+        false
+      ],
+      "keep": [
+        4,
+        0,
+        3,
+        4,
+        4,
+        0,
+        0,
+        4
+      ],
+      "flip": [
+        0,
+        4,
+        0,
+        0,
+        0,
+        4,
+        4,
+        0
+      ],
+      "learn": {
+        "seen": [
+          3,
+          14,
+          28,
+          8,
+          2,
+          4,
+          6,
+          3
+        ],
+        "miss": [
+          0,
+          9,
+          12,
+          3,
+          0,
+          4,
+          5,
+          1
+        ],
+        "picks": [
+          1,
+          2
+        ],
+        "explore": true,
+        "disagree": [
+          true,
+          false
+        ],
+        "reverse": [
+          false,
+          true,
+          false,
+          false,
+          false,
+          true,
+          true,
+          false
+        ]
+      },
+      "count": {
+        "seen": [
+          7,
+          14,
+          8,
+          11,
+          6,
+          9,
+          9,
+          4
+        ],
+        "miss": [
+          3,
+          7,
+          1,
+          3,
+          0,
+          9,
+          8,
+          1
+        ],
+        "picks": [
+          5,
+          2
+        ],
+        "explore": false,
+        "disagree": [
+          false,
+          false
+        ],
+        "reverse": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          true,
+          false
+        ]
+      }
+    },
+    {
+      "rates": [
+        5,
+        50,
+        50,
+        5,
+        5,
+        95,
+        95,
+        5
+      ],
+      "inverted": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        true,
+        true,
+        false
+      ],
+      "disagree": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        true,
+        true,
+        false
+      ],
+      "keep": [
+        3,
+        2,
+        4,
+        4,
+        4,
+        0,
+        0,
+        4
+      ],
+      "flip": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        4,
+        4,
+        0
+      ],
+      "learn": {
+        "seen": [
+          3,
+          15,
+          29,
+          8,
+          2,
+          4,
+          6,
+          3
+        ],
+        "miss": [
+          0,
+          10,
+          12,
+          3,
+          0,
+          4,
+          5,
+          1
+        ],
+        "picks": [
+          2,
+          1
+        ],
+        "explore": false,
+        "disagree": [
+          false,
+          false
+        ],
+        "reverse": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          true,
+          true,
+          false
+        ]
+      },
+      "count": {
+        "seen": [
+          7,
+          14,
+          9,
+          11,
+          6,
+          10,
+          9,
+          4
+        ],
+        "miss": [
+          3,
+          7,
+          1,
+          3,
+          0,
+          9,
+          8,
+          1
+        ],
+        "picks": [
+          5,
+          1
+        ],
+        "explore": false,
+        "disagree": [
+          true,
+          false
+        ],
+        "reverse": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          true,
+          true,
+          false
+        ]
+      }
+    },
+    {
+      "rates": [
+        5,
+        50,
+        50,
+        5,
+        5,
+        95,
+        95,
+        5
+      ],
+      "inverted": [
+        false,
+        true,
+        false,
+        false,
+        false,
+        false,
+        true,
+        false
+      ],
+      "disagree": [
+        false,
+        true,
+        false,
+        false,
+        false,
+        false,
+        true,
+        false
+      ],
+      "keep": [
+        4,
+        0,
+        4,
+        4,
+        3,
+        4,
+        0,
+        4
+      ],
+      "flip": [
+        0,
+        4,
+        0,
+        0,
+        0,
+        0,
+        3,
+        0
+      ],
+      "learn": {
+        "seen": [
+          3,
+          16,
+          30,
+          8,
+          2,
+          4,
+          6,
+          3
+        ],
+        "miss": [
+          0,
+          10,
+          12,
+          3,
+          0,
+          4,
+          5,
+          1
+        ],
+        "picks": [
+          2,
+          1
+        ],
+        "explore": true,
+        "disagree": [
+          false,
+          true
+        ],
+        "reverse": [
+          false,
+          true,
+          false,
+          false,
+          false,
+          true,
+          true,
+          false
+        ]
+      },
+      "count": {
+        "seen": [
+          7,
+          15,
+          9,
+          11,
+          6,
+          11,
+          9,
+          4
+        ],
+        "miss": [
+          3,
+          7,
+          1,
+          3,
+          0,
+          10,
+          8,
+          1
+        ],
+        "picks": [
+          5,
+          0
+        ],
+        "explore": false,
+        "disagree": [
+          false,
+          false
+        ],
+        "reverse": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          true,
+          false
+        ]
+      }
+    },
+    {
+      "rates": [
+        5,
+        50,
+        50,
+        5,
+        5,
+        95,
+        95,
+        5
+      ],
+      "inverted": [
+        false,
+        true,
+        true,
+        false,
+        false,
+        true,
+        true,
+        false
+      ],
+      "disagree": [
+        false,
+        true,
+        true,
+        false,
+        false,
+        true,
+        true,
+        false
+      ],
+      "keep": [
+        3,
+        0,
+        0,
+        4,
+        3,
+        0,
+        0,
+        3
+      ],
+      "flip": [
+        0,
+        3,
+        4,
+        0,
+        0,
+        3,
+        4,
+        0
+      ],
+      "learn": {
+        "seen": [
+          3,
+          17,
+          31,
+          8,
+          2,
+          4,
+          6,
+          3
+        ],
+        "miss": [
+          0,
+          11,
+          12,
+          3,
+          0,
+          4,
+          5,
+          1
+        ],
+        "picks": [
+          1,
+          2
+        ],
+        "explore": false,
+        "disagree": [
+          true,
+          true
+        ],
+        "reverse": [
+          false,
+          true,
+          true,
+          false,
+          false,
+          true,
+          true,
+          false
+        ]
+      },
+      "count": {
+        "seen": [
+          8,
+          15,
+          9,
+          11,
+          6,
+          12,
+          9,
+          4
+        ],
+        "miss": [
+          3,
+          7,
+          1,
+          3,
+          0,
+          10,
+          8,
+          1
+        ],
+        "picks": [
+          1,
+          5
+        ],
+        "explore": false,
+        "disagree": [
+          true,
+          true
+        ],
+        "reverse": [
+          false,
+          true,
+          false,
+          false,
+          false,
+          true,
+          true,
+          false
+        ]
+      }
+    },
+    {
+      "rates": [
+        5,
+        50,
+        50,
+        5,
+        5,
+        95,
+        95,
+        5
+      ],
+      "inverted": [
+        false,
+        true,
+        true,
+        false,
+        false,
+        true,
+        true,
+        false
+      ],
+      "disagree": [
+        false,
+        true,
+        true,
+        true,
+        false,
+        true,
+        false,
+        false
+      ],
+      "keep": [
+        4,
+        0,
+        0,
+        4,
+        4,
+        0,
+        0,
+        4
+      ],
+      "flip": [
+        0,
+        3,
+        4,
+        0,
+        0,
+        4,
+        4,
+        0
+      ],
+      "learn": {
+        "seen": [
+          3,
+          18,
+          32,
+          8,
+          2,
+          4,
+          6,
+          3
+        ],
+        "miss": [
+          0,
+          12,
+          13,
+          3,
+          0,
+          4,
+          5,
+          1
+        ],
+        "picks": [
+          3,
+          2
+        ],
+        "explore": true,
+        "disagree": [
+          true,
+          true
+        ],
+        "reverse": [
+          false,
+          true,
+          true,
+          true,
+          false,
+          true,
+          true,
+          false
+        ]
+      },
+      "count": {
+        "seen": [
+          8,
+          16,
+          9,
+          11,
+          6,
+          13,
+          9,
+          4
+        ],
+        "miss": [
+          3,
+          8,
+          1,
+          3,
+          0,
+          11,
+          8,
+          1
+        ],
+        "picks": [
+          6,
+          3
+        ],
+        "explore": false,
+        "disagree": [
+          false,
+          true
+        ],
+        "reverse": [
+          false,
+          false,
+          false,
+          true,
+          false,
+          true,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "rates": [
+        5,
+        50,
+        50,
+        5,
+        5,
+        95,
+        95,
+        5
+      ],
+      "inverted": [
+        false,
+        true,
+        false,
+        false,
+        false,
+        true,
+        true,
+        false
+      ],
+      "disagree": [
+        false,
+        true,
+        false,
+        false,
+        false,
+        true,
+        true,
+        false
+      ],
+      "keep": [
+        3,
+        0,
+        4,
+        4,
+        3,
+        0,
+        0,
+        4
+      ],
+      "flip": [
+        0,
+        3,
+        0,
+        0,
+        0,
+        4,
+        4,
+        0
+      ],
+      "learn": {
+        "seen": [
+          3,
+          18,
+          33,
+          9,
+          2,
+          4,
+          6,
+          3
+        ],
+        "miss": [
+          0,
+          12,
+          14,
+          4,
+          0,
+          4,
+          5,
+          1
+        ],
+        "picks": [
+          3,
+          2
+        ],
+        "explore": false,
+        "disagree": [
+          false,
+          false
+        ],
+        "reverse": [
+          false,
+          true,
+          false,
+          false,
+          false,
+          true,
+          true,
+          false
+        ]
+      },
+      "count": {
+        "seen": [
+          8,
+          16,
+          9,
+          12,
+          6,
+          13,
+          10,
+          4
+        ],
+        "miss": [
+          3,
+          8,
+          1,
+          4,
+          0,
+          11,
+          8,
+          1
+        ],
+        "picks": [
+          4,
+          3
+        ],
+        "explore": false,
+        "disagree": [
+          false,
+          false
+        ],
+        "reverse": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          true,
+          true,
+          false
+        ]
+      }
+    },
+    {
+      "rates": [
+        5,
+        50,
+        50,
+        5,
+        5,
+        95,
+        95,
+        5
+      ],
+      "inverted": [
+        true,
+        false,
+        true,
+        false,
+        false,
+        true,
+        true,
+        false
+      ],
+      "disagree": [
+        true,
+        false,
+        true,
+        false,
+        false,
+        true,
+        true,
+        false
+      ],
+      "keep": [
+        0,
+        4,
+        0,
+        4,
+        4,
+        0,
+        0,
+        4
+      ],
+      "flip": [
+        4,
+        0,
+        4,
+        0,
+        0,
+        4,
+        4,
+        0
+      ],
+      "learn": {
+        "seen": [
+          3,
+          18,
+          34,
+          10,
+          2,
+          4,
+          6,
+          3
+        ],
+        "miss": [
+          0,
+          12,
+          14,
+          4,
+          0,
+          4,
+          5,
+          1
+        ],
+        "picks": [
+          4,
+          2
+        ],
+        "explore": true,
+        "disagree": [
+          false,
+          true
+        ],
+        "reverse": [
+          false,
+          true,
+          true,
+          false,
+          false,
+          true,
+          true,
+          false
+        ]
+      },
+      "count": {
+        "seen": [
+          8,
+          16,
+          9,
+          13,
+          7,
+          13,
+          10,
+          4
+        ],
+        "miss": [
+          3,
+          8,
+          1,
+          4,
+          0,
+          11,
+          8,
+          1
+        ],
+        "picks": [
+          0,
+          3
+        ],
+        "explore": false,
+        "disagree": [
+          true,
+          false
+        ],
+        "reverse": [
+          true,
+          false,
+          false,
+          false,
+          false,
+          true,
+          true,
+          false
+        ]
+      }
+    },
+    {
+      "rates": [
+        5,
+        50,
+        50,
+        5,
+        5,
+        95,
+        95,
+        5
+      ],
+      "inverted": [
+        false,
+        true,
+        false,
+        false,
+        false,
+        true,
+        true,
+        false
+      ],
+      "disagree": [
+        false,
+        true,
+        false,
+        false,
+        false,
+        true,
+        true,
+        false
+      ],
+      "keep": [
+        4,
+        0,
+        4,
+        4,
+        3,
+        0,
+        0,
+        4
+      ],
+      "flip": [
+        0,
+        3,
+        0,
+        0,
+        0,
+        4,
+        4,
+        0
+      ],
+      "learn": {
+        "seen": [
+          3,
+          18,
+          35,
+          10,
+          3,
+          4,
+          6,
+          3
+        ],
+        "miss": [
+          0,
+          12,
+          15,
+          4,
+          0,
+          4,
+          5,
+          1
+        ],
+        "picks": [
+          2,
+          3
+        ],
+        "explore": false,
+        "disagree": [
+          false,
+          false
+        ],
+        "reverse": [
+          false,
+          true,
+          false,
+          false,
+          false,
+          true,
+          true,
+          false
+        ]
+      },
+      "count": {
+        "seen": [
+          9,
+          16,
+          9,
+          14,
+          7,
+          13,
+          10,
+          4
+        ],
+        "miss": [
+          4,
+          8,
+          1,
+          4,
+          0,
+          11,
+          8,
+          1
+        ],
+        "picks": [
+          2,
+          5
+        ],
+        "explore": false,
+        "disagree": [
+          false,
+          true
+        ],
+        "reverse": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          true,
+          true,
+          false
+        ]
+      }
+    },
+    {
+      "rates": [
+        5,
+        50,
+        50,
+        5,
+        5,
+        95,
+        95,
+        5
+      ],
+      "inverted": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        true,
+        true,
+        false
+      ],
+      "disagree": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        true,
+        true,
+        false
+      ],
+      "keep": [
+        4,
+        4,
+        4,
+        4,
+        4,
+        0,
+        0,
+        4
+      ],
+      "flip": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        4,
+        4,
+        0
+      ],
+      "learn": {
+        "seen": [
+          3,
+          18,
+          36,
+          11,
+          3,
+          4,
+          6,
+          3
+        ],
+        "miss": [
+          0,
+          12,
+          15,
+          4,
+          0,
+          4,
+          5,
+          1
+        ],
+        "picks": [
+          5,
+          2
+        ],
+        "explore": true,
+        "disagree": [
+          true,
+          false
+        ],
+        "reverse": [
+          false,
+          true,
+          false,
+          false,
+          false,
+          true,
+          true,
+          false
+        ]
+      },
+      "count": {
+        "seen": [
+          9,
+          16,
+          10,
+          14,
+          7,
+          14,
+          10,
+          4
+        ],
+        "miss": [
+          4,
+          8,
+          1,
+          4,
+          0,
+          12,
+          8,
+          1
+        ],
+        "picks": [
+          1,
+          2
+        ],
+        "explore": false,
+        "disagree": [
+          false,
+          false
+        ],
+        "reverse": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          true,
+          true,
+          false
+        ]
+      }
+    },
+    {
+      "rates": [
+        5,
+        50,
+        50,
+        5,
+        5,
+        95,
+        95,
+        5
+      ],
+      "inverted": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        true,
+        true,
+        false
+      ],
+      "disagree": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        true,
+        true,
+        false
+      ],
+      "keep": [
+        2,
+        4,
+        4,
+        4,
+        4,
+        0,
+        0,
+        4
+      ],
+      "flip": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        3,
+        4,
+        0
+      ],
+      "learn": {
+        "seen": [
+          3,
+          18,
+          37,
+          11,
+          3,
+          5,
+          6,
+          3
+        ],
+        "miss": [
+          0,
+          12,
+          15,
+          4,
+          0,
+          5,
+          5,
+          1
+        ],
+        "picks": [
+          2,
+          1
+        ],
+        "explore": false,
+        "disagree": [
+          false,
+          false
+        ],
+        "reverse": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          true,
+          true,
+          false
+        ]
+      },
+      "count": {
+        "seen": [
+          9,
+          17,
+          11,
+          14,
+          7,
+          14,
+          10,
+          4
+        ],
+        "miss": [
+          4,
+          8,
+          1,
+          4,
+          0,
+          12,
+          8,
+          1
+        ],
+        "picks": [
+          4,
+          0
+        ],
+        "explore": false,
+        "disagree": [
+          false,
+          false
+        ],
+        "reverse": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          true,
+          true,
+          false
+        ]
+      }
+    },
+    {
+      "rates": [
+        5,
+        50,
+        50,
+        5,
+        5,
+        95,
+        95,
+        5
+      ],
+      "inverted": [
+        false,
+        false,
+        true,
+        false,
+        false,
+        true,
+        true,
+        false
+      ],
+      "disagree": [
+        false,
+        false,
+        true,
+        false,
+        false,
+        true,
+        true,
+        false
+      ],
+      "keep": [
+        4,
+        4,
+        0,
+        4,
+        2,
+        0,
+        0,
+        3
+      ],
+      "flip": [
+        0,
+        0,
+        4,
+        0,
+        0,
+        2,
+        4,
+        0
+      ],
+      "learn": {
+        "seen": [
+          3,
+          19,
+          38,
+          11,
+          3,
+          5,
+          6,
+          3
+        ],
+        "miss": [
+          0,
+          12,
+          15,
+          4,
+          0,
+          5,
+          5,
+          1
+        ],
+        "picks": [
+          6,
+          1
+        ],
+        "explore": true,
+        "disagree": [
+          true,
+          false
+        ],
+        "reverse": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          true,
+          true,
+          false
+        ]
+      },
+      "count": {
+        "seen": [
+          10,
+          17,
+          11,
+          14,
+          8,
+          14,
+          10,
+          4
+        ],
+        "miss": [
+          4,
+          8,
+          1,
+          4,
+          0,
+          12,
+          8,
+          1
+        ],
+        "picks": [
+          4,
+          0
+        ],
+        "explore": false,
+        "disagree": [
+          false,
+          false
+        ],
+        "reverse": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          true,
+          true,
+          false
+        ]
+      }
+    },
+    {
+      "rates": [
+        5,
+        50,
+        50,
+        5,
+        5,
+        95,
+        95,
+        5
+      ],
+      "inverted": [
+        false,
+        false,
+        true,
+        false,
+        false,
+        true,
+        true,
+        false
+      ],
+      "disagree": [
+        false,
+        false,
+        true,
+        false,
+        false,
+        true,
+        true,
+        false
+      ],
+      "keep": [
+        4,
+        4,
+        0,
+        3,
+        4,
+        0,
+        0,
+        3
+      ],
+      "flip": [
+        0,
+        0,
+        4,
+        0,
+        0,
+        4,
+        4,
+        0
+      ],
+      "learn": {
+        "seen": [
+          3,
+          20,
+          38,
+          11,
+          3,
+          5,
+          7,
+          3
+        ],
+        "miss": [
+          0,
+          12,
+          15,
+          4,
+          0,
+          5,
+          6,
+          1
+        ],
+        "picks": [
+          1,
+          2
+        ],
+        "explore": false,
+        "disagree": [
+          false,
+          true
+        ],
+        "reverse": [
+          false,
+          false,
+          true,
+          false,
+          false,
+          true,
+          true,
+          false
+        ]
+      },
+      "count": {
+        "seen": [
+          11,
+          17,
+          11,
+          14,
+          9,
+          14,
+          10,
+          4
+        ],
+        "miss": [
+          4,
+          8,
+          1,
+          4,
+          0,
+          12,
+          8,
+          1
+        ],
+        "picks": [
+          1,
+          0
+        ],
+        "explore": false,
+        "disagree": [
+          false,
+          false
+        ],
+        "reverse": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          true,
+          true,
+          false
+        ]
+      }
+    },
+    {
+      "rates": [
+        5,
+        50,
+        50,
+        5,
+        5,
+        95,
+        95,
+        5
+      ],
+      "inverted": [
+        false,
+        true,
+        false,
+        false,
+        false,
+        true,
+        true,
+        false
+      ],
+      "disagree": [
+        false,
+        true,
+        false,
+        false,
+        false,
+        true,
+        true,
+        false
+      ],
+      "keep": [
+        3,
+        0,
+        4,
+        2,
+        4,
+        0,
+        0,
+        3
+      ],
+      "flip": [
+        0,
+        4,
+        0,
+        0,
+        0,
+        4,
+        3,
+        0
+      ],
+      "learn": {
+        "seen": [
+          3,
+          21,
+          39,
+          11,
+          3,
+          5,
+          7,
+          3
+        ],
+        "miss": [
+          0,
+          12,
+          16,
+          4,
+          0,
+          5,
+          6,
+          1
+        ],
+        "picks": [
+          7,
+          1
+        ],
+        "explore": true,
+        "disagree": [
+          false,
+          true
+        ],
+        "reverse": [
+          false,
+          true,
+          false,
+          false,
+          false,
+          true,
+          true,
+          false
+        ]
+      },
+      "count": {
+        "seen": [
+          12,
+          18,
+          11,
+          14,
+          9,
+          14,
+          10,
+          4
+        ],
+        "miss": [
+          4,
+          8,
+          1,
+          4,
+          0,
+          12,
+          8,
+          1
+        ],
+        "picks": [
+          3,
+          4
+        ],
+        "explore": false,
+        "disagree": [
+          false,
+          false
+        ],
+        "reverse": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          true,
+          true,
+          false
+        ]
+      }
+    },
+    {
+      "rates": [
+        5,
+        50,
+        50,
+        5,
+        5,
+        95,
+        95,
+        5
+      ],
+      "inverted": [
+        false,
+        false,
+        true,
+        false,
+        false,
+        true,
+        true,
+        false
+      ],
+      "disagree": [
+        false,
+        false,
+        true,
+        false,
+        false,
+        true,
+        true,
+        false
+      ],
+      "keep": [
+        4,
+        3,
+        0,
+        4,
+        4,
+        0,
+        0,
+        3
+      ],
+      "flip": [
+        0,
+        0,
+        4,
+        0,
+        0,
+        4,
+        4,
+        0
+      ],
+      "learn": {
+        "seen": [
+          3,
+          22,
+          39,
+          11,
+          3,
+          5,
+          7,
+          4
+        ],
+        "miss": [
+          0,
+          13,
+          16,
+          4,
+          0,
+          5,
+          6,
+          1
+        ],
+        "picks": [
+          1,
+          2
+        ],
+        "explore": false,
+        "disagree": [
+          false,
+          true
+        ],
+        "reverse": [
+          false,
+          false,
+          true,
+          false,
+          false,
+          true,
+          true,
+          false
+        ]
+      },
+      "count": {
+        "seen": [
+          12,
+          18,
+          11,
+          15,
+          10,
+          14,
+          10,
+          4
+        ],
+        "miss": [
+          4,
+          8,
+          1,
+          4,
+          0,
+          12,
+          8,
+          1
+        ],
+        "picks": [
+          5,
+          7
+        ],
+        "explore": false,
+        "disagree": [
+          true,
+          false
+        ],
+        "reverse": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          true,
+          true,
+          false
+        ]
+      }
+    },
+    {
+      "rates": [
+        5,
+        50,
+        50,
+        5,
+        5,
+        95,
+        95,
+        5
+      ],
+      "inverted": [
+        false,
+        false,
+        true,
+        false,
+        false,
+        true,
+        true,
+        false
+      ],
+      "disagree": [
+        false,
+        false,
+        true,
+        false,
+        false,
+        true,
+        true,
+        false
+      ],
+      "keep": [
+        4,
+        3,
+        0,
+        4,
+        3,
+        0,
+        0,
+        4
+      ],
+      "flip": [
+        0,
+        0,
+        4,
+        0,
+        0,
+        3,
+        4,
+        0
+      ],
+      "learn": {
+        "seen": [
+          3,
+          23,
+          40,
+          11,
+          3,
+          5,
+          7,
+          4
+        ],
+        "miss": [
+          0,
+          13,
+          17,
+          4,
+          0,
+          5,
+          6,
+          1
+        ],
+        "picks": [
+          0,
+          1
+        ],
+        "explore": true,
+        "disagree": [
+          false,
+          false
+        ],
+        "reverse": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          true,
+          true,
+          false
+        ]
+      },
+      "count": {
+        "seen": [
+          12,
+          18,
+          11,
+          15,
+          10,
+          15,
+          10,
+          5
+        ],
+        "miss": [
+          4,
+          8,
+          1,
+          4,
+          0,
+          13,
+          8,
+          1
+        ],
+        "picks": [
+          7,
+          3
+        ],
+        "explore": false,
+        "disagree": [
+          false,
+          false
+        ],
+        "reverse": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          true,
+          true,
+          false
+        ]
+      }
+    },
+    {
+      "rates": [
+        5,
+        50,
+        50,
+        5,
+        5,
+        95,
+        95,
+        5
+      ],
+      "inverted": [
+        false,
+        true,
+        false,
+        false,
+        false,
+        false,
+        true,
+        false
+      ],
+      "disagree": [
+        false,
+        true,
+        false,
+        false,
+        false,
+        false,
+        true,
+        false
+      ],
+      "keep": [
+        4,
+        0,
+        4,
+        4,
+        4,
+        4,
+        0,
+        2
+      ],
+      "flip": [
+        0,
+        4,
+        0,
+        0,
+        0,
+        0,
+        4,
+        0
+      ],
+      "learn": {
+        "seen": [
+          4,
+          24,
+          40,
+          11,
+          3,
+          5,
+          7,
+          4
+        ],
+        "miss": [
+          0,
+          13,
+          17,
+          4,
+          0,
+          5,
+          6,
+          1
+        ],
+        "picks": [
+          1,
+          2
+        ],
+        "explore": false,
+        "disagree": [
+          true,
+          false
+        ],
+        "reverse": [
+          false,
+          true,
+          false,
+          false,
+          false,
+          true,
+          true,
+          false
+        ]
+      },
+      "count": {
+        "seen": [
+          12,
+          18,
+          11,
+          16,
+          10,
+          15,
+          10,
+          6
+        ],
+        "miss": [
+          4,
+          8,
+          1,
+          4,
+          0,
+          13,
+          8,
+          1
+        ],
+        "picks": [
+          7,
+          6
+        ],
+        "explore": false,
+        "disagree": [
+          false,
+          true
+        ],
+        "reverse": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          true,
+          true,
+          false
+        ]
+      }
+    },
+    {
+      "rates": [
+        5,
+        50,
+        50,
+        5,
+        5,
+        95,
+        95,
+        5
+      ],
+      "inverted": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        true,
+        true,
+        false
+      ],
+      "disagree": [
+        false,
+        true,
+        false,
+        false,
+        false,
+        true,
+        true,
+        false
+      ],
+      "keep": [
+        4,
+        3,
+        3,
+        4,
+        4,
+        0,
+        0,
+        4
+      ],
+      "flip": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        3,
+        3,
+        0
+      ],
+      "learn": {
+        "seen": [
+          4,
+          25,
+          41,
+          11,
+          3,
+          5,
+          7,
+          4
+        ],
+        "miss": [
+          0,
+          14,
+          17,
+          4,
+          0,
+          5,
+          6,
+          1
+        ],
+        "picks": [
+          1,
+          2
+        ],
+        "explore": true,
+        "disagree": [
+          true,
+          false
+        ],
+        "reverse": [
+          false,
+          true,
+          false,
+          false,
+          false,
+          true,
+          true,
+          false
+        ]
+      },
+      "count": {
+        "seen": [
+          12,
+          18,
+          11,
+          16,
+          10,
+          15,
+          11,
+          7
+        ],
+        "miss": [
+          4,
+          8,
+          1,
+          4,
+          0,
+          13,
+          9,
+          1
+        ],
+        "picks": [
+          6,
+          0
+        ],
+        "explore": false,
+        "disagree": [
+          true,
+          false
+        ],
+        "reverse": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          true,
+          true,
+          false
+        ]
+      }
+    },
+    {
+      "rates": [
+        5,
+        50,
+        50,
+        5,
+        5,
+        95,
+        95,
+        5
+      ],
+      "inverted": [
+        false,
+        true,
+        true,
+        false,
+        false,
+        true,
+        true,
+        false
+      ],
+      "disagree": [
+        false,
+        true,
+        true,
+        false,
+        false,
+        true,
+        true,
+        true
+      ],
+      "keep": [
+        4,
+        0,
+        2,
+        4,
+        4,
+        0,
+        0,
+        4
+      ],
+      "flip": [
+        0,
+        4,
+        1,
+        0,
+        0,
+        4,
+        3,
+        0
+      ],
+      "learn": {
+        "seen": [
+          4,
+          26,
+          42,
+          11,
+          3,
+          5,
+          7,
+          4
+        ],
+        "miss": [
+          0,
+          15,
+          17,
+          4,
+          0,
+          5,
+          6,
+          1
+        ],
+        "picks": [
+          1,
+          2
+        ],
+        "explore": false,
+        "disagree": [
+          true,
+          true
+        ],
+        "reverse": [
+          false,
+          true,
+          true,
+          false,
+          false,
+          true,
+          true,
+          false
+        ]
+      },
+      "count": {
+        "seen": [
+          13,
+          18,
+          11,
+          16,
+          10,
+          15,
+          12,
+          7
+        ],
+        "miss": [
+          4,
+          8,
+          1,
+          4,
+          0,
+          13,
+          10,
+          1
+        ],
+        "picks": [
+          2,
+          7
+        ],
+        "explore": false,
+        "disagree": [
+          true,
+          true
+        ],
+        "reverse": [
+          false,
+          false,
+          true,
+          false,
+          false,
+          true,
+          true,
+          true
+        ]
+      }
+    },
+    {
+      "rates": [
+        5,
+        50,
+        50,
+        5,
+        5,
+        95,
+        95,
+        5
+      ],
+      "inverted": [
+        false,
+        true,
+        false,
+        false,
+        false,
+        true,
+        true,
+        false
+      ],
+      "disagree": [
+        false,
+        true,
+        false,
+        false,
+        false,
+        true,
+        true,
+        false
+      ],
+      "keep": [
+        4,
+        0,
+        2,
+        4,
+        3,
+        0,
+        0,
+        4
+      ],
+      "flip": [
+        0,
+        4,
+        0,
+        0,
+        0,
+        4,
+        3,
+        0
+      ],
+      "learn": {
+        "seen": [
+          4,
+          27,
+          43,
+          11,
+          3,
+          5,
+          7,
+          4
+        ],
+        "miss": [
+          0,
+          16,
+          18,
+          4,
+          0,
+          5,
+          6,
+          1
+        ],
+        "picks": [
+          2,
+          1
+        ],
+        "explore": true,
+        "disagree": [
+          false,
+          true
+        ],
+        "reverse": [
+          false,
+          true,
+          false,
+          false,
+          false,
+          true,
+          true,
+          false
+        ]
+      },
+      "count": {
+        "seen": [
+          13,
+          18,
+          12,
+          16,
+          10,
+          15,
+          12,
+          8
+        ],
+        "miss": [
+          4,
+          8,
+          2,
+          4,
+          0,
+          13,
+          10,
+          2
+        ],
+        "picks": [
+          2,
+          3
+        ],
+        "explore": false,
+        "disagree": [
+          false,
+          false
+        ],
+        "reverse": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          true,
+          true,
+          false
+        ]
+      }
+    },
+    {
+      "rates": [
+        5,
+        50,
+        50,
+        5,
+        5,
+        95,
+        95,
+        5
+      ],
+      "inverted": [
+        false,
+        false,
+        true,
+        true,
+        false,
+        true,
+        true,
+        false
+      ],
+      "disagree": [
+        false,
+        false,
+        true,
+        true,
+        false,
+        true,
+        true,
+        false
+      ],
+      "keep": [
+        4,
+        4,
+        0,
+        0,
+        4,
+        0,
+        0,
+        4
+      ],
+      "flip": [
+        0,
+        0,
+        4,
+        3,
+        0,
+        4,
+        4,
+        0
+      ],
+      "learn": {
+        "seen": [
+          4,
+          28,
+          44,
+          11,
+          3,
+          5,
+          7,
+          4
+        ],
+        "miss": [
+          0,
+          17,
+          18,
+          4,
+          0,
+          5,
+          6,
+          1
+        ],
+        "picks": [
+          1,
+          2
+        ],
+        "explore": false,
+        "disagree": [
+          false,
+          true
+        ],
+        "reverse": [
+          false,
+          false,
+          true,
+          false,
+          false,
+          true,
+          true,
+          false
+        ]
+      },
+      "count": {
+        "seen": [
+          13,
+          18,
+          13,
+          17,
+          10,
+          15,
+          12,
+          8
+        ],
+        "miss": [
+          4,
+          8,
+          2,
+          4,
+          0,
+          13,
+          10,
+          2
+        ],
+        "picks": [
+          4,
+          3
+        ],
+        "explore": false,
+        "disagree": [
+          false,
+          true
+        ],
+        "reverse": [
+          false,
+          false,
+          false,
+          true,
+          false,
+          true,
+          true,
+          false
+        ]
+      }
+    },
+    {
+      "rates": [
+        5,
+        50,
+        50,
+        5,
+        5,
+        95,
+        95,
+        5
+      ],
+      "inverted": [
+        false,
+        true,
+        true,
+        false,
+        false,
+        true,
+        true,
+        false
+      ],
+      "disagree": [
+        false,
+        true,
+        true,
+        false,
+        false,
+        true,
+        true,
+        false
+      ],
+      "keep": [
+        4,
+        1,
+        0,
+        4,
+        4,
+        1,
+        1,
+        4
+      ],
+      "flip": [
+        0,
+        3,
+        4,
+        0,
+        0,
+        3,
+        2,
+        0
+      ],
+      "learn": {
+        "seen": [
+          4,
+          29,
+          45,
+          11,
+          3,
+          5,
+          7,
+          4
+        ],
+        "miss": [
+          0,
+          17,
+          19,
+          4,
+          0,
+          5,
+          6,
+          1
+        ],
+        "picks": [
+          3,
+          1
+        ],
+        "explore": true,
+        "disagree": [
+          false,
+          true
+        ],
+        "reverse": [
+          false,
+          true,
+          false,
+          false,
+          false,
+          true,
+          true,
+          false
+        ]
+      },
+      "count": {
+        "seen": [
+          13,
+          18,
+          13,
+          18,
+          11,
+          15,
+          12,
+          8
+        ],
+        "miss": [
+          4,
+          8,
+          2,
+          5,
+          0,
+          13,
+          10,
+          2
+        ],
+        "picks": [
+          6,
+          3
+        ],
+        "explore": false,
+        "disagree": [
+          true,
+          false
+        ],
+        "reverse": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          true,
+          true,
+          false
+        ]
+      }
+    },
+    {
+      "rates": [
+        5,
+        50,
+        50,
+        5,
+        5,
+        95,
+        95,
+        5
+      ],
+      "inverted": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        true,
+        false
+      ],
+      "disagree": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        true,
+        false
+      ],
+      "keep": [
+        4,
+        4,
+        4,
+        4,
+        4,
+        3,
+        0,
+        4
+      ],
+      "flip": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        4,
+        0
+      ],
+      "learn": {
+        "seen": [
+          4,
+          30,
+          45,
+          12,
+          3,
+          5,
+          7,
+          4
+        ],
+        "miss": [
+          0,
+          18,
+          19,
+          4,
+          0,
+          5,
+          6,
+          1
+        ],
+        "picks": [
+          1,
+          2
+        ],
+        "explore": false,
+        "disagree": [
+          false,
+          false
+        ],
+        "reverse": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          true,
+          true,
+          false
+        ]
+      },
+      "count": {
+        "seen": [
+          13,
+          18,
+          13,
+          19,
+          11,
+          15,
+          13,
+          8
+        ],
+        "miss": [
+          4,
+          8,
+          2,
+          5,
+          0,
+          13,
+          11,
+          2
+        ],
+        "picks": [
+          6,
+          7
+        ],
+        "explore": false,
+        "disagree": [
+          true,
+          false
+        ],
+        "reverse": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          true,
+          true,
+          false
+        ]
+      }
+    },
+    {
+      "rates": [
+        5,
+        50,
+        50,
+        5,
+        5,
+        95,
+        95,
+        5
+      ],
+      "inverted": [
+        false,
+        true,
+        false,
+        false,
+        false,
+        true,
+        true,
+        false
+      ],
+      "disagree": [
+        false,
+        true,
+        false,
+        false,
+        false,
+        true,
+        true,
+        false
+      ],
+      "keep": [
+        4,
+        0,
+        4,
+        4,
+        4,
+        0,
+        0,
+        3
+      ],
+      "flip": [
+        0,
+        4,
+        0,
+        0,
+        0,
+        2,
+        4,
+        0
+      ],
+      "learn": {
+        "seen": [
+          4,
+          31,
+          46,
+          12,
+          3,
+          5,
+          7,
+          4
+        ],
+        "miss": [
+          0,
+          18,
+          19,
+          4,
+          0,
+          5,
+          6,
+          1
+        ],
+        "picks": [
+          4,
+          1
+        ],
+        "explore": true,
+        "disagree": [
+          false,
+          true
+        ],
+        "reverse": [
+          false,
+          true,
+          false,
+          false,
+          false,
+          true,
+          true,
+          false
+        ]
+      },
+      "count": {
+        "seen": [
+          13,
+          18,
+          13,
+          19,
+          11,
+          15,
+          14,
+          9
+        ],
+        "miss": [
+          4,
+          8,
+          2,
+          5,
+          0,
+          13,
+          12,
+          2
+        ],
+        "picks": [
+          0,
+          6
+        ],
+        "explore": false,
+        "disagree": [
+          false,
+          true
+        ],
+        "reverse": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          true,
+          true,
+          false
+        ]
+      }
+    },
+    {
+      "rates": [
+        5,
+        50,
+        50,
+        5,
+        5,
+        95,
+        95,
+        5
+      ],
+      "inverted": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        true,
+        true,
+        false
+      ],
+      "disagree": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        true,
+        true,
+        false
+      ],
+      "keep": [
+        4,
+        4,
+        3,
+        3,
+        4,
+        0,
+        0,
+        4
+      ],
+      "flip": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        4,
+        4,
+        0
+      ],
+      "learn": {
+        "seen": [
+          4,
+          32,
+          46,
+          12,
+          4,
+          5,
+          7,
+          4
+        ],
+        "miss": [
+          0,
+          19,
+          19,
+          4,
+          0,
+          5,
+          6,
+          1
+        ],
+        "picks": [
+          1,
+          2
+        ],
+        "explore": false,
+        "disagree": [
+          false,
+          false
+        ],
+        "reverse": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          true,
+          true,
+          false
+        ]
+      },
+      "count": {
+        "seen": [
+          14,
+          18,
+          13,
+          19,
+          11,
+          15,
+          15,
+          9
+        ],
+        "miss": [
+          4,
+          8,
+          2,
+          5,
+          0,
+          13,
+          13,
+          2
+        ],
+        "picks": [
+          1,
+          0
+        ],
+        "explore": false,
+        "disagree": [
+          false,
+          false
+        ],
+        "reverse": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          true,
+          true,
+          false
+        ]
+      }
+    },
+    {
+      "rates": [
+        5,
+        50,
+        50,
+        5,
+        5,
+        95,
+        95,
+        5
+      ],
+      "inverted": [
+        false,
+        true,
+        true,
+        true,
+        false,
+        true,
+        true,
+        false
+      ],
+      "disagree": [
+        false,
+        true,
+        true,
+        false,
+        false,
+        true,
+        true,
+        false
+      ],
+      "keep": [
+        4,
+        0,
+        0,
+        0,
+        4,
+        0,
+        0,
+        4
+      ],
+      "flip": [
+        0,
+        2,
+        4,
+        3,
+        0,
+        4,
+        4,
+        0
+      ],
+      "learn": {
+        "seen": [
+          4,
+          33,
+          47,
+          12,
+          4,
+          5,
+          7,
+          4
+        ],
+        "miss": [
+          0,
+          19,
+          19,
+          4,
+          0,
+          5,
+          6,
+          1
+        ],
+        "picks": [
+          5,
+          1
+        ],
+        "explore": true,
+        "disagree": [
+          true,
+          true
+        ],
+        "reverse": [
+          false,
+          true,
+          false,
+          false,
+          false,
+          true,
+          true,
+          false
+        ]
+      },
+      "count": {
+        "seen": [
+          15,
+          19,
+          13,
+          19,
+          11,
+          15,
+          15,
+          9
+        ],
+        "miss": [
+          4,
+          8,
+          2,
+          5,
+          0,
+          13,
+          13,
+          2
+        ],
+        "picks": [
+          3,
+          6
+        ],
+        "explore": false,
+        "disagree": [
+          false,
+          true
+        ],
+        "reverse": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          true,
+          true,
+          false
+        ]
+      }
+    },
+    {
+      "rates": [
+        5,
+        50,
+        50,
+        5,
+        5,
+        95,
+        95,
+        5
+      ],
+      "inverted": [
+        false,
+        true,
+        true,
+        false,
+        false,
+        false,
+        true,
+        false
+      ],
+      "disagree": [
+        false,
+        true,
+        true,
+        false,
+        false,
+        false,
+        true,
+        false
+      ],
+      "keep": [
+        4,
+        0,
+        0,
+        4,
+        4,
+        4,
+        0,
+        4
+      ],
+      "flip": [
+        0,
+        4,
+        3,
+        0,
+        0,
+        0,
+        4,
+        0
+      ],
+      "learn": {
+        "seen": [
+          4,
+          34,
+          47,
+          12,
+          4,
+          6,
+          7,
+          4
+        ],
+        "miss": [
+          0,
+          20,
+          19,
+          4,
+          0,
+          6,
+          6,
+          1
+        ],
+        "picks": [
+          1,
+          2
+        ],
+        "explore": false,
+        "disagree": [
+          true,
+          true
+        ],
+        "reverse": [
+          false,
+          true,
+          true,
+          false,
+          false,
+          true,
+          true,
+          false
+        ]
+      },
+      "count": {
+        "seen": [
+          15,
+          19,
+          13,
+          20,
+          11,
+          15,
+          16,
+          9
+        ],
+        "miss": [
+          4,
+          8,
+          2,
+          5,
+          0,
+          13,
+          14,
+          2
+        ],
+        "picks": [
+          1,
+          2
+        ],
+        "explore": false,
+        "disagree": [
+          true,
+          true
+        ],
+        "reverse": [
+          false,
+          true,
+          true,
+          false,
+          false,
+          true,
+          true,
+          false
+        ]
+      }
+    },
+    {
+      "rates": [
+        5,
+        50,
+        50,
+        5,
+        5,
+        95,
+        95,
+        5
+      ],
+      "inverted": [
+        false,
+        true,
+        true,
+        false,
+        false,
+        true,
+        true,
+        false
+      ],
+      "disagree": [
+        false,
+        true,
+        true,
+        false,
+        false,
+        true,
+        true,
+        false
+      ],
+      "keep": [
+        3,
+        0,
+        0,
+        3,
+        4,
+        0,
+        0,
+        4
+      ],
+      "flip": [
+        0,
+        4,
+        3,
+        0,
+        0,
+        4,
+        4,
+        0
+      ],
+      "learn": {
+        "seen": [
+          4,
+          35,
+          48,
+          12,
+          4,
+          6,
+          7,
+          4
+        ],
+        "miss": [
+          0,
+          21,
+          20,
+          4,
+          0,
+          6,
+          6,
+          1
+        ],
+        "picks": [
+          6,
+          1
+        ],
+        "explore": true,
+        "disagree": [
+          true,
+          true
+        ],
+        "reverse": [
+          false,
+          true,
+          false,
+          false,
+          false,
+          true,
+          true,
+          false
+        ]
+      },
+      "count": {
+        "seen": [
+          15,
+          20,
+          14,
+          20,
+          11,
+          15,
+          16,
+          9
+        ],
+        "miss": [
+          4,
+          9,
+          3,
+          5,
+          0,
+          13,
+          14,
+          2
+        ],
+        "picks": [
+          0,
+          6
+        ],
+        "explore": false,
+        "disagree": [
+          false,
+          true
+        ],
+        "reverse": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          true,
+          true,
+          false
+        ]
+      }
+    },
+    {
+      "rates": [
+        5,
+        50,
+        50,
+        5,
+        5,
+        95,
+        95,
+        5
+      ],
+      "inverted": [
+        false,
+        true,
+        true,
+        false,
+        false,
+        true,
+        true,
+        false
+      ],
+      "disagree": [
+        false,
+        false,
+        true,
+        false,
+        false,
+        true,
+        true,
+        false
+      ],
+      "keep": [
+        3,
+        0,
+        0,
+        4,
+        4,
+        0,
+        0,
+        3
+      ],
+      "flip": [
+        0,
+        4,
+        4,
+        0,
+        0,
+        4,
+        3,
+        0
+      ],
+      "learn": {
+        "seen": [
+          4,
+          36,
+          48,
+          12,
+          4,
+          6,
+          8,
+          4
+        ],
+        "miss": [
+          0,
+          22,
+          20,
+          4,
+          0,
+          6,
+          7,
+          1
+        ],
+        "picks": [
+          2,
+          1
+        ],
+        "explore": false,
+        "disagree": [
+          true,
+          false
+        ],
+        "reverse": [
+          false,
+          false,
+          true,
+          false,
+          false,
+          true,
+          true,
+          false
+        ]
+      },
+      "count": {
+        "seen": [
+          16,
+          20,
+          14,
+          20,
+          11,
+          15,
+          17,
+          9
+        ],
+        "miss": [
+          4,
+          9,
+          3,
+          5,
+          0,
+          13,
+          15,
+          2
+        ],
+        "picks": [
+          6,
+          2
+        ],
+        "explore": false,
+        "disagree": [
+          true,
+          true
+        ],
+        "reverse": [
+          false,
+          false,
+          true,
+          false,
+          false,
+          true,
+          true,
+          false
+        ]
+      }
+    },
+    {
+      "rates": [
+        5,
+        50,
+        50,
+        5,
+        5,
+        95,
+        95,
+        5
+      ],
+      "inverted": [
+        false,
+        false,
+        true,
+        false,
+        false,
+        true,
+        true,
+        false
+      ],
+      "disagree": [
+        false,
+        false,
+        true,
+        false,
+        false,
+        true,
+        true,
+        false
+      ],
+      "keep": [
+        3,
+        4,
+        0,
+        4,
+        3,
+        0,
+        0,
+        4
+      ],
+      "flip": [
+        0,
+        0,
+        4,
+        0,
+        0,
+        2,
+        4,
+        0
+      ],
+      "learn": {
+        "seen": [
+          4,
+          37,
+          49,
+          12,
+          4,
+          6,
+          8,
+          4
+        ],
+        "miss": [
+          0,
+          22,
+          21,
+          4,
+          0,
+          6,
+          7,
+          1
+        ],
+        "picks": [
+          7,
+          1
+        ],
+        "explore": true,
+        "disagree": [
+          false,
+          false
+        ],
+        "reverse": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          true,
+          true,
+          false
+        ]
+      },
+      "count": {
+        "seen": [
+          16,
+          20,
+          15,
+          20,
+          11,
+          15,
+          18,
+          9
+        ],
+        "miss": [
+          4,
+          9,
+          4,
+          5,
+          0,
+          13,
+          16,
+          2
+        ],
+        "picks": [
+          4,
+          2
+        ],
+        "explore": false,
+        "disagree": [
+          false,
+          true
+        ],
+        "reverse": [
+          false,
+          false,
+          true,
+          false,
+          false,
+          true,
+          true,
+          false
+        ]
+      }
+    },
+    {
+      "rates": [
+        5,
+        50,
+        50,
+        5,
+        5,
+        95,
+        95,
+        5
+      ],
+      "inverted": [
+        false,
+        true,
+        true,
+        false,
+        false,
+        true,
+        true,
+        false
+      ],
+      "disagree": [
+        false,
+        true,
+        true,
+        false,
+        false,
+        true,
+        true,
+        false
+      ],
+      "keep": [
+        4,
+        0,
+        0,
+        4,
+        4,
+        0,
+        0,
+        4
+      ],
+      "flip": [
+        0,
+        4,
+        4,
+        0,
+        0,
+        4,
+        4,
+        0
+      ],
+      "learn": {
+        "seen": [
+          4,
+          38,
+          49,
+          12,
+          4,
+          6,
+          8,
+          5
+        ],
+        "miss": [
+          0,
+          22,
+          21,
+          4,
+          0,
+          6,
+          7,
+          1
+        ],
+        "picks": [
+          1,
+          2
+        ],
+        "explore": false,
+        "disagree": [
+          true,
+          true
+        ],
+        "reverse": [
+          false,
+          true,
+          true,
+          false,
+          false,
+          true,
+          true,
+          false
+        ]
+      },
+      "count": {
+        "seen": [
+          16,
+          20,
+          16,
+          20,
+          12,
+          15,
+          18,
+          9
+        ],
+        "miss": [
+          4,
+          9,
+          5,
+          5,
+          0,
+          13,
+          16,
+          2
+        ],
+        "picks": [
+          1,
+          3
+        ],
+        "explore": false,
+        "disagree": [
+          true,
+          false
+        ],
+        "reverse": [
+          false,
+          true,
+          false,
+          false,
+          false,
+          true,
+          true,
+          false
+        ]
+      }
+    }
+  ],
+  "scenarios": {
+    "change": {
+      "paired": {
+        "all": {
+          "lower": -0.235872,
+          "mean": -0.230961,
+          "upper": -0.22605
+        },
+        "conflict": {
+          "lower": -0.002444,
+          "mean": 0.001984,
+          "upper": 0.006411
+        },
+        "count": {
+          "lower": 0.014984,
+          "mean": 0.021336,
+          "upper": 0.027688
+        },
+        "greedy": {
+          "lower": 0.028635,
+          "mean": 0.033794,
+          "upper": 0.038954
+        },
+        "local": {
+          "lower": -0.000631,
+          "mean": 0.004292,
+          "upper": 0.009214
+        },
+        "random": {
+          "lower": 0.007904,
+          "mean": 0.01358,
+          "upper": 0.019256
+        },
+        "reset": {
+          "lower": 0.0052,
+          "mean": 0.010002,
+          "upper": 0.014804
+        },
+        "rotate": {
+          "lower": 0.009495,
+          "mean": 0.014862,
+          "upper": 0.020229
+        },
+        "trust": {
+          "lower": 0.086801,
+          "mean": 0.091236,
+          "upper": 0.095672
+        }
+      },
+      "scores": {
+        "all": {
+          "accuracy": 0.886883,
+          "cases": 262144,
+          "checks": 65536,
+          "correct": 232491,
+          "early": 0.883499,
+          "flips": 25895,
+          "harmed": 1516,
+          "helped": 24289,
+          "inverted_lessons": 25421,
+          "late": 0.888809,
+          "ordinary_accuracy": 0.886726,
+          "quarters": [
+            0.883499,
+            0.887207,
+            0.888016,
+            0.888809
+          ],
+          "quiet_accuracy": 0.886877,
+          "quiet_inversions": 25364,
+          "unchecked": null,
+          "volatile": 0.25,
+          "volatile_by_quarter": [
+            0.25,
+            0.25,
+            0.25,
+            0.25
+          ],
+          "zero_accuracy": 0.940608,
+          "zero_checks": 905,
+          "zero_inversions": 905
+        },
+        "conflict": {
+          "accuracy": 0.653938,
+          "cases": 262144,
+          "checks": 16384,
+          "correct": 171426,
+          "early": 0.718491,
+          "flips": 10033,
+          "harmed": 1840,
+          "helped": 8146,
+          "inverted_lessons": 25421,
+          "late": 0.594696,
+          "ordinary_accuracy": 0.877197,
+          "quarters": [
+            0.718491,
+            0.763275,
+            0.539291,
+            0.594696
+          ],
+          "quiet_accuracy": 0.301717,
+          "quiet_inversions": 25364,
+          "unchecked": 0.577332,
+          "volatile": 0.127563,
+          "volatile_by_quarter": [
+            0.229248,
+            0.13208,
+            0.064209,
+            0.084717
+          ],
+          "zero_accuracy": 0.284807,
+          "zero_checks": 239,
+          "zero_inversions": 905
+        },
+        "count": {
+          "accuracy": 0.634586,
+          "cases": 262144,
+          "checks": 16384,
+          "correct": 166353,
+          "early": 0.697037,
+          "flips": 17185,
+          "harmed": 5997,
+          "helped": 11098,
+          "inverted_lessons": 25421,
+          "late": 0.58371,
+          "ordinary_accuracy": 0.781809,
+          "quarters": [
+            0.697037,
+            0.775848,
+            0.48175,
+            0.58371
+          ],
+          "quiet_accuracy": 0.400923,
+          "quiet_inversions": 25364,
+          "unchecked": 0.572881,
+          "volatile": 0.249634,
+          "volatile_by_quarter": [
+            0.260986,
+            0.249268,
+            0.244629,
+            0.243652
+          ],
+          "zero_accuracy": 0.250829,
+          "zero_checks": 0,
+          "zero_inversions": 905
+        },
+        "greedy": {
+          "accuracy": 0.622128,
+          "cases": 262144,
+          "checks": 16384,
+          "correct": 163087,
+          "early": 0.763184,
+          "flips": 17057,
+          "harmed": 6469,
+          "helped": 10515,
+          "inverted_lessons": 25421,
+          "late": 0.467987,
+          "ordinary_accuracy": 0.771806,
+          "quarters": [
+            0.763184,
+            0.83226,
+            0.425079,
+            0.467987
+          ],
+          "quiet_accuracy": 0.385813,
+          "quiet_inversions": 25364,
+          "unchecked": 0.534846,
+          "volatile": 0.299255,
+          "volatile_by_quarter": [
+            0.4021,
+            0.704834,
+            0.032715,
+            0.057373
+          ],
+          "zero_accuracy": 0.36326,
+          "zero_checks": 182,
+          "zero_inversions": 905
+        },
+        "learn": {
+          "accuracy": 0.655922,
+          "cases": 262144,
+          "checks": 16384,
+          "correct": 171946,
+          "early": 0.759323,
+          "flips": 18714,
+          "harmed": 6098,
+          "helped": 12542,
+          "inverted_lessons": 25421,
+          "late": 0.58165,
+          "ordinary_accuracy": 0.780032,
+          "quarters": [
+            0.759323,
+            0.836945,
+            0.44577,
+            0.58165
+          ],
+          "quiet_accuracy": 0.460081,
+          "quiet_inversions": 25364,
+          "unchecked": 0.578832,
+          "volatile": 0.322632,
+          "volatile_by_quarter": [
+            0.391357,
+            0.62793,
+            0.108398,
+            0.162842
+          ],
+          "zero_accuracy": 0.436464,
+          "zero_checks": 225,
+          "zero_inversions": 905
+        },
+        "local": {
+          "accuracy": 0.65163,
+          "cases": 262144,
+          "checks": 16384,
+          "correct": 170821,
+          "early": 0.677917,
+          "flips": 6881,
+          "harmed": 349,
+          "helped": 6504,
+          "inverted_lessons": 25421,
+          "late": 0.648178,
+          "ordinary_accuracy": 0.911099,
+          "quarters": [
+            0.677917,
+            0.671356,
+            0.60907,
+            0.648178
+          ],
+          "quiet_accuracy": 0.242253,
+          "quiet_inversions": 25364,
+          "unchecked": 0.57311,
+          "volatile": 0.322632,
+          "volatile_by_quarter": [
+            0.391357,
+            0.62793,
+            0.108398,
+            0.162842
+          ],
+          "zero_accuracy": 0.232597,
+          "zero_checks": 225,
+          "zero_inversions": 905
+        },
+        "random": {
+          "accuracy": 0.642342,
+          "cases": 262144,
+          "checks": 16384,
+          "correct": 168386,
+          "early": 0.717072,
+          "flips": 17693,
+          "harmed": 6075,
+          "helped": 11541,
+          "inverted_lessons": 25421,
+          "late": 0.582687,
+          "ordinary_accuracy": 0.780525,
+          "quarters": [
+            0.717072,
+            0.787186,
+            0.482422,
+            0.582687
+          ],
+          "quiet_accuracy": 0.424213,
+          "quiet_inversions": 25364,
+          "unchecked": 0.561406,
+          "volatile": 0.245544,
+          "volatile_by_quarter": [
+            0.250977,
+            0.236572,
+            0.251465,
+            0.243164
+          ],
+          "zero_accuracy": 0.424033,
+          "zero_checks": 209,
+          "zero_inversions": 905
+        },
+        "reset": {
+          "accuracy": 0.64592,
+          "cases": 262144,
+          "checks": 16384,
+          "correct": 169324,
+          "early": 0.647888,
+          "flips": 6531,
+          "harmed": 387,
+          "helped": 6119,
+          "inverted_lessons": 25421,
+          "late": 0.645569,
+          "ordinary_accuracy": 0.910401,
+          "quarters": [
+            0.647888,
+            0.64592,
+            0.644302,
+            0.645569
+          ],
+          "quiet_accuracy": 0.228404,
+          "quiet_inversions": 25364,
+          "unchecked": 0.566177,
+          "volatile": 0.245544,
+          "volatile_by_quarter": [
+            0.250977,
+            0.236572,
+            0.251465,
+            0.243164
+          ],
+          "zero_accuracy": 0.218508,
+          "zero_checks": 209,
+          "zero_inversions": 905
+        },
+        "rotate": {
+          "accuracy": 0.64106,
+          "cases": 262144,
+          "checks": 16384,
+          "correct": 168050,
+          "early": 0.728317,
+          "flips": 17949,
+          "harmed": 6254,
+          "helped": 11632,
+          "inverted_lessons": 25421,
+          "late": 0.567688,
+          "ordinary_accuracy": 0.776518,
+          "quarters": [
+            0.728317,
+            0.794861,
+            0.473373,
+            0.567688
+          ],
+          "quiet_accuracy": 0.427239,
+          "quiet_inversions": 25364,
+          "unchecked": 0.558253,
+          "volatile": 0.25,
+          "volatile_by_quarter": [
+            0.25,
+            0.25,
+            0.25,
+            0.25
+          ],
+          "zero_accuracy": 0.421547,
+          "zero_checks": 230,
+          "zero_inversions": 905
+        },
+        "trust": {
+          "accuracy": 0.564686,
+          "cases": 262144,
+          "checks": 0,
+          "correct": 148029,
+          "early": 0.566833,
+          "flips": 0,
+          "harmed": 0,
+          "helped": 0,
+          "inverted_lessons": 25421,
+          "late": 0.564392,
+          "ordinary_accuracy": 0.918491,
+          "quarters": [
+            0.566833,
+            0.564163,
+            0.563354,
+            0.564392
+          ],
+          "quiet_accuracy": 0.006387,
+          "quiet_inversions": 25364,
+          "unchecked": 0.564686,
+          "volatile": null,
+          "volatile_by_quarter": [
+            null,
+            null,
+            null,
+            null
+          ],
+          "zero_accuracy": 0,
+          "zero_checks": 0,
+          "zero_inversions": 905
+        }
+      }
+    },
+    "clean": {
+      "paired": {
+        "all": {
+          "lower": 0.024146,
+          "mean": 0.024769,
+          "upper": 0.025392
+        },
+        "conflict": {
+          "lower": -0.000068,
+          "mean": -0.000023,
+          "upper": 0.000022
+        },
+        "count": {
+          "lower": 0.003926,
+          "mean": 0.004929,
+          "upper": 0.005931
+        },
+        "greedy": {
+          "lower": -0.000645,
+          "mean": 0.000153,
+          "upper": 0.00095
+        },
+        "local": {
+          "lower": -0.000068,
+          "mean": -0.000023,
+          "upper": 0.000022
+        },
+        "random": {
+          "lower": -0.000316,
+          "mean": 0.000507,
+          "upper": 0.00133
+        },
+        "reset": {
+          "lower": -0.000523,
+          "mean": 0.000278,
+          "upper": 0.00108
+        },
+        "rotate": {
+          "lower": -0.001123,
+          "mean": -0.000248,
+          "upper": 0.000627
+        },
+        "trust": {
+          "lower": -0.009057,
+          "mean": -0.008434,
+          "upper": -0.007811
+        }
+      },
+      "scores": {
+        "all": {
+          "accuracy": 0.88623,
+          "cases": 262144,
+          "checks": 65536,
+          "correct": 232320,
+          "early": 0.883057,
+          "flips": 2432,
+          "harmed": 2432,
+          "helped": 0,
+          "inverted_lessons": 0,
+          "late": 0.888153,
+          "ordinary_accuracy": 0.88623,
+          "quarters": [
+            0.883057,
+            0.886566,
+            0.887146,
+            0.888153
+          ],
+          "quiet_accuracy": null,
+          "quiet_inversions": 0,
+          "unchecked": null,
+          "volatile": 0,
+          "volatile_by_quarter": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "zero_accuracy": null,
+          "zero_checks": 0,
+          "zero_inversions": 0
+        },
+        "conflict": {
+          "accuracy": 0.911022,
+          "cases": 262144,
+          "checks": 16384,
+          "correct": 238819,
+          "early": 0.909241,
+          "flips": 612,
+          "harmed": 612,
+          "helped": 0,
+          "inverted_lessons": 0,
+          "late": 0.911621,
+          "ordinary_accuracy": 0.911022,
+          "quarters": [
+            0.909241,
+            0.911896,
+            0.911331,
+            0.911621
+          ],
+          "quiet_accuracy": null,
+          "quiet_inversions": 0,
+          "unchecked": 0.919637,
+          "volatile": 0,
+          "volatile_by_quarter": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "zero_accuracy": null,
+          "zero_checks": 0,
+          "zero_inversions": 0
+        },
+        "count": {
+          "accuracy": 0.906071,
+          "cases": 262144,
+          "checks": 16384,
+          "correct": 237521,
+          "early": 0.903656,
+          "flips": 981,
+          "harmed": 981,
+          "helped": 0,
+          "inverted_lessons": 0,
+          "late": 0.906647,
+          "ordinary_accuracy": 0.906071,
+          "quarters": [
+            0.903656,
+            0.90625,
+            0.90773,
+            0.906647
+          ],
+          "quiet_accuracy": null,
+          "quiet_inversions": 0,
+          "unchecked": 0.935115,
+          "volatile": 0,
+          "volatile_by_quarter": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "zero_accuracy": null,
+          "zero_checks": 0,
+          "zero_inversions": 0
+        },
+        "greedy": {
+          "accuracy": 0.910847,
+          "cases": 262144,
+          "checks": 16384,
+          "correct": 238773,
+          "early": 0.910507,
+          "flips": 624,
+          "harmed": 624,
+          "helped": 0,
+          "inverted_lessons": 0,
+          "late": 0.910599,
+          "ordinary_accuracy": 0.910847,
+          "quarters": [
+            0.910507,
+            0.910919,
+            0.911362,
+            0.910599
+          ],
+          "quiet_accuracy": null,
+          "quiet_inversions": 0,
+          "unchecked": 0.919342,
+          "volatile": 0,
+          "volatile_by_quarter": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "zero_accuracy": null,
+          "zero_checks": 0,
+          "zero_inversions": 0
+        },
+        "learn": {
+          "accuracy": 0.910999,
+          "cases": 262144,
+          "checks": 16384,
+          "correct": 238813,
+          "early": 0.909149,
+          "flips": 614,
+          "harmed": 614,
+          "helped": 0,
+          "inverted_lessons": 0,
+          "late": 0.911621,
+          "ordinary_accuracy": 0.910999,
+          "quarters": [
+            0.909149,
+            0.911896,
+            0.911331,
+            0.911621
+          ],
+          "quiet_accuracy": null,
+          "quiet_inversions": 0,
+          "unchecked": 0.919607,
+          "volatile": 0,
+          "volatile_by_quarter": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "zero_accuracy": null,
+          "zero_checks": 0,
+          "zero_inversions": 0
+        },
+        "local": {
+          "accuracy": 0.911022,
+          "cases": 262144,
+          "checks": 16384,
+          "correct": 238819,
+          "early": 0.909241,
+          "flips": 612,
+          "harmed": 612,
+          "helped": 0,
+          "inverted_lessons": 0,
+          "late": 0.911621,
+          "ordinary_accuracy": 0.911022,
+          "quarters": [
+            0.909241,
+            0.911896,
+            0.911331,
+            0.911621
+          ],
+          "quiet_accuracy": null,
+          "quiet_inversions": 0,
+          "unchecked": 0.919637,
+          "volatile": 0,
+          "volatile_by_quarter": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "zero_accuracy": null,
+          "zero_checks": 0,
+          "zero_inversions": 0
+        },
+        "random": {
+          "accuracy": 0.910492,
+          "cases": 262144,
+          "checks": 16384,
+          "correct": 238680,
+          "early": 0.908035,
+          "flips": 659,
+          "harmed": 659,
+          "helped": 0,
+          "inverted_lessons": 0,
+          "late": 0.911819,
+          "ordinary_accuracy": 0.910492,
+          "quarters": [
+            0.908035,
+            0.910049,
+            0.912064,
+            0.911819
+          ],
+          "quiet_accuracy": null,
+          "quiet_inversions": 0,
+          "unchecked": 0.919169,
+          "volatile": 0,
+          "volatile_by_quarter": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "zero_accuracy": null,
+          "zero_checks": 0,
+          "zero_inversions": 0
+        },
+        "reset": {
+          "accuracy": 0.910721,
+          "cases": 262144,
+          "checks": 16384,
+          "correct": 238740,
+          "early": 0.908447,
+          "flips": 642,
+          "harmed": 642,
+          "helped": 0,
+          "inverted_lessons": 0,
+          "late": 0.911819,
+          "ordinary_accuracy": 0.910721,
+          "quarters": [
+            0.908447,
+            0.910553,
+            0.912064,
+            0.911819
+          ],
+          "quiet_accuracy": null,
+          "quiet_inversions": 0,
+          "unchecked": 0.919474,
+          "volatile": 0,
+          "volatile_by_quarter": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "zero_accuracy": null,
+          "zero_checks": 0,
+          "zero_inversions": 0
+        },
+        "rotate": {
+          "accuracy": 0.911247,
+          "cases": 262144,
+          "checks": 16384,
+          "correct": 238878,
+          "early": 0.910278,
+          "flips": 599,
+          "harmed": 599,
+          "helped": 0,
+          "inverted_lessons": 0,
+          "late": 0.911575,
+          "ordinary_accuracy": 0.911247,
+          "quarters": [
+            0.910278,
+            0.911026,
+            0.912109,
+            0.911575
+          ],
+          "quiet_accuracy": null,
+          "quiet_inversions": 0,
+          "unchecked": 0.918716,
+          "volatile": 0,
+          "volatile_by_quarter": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "zero_accuracy": null,
+          "zero_checks": 0,
+          "zero_inversions": 0
+        },
+        "trust": {
+          "accuracy": 0.919434,
+          "cases": 262144,
+          "checks": 0,
+          "correct": 241024,
+          "early": 0.91835,
+          "flips": 0,
+          "harmed": 0,
+          "helped": 0,
+          "inverted_lessons": 0,
+          "late": 0.919693,
+          "ordinary_accuracy": 0.919434,
+          "quarters": [
+            0.91835,
+            0.919678,
+            0.920013,
+            0.919693
+          ],
+          "quiet_accuracy": null,
+          "quiet_inversions": 0,
+          "unchecked": 0.919434,
+          "volatile": null,
+          "volatile_by_quarter": [
+            null,
+            null,
+            null,
+            null
+          ],
+          "zero_accuracy": null,
+          "zero_checks": 0,
+          "zero_inversions": 0
+        }
+      }
+    },
+    "noise": {
+      "paired": {
+        "all": {
+          "lower": -0.017892,
+          "mean": -0.012669,
+          "upper": -0.007445
+        },
+        "conflict": {
+          "lower": 0.056378,
+          "mean": 0.060802,
+          "upper": 0.065227
+        },
+        "count": {
+          "lower": 0.045467,
+          "mean": 0.052254,
+          "upper": 0.059041
+        },
+        "greedy": {
+          "lower": -0.002086,
+          "mean": 0.003613,
+          "upper": 0.009311
+        },
+        "local": {
+          "lower": 0.134235,
+          "mean": 0.139565,
+          "upper": 0.144894
+        },
+        "random": {
+          "lower": 0.039422,
+          "mean": 0.045609,
+          "upper": 0.051795
+        },
+        "reset": {
+          "lower": 0.158311,
+          "mean": 0.163738,
+          "upper": 0.169165
+        },
+        "rotate": {
+          "lower": 0.033244,
+          "mean": 0.038807,
+          "upper": 0.044369
+        },
+        "trust": {
+          "lower": 0.217994,
+          "mean": 0.223709,
+          "upper": 0.229424
+        }
+      },
+      "scores": {
+        "all": {
+          "accuracy": 0.802521,
+          "cases": 262144,
+          "checks": 65536,
+          "correct": 210376,
+          "early": 0.796265,
+          "flips": 27251,
+          "harmed": 5207,
+          "helped": 21933,
+          "inverted_lessons": 25393,
+          "late": 0.807785,
+          "ordinary_accuracy": 0.803434,
+          "quarters": [
+            0.796265,
+            0.803329,
+            0.802704,
+            0.807785
+          ],
+          "quiet_accuracy": 0.800835,
+          "quiet_inversions": 25342,
+          "unchecked": null,
+          "volatile": 0.25,
+          "volatile_by_quarter": [
+            0.25,
+            0.25,
+            0.25,
+            0.25
+          ],
+          "zero_accuracy": 0.836281,
+          "zero_checks": 933,
+          "zero_inversions": 933
+        },
+        "conflict": {
+          "accuracy": 0.72905,
+          "cases": 262144,
+          "checks": 16384,
+          "correct": 191116,
+          "early": 0.688171,
+          "flips": 14490,
+          "harmed": 1436,
+          "helped": 12990,
+          "inverted_lessons": 25393,
+          "late": 0.749527,
+          "ordinary_accuracy": 0.888355,
+          "quarters": [
+            0.688171,
+            0.733307,
+            0.745193,
+            0.749527
+          ],
+          "quiet_accuracy": 0.477419,
+          "quiet_inversions": 25342,
+          "unchecked": 0.704412,
+          "volatile": 0.159851,
+          "volatile_by_quarter": [
+            0.243652,
+            0.166504,
+            0.125732,
+            0.103516
+          ],
+          "zero_accuracy": 0.478564,
+          "zero_checks": 418,
+          "zero_inversions": 933
+        },
+        "count": {
+          "accuracy": 0.737598,
+          "cases": 262144,
+          "checks": 16384,
+          "correct": 193357,
+          "early": 0.668076,
+          "flips": 19590,
+          "harmed": 3632,
+          "helped": 15847,
+          "inverted_lessons": 25393,
+          "late": 0.771164,
+          "ordinary_accuracy": 0.839368,
+          "quarters": [
+            0.668076,
+            0.744675,
+            0.766479,
+            0.771164
+          ],
+          "quiet_accuracy": 0.57602,
+          "quiet_inversions": 25342,
+          "unchecked": 0.73435,
+          "volatile": 0.252563,
+          "volatile_by_quarter": [
+            0.260986,
+            0.249268,
+            0.249512,
+            0.250488
+          ],
+          "zero_accuracy": 0.509914,
+          "zero_checks": 0,
+          "zero_inversions": 933
+        },
+        "greedy": {
+          "accuracy": 0.78624,
+          "cases": 262144,
+          "checks": 16384,
+          "correct": 206108,
+          "early": 0.725372,
+          "flips": 19448,
+          "harmed": 1862,
+          "helped": 17502,
+          "inverted_lessons": 25393,
+          "late": 0.821533,
+          "ordinary_accuracy": 0.878927,
+          "quarters": [
+            0.725372,
+            0.789536,
+            0.808517,
+            0.821533
+          ],
+          "quiet_accuracy": 0.63962,
+          "quiet_inversions": 25342,
+          "unchecked": 0.779271,
+          "volatile": 0.57312,
+          "volatile_by_quarter": [
+            0.357178,
+            0.542236,
+            0.654297,
+            0.73877
+          ],
+          "zero_accuracy": 0.653805,
+          "zero_checks": 316,
+          "zero_inversions": 933
+        },
+        "learn": {
+          "accuracy": 0.789852,
+          "cases": 262144,
+          "checks": 16384,
+          "correct": 207055,
+          "early": 0.720093,
+          "flips": 20492,
+          "harmed": 2261,
+          "helped": 18150,
+          "inverted_lessons": 25393,
+          "late": 0.826981,
+          "ordinary_accuracy": 0.869946,
+          "quarters": [
+            0.720093,
+            0.795731,
+            0.816605,
+            0.826981
+          ],
+          "quiet_accuracy": 0.663227,
+          "quiet_inversions": 25342,
+          "unchecked": 0.784231,
+          "volatile": 0.558838,
+          "volatile_by_quarter": [
+            0.353271,
+            0.53833,
+            0.642334,
+            0.701416
+          ],
+          "zero_accuracy": 0.667471,
+          "zero_checks": 271,
+          "zero_inversions": 933
+        },
+        "local": {
+          "accuracy": 0.650288,
+          "cases": 262144,
+          "checks": 16384,
+          "correct": 170469,
+          "early": 0.653366,
+          "flips": 8024,
+          "harmed": 1014,
+          "helped": 6984,
+          "inverted_lessons": 25393,
+          "late": 0.649689,
+          "ordinary_accuracy": 0.89751,
+          "quarters": [
+            0.653366,
+            0.649689,
+            0.648407,
+            0.649689
+          ],
+          "quiet_accuracy": 0.259431,
+          "quiet_inversions": 25342,
+          "unchecked": 0.598145,
+          "volatile": 0.558838,
+          "volatile_by_quarter": [
+            0.353271,
+            0.53833,
+            0.642334,
+            0.701416
+          ],
+          "zero_accuracy": 0.244105,
+          "zero_checks": 271,
+          "zero_inversions": 933
+        },
+        "random": {
+          "accuracy": 0.744244,
+          "cases": 262144,
+          "checks": 16384,
+          "correct": 195099,
+          "early": 0.679855,
+          "flips": 19558,
+          "harmed": 3430,
+          "helped": 16037,
+          "inverted_lessons": 25393,
+          "late": 0.776382,
+          "ordinary_accuracy": 0.843422,
+          "quarters": [
+            0.679855,
+            0.750839,
+            0.769897,
+            0.776382
+          ],
+          "quiet_accuracy": 0.587493,
+          "quiet_inversions": 25342,
+          "unchecked": 0.725372,
+          "volatile": 0.249023,
+          "volatile_by_quarter": [
+            0.250977,
+            0.236572,
+            0.256836,
+            0.251709
+          ],
+          "zero_accuracy": 0.596463,
+          "zero_checks": 228,
+          "zero_inversions": 933
+        },
+        "reset": {
+          "accuracy": 0.626114,
+          "cases": 262144,
+          "checks": 16384,
+          "correct": 164132,
+          "early": 0.625778,
+          "flips": 6774,
+          "harmed": 1251,
+          "helped": 5493,
+          "inverted_lessons": 25393,
+          "late": 0.629639,
+          "ordinary_accuracy": 0.892111,
+          "quarters": [
+            0.625778,
+            0.625381,
+            0.623657,
+            0.629639
+          ],
+          "quiet_accuracy": 0.205469,
+          "quiet_inversions": 25342,
+          "unchecked": 0.567866,
+          "volatile": 0.249023,
+          "volatile_by_quarter": [
+            0.250977,
+            0.236572,
+            0.256836,
+            0.251709
+          ],
+          "zero_accuracy": 0.191318,
+          "zero_checks": 228,
+          "zero_inversions": 933
+        },
+        "rotate": {
+          "accuracy": 0.751045,
+          "cases": 262144,
+          "checks": 16384,
+          "correct": 196882,
+          "early": 0.688141,
+          "flips": 20230,
+          "harmed": 3517,
+          "helped": 16641,
+          "inverted_lessons": 25393,
+          "late": 0.778824,
+          "ordinary_accuracy": 0.840975,
+          "quarters": [
+            0.688141,
+            0.764282,
+            0.772934,
+            0.778824
+          ],
+          "quiet_accuracy": 0.608802,
+          "quiet_inversions": 25342,
+          "unchecked": 0.73292,
+          "volatile": 0.25,
+          "volatile_by_quarter": [
+            0.25,
+            0.25,
+            0.25,
+            0.25
+          ],
+          "zero_accuracy": 0.609057,
+          "zero_checks": 238,
+          "zero_inversions": 933
+        },
+        "trust": {
+          "accuracy": 0.566143,
+          "cases": 262144,
+          "checks": 0,
+          "correct": 148411,
+          "early": 0.566833,
+          "flips": 0,
+          "harmed": 0,
+          "helped": 0,
+          "inverted_lessons": 25393,
+          "late": 0.567764,
+          "ordinary_accuracy": 0.919967,
+          "quarters": [
+            0.566833,
+            0.564163,
+            0.565811,
+            0.567764
+          ],
+          "quiet_accuracy": 0.006807,
+          "quiet_inversions": 25342,
+          "unchecked": 0.566143,
+          "volatile": null,
+          "volatile_by_quarter": [
+            null,
+            null,
+            null,
+            null
+          ],
+          "zero_accuracy": 0,
+          "zero_checks": 0,
+          "zero_inversions": 933
+        }
+      }
+    },
+    "shuffle": {
+      "paired": {
+        "all": {
+          "lower": -0.25381,
+          "mean": -0.25108,
+          "upper": -0.248349
+        },
+        "conflict": {
+          "lower": -0.013064,
+          "mean": -0.010632,
+          "upper": -0.008199
+        },
+        "count": {
+          "lower": 0.013932,
+          "mean": 0.017651,
+          "upper": 0.021369
+        },
+        "greedy": {
+          "lower": -0.009064,
+          "mean": -0.006088,
+          "upper": -0.003112
+        },
+        "local": {
+          "lower": -0.01287,
+          "mean": -0.010139,
+          "upper": -0.007409
+        },
+        "random": {
+          "lower": 0.001439,
+          "mean": 0.004868,
+          "upper": 0.008296
+        },
+        "reset": {
+          "lower": -0.013462,
+          "mean": -0.010387,
+          "upper": -0.007313
+        },
+        "rotate": {
+          "lower": 0.003882,
+          "mean": 0.007675,
+          "upper": 0.011469
+        },
+        "trust": {
+          "lower": 0.067468,
+          "mean": 0.070366,
+          "upper": 0.073263
+        }
+      },
+      "scores": {
+        "all": {
+          "accuracy": 0.88678,
+          "cases": 262144,
+          "checks": 65536,
+          "correct": 232464,
+          "early": 0.883377,
+          "flips": 26017,
+          "harmed": 1603,
+          "helped": 24307,
+          "inverted_lessons": 25398,
+          "late": 0.889008,
+          "ordinary_accuracy": 0.885638,
+          "quarters": [
+            0.883377,
+            0.887161,
+            0.887573,
+            0.889008
+          ],
+          "quiet_accuracy": 0.888346,
+          "quiet_inversions": 25344,
+          "unchecked": null,
+          "volatile": 0.25,
+          "volatile_by_quarter": [
+            0.25,
+            0.25,
+            0.25,
+            0.25
+          ],
+          "zero_accuracy": 0.933568,
+          "zero_checks": 922,
+          "zero_inversions": 922
+        },
+        "conflict": {
+          "accuracy": 0.646332,
+          "cases": 262144,
+          "checks": 16384,
+          "correct": 169432,
+          "early": 0.643875,
+          "flips": 6745,
+          "harmed": 502,
+          "helped": 6221,
+          "inverted_lessons": 25398,
+          "late": 0.646713,
+          "ordinary_accuracy": 0.908422,
+          "quarters": [
+            0.643875,
+            0.645813,
+            0.648926,
+            0.646713
+          ],
+          "quiet_accuracy": 0.232116,
+          "quiet_inversions": 25344,
+          "unchecked": 0.566401,
+          "volatile": 0.251587,
+          "volatile_by_quarter": [
+            0.251953,
+            0.254395,
+            0.251953,
+            0.248047
+          ],
+          "zero_accuracy": 0.215022,
+          "zero_checks": 213,
+          "zero_inversions": 922
+        },
+        "count": {
+          "accuracy": 0.61805,
+          "cases": 262144,
+          "checks": 16384,
+          "correct": 162018,
+          "early": 0.625366,
+          "flips": 12949,
+          "harmed": 4481,
+          "helped": 8361,
+          "inverted_lessons": 25398,
+          "late": 0.616272,
+          "ordinary_accuracy": 0.818146,
+          "quarters": [
+            0.625366,
+            0.613373,
+            0.617188,
+            0.616272
+          ],
+          "quiet_accuracy": 0.300337,
+          "quiet_inversions": 25344,
+          "unchecked": 0.550786,
+          "volatile": 0.246338,
+          "volatile_by_quarter": [
+            0.248779,
+            0.249268,
+            0.238281,
+            0.249023
+          ],
+          "zero_accuracy": 0.121475,
+          "zero_checks": 0,
+          "zero_inversions": 922
+        },
+        "greedy": {
+          "accuracy": 0.641788,
+          "cases": 262144,
+          "checks": 16384,
+          "correct": 168241,
+          "early": 0.641235,
+          "flips": 8838,
+          "harmed": 1701,
+          "helped": 7101,
+          "inverted_lessons": 25398,
+          "late": 0.640198,
+          "ordinary_accuracy": 0.880986,
+          "quarters": [
+            0.641235,
+            0.63942,
+            0.646301,
+            0.640198
+          ],
+          "quiet_accuracy": 0.263583,
+          "quiet_inversions": 25344,
+          "unchecked": 0.56016,
+          "volatile": 0.250671,
+          "volatile_by_quarter": [
+            0.253418,
+            0.253418,
+            0.251953,
+            0.243896
+          ],
+          "zero_accuracy": 0.26654,
+          "zero_checks": 232,
+          "zero_inversions": 922
+        },
+        "learn": {
+          "accuracy": 0.6357,
+          "cases": 262144,
+          "checks": 16384,
+          "correct": 166645,
+          "early": 0.636429,
+          "flips": 9689,
+          "harmed": 2342,
+          "helped": 7317,
+          "inverted_lessons": 25398,
+          "late": 0.634476,
+          "ordinary_accuracy": 0.866,
+          "quarters": [
+            0.636429,
+            0.634003,
+            0.637894,
+            0.634476
+          ],
+          "quiet_accuracy": 0.271652,
+          "quiet_inversions": 25344,
+          "unchecked": 0.552643,
+          "volatile": 0.249817,
+          "volatile_by_quarter": [
+            0.257813,
+            0.250244,
+            0.245605,
+            0.245605
+          ],
+          "zero_accuracy": 0.25949,
+          "zero_checks": 218,
+          "zero_inversions": 922
+        },
+        "local": {
+          "accuracy": 0.64584,
+          "cases": 262144,
+          "checks": 16384,
+          "correct": 169303,
+          "early": 0.645203,
+          "flips": 6527,
+          "harmed": 412,
+          "helped": 6094,
+          "inverted_lessons": 25398,
+          "late": 0.645615,
+          "ordinary_accuracy": 0.910459,
+          "quarters": [
+            0.645203,
+            0.643768,
+            0.648773,
+            0.645615
+          ],
+          "quiet_accuracy": 0.227539,
+          "quiet_inversions": 25344,
+          "unchecked": 0.566162,
+          "volatile": 0.249817,
+          "volatile_by_quarter": [
+            0.257813,
+            0.250244,
+            0.245605,
+            0.245605
+          ],
+          "zero_accuracy": 0.219089,
+          "zero_checks": 218,
+          "zero_inversions": 922
+        },
+        "random": {
+          "accuracy": 0.630833,
+          "cases": 262144,
+          "checks": 16384,
+          "correct": 165369,
+          "early": 0.631683,
+          "flips": 11799,
+          "harmed": 3573,
+          "helped": 8166,
+          "inverted_lessons": 25398,
+          "late": 0.632065,
+          "ordinary_accuracy": 0.838407,
+          "quarters": [
+            0.631683,
+            0.627365,
+            0.632217,
+            0.632065
+          ],
+          "quiet_accuracy": 0.302527,
+          "quiet_inversions": 25344,
+          "unchecked": 0.54601,
+          "volatile": 0.243835,
+          "volatile_by_quarter": [
+            0.242432,
+            0.244873,
+            0.247803,
+            0.240234
+          ],
+          "zero_accuracy": 0.318059,
+          "zero_checks": 237,
+          "zero_inversions": 922
+        },
+        "reset": {
+          "accuracy": 0.646088,
+          "cases": 262144,
+          "checks": 16384,
+          "correct": 169368,
+          "early": 0.643951,
+          "flips": 6574,
+          "harmed": 428,
+          "helped": 6116,
+          "inverted_lessons": 25398,
+          "late": 0.646194,
+          "ordinary_accuracy": 0.91026,
+          "quarters": [
+            0.643951,
+            0.64653,
+            0.647675,
+            0.646194
+          ],
+          "quiet_accuracy": 0.228338,
+          "quiet_inversions": 25344,
+          "unchecked": 0.56635,
+          "volatile": 0.243835,
+          "volatile_by_quarter": [
+            0.242432,
+            0.244873,
+            0.247803,
+            0.240234
+          ],
+          "zero_accuracy": 0.24051,
+          "zero_checks": 237,
+          "zero_inversions": 922
+        },
+        "rotate": {
+          "accuracy": 0.628025,
+          "cases": 262144,
+          "checks": 16384,
+          "correct": 164633,
+          "early": 0.633484,
+          "flips": 12179,
+          "harmed": 3871,
+          "helped": 8269,
+          "inverted_lessons": 25398,
+          "late": 0.626419,
+          "ordinary_accuracy": 0.831562,
+          "quarters": [
+            0.633484,
+            0.62413,
+            0.628067,
+            0.626419
+          ],
+          "quiet_accuracy": 0.306542,
+          "quiet_inversions": 25344,
+          "unchecked": 0.540924,
+          "volatile": 0.248779,
+          "volatile_by_quarter": [
+            0.242432,
+            0.254883,
+            0.250977,
+            0.246826
+          ],
+          "zero_accuracy": 0.328362,
+          "zero_checks": 241,
+          "zero_inversions": 922
+        },
+        "trust": {
+          "accuracy": 0.565334,
+          "cases": 262144,
+          "checks": 0,
+          "correct": 148199,
+          "early": 0.563858,
+          "flips": 0,
+          "harmed": 0,
+          "helped": 0,
+          "inverted_lessons": 25398,
+          "late": 0.565262,
+          "ordinary_accuracy": 0.919023,
+          "quarters": [
+            0.563858,
+            0.566559,
+            0.565659,
+            0.565262
+          ],
+          "quiet_accuracy": 0.006392,
+          "quiet_inversions": 25344,
+          "unchecked": 0.565334,
+          "volatile": null,
+          "volatile_by_quarter": [
+            null,
+            null,
+            null,
+            null
+          ],
+          "zero_accuracy": 0,
+          "zero_checks": 0,
+          "zero_inversions": 922
+        }
+      }
+    },
+    "stable": {
+      "paired": {
+        "all": {
+          "lower": -0.064186,
+          "mean": -0.061237,
+          "upper": -0.058288
+        },
+        "conflict": {
+          "lower": 0.06399,
+          "mean": 0.067245,
+          "upper": 0.070501
+        },
+        "count": {
+          "lower": 0.056888,
+          "mean": 0.061104,
+          "upper": 0.065319
+        },
+        "greedy": {
+          "lower": -0.007418,
+          "mean": -0.001934,
+          "upper": 0.00355
+        },
+        "local": {
+          "lower": 0.151197,
+          "mean": 0.15443,
+          "upper": 0.157664
+        },
+        "random": {
+          "lower": 0.045495,
+          "mean": 0.049355,
+          "upper": 0.053214
+        },
+        "reset": {
+          "lower": 0.175057,
+          "mean": 0.178482,
+          "upper": 0.181907
+        },
+        "rotate": {
+          "lower": 0.041235,
+          "mean": 0.044479,
+          "upper": 0.047724
+        },
+        "trust": {
+          "lower": 0.255864,
+          "mean": 0.259487,
+          "upper": 0.26311
+        }
+      },
+      "scores": {
+        "all": {
+          "accuracy": 0.886868,
+          "cases": 262144,
+          "checks": 65536,
+          "correct": 232487,
+          "early": 0.883499,
+          "flips": 25925,
+          "harmed": 1557,
+          "helped": 24261,
+          "inverted_lessons": 25393,
+          "late": 0.888657,
+          "ordinary_accuracy": 0.887396,
+          "quarters": [
+            0.883499,
+            0.887207,
+            0.888107,
+            0.888657
+          ],
+          "quiet_accuracy": 0.885802,
+          "quiet_inversions": 25342,
+          "unchecked": null,
+          "volatile": 0.25,
+          "volatile_by_quarter": [
+            0.25,
+            0.25,
+            0.25,
+            0.25
+          ],
+          "zero_accuracy": 0.935423,
+          "zero_checks": 933,
+          "zero_inversions": 933
+        },
+        "conflict": {
+          "accuracy": 0.758385,
+          "cases": 262144,
+          "checks": 16384,
+          "correct": 198806,
+          "early": 0.718491,
+          "flips": 16139,
+          "harmed": 1212,
+          "helped": 14856,
+          "inverted_lessons": 25393,
+          "late": 0.778275,
+          "ordinary_accuracy": 0.893612,
+          "quarters": [
+            0.718491,
+            0.763275,
+            0.773499,
+            0.778275
+          ],
+          "quiet_accuracy": 0.5446,
+          "quiet_inversions": 25342,
+          "unchecked": 0.716339,
+          "volatile": 0.135986,
+          "volatile_by_quarter": [
+            0.229248,
+            0.13208,
+            0.099121,
+            0.083496
+          ],
+          "zero_accuracy": 0.552787,
+          "zero_checks": 427,
+          "zero_inversions": 933
+        },
+        "count": {
+          "accuracy": 0.764526,
+          "cases": 262144,
+          "checks": 16384,
+          "correct": 200416,
+          "early": 0.697037,
+          "flips": 19983,
+          "harmed": 2856,
+          "helped": 17020,
+          "inverted_lessons": 25393,
+          "late": 0.792496,
+          "ordinary_accuracy": 0.856544,
+          "quarters": [
+            0.697037,
+            0.775848,
+            0.792725,
+            0.792496
+          ],
+          "quiet_accuracy": 0.618292,
+          "quiet_inversions": 25342,
+          "unchecked": 0.74616,
+          "volatile": 0.252563,
+          "volatile_by_quarter": [
+            0.260986,
+            0.249268,
+            0.249512,
+            0.250488
+          ],
+          "zero_accuracy": 0.545284,
+          "zero_checks": 0,
+          "zero_inversions": 933
+        },
+        "greedy": {
+          "accuracy": 0.827564,
+          "cases": 262144,
+          "checks": 16384,
+          "correct": 216941,
+          "early": 0.763184,
+          "flips": 20784,
+          "harmed": 1064,
+          "helped": 19631,
+          "inverted_lessons": 25393,
+          "late": 0.86055,
+          "ordinary_accuracy": 0.897591,
+          "quarters": [
+            0.763184,
+            0.83226,
+            0.854263,
+            0.86055
+          ],
+          "quiet_accuracy": 0.716607,
+          "quiet_inversions": 25342,
+          "unchecked": 0.808126,
+          "volatile": 0.722839,
+          "volatile_by_quarter": [
+            0.4021,
+            0.704834,
+            0.859131,
+            0.925293
+          ],
+          "zero_accuracy": 0.703376,
+          "zero_checks": 300,
+          "zero_inversions": 933
+        },
+        "learn": {
+          "accuracy": 0.82563,
+          "cases": 262144,
+          "checks": 16384,
+          "correct": 216434,
+          "early": 0.759323,
+          "flips": 21674,
+          "harmed": 1584,
+          "helped": 19998,
+          "inverted_lessons": 25393,
+          "late": 0.854187,
+          "ordinary_accuracy": 0.885528,
+          "quarters": [
+            0.759323,
+            0.836945,
+            0.852066,
+            0.854187
+          ],
+          "quiet_accuracy": 0.730832,
+          "quiet_inversions": 25342,
+          "unchecked": 0.804911,
+          "volatile": 0.63208,
+          "volatile_by_quarter": [
+            0.391357,
+            0.62793,
+            0.739746,
+            0.769287
+          ],
+          "zero_accuracy": 0.735263,
+          "zero_checks": 291,
+          "zero_inversions": 933
+        },
+        "local": {
+          "accuracy": 0.6712,
+          "cases": 262144,
+          "checks": 16384,
+          "correct": 175951,
+          "early": 0.677917,
+          "flips": 8144,
+          "harmed": 337,
+          "helped": 7774,
+          "inverted_lessons": 25393,
+          "late": 0.667648,
+          "ordinary_accuracy": 0.913005,
+          "quarters": [
+            0.677917,
+            0.671356,
+            0.667877,
+            0.667648
+          ],
+          "quiet_accuracy": 0.288849,
+          "quiet_inversions": 25342,
+          "unchecked": 0.599004,
+          "volatile": 0.63208,
+          "volatile_by_quarter": [
+            0.391357,
+            0.62793,
+            0.739746,
+            0.769287
+          ],
+          "zero_accuracy": 0.290997,
+          "zero_checks": 291,
+          "zero_inversions": 933
+        },
+        "random": {
+          "accuracy": 0.776276,
+          "cases": 262144,
+          "checks": 16384,
+          "correct": 203496,
+          "early": 0.717072,
+          "flips": 20148,
+          "harmed": 2586,
+          "helped": 17470,
+          "inverted_lessons": 25393,
+          "late": 0.802078,
+          "ordinary_accuracy": 0.862828,
+          "quarters": [
+            0.717072,
+            0.787186,
+            0.798767,
+            0.802078
+          ],
+          "quiet_accuracy": 0.639472,
+          "quiet_inversions": 25342,
+          "unchecked": 0.740036,
+          "volatile": 0.249023,
+          "volatile_by_quarter": [
+            0.250977,
+            0.236572,
+            0.256836,
+            0.251709
+          ],
+          "zero_accuracy": 0.665595,
+          "zero_checks": 228,
+          "zero_inversions": 933
+        },
+        "reset": {
+          "accuracy": 0.647148,
+          "cases": 262144,
+          "checks": 16384,
+          "correct": 169646,
+          "early": 0.647888,
+          "flips": 6557,
+          "harmed": 396,
+          "helped": 6131,
+          "inverted_lessons": 25393,
+          "late": 0.649338,
+          "ordinary_accuracy": 0.91166,
+          "quarters": [
+            0.647888,
+            0.64592,
+            0.645447,
+            0.649338
+          ],
+          "quiet_accuracy": 0.228899,
+          "quiet_inversions": 25342,
+          "unchecked": 0.567866,
+          "volatile": 0.249023,
+          "volatile_by_quarter": [
+            0.250977,
+            0.236572,
+            0.256836,
+            0.251709
+          ],
+          "zero_accuracy": 0.226152,
+          "zero_checks": 228,
+          "zero_inversions": 933
+        },
+        "rotate": {
+          "accuracy": 0.781151,
+          "cases": 262144,
+          "checks": 16384,
+          "correct": 204774,
+          "early": 0.728317,
+          "flips": 20603,
+          "harmed": 2629,
+          "helped": 17891,
+          "inverted_lessons": 25393,
+          "late": 0.800491,
+          "ordinary_accuracy": 0.861458,
+          "quarters": [
+            0.728317,
+            0.794861,
+            0.800934,
+            0.800491
+          ],
+          "quiet_accuracy": 0.654092,
+          "quiet_inversions": 25342,
+          "unchecked": 0.74496,
+          "volatile": 0.25,
+          "volatile_by_quarter": [
+            0.25,
+            0.25,
+            0.25,
+            0.25
+          ],
+          "zero_accuracy": 0.66104,
+          "zero_checks": 238,
+          "zero_inversions": 933
+        },
+        "trust": {
+          "accuracy": 0.566143,
+          "cases": 262144,
+          "checks": 0,
+          "correct": 148411,
+          "early": 0.566833,
+          "flips": 0,
+          "harmed": 0,
+          "helped": 0,
+          "inverted_lessons": 25393,
+          "late": 0.567764,
+          "ordinary_accuracy": 0.919967,
+          "quarters": [
+            0.566833,
+            0.564163,
+            0.565811,
+            0.567764
+          ],
+          "quiet_accuracy": 0.006807,
+          "quiet_inversions": 25342,
+          "unchecked": 0.566143,
+          "volatile": null,
+          "volatile_by_quarter": [
+            null,
+            null,
+            null,
+            null
+          ],
+          "zero_accuracy": 0,
+          "zero_checks": 0,
+          "zero_inversions": 933
+        }
+      }
+    }
+  }
+}

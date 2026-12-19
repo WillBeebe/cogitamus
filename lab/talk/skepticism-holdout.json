@@ -1,0 +1,1882 @@
+{
+  "design": {
+    "allocation": "Each schedule shuffles the same instrument bank without replacement. Hidden rates in percent refer to full training and monitor inversion. Shuffle reassigns them every round. Change swaps low rates with the other rates after round 32. Noise corrupts 10% of independent checks in expectation. Clean has no deliberate inversions.",
+    "checks": 2,
+    "first_seed": 4170000,
+    "instruments": 512,
+    "paired": "Learn minus comparator. Descriptive 95% t intervals over paired schedule means conditional on a fixed pool. No key feedback. Replay is the first original schedule.",
+    "policies": "Learn ranks posterior orientation uncertainty. Conflict ranks disagreement. Both force a revisit every other round. Greedy drops forced exploration. Count ranks reported misses. Rotate cycles. Random chooses uniformly. Reset clears random's memory each round. Local uses learned purchases and only corrects audited lessons. Trust buys none. All buys eight.",
+    "rates": [
+      5,
+      5,
+      5,
+      5,
+      50,
+      50,
+      95,
+      95
+    ],
+    "rounds": 64,
+    "sample_offset": 200000,
+    "schedules": 128,
+    "scoring": "Strict key accuracy across four locations per lesson, two measurements per key. Unchecked refers to lessons without an independent standard. Quiet inversions are inverted lessons reporting at most 10 misses out of 64. Zero restricts that subset to exactly zero misses. Ordinary accuracy is on non-inverted lessons. Flips, helped and harmed count lessons relative to trust. Volatile is the fraction of checks on teachers with a 50 percent fault rate. Quarters span 16 rounds.",
+    "teachers": 8
+  },
+  "scenarios": {
+    "change": {
+      "paired": {
+        "all": {
+          "lower": -0.226015,
+          "mean": -0.22134,
+          "upper": -0.216665
+        },
+        "conflict": {
+          "lower": -0.007267,
+          "mean": -0.003052,
+          "upper": 0.001163
+        },
+        "count": {
+          "lower": 0.008542,
+          "mean": 0.014,
+          "upper": 0.019458
+        },
+        "greedy": {
+          "lower": 0.025266,
+          "mean": 0.029816,
+          "upper": 0.034366
+        },
+        "local": {
+          "lower": -0.002168,
+          "mean": 0.002312,
+          "upper": 0.006792
+        },
+        "random": {
+          "lower": 0.005227,
+          "mean": 0.01083,
+          "upper": 0.016433
+        },
+        "reset": {
+          "lower": 0.001306,
+          "mean": 0.005959,
+          "upper": 0.010611
+        },
+        "rotate": {
+          "lower": 0.003093,
+          "mean": 0.008293,
+          "upper": 0.013494
+        },
+        "trust": {
+          "lower": 0.077532,
+          "mean": 0.081665,
+          "upper": 0.085798
+        }
+      },
+      "scores": {
+        "all": {
+          "accuracy": 0.874237,
+          "cases": 262144,
+          "checks": 65536,
+          "correct": 229176,
+          "early": 0.872192,
+          "flips": 26192,
+          "harmed": 2345,
+          "helped": 23797,
+          "inverted_lessons": 25368,
+          "late": 0.875626,
+          "ordinary_accuracy": 0.875697,
+          "quarters": [
+            0.872192,
+            0.87619,
+            0.87294,
+            0.875626
+          ],
+          "quiet_accuracy": 0.872195,
+          "quiet_inversions": 25312,
+          "unchecked": null,
+          "volatile": 0.25,
+          "volatile_by_quarter": [
+            0.25,
+            0.25,
+            0.25,
+            0.25
+          ],
+          "zero_accuracy": 0.96507,
+          "zero_checks": 1002,
+          "zero_inversions": 1002
+        },
+        "conflict": {
+          "accuracy": 0.655949,
+          "cases": 262144,
+          "checks": 16384,
+          "correct": 171953,
+          "early": 0.721863,
+          "flips": 10340,
+          "harmed": 2163,
+          "helped": 8161,
+          "inverted_lessons": 25368,
+          "late": 0.593536,
+          "ordinary_accuracy": 0.877216,
+          "quarters": [
+            0.721863,
+            0.762787,
+            0.545609,
+            0.593536
+          ],
+          "quiet_accuracy": 0.305883,
+          "quiet_inversions": 25312,
+          "unchecked": 0.583817,
+          "volatile": 0.138428,
+          "volatile_by_quarter": [
+            0.246582,
+            0.158447,
+            0.067383,
+            0.081299
+          ],
+          "zero_accuracy": 0.343313,
+          "zero_checks": 302,
+          "zero_inversions": 1002
+        },
+        "count": {
+          "accuracy": 0.638897,
+          "cases": 262144,
+          "checks": 16384,
+          "correct": 167483,
+          "early": 0.706848,
+          "flips": 17628,
+          "harmed": 6294,
+          "helped": 11284,
+          "inverted_lessons": 25368,
+          "late": 0.576996,
+          "ordinary_accuracy": 0.783733,
+          "quarters": [
+            0.706848,
+            0.784561,
+            0.487183,
+            0.576996
+          ],
+          "quiet_accuracy": 0.408808,
+          "quiet_inversions": 25312,
+          "unchecked": 0.574819,
+          "volatile": 0.250732,
+          "volatile_by_quarter": [
+            0.252197,
+            0.250732,
+            0.253662,
+            0.246338
+          ],
+          "zero_accuracy": 0.27495,
+          "zero_checks": 0,
+          "zero_inversions": 1002
+        },
+        "greedy": {
+          "accuracy": 0.623081,
+          "cases": 262144,
+          "checks": 16384,
+          "correct": 163337,
+          "early": 0.762344,
+          "flips": 17203,
+          "harmed": 6736,
+          "helped": 10443,
+          "inverted_lessons": 25368,
+          "late": 0.463333,
+          "ordinary_accuracy": 0.772742,
+          "quarters": [
+            0.762344,
+            0.833374,
+            0.433273,
+            0.463333
+          ],
+          "quiet_accuracy": 0.386279,
+          "quiet_inversions": 25312,
+          "unchecked": 0.539892,
+          "volatile": 0.298096,
+          "volatile_by_quarter": [
+            0.409424,
+            0.662598,
+            0.056641,
+            0.063721
+          ],
+          "zero_accuracy": 0.423403,
+          "zero_checks": 235,
+          "zero_inversions": 1002
+        },
+        "learn": {
+          "accuracy": 0.652897,
+          "cases": 262144,
+          "checks": 16384,
+          "correct": 171153,
+          "early": 0.759888,
+          "flips": 18701,
+          "harmed": 6451,
+          "helped": 12227,
+          "inverted_lessons": 25368,
+          "late": 0.565643,
+          "ordinary_accuracy": 0.77937,
+          "quarters": [
+            0.759888,
+            0.836929,
+            0.449127,
+            0.565643
+          ],
+          "quiet_accuracy": 0.452868,
+          "quiet_inversions": 25312,
+          "unchecked": 0.580246,
+          "volatile": 0.315674,
+          "volatile_by_quarter": [
+            0.391602,
+            0.615234,
+            0.106689,
+            0.14917
+          ],
+          "zero_accuracy": 0.497006,
+          "zero_checks": 272,
+          "zero_inversions": 1002
+        },
+        "local": {
+          "accuracy": 0.650585,
+          "cases": 262144,
+          "checks": 16384,
+          "correct": 170547,
+          "early": 0.677628,
+          "flips": 6839,
+          "harmed": 605,
+          "helped": 6226,
+          "inverted_lessons": 25368,
+          "late": 0.639587,
+          "ordinary_accuracy": 0.912916,
+          "quarters": [
+            0.677628,
+            0.674301,
+            0.610825,
+            0.639587
+          ],
+          "quiet_accuracy": 0.235284,
+          "quiet_inversions": 25312,
+          "unchecked": 0.577164,
+          "volatile": 0.315674,
+          "volatile_by_quarter": [
+            0.391602,
+            0.615234,
+            0.106689,
+            0.14917
+          ],
+          "zero_accuracy": 0.267715,
+          "zero_checks": 272,
+          "zero_inversions": 1002
+        },
+        "random": {
+          "accuracy": 0.642067,
+          "cases": 262144,
+          "checks": 16384,
+          "correct": 168314,
+          "early": 0.712143,
+          "flips": 18028,
+          "harmed": 6481,
+          "helped": 11517,
+          "inverted_lessons": 25368,
+          "late": 0.583466,
+          "ordinary_accuracy": 0.779065,
+          "quarters": [
+            0.712143,
+            0.787354,
+            0.485306,
+            0.583466
+          ],
+          "quiet_accuracy": 0.425282,
+          "quiet_inversions": 25312,
+          "unchecked": 0.565226,
+          "volatile": 0.247253,
+          "volatile_by_quarter": [
+            0.245117,
+            0.251221,
+            0.250732,
+            0.241943
+          ],
+          "zero_accuracy": 0.447854,
+          "zero_checks": 236,
+          "zero_inversions": 1002
+        },
+        "reset": {
+          "accuracy": 0.646938,
+          "cases": 262144,
+          "checks": 16384,
+          "correct": 169591,
+          "early": 0.645157,
+          "flips": 6588,
+          "harmed": 606,
+          "helped": 5966,
+          "inverted_lessons": 25368,
+          "late": 0.644852,
+          "ordinary_accuracy": 0.913214,
+          "quarters": [
+            0.645157,
+            0.64801,
+            0.649734,
+            0.644852
+          ],
+          "quiet_accuracy": 0.225338,
+          "quiet_inversions": 25312,
+          "unchecked": 0.571721,
+          "volatile": 0.247253,
+          "volatile_by_quarter": [
+            0.245117,
+            0.251221,
+            0.250732,
+            0.241943
+          ],
+          "zero_accuracy": 0.234531,
+          "zero_checks": 236,
+          "zero_inversions": 1002
+        },
+        "rotate": {
+          "accuracy": 0.644604,
+          "cases": 262144,
+          "checks": 16384,
+          "correct": 168979,
+          "early": 0.724518,
+          "flips": 18058,
+          "harmed": 6405,
+          "helped": 11623,
+          "inverted_lessons": 25368,
+          "late": 0.57428,
+          "ordinary_accuracy": 0.780179,
+          "quarters": [
+            0.724518,
+            0.797653,
+            0.481964,
+            0.57428
+          ],
+          "quiet_accuracy": 0.430023,
+          "quiet_inversions": 25312,
+          "unchecked": 0.568247,
+          "volatile": 0.25,
+          "volatile_by_quarter": [
+            0.25,
+            0.25,
+            0.25,
+            0.25
+          ],
+          "zero_accuracy": 0.481537,
+          "zero_checks": 270,
+          "zero_inversions": 1002
+        },
+        "trust": {
+          "accuracy": 0.571232,
+          "cases": 262144,
+          "checks": 0,
+          "correct": 149745,
+          "early": 0.57077,
+          "flips": 0,
+          "harmed": 0,
+          "helped": 0,
+          "inverted_lessons": 25368,
+          "late": 0.569,
+          "ordinary_accuracy": 0.925911,
+          "quarters": [
+            0.57077,
+            0.570099,
+            0.575058,
+            0.569
+          ],
+          "quiet_accuracy": 0.00965,
+          "quiet_inversions": 25312,
+          "unchecked": 0.571232,
+          "volatile": null,
+          "volatile_by_quarter": [
+            null,
+            null,
+            null,
+            null
+          ],
+          "zero_accuracy": 0.00998,
+          "zero_checks": 0,
+          "zero_inversions": 1002
+        }
+      }
+    },
+    "clean": {
+      "paired": {
+        "all": {
+          "lower": 0.037446,
+          "mean": 0.038128,
+          "upper": 0.03881
+        },
+        "conflict": {
+          "lower": 0,
+          "mean": 0,
+          "upper": 0
+        },
+        "count": {
+          "lower": -0.001621,
+          "mean": -0.000504,
+          "upper": 0.000614
+        },
+        "greedy": {
+          "lower": -0.001407,
+          "mean": -0.000458,
+          "upper": 0.000492
+        },
+        "local": {
+          "lower": 0,
+          "mean": 0,
+          "upper": 0
+        },
+        "random": {
+          "lower": -0.000321,
+          "mean": 0.000732,
+          "upper": 0.001786
+        },
+        "reset": {
+          "lower": -0.000445,
+          "mean": 0.000534,
+          "upper": 0.001513
+        },
+        "rotate": {
+          "lower": -0.000007,
+          "mean": 0.000973,
+          "upper": 0.001952
+        },
+        "trust": {
+          "lower": -0.012847,
+          "mean": -0.012165,
+          "upper": -0.011483
+        }
+      },
+      "scores": {
+        "all": {
+          "accuracy": 0.875,
+          "cases": 262144,
+          "checks": 65536,
+          "correct": 229376,
+          "early": 0.873108,
+          "flips": 3712,
+          "harmed": 3584,
+          "helped": 128,
+          "inverted_lessons": 0,
+          "late": 0.876053,
+          "ordinary_accuracy": 0.875,
+          "quarters": [
+            0.873108,
+            0.877167,
+            0.873672,
+            0.876053
+          ],
+          "quiet_accuracy": null,
+          "quiet_inversions": 0,
+          "unchecked": null,
+          "volatile": 0,
+          "volatile_by_quarter": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "zero_accuracy": null,
+          "zero_checks": 0,
+          "zero_inversions": 0
+        },
+        "conflict": {
+          "accuracy": 0.913128,
+          "cases": 262144,
+          "checks": 16384,
+          "correct": 239371,
+          "early": 0.91188,
+          "flips": 898,
+          "harmed": 864,
+          "helped": 34,
+          "inverted_lessons": 0,
+          "late": 0.912796,
+          "ordinary_accuracy": 0.913128,
+          "quarters": [
+            0.91188,
+            0.915787,
+            0.912048,
+            0.912796
+          ],
+          "quiet_accuracy": null,
+          "quiet_inversions": 0,
+          "unchecked": 0.925105,
+          "volatile": 0,
+          "volatile_by_quarter": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "zero_accuracy": null,
+          "zero_checks": 0,
+          "zero_inversions": 0
+        },
+        "count": {
+          "accuracy": 0.913631,
+          "cases": 262144,
+          "checks": 16384,
+          "correct": 239503,
+          "early": 0.911331,
+          "flips": 1014,
+          "harmed": 892,
+          "helped": 122,
+          "inverted_lessons": 0,
+          "late": 0.914139,
+          "ordinary_accuracy": 0.913631,
+          "quarters": [
+            0.911331,
+            0.915451,
+            0.913605,
+            0.914139
+          ],
+          "quiet_accuracy": null,
+          "quiet_inversions": 0,
+          "unchecked": 0.940125,
+          "volatile": 0,
+          "volatile_by_quarter": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "zero_accuracy": null,
+          "zero_checks": 0,
+          "zero_inversions": 0
+        },
+        "greedy": {
+          "accuracy": 0.913586,
+          "cases": 262144,
+          "checks": 16384,
+          "correct": 239491,
+          "early": 0.912842,
+          "flips": 872,
+          "harmed": 838,
+          "helped": 34,
+          "inverted_lessons": 0,
+          "late": 0.913147,
+          "ordinary_accuracy": 0.913586,
+          "quarters": [
+            0.912842,
+            0.915665,
+            0.912689,
+            0.913147
+          ],
+          "quiet_accuracy": null,
+          "quiet_inversions": 0,
+          "unchecked": 0.925166,
+          "volatile": 0,
+          "volatile_by_quarter": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "zero_accuracy": null,
+          "zero_checks": 0,
+          "zero_inversions": 0
+        },
+        "learn": {
+          "accuracy": 0.913128,
+          "cases": 262144,
+          "checks": 16384,
+          "correct": 239371,
+          "early": 0.91188,
+          "flips": 898,
+          "harmed": 864,
+          "helped": 34,
+          "inverted_lessons": 0,
+          "late": 0.912796,
+          "ordinary_accuracy": 0.913128,
+          "quarters": [
+            0.91188,
+            0.915787,
+            0.912048,
+            0.912796
+          ],
+          "quiet_accuracy": null,
+          "quiet_inversions": 0,
+          "unchecked": 0.925105,
+          "volatile": 0,
+          "volatile_by_quarter": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "zero_accuracy": null,
+          "zero_checks": 0,
+          "zero_inversions": 0
+        },
+        "local": {
+          "accuracy": 0.913128,
+          "cases": 262144,
+          "checks": 16384,
+          "correct": 239371,
+          "early": 0.91188,
+          "flips": 898,
+          "harmed": 864,
+          "helped": 34,
+          "inverted_lessons": 0,
+          "late": 0.912796,
+          "ordinary_accuracy": 0.913128,
+          "quarters": [
+            0.91188,
+            0.915787,
+            0.912048,
+            0.912796
+          ],
+          "quiet_accuracy": null,
+          "quiet_inversions": 0,
+          "unchecked": 0.925105,
+          "volatile": 0,
+          "volatile_by_quarter": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "zero_accuracy": null,
+          "zero_checks": 0,
+          "zero_inversions": 0
+        },
+        "random": {
+          "accuracy": 0.912395,
+          "cases": 262144,
+          "checks": 16384,
+          "correct": 239179,
+          "early": 0.909485,
+          "flips": 958,
+          "harmed": 923,
+          "helped": 35,
+          "inverted_lessons": 0,
+          "late": 0.912399,
+          "ordinary_accuracy": 0.912395,
+          "quarters": [
+            0.909485,
+            0.915054,
+            0.912643,
+            0.912399
+          ],
+          "quiet_accuracy": null,
+          "quiet_inversions": 0,
+          "unchecked": 0.925339,
+          "volatile": 0,
+          "volatile_by_quarter": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "zero_accuracy": null,
+          "zero_checks": 0,
+          "zero_inversions": 0
+        },
+        "reset": {
+          "accuracy": 0.912594,
+          "cases": 262144,
+          "checks": 16384,
+          "correct": 239231,
+          "early": 0.909927,
+          "flips": 943,
+          "harmed": 908,
+          "helped": 35,
+          "inverted_lessons": 0,
+          "late": 0.912399,
+          "ordinary_accuracy": 0.912594,
+          "quarters": [
+            0.909927,
+            0.915405,
+            0.912643,
+            0.912399
+          ],
+          "quiet_accuracy": null,
+          "quiet_inversions": 0,
+          "unchecked": 0.925603,
+          "volatile": 0,
+          "volatile_by_quarter": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "zero_accuracy": null,
+          "zero_checks": 0,
+          "zero_inversions": 0
+        },
+        "rotate": {
+          "accuracy": 0.912155,
+          "cases": 262144,
+          "checks": 16384,
+          "correct": 239116,
+          "early": 0.91095,
+          "flips": 955,
+          "harmed": 925,
+          "helped": 30,
+          "inverted_lessons": 0,
+          "late": 0.911682,
+          "ordinary_accuracy": 0.912155,
+          "quarters": [
+            0.91095,
+            0.914444,
+            0.911545,
+            0.911682
+          ],
+          "quiet_accuracy": null,
+          "quiet_inversions": 0,
+          "unchecked": 0.924657,
+          "volatile": 0,
+          "volatile_by_quarter": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "zero_accuracy": null,
+          "zero_checks": 0,
+          "zero_inversions": 0
+        },
+        "trust": {
+          "accuracy": 0.925293,
+          "cases": 262144,
+          "checks": 0,
+          "correct": 242560,
+          "early": 0.923981,
+          "flips": 0,
+          "harmed": 0,
+          "helped": 0,
+          "inverted_lessons": 0,
+          "late": 0.924683,
+          "ordinary_accuracy": 0.925293,
+          "quarters": [
+            0.923981,
+            0.927063,
+            0.925446,
+            0.924683
+          ],
+          "quiet_accuracy": null,
+          "quiet_inversions": 0,
+          "unchecked": 0.925293,
+          "volatile": null,
+          "volatile_by_quarter": [
+            null,
+            null,
+            null,
+            null
+          ],
+          "zero_accuracy": null,
+          "zero_checks": 0,
+          "zero_inversions": 0
+        }
+      }
+    },
+    "noise": {
+      "paired": {
+        "all": {
+          "lower": -0.004191,
+          "mean": 0.00032,
+          "upper": 0.004831
+        },
+        "conflict": {
+          "lower": 0.057722,
+          "mean": 0.062798,
+          "upper": 0.067873
+        },
+        "count": {
+          "lower": 0.043498,
+          "mean": 0.048965,
+          "upper": 0.054433
+        },
+        "greedy": {
+          "lower": 0.004394,
+          "mean": 0.011982,
+          "upper": 0.01957
+        },
+        "local": {
+          "lower": 0.138404,
+          "mean": 0.143021,
+          "upper": 0.147637
+        },
+        "random": {
+          "lower": 0.04066,
+          "mean": 0.04657,
+          "upper": 0.052479
+        },
+        "reset": {
+          "lower": 0.160503,
+          "mean": 0.165173,
+          "upper": 0.169842
+        },
+        "rotate": {
+          "lower": 0.034702,
+          "mean": 0.039368,
+          "upper": 0.044033
+        },
+        "trust": {
+          "lower": 0.217662,
+          "mean": 0.222347,
+          "upper": 0.227033
+        }
+      },
+      "scores": {
+        "all": {
+          "accuracy": 0.792561,
+          "cases": 262144,
+          "checks": 65536,
+          "correct": 207765,
+          "early": 0.791718,
+          "flips": 27613,
+          "harmed": 5917,
+          "helped": 21642,
+          "inverted_lessons": 25372,
+          "late": 0.79129,
+          "ordinary_accuracy": 0.792277,
+          "quarters": [
+            0.791718,
+            0.799759,
+            0.787476,
+            0.79129
+          ],
+          "quiet_accuracy": 0.793292,
+          "quiet_inversions": 25328,
+          "unchecked": null,
+          "volatile": 0.25,
+          "volatile_by_quarter": [
+            0.25,
+            0.25,
+            0.25,
+            0.25
+          ],
+          "zero_accuracy": 0.872921,
+          "zero_checks": 1082,
+          "zero_inversions": 1082
+        },
+        "conflict": {
+          "accuracy": 0.730083,
+          "cases": 262144,
+          "checks": 16384,
+          "correct": 191387,
+          "early": 0.696732,
+          "flips": 15036,
+          "harmed": 1883,
+          "helped": 13120,
+          "inverted_lessons": 25372,
+          "late": 0.749039,
+          "ordinary_accuracy": 0.883882,
+          "quarters": [
+            0.696732,
+            0.736145,
+            0.738419,
+            0.749039
+          ],
+          "quiet_accuracy": 0.48702,
+          "quiet_inversions": 25328,
+          "unchecked": 0.708049,
+          "volatile": 0.169312,
+          "volatile_by_quarter": [
+            0.240234,
+            0.184082,
+            0.140625,
+            0.112305
+          ],
+          "zero_accuracy": 0.513632,
+          "zero_checks": 490,
+          "zero_inversions": 1082
+        },
+        "count": {
+          "accuracy": 0.743916,
+          "cases": 262144,
+          "checks": 16384,
+          "correct": 195013,
+          "early": 0.672485,
+          "flips": 20109,
+          "harmed": 3875,
+          "helped": 16180,
+          "inverted_lessons": 25372,
+          "late": 0.781586,
+          "ordinary_accuracy": 0.839969,
+          "quarters": [
+            0.672485,
+            0.750977,
+            0.770615,
+            0.781586
+          ],
+          "quiet_accuracy": 0.591796,
+          "quiet_inversions": 25328,
+          "unchecked": 0.74084,
+          "volatile": 0.253418,
+          "volatile_by_quarter": [
+            0.252197,
+            0.250732,
+            0.248535,
+            0.262207
+          ],
+          "zero_accuracy": 0.546673,
+          "zero_checks": 0,
+          "zero_inversions": 1082
+        },
+        "greedy": {
+          "accuracy": 0.780899,
+          "cases": 262144,
+          "checks": 16384,
+          "correct": 204708,
+          "early": 0.721893,
+          "flips": 19268,
+          "harmed": 2191,
+          "helped": 17035,
+          "inverted_lessons": 25372,
+          "late": 0.811752,
+          "ordinary_accuracy": 0.87744,
+          "quarters": [
+            0.721893,
+            0.788574,
+            0.801376,
+            0.811752
+          ],
+          "quiet_accuracy": 0.628277,
+          "quiet_inversions": 25328,
+          "unchecked": 0.77861,
+          "volatile": 0.545898,
+          "volatile_by_quarter": [
+            0.348633,
+            0.513184,
+            0.638672,
+            0.683105
+          ],
+          "zero_accuracy": 0.671673,
+          "zero_checks": 384,
+          "zero_inversions": 1082
+        },
+        "learn": {
+          "accuracy": 0.792881,
+          "cases": 262144,
+          "checks": 16384,
+          "correct": 207849,
+          "early": 0.726257,
+          "flips": 21025,
+          "harmed": 2658,
+          "helped": 18321,
+          "inverted_lessons": 25372,
+          "late": 0.827377,
+          "ordinary_accuracy": 0.867138,
+          "quarters": [
+            0.726257,
+            0.805725,
+            0.812164,
+            0.827377
+          ],
+          "quiet_accuracy": 0.675616,
+          "quiet_inversions": 25328,
+          "unchecked": 0.792058,
+          "volatile": 0.53656,
+          "volatile_by_quarter": [
+            0.340332,
+            0.501709,
+            0.61499,
+            0.689209
+          ],
+          "zero_accuracy": 0.720194,
+          "zero_checks": 343,
+          "zero_inversions": 1082
+        },
+        "local": {
+          "accuracy": 0.64986,
+          "cases": 262144,
+          "checks": 16384,
+          "correct": 170357,
+          "early": 0.655518,
+          "flips": 8080,
+          "harmed": 1234,
+          "helped": 6837,
+          "inverted_lessons": 25372,
+          "late": 0.645615,
+          "ordinary_accuracy": 0.897582,
+          "quarters": [
+            0.655518,
+            0.654373,
+            0.643936,
+            0.645615
+          ],
+          "quiet_accuracy": 0.257808,
+          "quiet_inversions": 25328,
+          "unchecked": 0.601364,
+          "volatile": 0.53656,
+          "volatile_by_quarter": [
+            0.340332,
+            0.501709,
+            0.61499,
+            0.689209
+          ],
+          "zero_accuracy": 0.289972,
+          "zero_checks": 343,
+          "zero_inversions": 1082
+        },
+        "random": {
+          "accuracy": 0.746311,
+          "cases": 262144,
+          "checks": 16384,
+          "correct": 195641,
+          "early": 0.679489,
+          "flips": 20228,
+          "harmed": 3900,
+          "helped": 16285,
+          "inverted_lessons": 25372,
+          "late": 0.778137,
+          "ordinary_accuracy": 0.838718,
+          "quarters": [
+            0.679489,
+            0.757675,
+            0.769943,
+            0.778137
+          ],
+          "quiet_accuracy": 0.600215,
+          "quiet_inversions": 25328,
+          "unchecked": 0.729558,
+          "volatile": 0.253235,
+          "volatile_by_quarter": [
+            0.245117,
+            0.251221,
+            0.257813,
+            0.258789
+          ],
+          "zero_accuracy": 0.612292,
+          "zero_checks": 270,
+          "zero_inversions": 1082
+        },
+        "reset": {
+          "accuracy": 0.627708,
+          "cases": 262144,
+          "checks": 16384,
+          "correct": 164550,
+          "early": 0.627243,
+          "flips": 6908,
+          "harmed": 1425,
+          "helped": 5464,
+          "inverted_lessons": 25372,
+          "late": 0.626343,
+          "ordinary_accuracy": 0.893524,
+          "quarters": [
+            0.627243,
+            0.631042,
+            0.626205,
+            0.626343
+          ],
+          "quiet_accuracy": 0.206866,
+          "quiet_inversions": 25328,
+          "unchecked": 0.571421,
+          "volatile": 0.253235,
+          "volatile_by_quarter": [
+            0.245117,
+            0.251221,
+            0.257813,
+            0.258789
+          ],
+          "zero_accuracy": 0.224353,
+          "zero_checks": 270,
+          "zero_inversions": 1082
+        },
+        "rotate": {
+          "accuracy": 0.753513,
+          "cases": 262144,
+          "checks": 16384,
+          "correct": 197529,
+          "early": 0.693619,
+          "flips": 20667,
+          "harmed": 3859,
+          "helped": 16766,
+          "inverted_lessons": 25372,
+          "late": 0.778397,
+          "ordinary_accuracy": 0.839296,
+          "quarters": [
+            0.693619,
+            0.768646,
+            0.773392,
+            0.778397
+          ],
+          "quiet_accuracy": 0.617903,
+          "quiet_inversions": 25328,
+          "unchecked": 0.738881,
+          "volatile": 0.25,
+          "volatile_by_quarter": [
+            0.25,
+            0.25,
+            0.25,
+            0.25
+          ],
+          "zero_accuracy": 0.64903,
+          "zero_checks": 265,
+          "zero_inversions": 1082
+        },
+        "trust": {
+          "accuracy": 0.570534,
+          "cases": 262144,
+          "checks": 0,
+          "correct": 149562,
+          "early": 0.57077,
+          "flips": 0,
+          "harmed": 0,
+          "helped": 0,
+          "inverted_lessons": 25372,
+          "late": 0.571106,
+          "ordinary_accuracy": 0.925088,
+          "quarters": [
+            0.57077,
+            0.570099,
+            0.57016,
+            0.571106
+          ],
+          "quiet_accuracy": 0.009288,
+          "quiet_inversions": 25328,
+          "unchecked": 0.570534,
+          "volatile": null,
+          "volatile_by_quarter": [
+            null,
+            null,
+            null,
+            null
+          ],
+          "zero_accuracy": 0.01317,
+          "zero_checks": 0,
+          "zero_inversions": 1082
+        }
+      }
+    },
+    "shuffle": {
+      "paired": {
+        "all": {
+          "lower": -0.24164,
+          "mean": -0.238396,
+          "upper": -0.235152
+        },
+        "conflict": {
+          "lower": -0.011444,
+          "mean": -0.008759,
+          "upper": -0.006073
+        },
+        "count": {
+          "lower": 0.008189,
+          "mean": 0.011658,
+          "upper": 0.015126
+        },
+        "greedy": {
+          "lower": -0.006713,
+          "mean": -0.003319,
+          "upper": 0.000075
+        },
+        "local": {
+          "lower": -0.011949,
+          "mean": -0.009296,
+          "upper": -0.006644
+        },
+        "random": {
+          "lower": 0.003671,
+          "mean": 0.007385,
+          "upper": 0.011099
+        },
+        "reset": {
+          "lower": -0.01445,
+          "mean": -0.011581,
+          "upper": -0.008713
+        },
+        "rotate": {
+          "lower": 0.001504,
+          "mean": 0.005116,
+          "upper": 0.008727
+        },
+        "trust": {
+          "lower": 0.063419,
+          "mean": 0.065742,
+          "upper": 0.068066
+        }
+      },
+      "scores": {
+        "all": {
+          "accuracy": 0.874237,
+          "cases": 262144,
+          "checks": 65536,
+          "correct": 229176,
+          "early": 0.872192,
+          "flips": 26270,
+          "harmed": 2343,
+          "helped": 23877,
+          "inverted_lessons": 25404,
+          "late": 0.875259,
+          "ordinary_accuracy": 0.874614,
+          "quarters": [
+            0.872192,
+            0.876678,
+            0.872818,
+            0.875259
+          ],
+          "quiet_accuracy": 0.873896,
+          "quiet_inversions": 25352,
+          "unchecked": null,
+          "volatile": 0.25,
+          "volatile_by_quarter": [
+            0.25,
+            0.25,
+            0.25,
+            0.25
+          ],
+          "zero_accuracy": 0.963796,
+          "zero_checks": 1022,
+          "zero_inversions": 1022
+        },
+        "conflict": {
+          "accuracy": 0.6446,
+          "cases": 262144,
+          "checks": 16384,
+          "correct": 168978,
+          "early": 0.645294,
+          "flips": 6689,
+          "harmed": 697,
+          "helped": 5979,
+          "inverted_lessons": 25404,
+          "late": 0.64592,
+          "ordinary_accuracy": 0.909866,
+          "quarters": [
+            0.645294,
+            0.641159,
+            0.646027,
+            0.64592
+          ],
+          "quiet_accuracy": 0.225771,
+          "quiet_inversions": 25352,
+          "unchecked": 0.568604,
+          "volatile": 0.250427,
+          "volatile_by_quarter": [
+            0.260742,
+            0.237305,
+            0.253662,
+            0.25
+          ],
+          "zero_accuracy": 0.235078,
+          "zero_checks": 240,
+          "zero_inversions": 1022
+        },
+        "count": {
+          "accuracy": 0.624184,
+          "cases": 262144,
+          "checks": 16384,
+          "correct": 163626,
+          "early": 0.629456,
+          "flips": 12283,
+          "harmed": 4086,
+          "helped": 8147,
+          "inverted_lessons": 25404,
+          "late": 0.624283,
+          "ordinary_accuracy": 0.833867,
+          "quarters": [
+            0.629456,
+            0.623688,
+            0.619308,
+            0.624283
+          ],
+          "quiet_accuracy": 0.291999,
+          "quiet_inversions": 25352,
+          "unchecked": 0.555145,
+          "volatile": 0.255737,
+          "volatile_by_quarter": [
+            0.246826,
+            0.253418,
+            0.262451,
+            0.260254
+          ],
+          "zero_accuracy": 0.123532,
+          "zero_checks": 0,
+          "zero_inversions": 1022
+        },
+        "greedy": {
+          "accuracy": 0.63916,
+          "cases": 262144,
+          "checks": 16384,
+          "correct": 167552,
+          "early": 0.641647,
+          "flips": 8701,
+          "harmed": 1907,
+          "helped": 6780,
+          "inverted_lessons": 25404,
+          "late": 0.640579,
+          "ordinary_accuracy": 0.882189,
+          "quarters": [
+            0.641647,
+            0.632965,
+            0.641449,
+            0.640579
+          ],
+          "quiet_accuracy": 0.255433,
+          "quiet_inversions": 25352,
+          "unchecked": 0.560801,
+          "volatile": 0.246887,
+          "volatile_by_quarter": [
+            0.250732,
+            0.240967,
+            0.242188,
+            0.253662
+          ],
+          "zero_accuracy": 0.292074,
+          "zero_checks": 273,
+          "zero_inversions": 1022
+        },
+        "learn": {
+          "accuracy": 0.635841,
+          "cases": 262144,
+          "checks": 16384,
+          "correct": 166682,
+          "early": 0.639069,
+          "flips": 9836,
+          "harmed": 2591,
+          "helped": 7228,
+          "inverted_lessons": 25404,
+          "late": 0.636459,
+          "ordinary_accuracy": 0.86692,
+          "quarters": [
+            0.639069,
+            0.630478,
+            0.63736,
+            0.636459
+          ],
+          "quiet_accuracy": 0.271083,
+          "quiet_inversions": 25352,
+          "unchecked": 0.556559,
+          "volatile": 0.255188,
+          "volatile_by_quarter": [
+            0.26001,
+            0.24707,
+            0.260986,
+            0.252686
+          ],
+          "zero_accuracy": 0.28865,
+          "zero_checks": 243,
+          "zero_inversions": 1022
+        },
+        "local": {
+          "accuracy": 0.645138,
+          "cases": 262144,
+          "checks": 16384,
+          "correct": 169119,
+          "early": 0.647888,
+          "flips": 6512,
+          "harmed": 591,
+          "helped": 5905,
+          "inverted_lessons": 25404,
+          "late": 0.646637,
+          "ordinary_accuracy": 0.912321,
+          "quarters": [
+            0.647888,
+            0.640411,
+            0.645615,
+            0.646637
+          ],
+          "quiet_accuracy": 0.223276,
+          "quiet_inversions": 25352,
+          "unchecked": 0.568954,
+          "volatile": 0.255188,
+          "volatile_by_quarter": [
+            0.26001,
+            0.24707,
+            0.260986,
+            0.252686
+          ],
+          "zero_accuracy": 0.239237,
+          "zero_checks": 243,
+          "zero_inversions": 1022
+        },
+        "random": {
+          "accuracy": 0.628456,
+          "cases": 262144,
+          "checks": 16384,
+          "correct": 164746,
+          "early": 0.63472,
+          "flips": 12652,
+          "harmed": 4236,
+          "helped": 8395,
+          "inverted_lessons": 25404,
+          "late": 0.62825,
+          "ordinary_accuracy": 0.828784,
+          "quarters": [
+            0.63472,
+            0.62825,
+            0.622604,
+            0.62825
+          ],
+          "quiet_accuracy": 0.312037,
+          "quiet_inversions": 25352,
+          "unchecked": 0.547078,
+          "volatile": 0.24707,
+          "volatile_by_quarter": [
+            0.245605,
+            0.241211,
+            0.244141,
+            0.257324
+          ],
+          "zero_accuracy": 0.321184,
+          "zero_checks": 238,
+          "zero_inversions": 1022
+        },
+        "reset": {
+          "accuracy": 0.647423,
+          "cases": 262144,
+          "checks": 16384,
+          "correct": 169718,
+          "early": 0.644699,
+          "flips": 6682,
+          "harmed": 588,
+          "helped": 6078,
+          "inverted_lessons": 25404,
+          "late": 0.648911,
+          "ordinary_accuracy": 0.912507,
+          "quarters": [
+            0.644699,
+            0.648193,
+            0.647888,
+            0.648911
+          ],
+          "quiet_accuracy": 0.22871,
+          "quiet_inversions": 25352,
+          "unchecked": 0.572367,
+          "volatile": 0.24707,
+          "volatile_by_quarter": [
+            0.245605,
+            0.241211,
+            0.244141,
+            0.257324
+          ],
+          "zero_accuracy": 0.231164,
+          "zero_checks": 238,
+          "zero_inversions": 1022
+        },
+        "rotate": {
+          "accuracy": 0.630726,
+          "cases": 262144,
+          "checks": 16384,
+          "correct": 165341,
+          "early": 0.636917,
+          "flips": 11846,
+          "harmed": 3764,
+          "helped": 8061,
+          "inverted_lessons": 25404,
+          "late": 0.630417,
+          "ordinary_accuracy": 0.839853,
+          "quarters": [
+            0.636917,
+            0.62616,
+            0.62941,
+            0.630417
+          ],
+          "quiet_accuracy": 0.300469,
+          "quiet_inversions": 25352,
+          "unchecked": 0.549723,
+          "volatile": 0.248596,
+          "volatile_by_quarter": [
+            0.242676,
+            0.25415,
+            0.253418,
+            0.244141
+          ],
+          "zero_accuracy": 0.324609,
+          "zero_checks": 256,
+          "zero_inversions": 1022
+        },
+        "trust": {
+          "accuracy": 0.570099,
+          "cases": 262144,
+          "checks": 0,
+          "correct": 149448,
+          "early": 0.569672,
+          "flips": 0,
+          "harmed": 0,
+          "helped": 0,
+          "inverted_lessons": 25404,
+          "late": 0.570572,
+          "ordinary_accuracy": 0.925234,
+          "quarters": [
+            0.569672,
+            0.568329,
+            0.571823,
+            0.570572
+          ],
+          "quiet_accuracy": 0.009092,
+          "quiet_inversions": 25352,
+          "unchecked": 0.570099,
+          "volatile": null,
+          "volatile_by_quarter": [
+            null,
+            null,
+            null,
+            null
+          ],
+          "zero_accuracy": 0.011742,
+          "zero_checks": 0,
+          "zero_inversions": 1022
+        }
+      }
+    },
+    "stable": {
+      "paired": {
+        "all": {
+          "lower": -0.052766,
+          "mean": -0.049393,
+          "upper": -0.04602
+        },
+        "conflict": {
+          "lower": 0.063289,
+          "mean": 0.067139,
+          "upper": 0.070988
+        },
+        "count": {
+          "lower": 0.048314,
+          "mean": 0.052525,
+          "upper": 0.056735
+        },
+        "greedy": {
+          "lower": -0.005517,
+          "mean": -0.000225,
+          "upper": 0.005067
+        },
+        "local": {
+          "lower": 0.15035,
+          "mean": 0.153851,
+          "upper": 0.157351
+        },
+        "random": {
+          "lower": 0.04478,
+          "mean": 0.04921,
+          "upper": 0.05364
+        },
+        "reset": {
+          "lower": 0.174191,
+          "mean": 0.17804,
+          "upper": 0.181888
+        },
+        "rotate": {
+          "lower": 0.040997,
+          "mean": 0.044487,
+          "upper": 0.047977
+        },
+        "trust": {
+          "lower": 0.250314,
+          "mean": 0.254158,
+          "upper": 0.258002
+        }
+      },
+      "scores": {
+        "all": {
+          "accuracy": 0.874084,
+          "cases": 262144,
+          "checks": 65536,
+          "correct": 229136,
+          "early": 0.872192,
+          "flips": 26206,
+          "harmed": 2329,
+          "helped": 23817,
+          "inverted_lessons": 25372,
+          "late": 0.87471,
+          "ordinary_accuracy": 0.874894,
+          "quarters": [
+            0.872192,
+            0.87619,
+            0.873245,
+            0.87471
+          ],
+          "quiet_accuracy": 0.873016,
+          "quiet_inversions": 25328,
+          "unchecked": null,
+          "volatile": 0.25,
+          "volatile_by_quarter": [
+            0.25,
+            0.25,
+            0.25,
+            0.25
+          ],
+          "zero_accuracy": 0.961414,
+          "zero_checks": 1082,
+          "zero_inversions": 1082
+        },
+        "conflict": {
+          "accuracy": 0.757553,
+          "cases": 262144,
+          "checks": 16384,
+          "correct": 198588,
+          "early": 0.721863,
+          "flips": 16146,
+          "harmed": 1462,
+          "helped": 14650,
+          "inverted_lessons": 25372,
+          "late": 0.776749,
+          "ordinary_accuracy": 0.893518,
+          "quarters": [
+            0.721863,
+            0.762787,
+            0.768814,
+            0.776749
+          ],
+          "quiet_accuracy": 0.5427,
+          "quiet_inversions": 25328,
+          "unchecked": 0.718953,
+          "volatile": 0.152771,
+          "volatile_by_quarter": [
+            0.246582,
+            0.158447,
+            0.114746,
+            0.091309
+          ],
+          "zero_accuracy": 0.573244,
+          "zero_checks": 513,
+          "zero_inversions": 1082
+        },
+        "count": {
+          "accuracy": 0.772167,
+          "cases": 262144,
+          "checks": 16384,
+          "correct": 202419,
+          "early": 0.706848,
+          "flips": 20082,
+          "harmed": 2837,
+          "helped": 17185,
+          "inverted_lessons": 25372,
+          "late": 0.800018,
+          "ordinary_accuracy": 0.863136,
+          "quarters": [
+            0.706848,
+            0.784561,
+            0.797241,
+            0.800018
+          ],
+          "quiet_accuracy": 0.627951,
+          "quiet_inversions": 25328,
+          "unchecked": 0.752701,
+          "volatile": 0.253418,
+          "volatile_by_quarter": [
+            0.252197,
+            0.250732,
+            0.248535,
+            0.262207
+          ],
+          "zero_accuracy": 0.561922,
+          "zero_checks": 0,
+          "zero_inversions": 1082
+        },
+        "greedy": {
+          "accuracy": 0.824917,
+          "cases": 262144,
+          "checks": 16384,
+          "correct": 216247,
+          "early": 0.762344,
+          "flips": 20671,
+          "harmed": 1325,
+          "helped": 19298,
+          "inverted_lessons": 25372,
+          "late": 0.857086,
+          "ordinary_accuracy": 0.897638,
+          "quarters": [
+            0.762344,
+            0.833374,
+            0.846863,
+            0.857086
+          ],
+          "quiet_accuracy": 0.710054,
+          "quiet_inversions": 25328,
+          "unchecked": 0.809057,
+          "volatile": 0.680115,
+          "volatile_by_quarter": [
+            0.409424,
+            0.662598,
+            0.791504,
+            0.856934
+          ],
+          "zero_accuracy": 0.750924,
+          "zero_checks": 367,
+          "zero_inversions": 1082
+        },
+        "learn": {
+          "accuracy": 0.824692,
+          "cases": 262144,
+          "checks": 16384,
+          "correct": 216188,
+          "early": 0.759888,
+          "flips": 21641,
+          "harmed": 1840,
+          "helped": 19755,
+          "inverted_lessons": 25372,
+          "late": 0.855499,
+          "ordinary_accuracy": 0.886005,
+          "quarters": [
+            0.759888,
+            0.836929,
+            0.846451,
+            0.855499
+          ],
+          "quiet_accuracy": 0.727949,
+          "quiet_inversions": 25328,
+          "unchecked": 0.808914,
+          "volatile": 0.627869,
+          "volatile_by_quarter": [
+            0.391602,
+            0.615234,
+            0.735596,
+            0.769043
+          ],
+          "zero_accuracy": 0.773105,
+          "zero_checks": 351,
+          "zero_inversions": 1082
+        },
+        "local": {
+          "accuracy": 0.670841,
+          "cases": 262144,
+          "checks": 16384,
+          "correct": 175857,
+          "early": 0.677628,
+          "flips": 8098,
+          "harmed": 499,
+          "helped": 7587,
+          "inverted_lessons": 25372,
+          "late": 0.66748,
+          "ordinary_accuracy": 0.914687,
+          "quarters": [
+            0.677628,
+            0.674301,
+            0.663956,
+            0.66748
+          ],
+          "quiet_accuracy": 0.284942,
+          "quiet_inversions": 25328,
+          "unchecked": 0.60378,
+          "volatile": 0.627869,
+          "volatile_by_quarter": [
+            0.391602,
+            0.615234,
+            0.735596,
+            0.769043
+          ],
+          "zero_accuracy": 0.321627,
+          "zero_checks": 351,
+          "zero_inversions": 1082
+        },
+        "random": {
+          "accuracy": 0.775482,
+          "cases": 262144,
+          "checks": 16384,
+          "correct": 203288,
+          "early": 0.712143,
+          "flips": 20459,
+          "harmed": 2970,
+          "helped": 17442,
+          "inverted_lessons": 25372,
+          "late": 0.80455,
+          "ordinary_accuracy": 0.859837,
+          "quarters": [
+            0.712143,
+            0.787354,
+            0.797882,
+            0.80455
+          ],
+          "quiet_accuracy": 0.642204,
+          "quiet_inversions": 25328,
+          "unchecked": 0.743195,
+          "volatile": 0.253235,
+          "volatile_by_quarter": [
+            0.245117,
+            0.251221,
+            0.257813,
+            0.258789
+          ],
+          "zero_accuracy": 0.663124,
+          "zero_checks": 270,
+          "zero_inversions": 1082
+        },
+        "reset": {
+          "accuracy": 0.646652,
+          "cases": 262144,
+          "checks": 16384,
+          "correct": 169516,
+          "early": 0.645157,
+          "flips": 6571,
+          "harmed": 582,
+          "helped": 5969,
+          "inverted_lessons": 25372,
+          "late": 0.646652,
+          "ordinary_accuracy": 0.912639,
+          "quarters": [
+            0.645157,
+            0.64801,
+            0.64679,
+            0.646652
+          ],
+          "quiet_accuracy": 0.225541,
+          "quiet_inversions": 25328,
+          "unchecked": 0.571421,
+          "volatile": 0.253235,
+          "volatile_by_quarter": [
+            0.245117,
+            0.251221,
+            0.257813,
+            0.258789
+          ],
+          "zero_accuracy": 0.25,
+          "zero_checks": 270,
+          "zero_inversions": 1082
+        },
+        "rotate": {
+          "accuracy": 0.780205,
+          "cases": 262144,
+          "checks": 16384,
+          "correct": 204526,
+          "early": 0.724518,
+          "flips": 20546,
+          "harmed": 2849,
+          "helped": 17652,
+          "inverted_lessons": 25372,
+          "late": 0.801147,
+          "ordinary_accuracy": 0.862339,
+          "quarters": [
+            0.724518,
+            0.797653,
+            0.797501,
+            0.801147
+          ],
+          "quiet_accuracy": 0.650308,
+          "quiet_inversions": 25328,
+          "unchecked": 0.749069,
+          "volatile": 0.25,
+          "volatile_by_quarter": [
+            0.25,
+            0.25,
+            0.25,
+            0.25
+          ],
+          "zero_accuracy": 0.689233,
+          "zero_checks": 265,
+          "zero_inversions": 1082
+        },
+        "trust": {
+          "accuracy": 0.570534,
+          "cases": 262144,
+          "checks": 0,
+          "correct": 149562,
+          "early": 0.57077,
+          "flips": 0,
+          "harmed": 0,
+          "helped": 0,
+          "inverted_lessons": 25372,
+          "late": 0.571106,
+          "ordinary_accuracy": 0.925088,
+          "quarters": [
+            0.57077,
+            0.570099,
+            0.57016,
+            0.571106
+          ],
+          "quiet_accuracy": 0.009288,
+          "quiet_inversions": 25328,
+          "unchecked": 0.570534,
+          "volatile": null,
+          "volatile_by_quarter": [
+            null,
+            null,
+            null,
+            null
+          ],
+          "zero_accuracy": 0.01317,
+          "zero_checks": 0,
+          "zero_inversions": 1082
+        }
+      }
+    }
+  }
+}
