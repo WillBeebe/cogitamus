@@ -1,0 +1,1101 @@
+{
+  "design": {
+    "checks": 2,
+    "controls": "Shuffled randomizes time order separately within each training tape before fitting. Stationary uses the learned initial and emission probabilities with all transitions disabled. Both see chronological evidence at test time. Paired differences are learned minus comparator.",
+    "instruments": 512,
+    "rounds": 64,
+    "schedules": 128,
+    "teachers": 8,
+    "test_seed": 8170000,
+    "training": "Exploratory follow-up. Train a three-state Bernoulli hidden Markov model for 40 EM iterations on 1,024 sixteen-check sequences from the original partial schedules. No labels, key feedback, scores, actual rate values or change times are inputs. Freeze parameters at eight decimals. Filter each teacher from scratch at test time using just its purchased prefix.",
+    "training_seed": 6170000,
+    "transfer": "The third pool uses the same schedule families and new instruments. The fourth uses initial rates 8,12,16,22,38,61,79,88 percent in random order. Rates 8,16,79,88 independently switch to their complements once at rounds sampled uniformly from 13 through 40.",
+    "unfamiliar_seed": 9170000
+  },
+  "models": {
+    "learned": {
+      "initial": [
+        0.48257663,
+        0.28355206,
+        0.23387131
+      ],
+      "transition": [
+        [
+          0.97616387,
+          0.00051813,
+          0.023318
+        ],
+        [
+          0.00459072,
+          0.99095057,
+          0.00445871
+        ],
+        [
+          0.04537281,
+          0.00164486,
+          0.95298233
+        ]
+      ],
+      "emission": [
+        0.07672878,
+        0.49877097,
+        0.92725755
+      ]
+    },
+    "shuffled": {
+      "initial": [
+        0.36917773,
+        0.50773851,
+        0.12308376
+      ],
+      "transition": [
+        [
+          0.99842054,
+          0.00157945,
+          1e-8
+        ],
+        [
+          0.00332476,
+          0.9943241,
+          0.00235114
+        ],
+        [
+          0.0000018,
+          0.0028223,
+          0.9971759
+        ]
+      ],
+      "emission": [
+        0.08532394,
+        0.50290097,
+        0.91321083
+      ]
+    },
+    "stationary": {
+      "initial": [
+        0.48257663,
+        0.28355206,
+        0.23387131
+      ],
+      "transition": [
+        [
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          0
+        ],
+        [
+          0,
+          0,
+          1
+        ]
+      ],
+      "emission": [
+        0.07672878,
+        0.49877097,
+        0.92725755
+      ]
+    }
+  },
+  "scenarios": {
+    "partial": {
+      "paired": {
+        "adaptive": {
+          "lower": 0.010987,
+          "mean": 0.01289,
+          "upper": 0.014793
+        },
+        "decay": {
+          "lower": 0.015534,
+          "mean": 0.017494,
+          "upper": 0.019454
+        },
+        "eight": {
+          "lower": 0.021024,
+          "mean": 0.023289,
+          "upper": 0.025554
+        },
+        "four": {
+          "lower": 0.009765,
+          "mean": 0.011658,
+          "upper": 0.01355
+        },
+        "full": {
+          "lower": 0.036782,
+          "mean": 0.039574,
+          "upper": 0.042365
+        },
+        "shuffled": {
+          "lower": 0.010247,
+          "mean": 0.012005,
+          "upper": 0.013763
+        },
+        "stationary": {
+          "lower": 0.029835,
+          "mean": 0.032368,
+          "upper": 0.034901
+        },
+        "two": {
+          "lower": 0.016235,
+          "mean": 0.018826,
+          "upper": 0.021416
+        }
+      },
+      "scores": {
+        "adaptive": {
+          "accuracy": 0.748447,
+          "brier": 0.187406,
+          "cases": 262144,
+          "changed": 0.710832,
+          "changed_cases": 37480,
+          "checks": 16384,
+          "correct": 196201,
+          "post": [
+            0.397339,
+            0.708984,
+            0.802856
+          ],
+          "stable": 0.753433,
+          "stable_cases": 196608,
+          "unchecked": 0.708898
+        },
+        "decay": {
+          "accuracy": 0.743843,
+          "brier": 0.1892,
+          "cases": 262144,
+          "changed": 0.659498,
+          "changed_cases": 37480,
+          "checks": 16384,
+          "correct": 194994,
+          "post": [
+            0.362793,
+            0.566162,
+            0.749512
+          ],
+          "stable": 0.755564,
+          "stable_cases": 196608,
+          "unchecked": 0.702759
+        },
+        "eight": {
+          "accuracy": 0.738049,
+          "brier": 0.190585,
+          "cases": 262144,
+          "changed": 0.622145,
+          "changed_cases": 37480,
+          "checks": 16384,
+          "correct": 193475,
+          "post": [
+            0.308838,
+            0.438721,
+            0.724731
+          ],
+          "stable": 0.755758,
+          "stable_cases": 196608,
+          "unchecked": 0.695033
+        },
+        "four": {
+          "accuracy": 0.74968,
+          "brier": 0.18757,
+          "cases": 262144,
+          "changed": 0.730283,
+          "changed_cases": 37480,
+          "checks": 16384,
+          "correct": 196524,
+          "post": [
+            0.390503,
+            0.751831,
+            0.848755
+          ],
+          "stable": 0.751012,
+          "stable_cases": 196608,
+          "unchecked": 0.710541
+        },
+        "full": {
+          "accuracy": 0.721764,
+          "brier": 0.196577,
+          "cases": 262144,
+          "changed": 0.50651,
+          "changed_cases": 37480,
+          "checks": 16384,
+          "correct": 189206,
+          "post": [
+            0.307373,
+            0.391235,
+            0.479614
+          ],
+          "stable": 0.756088,
+          "stable_cases": 196608,
+          "unchecked": 0.673319
+        },
+        "learned": {
+          "accuracy": 0.761337,
+          "brier": 0.180029,
+          "cases": 262144,
+          "changed": 0.756297,
+          "changed_cases": 37480,
+          "checks": 16384,
+          "correct": 199580,
+          "post": [
+            0.452881,
+            0.800415,
+            0.845703
+          ],
+          "stable": 0.75503,
+          "stable_cases": 196608,
+          "unchecked": 0.726084
+        },
+        "shuffled": {
+          "accuracy": 0.749332,
+          "brier": 0.190429,
+          "cases": 262144,
+          "changed": 0.640075,
+          "changed_cases": 37480,
+          "checks": 16384,
+          "correct": 196433,
+          "post": [
+            0.311279,
+            0.525391,
+            0.745239
+          ],
+          "stable": 0.760701,
+          "stable_cases": 196608,
+          "unchecked": 0.710078
+        },
+        "stationary": {
+          "accuracy": 0.72897,
+          "brier": 0.19643,
+          "cases": 262144,
+          "changed": 0.497946,
+          "changed_cases": 37480,
+          "checks": 16384,
+          "correct": 191095,
+          "post": [
+            0.291626,
+            0.362671,
+            0.508423
+          ],
+          "stable": 0.760585,
+          "stable_cases": 196608,
+          "unchecked": 0.682927
+        },
+        "two": {
+          "accuracy": 0.742512,
+          "brier": 0.195505,
+          "cases": 262144,
+          "changed": 0.759925,
+          "changed_cases": 37480,
+          "checks": 16384,
+          "correct": 194645,
+          "post": [
+            0.580444,
+            0.800415,
+            0.797485
+          ],
+          "stable": 0.737452,
+          "stable_cases": 196608,
+          "unchecked": 0.700984
+        }
+      }
+    },
+    "repeat": {
+      "paired": {
+        "adaptive": {
+          "lower": 0.010967,
+          "mean": 0.012947,
+          "upper": 0.014927
+        },
+        "decay": {
+          "lower": 0.014311,
+          "mean": 0.01638,
+          "upper": 0.01845
+        },
+        "eight": {
+          "lower": 0.030978,
+          "mean": 0.033516,
+          "upper": 0.036054
+        },
+        "four": {
+          "lower": 0.011682,
+          "mean": 0.013626,
+          "upper": 0.015571
+        },
+        "full": {
+          "lower": 0.019815,
+          "mean": 0.022419,
+          "upper": 0.025023
+        },
+        "shuffled": {
+          "lower": 0.006186,
+          "mean": 0.007904,
+          "upper": 0.009622
+        },
+        "stationary": {
+          "lower": 0.01528,
+          "mean": 0.017742,
+          "upper": 0.020204
+        },
+        "two": {
+          "lower": 0.010446,
+          "mean": 0.01305,
+          "upper": 0.015654
+        }
+      },
+      "scores": {
+        "adaptive": {
+          "accuracy": 0.734974,
+          "brier": 0.196429,
+          "cases": 262144,
+          "changed": 0.616596,
+          "changed_cases": 37480,
+          "checks": 16384,
+          "correct": 192669,
+          "post": [
+            0.397339,
+            0.708984,
+            0.606567
+          ],
+          "stable": 0.753433,
+          "stable_cases": 196608,
+          "unchecked": 0.690938
+        },
+        "decay": {
+          "accuracy": 0.731541,
+          "brier": 0.195835,
+          "cases": 262144,
+          "changed": 0.573453,
+          "changed_cases": 37480,
+          "checks": 16384,
+          "correct": 191769,
+          "post": [
+            0.362793,
+            0.566162,
+            0.594238
+          ],
+          "stable": 0.755564,
+          "stable_cases": 196608,
+          "unchecked": 0.686361
+        },
+        "eight": {
+          "accuracy": 0.714405,
+          "brier": 0.200784,
+          "cases": 262144,
+          "changed": 0.456777,
+          "changed_cases": 37480,
+          "checks": 16384,
+          "correct": 187277,
+          "post": [
+            0.308838,
+            0.438721,
+            0.529297
+          ],
+          "stable": 0.755758,
+          "stable_cases": 196608,
+          "unchecked": 0.663513
+        },
+        "four": {
+          "accuracy": 0.734295,
+          "brier": 0.19887,
+          "cases": 262144,
+          "changed": 0.622679,
+          "changed_cases": 37480,
+          "checks": 16384,
+          "correct": 192491,
+          "post": [
+            0.390503,
+            0.751831,
+            0.599731
+          ],
+          "stable": 0.751012,
+          "stable_cases": 196608,
+          "unchecked": 0.690033
+        },
+        "full": {
+          "accuracy": 0.725502,
+          "brier": 0.195823,
+          "cases": 262144,
+          "changed": 0.532657,
+          "changed_cases": 37480,
+          "checks": 16384,
+          "correct": 190186,
+          "post": [
+            0.307373,
+            0.391235,
+            0.561035
+          ],
+          "stable": 0.756088,
+          "stable_cases": 196608,
+          "unchecked": 0.678309
+        },
+        "learned": {
+          "accuracy": 0.747921,
+          "brier": 0.192171,
+          "cases": 262144,
+          "changed": 0.66246,
+          "changed_cases": 37480,
+          "checks": 16384,
+          "correct": 196063,
+          "post": [
+            0.452881,
+            0.800415,
+            0.600708
+          ],
+          "stable": 0.75503,
+          "stable_cases": 196608,
+          "unchecked": 0.708201
+        },
+        "shuffled": {
+          "accuracy": 0.740017,
+          "brier": 0.194066,
+          "cases": 262144,
+          "changed": 0.57492,
+          "changed_cases": 37480,
+          "checks": 16384,
+          "correct": 193991,
+          "post": [
+            0.311279,
+            0.525391,
+            0.591187
+          ],
+          "stable": 0.760701,
+          "stable_cases": 196608,
+          "unchecked": 0.697662
+        },
+        "stationary": {
+          "accuracy": 0.730179,
+          "brier": 0.196905,
+          "cases": 262144,
+          "changed": 0.506403,
+          "changed_cases": 37480,
+          "checks": 16384,
+          "correct": 191412,
+          "post": [
+            0.291626,
+            0.362671,
+            0.551392
+          ],
+          "stable": 0.760585,
+          "stable_cases": 196608,
+          "unchecked": 0.684545
+        },
+        "two": {
+          "accuracy": 0.734871,
+          "brier": 0.202004,
+          "cases": 262144,
+          "changed": 0.706483,
+          "changed_cases": 37480,
+          "checks": 16384,
+          "correct": 192642,
+          "post": [
+            0.580444,
+            0.800415,
+            0.634644
+          ],
+          "stable": 0.737452,
+          "stable_cases": 196608,
+          "unchecked": 0.690801
+        }
+      }
+    },
+    "stable": {
+      "paired": {
+        "adaptive": {
+          "lower": 0.004499,
+          "mean": 0.006351,
+          "upper": 0.008203
+        },
+        "decay": {
+          "lower": 0.001053,
+          "mean": 0.002796,
+          "upper": 0.00454
+        },
+        "eight": {
+          "lower": 0.001025,
+          "mean": 0.00288,
+          "upper": 0.004735
+        },
+        "four": {
+          "lower": 0.007075,
+          "mean": 0.008907,
+          "upper": 0.01074
+        },
+        "full": {
+          "lower": 0.000559,
+          "mean": 0.002586,
+          "upper": 0.004613
+        },
+        "shuffled": {
+          "lower": -0.007426,
+          "mean": -0.005997,
+          "upper": -0.004567
+        },
+        "stationary": {
+          "lower": -0.007753,
+          "mean": -0.006042,
+          "upper": -0.004332
+        },
+        "two": {
+          "lower": 0.024266,
+          "mean": 0.02684,
+          "upper": 0.029414
+        }
+      },
+      "scores": {
+        "adaptive": {
+          "accuracy": 0.770397,
+          "brier": 0.173859,
+          "cases": 262144,
+          "changed": null,
+          "changed_cases": 0,
+          "checks": 16384,
+          "correct": 201955,
+          "post": [
+            null,
+            null,
+            null
+          ],
+          "stable": 0.770397,
+          "stable_cases": 262144,
+          "unchecked": 0.73818
+        },
+        "decay": {
+          "accuracy": 0.773952,
+          "brier": 0.170941,
+          "cases": 262144,
+          "changed": null,
+          "changed_cases": 0,
+          "checks": 16384,
+          "correct": 202887,
+          "post": [
+            null,
+            null,
+            null
+          ],
+          "stable": 0.773952,
+          "stable_cases": 262144,
+          "unchecked": 0.74292
+        },
+        "eight": {
+          "accuracy": 0.773869,
+          "brier": 0.16773,
+          "cases": 262144,
+          "changed": null,
+          "changed_cases": 0,
+          "checks": 16384,
+          "correct": 202865,
+          "post": [
+            null,
+            null,
+            null
+          ],
+          "stable": 0.773869,
+          "stable_cases": 262144,
+          "unchecked": 0.742808
+        },
+        "four": {
+          "accuracy": 0.767841,
+          "brier": 0.176195,
+          "cases": 262144,
+          "changed": null,
+          "changed_cases": 0,
+          "checks": 16384,
+          "correct": 201285,
+          "post": [
+            null,
+            null,
+            null
+          ],
+          "stable": 0.767841,
+          "stable_cases": 262144,
+          "unchecked": 0.734772
+        },
+        "full": {
+          "accuracy": 0.774162,
+          "brier": 0.165364,
+          "cases": 262144,
+          "changed": null,
+          "changed_cases": 0,
+          "checks": 16384,
+          "correct": 202942,
+          "post": [
+            null,
+            null,
+            null
+          ],
+          "stable": 0.774162,
+          "stable_cases": 262144,
+          "unchecked": 0.7432
+        },
+        "learned": {
+          "accuracy": 0.776749,
+          "brier": 0.165721,
+          "cases": 262144,
+          "changed": null,
+          "changed_cases": 0,
+          "checks": 16384,
+          "correct": 203620,
+          "post": [
+            null,
+            null,
+            null
+          ],
+          "stable": 0.776749,
+          "stable_cases": 262144,
+          "unchecked": 0.746648
+        },
+        "shuffled": {
+          "accuracy": 0.782745,
+          "brier": 0.162606,
+          "cases": 262144,
+          "changed": null,
+          "changed_cases": 0,
+          "checks": 16384,
+          "correct": 205192,
+          "post": [
+            null,
+            null,
+            null
+          ],
+          "stable": 0.782745,
+          "stable_cases": 262144,
+          "unchecked": 0.754644
+        },
+        "stationary": {
+          "accuracy": 0.782791,
+          "brier": 0.160532,
+          "cases": 262144,
+          "changed": null,
+          "changed_cases": 0,
+          "checks": 16384,
+          "correct": 205204,
+          "post": [
+            null,
+            null,
+            null
+          ],
+          "stable": 0.782791,
+          "stable_cases": 262144,
+          "unchecked": 0.754705
+        },
+        "two": {
+          "accuracy": 0.749908,
+          "brier": 0.190976,
+          "cases": 262144,
+          "changed": null,
+          "changed_cases": 0,
+          "checks": 16384,
+          "correct": 196584,
+          "post": [
+            null,
+            null,
+            null
+          ],
+          "stable": 0.749908,
+          "stable_cases": 262144,
+          "unchecked": 0.710861
+        }
+      }
+    },
+    "transient": {
+      "paired": {
+        "adaptive": {
+          "lower": 0.001008,
+          "mean": 0.003559,
+          "upper": 0.00611
+        },
+        "decay": {
+          "lower": -0.0045,
+          "mean": -0.002068,
+          "upper": 0.000365
+        },
+        "eight": {
+          "lower": -0.005315,
+          "mean": -0.002804,
+          "upper": -0.000292
+        },
+        "four": {
+          "lower": 0.007831,
+          "mean": 0.01009,
+          "upper": 0.012348
+        },
+        "full": {
+          "lower": -0.006895,
+          "mean": -0.004093,
+          "upper": -0.001292
+        },
+        "shuffled": {
+          "lower": -0.013014,
+          "mean": -0.011082,
+          "upper": -0.00915
+        },
+        "stationary": {
+          "lower": -0.01474,
+          "mean": -0.012371,
+          "upper": -0.010002
+        },
+        "two": {
+          "lower": 0.033434,
+          "mean": 0.036118,
+          "upper": 0.038801
+        }
+      },
+      "scores": {
+        "adaptive": {
+          "accuracy": 0.751884,
+          "brier": 0.198971,
+          "cases": 262144,
+          "changed": null,
+          "changed_cases": 0,
+          "checks": 16384,
+          "correct": 197102,
+          "post": [
+            null,
+            null,
+            null
+          ],
+          "stable": 0.751884,
+          "stable_cases": 262144,
+          "unchecked": 0.730352
+        },
+        "decay": {
+          "accuracy": 0.757511,
+          "brier": 0.195944,
+          "cases": 262144,
+          "changed": null,
+          "changed_cases": 0,
+          "checks": 16384,
+          "correct": 198577,
+          "post": [
+            null,
+            null,
+            null
+          ],
+          "stable": 0.757511,
+          "stable_cases": 262144,
+          "unchecked": 0.737854
+        },
+        "eight": {
+          "accuracy": 0.758247,
+          "brier": 0.194448,
+          "cases": 262144,
+          "changed": null,
+          "changed_cases": 0,
+          "checks": 16384,
+          "correct": 198770,
+          "post": [
+            null,
+            null,
+            null
+          ],
+          "stable": 0.758247,
+          "stable_cases": 262144,
+          "unchecked": 0.738836
+        },
+        "four": {
+          "accuracy": 0.745354,
+          "brier": 0.202818,
+          "cases": 262144,
+          "changed": null,
+          "changed_cases": 0,
+          "checks": 16384,
+          "correct": 195390,
+          "post": [
+            null,
+            null,
+            null
+          ],
+          "stable": 0.745354,
+          "stable_cases": 262144,
+          "unchecked": 0.721644
+        },
+        "full": {
+          "accuracy": 0.759537,
+          "brier": 0.19079,
+          "cases": 262144,
+          "changed": null,
+          "changed_cases": 0,
+          "checks": 16384,
+          "correct": 199108,
+          "post": [
+            null,
+            null,
+            null
+          ],
+          "stable": 0.759537,
+          "stable_cases": 262144,
+          "unchecked": 0.740555
+        },
+        "learned": {
+          "accuracy": 0.755444,
+          "brier": 0.19746,
+          "cases": 262144,
+          "changed": null,
+          "changed_cases": 0,
+          "checks": 16384,
+          "correct": 198035,
+          "post": [
+            null,
+            null,
+            null
+          ],
+          "stable": 0.755444,
+          "stable_cases": 262144,
+          "unchecked": 0.735097
+        },
+        "shuffled": {
+          "accuracy": 0.766525,
+          "brier": 0.192138,
+          "cases": 262144,
+          "changed": null,
+          "changed_cases": 0,
+          "checks": 16384,
+          "correct": 200940,
+          "post": [
+            null,
+            null,
+            null
+          ],
+          "stable": 0.766525,
+          "stable_cases": 262144,
+          "unchecked": 0.749873
+        },
+        "stationary": {
+          "accuracy": 0.767815,
+          "brier": 0.191506,
+          "cases": 262144,
+          "changed": null,
+          "changed_cases": 0,
+          "checks": 16384,
+          "correct": 201278,
+          "post": [
+            null,
+            null,
+            null
+          ],
+          "stable": 0.767815,
+          "stable_cases": 262144,
+          "unchecked": 0.751592
+        },
+        "two": {
+          "accuracy": 0.719326,
+          "brier": 0.213373,
+          "cases": 262144,
+          "changed": null,
+          "changed_cases": 0,
+          "checks": 16384,
+          "correct": 188567,
+          "post": [
+            null,
+            null,
+            null
+          ],
+          "stable": 0.719326,
+          "stable_cases": 262144,
+          "unchecked": 0.686941
+        }
+      }
+    },
+    "unfamiliar": {
+      "paired": {
+        "adaptive": {
+          "lower": 0.00987,
+          "mean": 0.012497,
+          "upper": 0.015124
+        },
+        "decay": {
+          "lower": 0.016683,
+          "mean": 0.019241,
+          "upper": 0.0218
+        },
+        "eight": {
+          "lower": 0.023211,
+          "mean": 0.025669,
+          "upper": 0.028128
+        },
+        "four": {
+          "lower": 0.004769,
+          "mean": 0.006947,
+          "upper": 0.009124
+        },
+        "full": {
+          "lower": 0.046589,
+          "mean": 0.050251,
+          "upper": 0.053913
+        },
+        "shuffled": {
+          "lower": 0.016704,
+          "mean": 0.019222,
+          "upper": 0.02174
+        },
+        "stationary": {
+          "lower": 0.04444,
+          "mean": 0.04797,
+          "upper": 0.051499
+        },
+        "two": {
+          "lower": 0.009661,
+          "mean": 0.012585,
+          "upper": 0.015508
+        }
+      },
+      "scores": {
+        "adaptive": {
+          "accuracy": 0.688023,
+          "brier": 0.225719,
+          "cases": 262144,
+          "changed": 0.665115,
+          "changed_cases": 78636,
+          "checks": 16384,
+          "correct": 180361,
+          "post": [
+            0.447754,
+            0.641602,
+            0.712036
+          ],
+          "stable": 0.694046,
+          "stable_cases": 131072,
+          "unchecked": 0.625066
+        },
+        "decay": {
+          "accuracy": 0.681278,
+          "brier": 0.228668,
+          "cases": 262144,
+          "changed": 0.632802,
+          "changed_cases": 78636,
+          "checks": 16384,
+          "correct": 178593,
+          "post": [
+            0.414368,
+            0.564026,
+            0.676331
+          ],
+          "stable": 0.695847,
+          "stable_cases": 131072,
+          "unchecked": 0.616074
+        },
+        "eight": {
+          "accuracy": 0.67485,
+          "brier": 0.232863,
+          "cases": 262144,
+          "changed": 0.61028,
+          "changed_cases": 78636,
+          "checks": 16384,
+          "correct": 176908,
+          "post": [
+            0.381409,
+            0.477539,
+            0.646851
+          ],
+          "stable": 0.697266,
+          "stable_cases": 131072,
+          "unchecked": 0.607503
+        },
+        "four": {
+          "accuracy": 0.693573,
+          "brier": 0.225507,
+          "cases": 262144,
+          "changed": 0.6884,
+          "changed_cases": 78636,
+          "checks": 16384,
+          "correct": 181816,
+          "post": [
+            0.446228,
+            0.68219,
+            0.771912
+          ],
+          "stable": 0.688873,
+          "stable_cases": 131072,
+          "unchecked": 0.632467
+        },
+        "full": {
+          "accuracy": 0.650269,
+          "brier": 0.241647,
+          "cases": 262144,
+          "changed": 0.525815,
+          "changed_cases": 78636,
+          "checks": 16384,
+          "correct": 170464,
+          "post": [
+            0.380981,
+            0.442627,
+            0.504517
+          ],
+          "stable": 0.698853,
+          "stable_cases": 131072,
+          "unchecked": 0.574727
+        },
+        "learned": {
+          "accuracy": 0.70052,
+          "brier": 0.228132,
+          "cases": 262144,
+          "changed": 0.69954,
+          "changed_cases": 78636,
+          "checks": 16384,
+          "correct": 183637,
+          "post": [
+            0.472961,
+            0.709717,
+            0.763428
+          ],
+          "stable": 0.682274,
+          "stable_cases": 131072,
+          "unchecked": 0.641729
+        },
+        "shuffled": {
+          "accuracy": 0.681297,
+          "brier": 0.237401,
+          "cases": 262144,
+          "changed": 0.619424,
+          "changed_cases": 78636,
+          "checks": 16384,
+          "correct": 178598,
+          "post": [
+            0.385498,
+            0.530701,
+            0.674316
+          ],
+          "stable": 0.690208,
+          "stable_cases": 131072,
+          "unchecked": 0.616099
+        },
+        "stationary": {
+          "accuracy": 0.65255,
+          "brier": 0.249281,
+          "cases": 262144,
+          "changed": 0.519037,
+          "changed_cases": 78636,
+          "checks": 16384,
+          "correct": 171062,
+          "post": [
+            0.366699,
+            0.437805,
+            0.516724
+          ],
+          "stable": 0.692963,
+          "stable_cases": 131072,
+          "unchecked": 0.577769
+        },
+        "two": {
+          "accuracy": 0.687935,
+          "brier": 0.228124,
+          "cases": 262144,
+          "changed": 0.690803,
+          "changed_cases": 78636,
+          "checks": 16384,
+          "correct": 180338,
+          "post": [
+            0.550903,
+            0.730591,
+            0.718567
+          ],
+          "stable": 0.68499,
+          "stable_cases": 131072,
+          "unchecked": 0.624949
+        }
+      }
+    }
+  }
+}

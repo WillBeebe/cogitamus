@@ -6,6 +6,8 @@ import (
 	"errors"
 	"math"
 	"slices"
+
+	judge "github.com/WillBeebe/cogitamus/review"
 )
 
 const (
@@ -13,7 +15,7 @@ const (
 	Static    = "static"
 	First     = "first"
 	Blind     = "blind"
-	Threshold = 0.90
+	Threshold = judge.Confidence
 )
 
 type Test struct {
@@ -166,7 +168,7 @@ func (m *Inquiry) Result() Result {
 			runner, r.Support = p, n
 		}
 	}
-	if r.Prob[r.Best] >= Threshold && r.Support >= 2 {
+	if judge.Supported(r.Prob[r.Best], r.Support) {
 		r.Pick = r.Best
 	}
 	return r

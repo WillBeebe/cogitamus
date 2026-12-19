@@ -6,6 +6,7 @@ import (
 	d "github.com/WillBeebe/cogitamus/lab/discovery"
 	r "github.com/WillBeebe/cogitamus/lab/recursive"
 	"github.com/WillBeebe/cogitamus/lab/recursive/learn"
+	judge "github.com/WillBeebe/cogitamus/review"
 )
 
 // Decision records a review, including the challenger even if rejected.
@@ -74,7 +75,7 @@ func review(l Lesson, rows []d.Sample, programs [][]uint16) Decision {
 	proposal := propose(original, programs, rows[:FitRows:FitRows])
 	valid := rows[FitRows:]
 	x := Decision{Model: original, Proposal: proposal, Before: misses(original, valid), After: misses(proposal, valid)}
-	x.Accepted = x.Before-x.After >= MinGain
+	x.Accepted = judge.Accept(x.Before, x.After, len(valid), MinGain)
 	if x.Accepted {
 		x.Model = Model{Program: slices.Clone(proposal.Program), Weights: proposal.Weights}
 	}

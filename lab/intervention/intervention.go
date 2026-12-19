@@ -2,7 +2,11 @@
 // reproducible reversal. Its input contains no target labels or case data.
 package intervention
 
-import "errors"
+import (
+	"errors"
+
+	judge "github.com/WillBeebe/cogitamus/review"
+)
 
 const (
 	Count    = 8
@@ -10,7 +14,6 @@ const (
 	ScreenN  = 24
 	ConfirmN = 64
 	quorum   = 6
-	minimum  = 8
 )
 
 type Row [Count]int
@@ -111,6 +114,6 @@ func Verify(c Confirmation) (Verdict, error) {
 			}
 		}
 	}
-	d.Exposed = d.Replicated >= minimum && 4*d.Replicated >= 3*d.Reversals
+	d.Exposed = judge.Exposed(d.Reversals, d.Replicated)
 	return d, nil
 }

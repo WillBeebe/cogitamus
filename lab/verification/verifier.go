@@ -1,6 +1,10 @@
 package verification
 
-import "errors"
+import (
+	"errors"
+
+	judge "github.com/WillBeebe/cogitamus/review"
+)
 
 // A paid reply is for one station and one source. In an audit the two
 // purchases address the same station, using the entire shift's allowance.
@@ -38,9 +42,8 @@ type Verdict struct {
 }
 
 const (
-	primary        = "primary"
-	third          = "third"
-	matchThreshold = 5
+	primary = "primary"
+	third   = "third"
 )
 
 var errSchedule = errors.New("invalid verification schedule or evidence")
@@ -95,7 +98,7 @@ func (m *monitor) observe(row [2]Check, mode string) {
 		m.window = [3]int{m.window[1], m.window[2], x}
 	}
 	if mode != "guarded" {
-		m.Quarantined = m.Streak >= matchThreshold && (mode == "streak" || mode == "audit" && m.Conflicts >= 2)
+		m.Quarantined = mode == "streak" && judge.Pair(m.Streak) || mode == "audit" && judge.Quarantine(m.Streak, m.Conflicts)
 	}
 }
 
@@ -103,7 +106,7 @@ func (m monitor) sources(mode string) [2]string {
 	switch {
 	case m.Quarantined || mode == third:
 		return [2]string{third, third}
-	case mode == "split" || (mode == "audit" || mode == "guarded") && m.Streak >= matchThreshold:
+	case mode == "split" || (mode == "audit" || mode == "guarded") && judge.Pair(m.Streak):
 		return [2]string{primary, third}
 	default:
 		return [2]string{primary, primary}

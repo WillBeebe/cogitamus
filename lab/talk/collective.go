@@ -182,7 +182,7 @@ func (p *collectivePeer) receive(packet []byte, out *collectiveReply) error {
 	t := frame.Tokens
 	if frame.Kind == "say" && len(t) == 2 && t[0] == requestFact && validEntity(t[1]) {
 		item := t[1]
-		place, ok := nextPlace(p.mind.edges, item)
+		place, ok := reader.Lookup(p.mind.edges, item)
 		if ok && p.sources[item].Author == p.public.ID() {
 			return p.sign("refer", words{reportFact, item, place}, frame.ID, out)
 		}

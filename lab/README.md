@@ -2,6 +2,8 @@
 
 The [interactive replay](https://cogitamus.fyi/) shows what happened when two teachers sent four examples to a frozen listener. The experiments here let you check the recorded numbers, train fresh models and follow each message through its signed [Fari](https://fari.fyi/) exchange.
 
+See [reusable lessons and their limits](LESSONS.md) for the shared Go and Fari rules, their callers and regression tests.
+
 | Experiment | What changes | Evidence |
 |---|---|---|
 | [Cogitamus](lessons/README.md) | Give the listener four examples, shuffle them across worlds or clear them. | [Routing results](lessons/results.json) · [Training log](lessons/train.jsonl) |
@@ -31,6 +33,7 @@ The [interactive replay](https://cogitamus.fyi/) shows what happened when two te
 | [Recursive model discovery](talk/RECURSIVE.md) | Decide when to expand a model, test the replacement, and teach the result to a new planner. | [Signed trials](talk/recursive-evidence/trace.json) · [Model](talk/recursive-evidence/model.wav) · [Fresh instruments](talk/recursive-holdout.json) |
 | [Teaching uncertainty](talk/UNCERTAINTY.md) | Send a teacher’s error count through Fari. Let the pupil check and revise its inherited model before testing. | [Signed trials](talk/uncertainty-evidence/trace.json) · [Lesson](talk/uncertainty-evidence/model.wav) · [Stress test](talk/uncertainty-stress.json) |
 | [Independent skepticism](talk/SKEPTICISM.md) | Spend two independent checks on eight teachers. Learn whose model to reverse from memory and when to check again. | [Signed sessions](talk/skepticism-evidence/trace.json) · [Results](talk/skepticism-results.json) · [Forgetting](talk/skepticism-recency.json) |
+| [Adaptive forgetting](forgetting/README.md) | Learn when to discount earlier independent checks for a changing teacher. | [Replication](talk/forgetting-holdout.json) · [Learned transitions](talk/forgetting-dynamics.json) |
 
 ## Lab pages
 
@@ -63,13 +66,15 @@ The voice experiments have independent launchers and tests. Run `./lab/talk/run.
 
 ## Check the records
 
-From the repository root, run the following with Python 3.9 or later. It needs only the standard library.
+From the repository root, use Go 1.26 or later. The checker needs only the standard library.
 
 ```sh
-python3 lab/check.py
+go run ./lab/check
 ```
 
 This checks the published counts across all three seeds, the frozen model fingerprints and the correct routes for the first 16 questions. It reads the stored reports. To generate the evidence again, run the training and replay below.
+
+To check a fresh copy, pass the directory containing `lessons/` and `patch/` as an argument. The site checks all four input files against [the saved hashes](evidence.sha256). After reviewing an intentional evidence update, run `go run ./lab/check -pins` and inspect the difference before replacing the manifest. Run `go test ./lab/check` to confirm the saved hashes match.
 
 ## Reproduce the experiments
 
@@ -79,7 +84,7 @@ Use Bash, [Go](https://go.dev/dl/) 1.26 or later with a C compiler for the race 
 ./lab/verify.sh
 ```
 
-The script runs the Go tests and vet, trains the teachers and listeners, verifies the signed messages, then trains and evaluates the patch policies. It uses seeds 109, 263 and 587. A temporary directory holds all generated weights and reports. The script checks the new reports against the same expected outcomes as `lab/check.py` and flags any byte differences from the published files.
+The script runs the Go tests and vet, trains the teachers and listeners, verifies the signed messages, then trains and evaluates the patch policies. It uses seeds 109, 263 and 587. A temporary directory holds all generated weights and reports. The script runs the same [Go checker](check/main.go) on these reports and flags any byte differences from the published files.
 
 For an exact repeat on matching hardware, add `--exact`. This makes any difference in the four evidence files fail the run. The reference system used Apple silicon, Python 3.12.12, PyTorch 2.8.0 and NumPy 2.3.5 with one training thread. Different CPU kernels can change weight digests and some comparison scores. Once the dependencies are cached, run offline with
 

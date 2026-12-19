@@ -8,6 +8,7 @@ import (
 	d "github.com/WillBeebe/cogitamus/lab/discovery"
 	inv "github.com/WillBeebe/cogitamus/lab/invention"
 	u "github.com/WillBeebe/cogitamus/lab/uncertainty"
+	judge "github.com/WillBeebe/cogitamus/review"
 )
 
 const (
@@ -34,17 +35,8 @@ type Verdict struct {
 	Reverse  [Teachers]bool `json:"reverse"`
 }
 
-// The Beta(1,2) prior mildly favors accepting a new teacher. Estimate the
-// chance that one fresh measurement will disagree with the received model.
-// For an unchecked lesson we choose the more likely orientation. Its
-// estimated risk is min(p,1-p), greatest near p=1/2. This is a proxy for the
-// value of one check, not a fitted probability of picking the wrong key.
-func (m Memory) risk(j int, conflict bool) (int, int) {
-	a, b := m.Miss[j]+1, m.Seen[j]+3
-	if !conflict {
-		a = min(a, b-a)
-	}
-	return a, b
+func (m Memory) history(i int) judge.History {
+	return judge.History{Checks: m.Seen[i], Conflicts: m.Miss[i]}
 }
 
 func (m Memory) Plan(mode string, round int, lessons [Teachers]u.Lesson) Plan {
@@ -60,20 +52,36 @@ func (m Memory) Plan(mode string, round int, lessons [Teachers]u.Lesson) Plan {
 	default:
 		panic("unknown skepticism policy")
 	}
+	// One of every four purchases revisits a teacher in a round-robin cycle.
+	p.Explore = (mode == "learn" || mode == "conflict") && round%2 == 0
+	if mode == "learn" || mode == "greedy" {
+		var h [Teachers]judge.History
+		for i := range h {
+			h[i] = m.history(i)
+		}
+		forced := -1
+		if p.Explore {
+			forced = round / 2 % Teachers
+		}
+		picks, err := judge.Allocate(h[:], Budget, forced)
+		if err != nil {
+			panic(err)
+		}
+		copy(p.Picks[:], picks)
+		return p
+	}
+	// Retain the original count and raw-conflict controls.
 	better := func(i, j int) bool {
 		if mode == "count" {
 			return lessons[i].Misses > lessons[j].Misses
 		}
-		a, b := m.risk(i, mode == "conflict")
-		c, e := m.risk(j, mode == "conflict")
+		a, b := m.Miss[i]+1, m.Seen[i]+3
+		c, e := m.Miss[j]+1, m.Seen[j]+3
 		if a*e != c*b {
 			return a*e > c*b
 		}
 		return m.Seen[i] < m.Seen[j]
 	}
-	// Both adaptive rankings pay the same forced exploration cost. One
-	// of every four purchases revisits a teacher in a round-robin cycle.
-	p.Explore = (mode == "learn" || mode == "conflict") && round%2 == 0
 	for k := range p.Picks {
 		if k == 0 && p.Explore {
 			p.Picks[k] = round / 2 % Teachers
@@ -107,7 +115,11 @@ func (m *Memory) Finish(p Plan, lessons [Teachers]u.Lesson, checked [Budget]d.Sa
 	v := Verdict{Plan: p}
 	next := *m
 	for i := range Teachers {
-		v.Reverse[i] = 2*(m.Miss[i]+1) > m.Seen[i]+3
+		reverse, err := m.history(i).Reverse(false, false)
+		if err != nil {
+			return Verdict{}, bad
+		}
+		v.Reverse[i] = reverse
 	}
 	for k, j := range p.Picks {
 		row := checked[k]
@@ -120,7 +132,11 @@ func (m *Memory) Finish(p Plan, lessons [Teachers]u.Lesson, checked [Budget]d.Sa
 			}
 		}
 		v.Disagree[k] = Disagrees(lessons[j], row)
-		v.Reverse[j] = v.Disagree[k]
+		reverse, err := m.history(j).Reverse(true, v.Disagree[k])
+		if err != nil {
+			return Verdict{}, bad
+		}
+		v.Reverse[j] = reverse
 		next.Seen[j]++
 		if v.Disagree[k] {
 			next.Miss[j]++

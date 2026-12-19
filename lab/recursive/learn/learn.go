@@ -6,6 +6,7 @@ import (
 
 	d "github.com/WillBeebe/cogitamus/lab/discovery"
 	r "github.com/WillBeebe/cogitamus/lab/recursive"
+	judge "github.com/WillBeebe/cogitamus/review"
 )
 
 const (
@@ -78,7 +79,7 @@ func search(rows []d.Sample, limit int, stop bool) []Stage {
 	tab := projections(dev[:train])
 	var mask []flips
 	var stages []Stage
-	incumbent := Calibration
+	var incumbent int
 	var monitor [Calibration - development]d.Sample
 	for n := 2; n <= limit; n++ {
 		g := grammar(n)
@@ -88,12 +89,12 @@ func search(rows []d.Sample, limit int, stop bool) []Stage {
 		m := propose(g, best, dev)
 		correct(monitor[:], rows[development:], m.Program)
 		misses := errors(m.Weights, monitor[:])
-		take := incumbent-misses >= MinGain
+		take := len(stages) == 0 || judge.Accept(incumbent, misses, len(monitor), MinGain)
 		stages = append(stages, Stage{n, len(mask) - start, misses, take, m.Program})
 		if take {
 			incumbent = misses
 		}
-		if stop && incumbent <= Tolerance {
+		if stop && !judge.Unresolved(incumbent, Tolerance) {
 			break
 		}
 	}
@@ -107,7 +108,7 @@ func refit(rows []d.Sample, stages []Stage) Result {
 		fit.Stages = append(fit.Stages, s)
 		if s.Accepted {
 			fit.Model.Program = slices.Clone(s.Program)
-			fit.Unresolved = s.Errors > Tolerance
+			fit.Unresolved = judge.Unresolved(s.Errors, Tolerance)
 		}
 	}
 	var scratch [Calibration]d.Sample
@@ -138,7 +139,7 @@ func Compare(rows []d.Sample) map[string]Result {
 	all := search(rows, 4, false)
 	k := len(all)
 	for i, s := range all {
-		if s.Accepted && s.Errors <= Tolerance {
+		if s.Accepted && !judge.Unresolved(s.Errors, Tolerance) {
 			k = i + 1
 			break
 		}
