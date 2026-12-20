@@ -207,6 +207,10 @@ In the [first recorded trial](lab/lessons/README.md), one teacher shows a change
 
 In the [patch pilot](lab/patch/README.md), a 25-parameter scorer selected a passing repair in all 2,048 synthetic retry and permission cases. [Silence](https://cogitamus.fyi/#cogito/silent) cut that to 1,024. [Swapping the replies](https://cogitamus.fyi/#cogito/swapped) brought it to zero.
 
+In the [compiler experiment](lab/compiler/README.md), a freshly trained scorer helped recover four missing rows of Fari’s own operator table using 11 answers from the parser. A fixed rule tied it. The restored Fari source and generated Go matched the originals byte for byte.
+
+In the [asynchronous actor experiment](lab/async/README.md), a compiler review suggested a decimal spelling that might behave differently across Go and Erlang. Cogito selected a failing audiovisual trace on probe 7, tying a fixed boundary rule. The reduced seven-event trace now passes on both targets.
+
 ## Try it locally
 
 Use Go 1.26 or later to check the recorded results. The optional static replay uses Python 3.9 or later to build and serve the site. Both use only standard libraries.

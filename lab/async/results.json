@@ -1,0 +1,106 @@
+{
+  "practice_traces": 216,
+  "practice_differences": 12,
+  "practice_room_pin": "f703303a4ed41bb7939483b87e68c2f9a1aef770287557fe5d9b4171e04bf754",
+  "rates_millionths": [
+    [
+      269231,
+      269231,
+      38462
+    ],
+    [
+      38462,
+      38462,
+      38462
+    ],
+    [
+      38462,
+      38462,
+      38462
+    ]
+  ],
+  "held_out_candidates": 324,
+  "budget_per_policy": 36,
+  "clean": {
+    "scores": {
+      "boundary_first": {
+        "different_traces": 0
+      },
+      "cogito": {
+        "different_traces": 0
+      },
+      "coverage": {
+        "different_traces": 0
+      }
+    }
+  },
+  "control": {
+    "scores": {
+      "boundary_first": {
+        "different_traces": 8,
+        "first_probe": 7
+      },
+      "cogito": {
+        "different_traces": 8,
+        "first_probe": 7
+      },
+      "coverage": {
+        "different_traces": 2,
+        "first_probe": 28
+      }
+    },
+    "witness": {
+      "policy": "cogito",
+      "trace": {
+        "epoch": 127,
+        "events": [
+          {
+            "lane": "Video",
+            "epoch": 127,
+            "level": 45
+          },
+          {
+            "lane": "Audio",
+            "epoch": 127,
+            "level": 2000
+          },
+          {
+            "lane": "Audio",
+            "epoch": 127,
+            "seq": 1,
+            "level": 1000
+          },
+          {
+            "lane": "Cue",
+            "epoch": 127,
+            "cue": "together"
+          },
+          {
+            "lane": "Still",
+            "epoch": 127,
+            "level": 77
+          },
+          {
+            "lane": "Video",
+            "epoch": 127,
+            "seq": 1,
+            "level": 109
+          },
+          {
+            "lane": "Seal",
+            "epoch": 127
+          }
+        ]
+      },
+      "go": {
+        "state": "complete",
+        "verdict": "unclear"
+      },
+      "otp": {
+        "state": "complete",
+        "verdict": "mismatch"
+      },
+      "reduction_replays": 15
+    }
+  }
+}

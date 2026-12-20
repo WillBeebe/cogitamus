@@ -1,0 +1,23 @@
+fari 4
+
+# A frozen scorer predicts how the teacher would group an expression.
+# Ask only when different answers eliminate different candidate rules.
+choice Step
+    Propose
+    Ask
+    Abstain
+end
+
+export decision next_step(remaining: UInt, asked: UInt, budget: UInt, can_split: Bool) -> Step ! {}
+    return match remaining | asked < budget | can_split
+        0 | _    | _    -> Abstain
+        1 | _    | _    -> Propose
+        _ | true | true -> Ask
+        _ | _    | _    -> Abstain
+    end
+end
+
+# Deterministic baseline, including the left-associative tie rule.
+export decision right_first(left_level: UInt, right_level: UInt) -> Bool ! {}
+    return right_level > left_level
+end

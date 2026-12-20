@@ -8,6 +8,9 @@ See [reusable lessons and their limits](LESSONS.md) for the shared Go and Fari r
 |---|---|---|
 | [Cogitamus](lessons/README.md) | Give the listener four examples, shuffle them across worlds or clear them. | [Routing results](lessons/results.json) · [Training log](lessons/train.jsonl) |
 | [Cogito](patch/README.md) | Answer one question before choosing a patch. Exchange the answers between two otherwise identical projects. | [Patch results and example](patch/results.json) |
+| [Cogito and the Fari parser](compiler/README.md) | Hide four precedence rules and allow at most three parser questions per rule. | [Repairs, weights and controls](compiler/results.json) |
+| [Cogito tests Go and OTP](async/README.md) | Learn which timed media traces expose different replies from two compilers. | [Search](async/results.json) · [Seven-event regression](async/decimal-trace.json) |
+| [Cogito vocabulary for Fari tests](synthesis/README.md) | Fit token counts and name bigrams from public Fari examples to guide typed differential tests. | [Trainer](synthesis/model.go) · [Memoria snapshot](synthesis/memoria/fari-name-context-v1) · [Verify script](synthesis/verify.sh) |
 | [One more observation](lessons/INTERACTION.md) | Introduce an ambiguity the four examples cannot resolve. A third source answers one fixed question. | [Follow-up results](lessons/interaction.json) |
 | [Spoken digits](human/README.md) | Two human recordings enter the same frozen routing task. Switch the lessons while keeping the words fixed. | [Listen](human/demo/exchange.wav) · [Results](human/results.json) |
 | [Conversation](talk/README.md) | Move the bag, repeat a spoken question and inspect the updated chain of locations. | [Listen](talk/demo/conversation.wav) · [Turn trace](talk/demo/trace.json) |
