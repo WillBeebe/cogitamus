@@ -1,0 +1,28 @@
+fari 4
+# Pure advisory boundary rules for Cogitamus teacher-to-student Memoria handoff.
+# Callers own SHA-256 pin verification, snapshot storage, and frozen weights.
+type Count = Range<0,1000000>
+
+# Allow blending teacher votes into student logits only when the snapshot or
+# Fari frame pin verified cleanly, no tamper was detected, the context has at
+# least one vote, and student inputs/temperature are finite and valid.
+export refrain allow_handoff(pin_verified: Bool, tampered: Bool, has_support: Bool, valid_inputs: Bool) -> Bool ! {}
+    return pin_verified and not tampered and has_support and valid_inputs
+end
+
+# Abstain from rendering a precision prompt when the context is unseen or no
+# decimal width through five places preserves a unique leader.
+export refrain abstain_precision(support: Count, leader_found: Bool) -> Bool ! {}
+    return support == 0 or not leader_found
+end
+
+# Accept a vote-bank publish only on exact compare-and-swap base match, unique
+# contributor IDs, valid nonnegative counts, and remaining writer capacity.
+export refrain accept_publish(expected_match: Bool, duplicate_writer: Bool, valid_counts: Bool, under_limit: Bool) -> Bool ! {}
+    return expected_match and not duplicate_writer and valid_counts and under_limit
+end
+
+# Advisory handoff must never mutate frozen student parameters.
+export refrain preserve_frozen_weights(advisory_only: Bool, allow_mutation: Bool) -> Bool ! {}
+    return advisory_only and not allow_mutation
+end
