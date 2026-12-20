@@ -1,0 +1,484 @@
+fari 4
+export stylesheet cogitamus_style
+  rule ":root"
+    color_scheme = "light dark"
+    token paper = "light-dark(#f4f6fa, #080b13)"
+    token layer = "light-dark(#edf0f6, #202531)"
+    token ink = "light-dark(#141c2f, #e8eaed)"
+    token subtle = "light-dark(#506078, #adb8cc)"
+    token rule = "light-dark(#d4dce9, #2a303d)"
+    token accent = "light-dark(#b73c12, #ff8e55)"
+    token hit = "light-dark(#d6450b, #ff905a)"
+    token miss = "light-dark(#bcc4d4, #3d4659)"
+    token mono = "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace"
+    background = "var(--paper)"
+    color = "var(--ink)"
+    font = "400 15px/1.45 \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+    letter_spacing = "-.015em"
+  end
+  rule "*"
+    box_sizing = "border-box"
+  end
+  rule "body, figure, p, h1, h2"
+    margin = "0"
+  end
+  rule ".rail"
+    background = "var(--layer)"
+    border_bottom = "1px solid var(--rule)"
+  end
+  rule ".rail-inner"
+    width = "min(91.2%, 1160px)"
+    margin = "auto"
+    flex_wrap = "wrap"
+    gap = "4px clamp(12px, 2vw, 24px)"
+    padding_block = "5px"
+    font_size = ".8125rem"
+    font_weight = "550"
+    color = "var(--subtle)"
+  end
+  rule ".rail a"
+    display = "inline-flex"
+    align_items = "center"
+    min_height = "32px"
+  end
+  rule ".rail a:first-child"
+    font_weight = "700"
+    color = "var(--ink)"
+  end
+  rule ".rail .engineering"
+    margin_left = "auto"
+    color = "var(--accent)"
+    font_weight = "650"
+  end
+  rule "main"
+    width = "min(91.2%, 1160px)"
+    margin = "auto"
+    container_type = "inline-size"
+  end
+  rule "a"
+    color = "inherit"
+    text_decoration = "none"
+  end
+  rule "button"
+    color = "inherit"
+    background = "none"
+    font = "inherit"
+    padding = "0"
+    border = "0"
+    letter_spacing = "inherit"
+  end
+  rule "button, summary"
+    cursor = "pointer"
+  end
+  rule "a:hover, header nav a:hover, summary:hover, button:hover"
+    color = "var(--accent)"
+  end
+  rule ":focus-visible"
+    outline = "2px solid var(--accent)"
+    outline_offset = "3px"
+  end
+  rule ".skip"
+    position = "absolute"
+    top = "0"
+    padding = "12px"
+    background = "var(--paper)"
+    z_index = "1"
+  end
+  rule ".skip:not(:focus)"
+    clip_path = "inset(50%)"
+  end
+  rule "header, .brand, nav, .legend, .key, .notes-head, footer"
+    display = "flex"
+    align_items = "center"
+  end
+  rule "header"
+    justify_content = "space-between"
+    border_bottom = "1.5px solid"
+    height = "76px"
+    gap = "18px"
+  end
+  rule ".brand"
+    font_weight = "700"
+    letter_spacing = "-.067em"
+    gap = "8px"
+    font_size = "24px"
+  end
+  rule "header nav"
+    height = "100%"
+    gap = "26px"
+    margin_left = "auto"
+  end
+  rule "header nav a"
+    display = "grid"
+    place_items = "center"
+    font_size = "14px"
+    font_weight = "520"
+    height = "100%"
+    color = "var(--subtle)"
+  end
+  rule "header nav a[aria-current]"
+    box_shadow = "0 2px var(--accent)"
+    color = "var(--accent)"
+  end
+  rule ".volume, .eyebrow, .legend, figcaption span, figcaption small, summary span"
+    font = "500 12px/1.4 var(--mono)"
+    letter_spacing = ".06em"
+  end
+  rule ".volume"
+    text_transform = "uppercase"
+    margin_left = "4cqw"
+  end
+  rule ".hero"
+    display = "grid"
+    grid_template_columns = "1fr 1fr"
+    align_items = "center"
+    padding = "clamp(18px, 4vh, 42px) 0"
+  end
+  rule ".story"
+    padding_right = "1cqw"
+  end
+  rule ".eyebrow"
+    text_transform = "uppercase"
+    letter_spacing = ".12em"
+    color = "var(--accent)"
+    font_weight = "650"
+    display = "flex"
+    align_items = "center"
+    gap = "10px"
+  end
+  rule ".eyebrow::before"
+    content = "\"\""
+    width = "9px"
+    height = "9px"
+    border_radius = "50%"
+    background = "currentColor"
+  end
+  rule "h1"
+    font_size = "clamp(40px, 6.55cqw, 72px)"
+    letter_spacing = "-.072em"
+    line_height = ".99"
+    font_weight = "600"
+    margin = "22px 0 18px"
+  end
+  rule ".lead"
+    font_size = "clamp(16px, 1.88cqw, 20px)"
+    max_width = "40ch"
+    color = "var(--subtle)"
+    line_height = "1.39"
+    min_height = "4.2em"
+  end
+  rule ".phases:not([hidden])"
+    display = "grid"
+    grid_template_columns = "repeat(3, 1fr)"
+    margin_top = "26px"
+    gap = "8px"
+    max_width = "405px"
+  end
+  rule ".phases button"
+    border_top = "1px solid var(--rule)"
+    padding = "12px 0 8px"
+    min_height = "46px"
+    text_align = "left"
+    font_weight = "550"
+  end
+  rule ".phases button span"
+    font = "500 11px var(--mono)"
+    margin_right = "9px"
+  end
+  rule ".phases button[aria-pressed=\"true\"]"
+    color = "var(--accent)"
+    box_shadow = "inset 0 2px currentColor"
+    border_color = "currentColor"
+  end
+  rule "figure"
+    position = "relative"
+    display = "grid"
+    place_items = "center"
+    justify_self = "center"
+    width = "min(100%, clamp(420px, 52svh, 485px))"
+    aspect_ratio = "1"
+  end
+  rule "figure svg"
+    width = "100%"
+    height = "100%"
+    display = "block"
+    position = "absolute"
+  end
+  rule "#ticks"
+    stroke = "var(--rule)"
+    stroke_width = ".8"
+  end
+  rule "#ticks path:last-child"
+    stroke = "var(--ink)"
+    stroke_width = "1.4"
+  end
+  rule "#dots path"
+    stroke = "var(--miss)"
+  end
+  rule "#dots .correct"
+    stroke = "var(--hit)"
+  end
+  media "(prefers-reduced-motion: no-preference)"
+    rule "#dots path"
+      transition = "stroke .24s ease-in-out"
+    end
+  end
+  rule "figcaption"
+    display = "grid"
+    justify_items = "center"
+    gap = "3px"
+    padding_top = "3px"
+    font_variant_numeric = "tabular-nums"
+  end
+  rule "figcaption strong"
+    font_weight = "550"
+    font_size = "clamp(34px, 6cqw, 60px)"
+    line_height = "1"
+    letter_spacing = "-.075em"
+    color = "var(--accent)"
+  end
+  rule "figcaption span"
+    font_size = "13px"
+    letter_spacing = "0"
+    margin_top = "8px"
+  end
+  rule "figcaption small"
+    color = "var(--subtle)"
+    font_size = "11px"
+  end
+  rule ".findings"
+    border_top = "1px solid"
+    display = "grid"
+    grid_template_columns = "1fr 1fr"
+    gap = "6cqw"
+    padding = "22px 0"
+  end
+  rule ".findings h2"
+    font_size = "18px"
+    font_weight = "600"
+    line_height = "1.2"
+    letter_spacing = "-.04em"
+    margin_bottom = "7px"
+  end
+  rule ".findings p"
+    color = "var(--subtle)"
+    line_height = "1.46"
+    min_height = "4.38em"
+  end
+  rule ".legend"
+    height = "51px"
+    border_top = "1px solid var(--rule)"
+    justify_content = "space-between"
+    color = "var(--subtle)"
+    letter_spacing = "0"
+    gap = "5px"
+  end
+  rule ".key"
+    gap = "6px"
+  end
+  rule ".key i"
+    width = "8px"
+    height = "8px"
+    background = "var(--hit)"
+    border_radius = "50%"
+  end
+  rule ".key i + i"
+    background = "var(--miss)"
+  end
+  rule "#notes"
+    margin_top = "clamp(32px, 8vh, 96px)"
+    padding_top = "24px"
+    border_top = "1.5px solid"
+  end
+  rule ".notes-head, footer"
+    justify_content = "space-between"
+    gap = "16px"
+    flex_wrap = "wrap"
+  end
+  rule ".notes-head"
+    margin_bottom = "20px"
+  end
+  rule ".notes-head h2"
+    font_size = "clamp(27px, 3.5cqw, 36px)"
+    letter_spacing = "-.055em"
+    line_height = "1.1"
+  end
+  rule ".notes-head a, details a"
+    color = "var(--accent)"
+    font_weight = "550"
+  end
+  rule "#notes a:hover, footer a:hover"
+    text_decoration = "underline"
+    text_underline_offset = "3px"
+  end
+  rule "details"
+    border_top = "1px solid var(--rule)"
+    padding = "0 0 1px"
+  end
+  rule "summary"
+    padding = "20px 0"
+    display = "flex"
+    gap = "1em"
+    align_items = "center"
+    font_size = "clamp(16px, 2cqw, 21px)"
+    letter_spacing = "-.025em"
+    font_weight = "550"
+    list_style = "none"
+  end
+  rule "summary::-webkit-details-marker"
+    display = "none"
+  end
+  rule "summary span"
+    color = "var(--accent)"
+  end
+  rule "summary::after"
+    content = "\"+\""
+    margin_left = "auto"
+    font_weight = "400"
+  end
+  rule "details[open] summary::after"
+    content = "\"\u2212\""
+  end
+  rule "details p"
+    margin = "0 0 16px"
+    line_height = "1.6"
+    max_width = "74ch"
+    color = "var(--subtle)"
+  end
+  rule "details p:last-child"
+    margin_bottom = "24px"
+  end
+  rule "code"
+    font = ".9em var(--mono)"
+    color = "var(--ink)"
+  end
+  rule "footer"
+    padding = "28px 0 38px"
+    border_top = "1px solid var(--rule)"
+    color = "var(--subtle)"
+    font_size = "14px"
+  end
+  rule "footer nav"
+    flex_wrap = "wrap"
+    gap = "12px 20px"
+  end
+  media "(max-width: 640px)"
+    rule ".rail-inner"
+      justify_content = "center"
+      gap = "0 12px"
+      font_size = ".75rem"
+    end
+    rule ".rail .engineering"
+      margin_left = "0"
+    end
+  end
+  container "(max-width: 820px)"
+    rule ".volume"
+      display = "none"
+    end
+    rule ".phases button"
+      font_size = "14px"
+    end
+    rule ".phases button span"
+      margin_right = "6px"
+    end
+    rule "figcaption span"
+      font_size = "12px"
+      margin_top = "4px"
+    end
+    rule ".findings p"
+      font_size = "14px"
+    end
+  end
+  container "(max-width: 660px)"
+    rule "header"
+      height = "62px"
+      gap = "8px"
+    end
+    rule ".brand"
+      font_size = "21px"
+      gap = "5px"
+    end
+    rule ".brand svg"
+      width = "28px"
+      height = "28px"
+      flex_shrink = "0"
+    end
+    rule "header nav"
+      gap = "16px"
+    end
+    rule "header nav a"
+      font_size = "14px"
+    end
+    rule ".hero"
+      grid_template_columns = "minmax(0,1fr)"
+      padding = "26px 0 16px"
+      gap = "10px"
+    end
+    rule ".story"
+      padding = "0"
+    end
+    rule "h1"
+      font_size = "clamp(36px, 11.7cqw, 55px)"
+      margin = "14px 0"
+    end
+    rule ".lead"
+      font_size = "16px"
+      min_height = "0"
+      max_width = "49ch"
+    end
+    rule ".phases:not([hidden])"
+      margin_top = "20px"
+      max_width = "100%"
+    end
+    rule "figure"
+      width = "min(94%, 334px)"
+    end
+    rule "figcaption strong"
+      font_size = "clamp(33px, 10cqw, 44px)"
+    end
+    rule ".findings"
+      gap = "18px"
+      padding = "18px 0"
+    end
+    rule ".findings p"
+      min_height = "0"
+    end
+    rule ".legend"
+      height = "44px"
+      font_size = "11px"
+    end
+    rule ".legend > span:nth-child(2)"
+      display = "none"
+    end
+  end
+  container "(max-width: 480px)"
+    rule ".findings"
+      grid_template_columns = "1fr"
+    end
+    rule ".findings h2"
+      font_size = "16px"
+      margin_bottom = "4px"
+    end
+    rule "figcaption small"
+      font_size = "10px"
+    end
+    rule ".brand"
+      font_size = "19px"
+    end
+    rule "header nav"
+      gap = "13px"
+    end
+  end
+  container "(max-width: 325px)"
+    rule "header nav a, .phases button"
+      font_size = "13px"
+    end
+    rule ".brand"
+      font_size = "17px"
+    end
+    rule ".legend, figcaption span"
+      font_size = "10px"
+    end
+  end
+end
