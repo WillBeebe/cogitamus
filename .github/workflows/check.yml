@@ -1,136 +1,56 @@
 name: Check
 on: [push, pull_request]
-permissions:
-  contents: read
+permissions: {}
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+env:
+  GOWORK: "off"
 jobs:
-  public-replay:
+  go-core-and-base:
+    permissions:
+      contents: read
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-go@v5
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6.5.0
         with:
           go-version-file: go.mod
-      - name: Check the saved evidence and build the static replay
+      - name: Check the saved evidence and Go core packages
+        shell: bash
         run: |
+          set -euo pipefail
           go run -mod=readonly ./lab/check
-          python3 -m unittest discover -s site
-          python3 site/build.py
-          node --check site/site.js
-      - name: Test the signed exchanges and voice adapters
-        run: |
-          set -o pipefail
           go test -race -mod=readonly ./review/... ./teaching/... ./lab/...
           go vet -mod=readonly ./review/... ./teaching/... ./lab/...
-          ./lab/talk/run.sh check
-          ./lab/talk/run.sh collective-check | diff - lab/talk/collective-results.json
-          ./lab/talk/run.sh collective-audit
-          ./lab/talk/run.sh collective-audit device-evidence/synthetic/trace.json
-          ./lab/talk/run.sh collective-audit device-evidence/human/trace.json
-          ./lab/talk/run.sh language-check | diff - lab/talk/language-results.json
-          ./lab/talk/run.sh language-audit
-          ./lab/talk/run.sh language-audit language-evidence/spelling-confirmed/trace.json
-          ./lab/talk/run.sh language-audit language-evidence/spelling-holdout/trace.json
-          ./lab/talk/run.sh events-check | diff - lab/talk/event-results.json
-          ./lab/talk/run.sh events-audit
-          ./lab/talk/run.sh events-audit event-evidence/first/trace.json
-          ./lab/talk/run.sh events-audit event-evidence/clarified/trace.json
-          ./lab/talk/run.sh initiative-check | diff - lab/talk/initiative-results.json
-          ./lab/talk/run.sh initiative-audit
-          ./lab/talk/run.sh initiative-audit initiative-evidence/first/trace.json
-          (cd lab/talk/initiative-evidence && sha256sum -c SHA256SUMS)
-          ./lab/talk/run.sh curiosity-bench | diff - lab/talk/curiosity-results.json
-          ./lab/talk/run.sh curiosity-check | diff - lab/talk/curiosity-evidence/signed-training.json
-          ./lab/talk/run.sh curiosity-audit
-          ./lab/talk/run.sh curiosity-audit curiosity-evidence/cold/trace.json
-          ./lab/talk/run.sh curiosity-audit curiosity-evidence/birch/trace.json
-          ./lab/talk/run.sh adaptive-bench | diff - lab/talk/adaptive-results.json
-          ./lab/talk/run.sh adaptive-selective | diff - lab/talk/selective-results.json
-          ./lab/talk/run.sh adaptive-check
-          ./lab/talk/run.sh adaptive-audit
-          ./lab/talk/run.sh adaptive-audit adaptive-evidence/selective/trace.json
-          ./lab/talk/run.sh trust-bench | diff - lab/talk/trust-results.json
-          ./lab/talk/run.sh trust-check
-          ./lab/talk/run.sh revision-bench | diff - lab/talk/revision-results.json
-          ./lab/talk/run.sh revision-check
-          ./lab/talk/run.sh investigation-bench | diff - lab/talk/investigation-results.json
-          ./lab/talk/run.sh investigation-check
-          (cd lab/talk && python3 -B -c 'import investigation as lab; assert len(lab.replay()["runs"]) == 4')
-          python3 -B lab/talk/calibration_fixture.py | diff - lab/talk/calibration-observations.json
-          ./lab/talk/run.sh calibration-bench | diff - lab/talk/calibration-results.json
-          ./lab/talk/run.sh calibration-check
-          (cd lab/talk && python3 -B -c 'import calibration as lab; data = lab.replay(); assert len(data["runs"]) == 4 and len(data["history"]) == 289')
-          python3 -B lab/talk/shared_fixture.py | diff - lab/talk/shared-observations.json
-          ./lab/talk/run.sh shared-bench | diff - lab/talk/shared-results.json
-          ./lab/talk/run.sh shared-check
-          (cd lab/talk && python3 -B -c 'import shared; data = shared.replay(); assert len(data["runs"]) == 5 and all(len(r["pairs"]) == 192 for r in data["runs"])')
-          python3 -B lab/talk/intervention_fixture.py | diff - lab/talk/intervention-observations.json
-          ./lab/talk/run.sh intervention-bench | diff - lab/talk/intervention-results.json
-          ./lab/talk/run.sh intervention-check
-          (cd lab/talk && python3 -B -c 'import intervention; data = intervention.replay(); assert len(data["runs"]) == 5 and all(len(r["screen"]) == 24 and len(r["confirmation"]) == 64 for r in data["runs"])')
-          python3 -B lab/talk/verification_fixture.py | diff - lab/talk/verification-observations.json
-          ./lab/talk/run.sh verification-bench | diff - lab/talk/verification-results.json
-          ./lab/talk/run.sh verification-check
-          (cd lab/talk && python3 -B -c 'import verification; data = verification.replay(); assert len(data["runs"]) == 5 and all(len(r["batch"]) == 8 and len(r["order"]) <= r["budget"] for r in data["runs"]) and len(data["results"]["online"]["windows"]) == 8')
-          ./lab/talk/run.sh humility-fixture | python3 -B lab/talk/humility_fixture.py | diff - lab/talk/humility-observations.json
-          ./lab/talk/run.sh humility-bench | diff - lab/talk/humility-results.json
-          ./lab/talk/run.sh humility-check
-          (cd lab/talk && python3 -B -c 'import humility; data = humility.replay(); assert len(data["runs"]) == 5 and len(data["results"]["replay"]["shifts"]) == 64 and all(len(r["order"]) <= 2 for r in data["runs"])')
-          ./lab/talk/run.sh verifier-fixture | diff - lab/talk/verifier-observations.json
-          ./lab/talk/run.sh verifier-bench | diff - lab/talk/verifier-results.json
-          ./lab/talk/run.sh verifier-holdout | diff - lab/talk/verifier-holdout.json
-          ./lab/talk/run.sh verifier-check
-          ./lab/talk/run.sh invention-fixture | diff - lab/talk/invention-observations.json
-          ./lab/talk/run.sh invention-bench | diff - lab/talk/invention-results.json
-          ./lab/talk/run.sh invention-check
-          ./lab/talk/run.sh discovery-fixture | diff - lab/talk/discovery-observations.json
-          ./lab/talk/run.sh discovery-bench | diff - lab/talk/discovery-results.json
-          ./lab/talk/run.sh discovery-lineage | diff - lab/talk/discovery-lineage.json
-          ./lab/talk/run.sh discovery-check
-          ./lab/talk/run.sh structure-fixture | diff - lab/talk/structure-observations.json
-          ./lab/talk/run.sh structure-bench | diff - lab/talk/structure-results.json
-          ./lab/talk/run.sh structure-twins | diff - lab/talk/structure-twins.json
-          ./lab/talk/run.sh structure-check
-          go run -mod=readonly ./lab/structure/export -trial 2 < lab/talk/structure-evidence/trace.json | cmp - lab/talk/structure-evidence/model.wav
-          ./lab/talk/run.sh recursive-fixture | diff - lab/talk/recursive-observations.json
-          ./lab/talk/run.sh recursive-bench | diff - lab/talk/recursive-results.json
-          ./lab/talk/run.sh recursive-holdout | diff - lab/talk/recursive-holdout.json
-          ./lab/talk/run.sh recursive-check
-          go run -mod=readonly ./lab/recursive/export -trial 3 < lab/talk/recursive-evidence/trace.json | cmp - lab/talk/recursive-evidence/model.wav
-          ./lab/talk/run.sh uncertainty-fixture | diff - lab/talk/uncertainty-observations.json
-          ./lab/talk/run.sh uncertainty-bench | diff - lab/talk/uncertainty-results.json
-          ./lab/talk/run.sh uncertainty-holdout | diff - lab/talk/uncertainty-holdout.json
-          ./lab/talk/run.sh uncertainty-stress | diff - lab/talk/uncertainty-stress.json
-          ./lab/talk/run.sh uncertainty-check
-          go run -mod=readonly ./lab/uncertainty/export -trial 2 < lab/talk/uncertainty-evidence/trace.json | cmp - lab/talk/uncertainty-evidence/model.wav
-          ./lab/talk/run.sh skepticism-fixture | diff - lab/talk/skepticism-observations.json
-          ./lab/talk/run.sh skepticism-bench | diff - lab/talk/skepticism-results.json
-          ./lab/talk/run.sh skepticism-holdout | diff - lab/talk/skepticism-holdout.json
-          ./lab/talk/run.sh skepticism-recency | diff - lab/talk/skepticism-recency.json
-          ./lab/talk/run.sh skepticism-check
-          ./lab/talk/run.sh forgetting-fixture | diff - lab/talk/forgetting-observations.json
-          ./lab/talk/run.sh forgetting-bench | diff - lab/talk/forgetting-results.json
-          ./lab/talk/run.sh forgetting-holdout | diff - lab/talk/forgetting-holdout.json
-          ./lab/talk/run.sh forgetting-dynamics | diff - lab/talk/forgetting-dynamics.json
-          ./lab/talk/run.sh forgetting-check
       - name: Verify Cogitamus Base, Memoria and the cross-domain replay
+        shell: bash
         run: |
+          set -euo pipefail
           go test -race -mod=readonly ./base/... ./cmd/...
           go vet -mod=readonly ./base/... ./cmd/...
           go run -mod=readonly ./base/neighborhood/example "$(go list -m -f '{{.Dir}}' github.com/WillBeebe/memoria)/neighborhood/results/room.json"
           go run -mod=readonly ./base/neighborhood/example "$(go list -m -f '{{.Dir}}' github.com/WillBeebe/memoria)/neighborhood/results/room.json" "$(go list -m -f '{{.Dir}}' github.com/WillBeebe/memoria)/neighborhood/partners/results/seed0.json"
-          ./lab/base/check.sh
-          node lab/base/test.mjs
-      - name: Reproduce curriculum choices, signed lessons and held-out scores
+
+  site-and-lab-pages:
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+      - name: Build the static replay, run site tests, and check tracked lab pages
+        shell: bash
         run: |
-          ./lab/curriculum/check.sh
-          node lab/curriculum/test.mjs
-      - name: Check learning strategy transfer, device lessons and replication
-        run: |
-          ./lab/metalearn/check.sh
-          node lab/metalearn/test.mjs
-      - name: Check the tracked lab pages and their scripts
-        run: |
+          set -euo pipefail
+          python3 -m unittest discover -s site
+          python3 site/build.py
+          node --check site/site.js
           node <<'JS'
           const fs = require('fs')
           const tracked = require('child_process').execFileSync('git', ['ls-files', '-z', 'lab/*.html'], {encoding:'utf8'}).split('\0').filter(Boolean)
@@ -144,3 +64,216 @@ jobs:
             }
           }
           JS
+
+  lab-suites:
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [base, curriculum, metalearn]
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6.5.0
+        with:
+          go-version-file: go.mod
+      - name: Run lab suite
+        shell: bash
+        env:
+          SUITE: ${{ matrix.suite }}
+        run: |
+          set -euo pipefail
+          case "$SUITE" in
+            base)
+              ./lab/base/check.sh
+              node lab/base/test.mjs
+              ;;
+            curriculum)
+              ./lab/curriculum/check.sh
+              node lab/curriculum/test.mjs
+              ;;
+            metalearn)
+              ./lab/metalearn/check.sh
+              node lab/metalearn/test.mjs
+              ;;
+            *)
+              echo "Unknown lab suite: $SUITE" >&2
+              exit 1
+              ;;
+          esac
+
+  talk-evidence:
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        shard:
+          - core-events
+          - curiosity-revision
+          - investigation-intervention
+          - verification-discovery
+          - structure-uncertainty
+          - skepticism-forgetting
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6.5.0
+        with:
+          go-version-file: go.mod
+      - name: Test the signed exchanges and voice adapters
+        shell: bash
+        env:
+          SHARD: ${{ matrix.shard }}
+        run: |
+          set -euo pipefail
+          case "$SHARD" in
+            core-events)
+              ./lab/talk/run.sh check
+              ./lab/talk/run.sh collective-check | diff - lab/talk/collective-results.json
+              ./lab/talk/run.sh collective-audit
+              ./lab/talk/run.sh collective-audit device-evidence/synthetic/trace.json
+              ./lab/talk/run.sh collective-audit device-evidence/human/trace.json
+              ./lab/talk/run.sh language-check | diff - lab/talk/language-results.json
+              ./lab/talk/run.sh language-audit
+              ./lab/talk/run.sh language-audit language-evidence/spelling-confirmed/trace.json
+              ./lab/talk/run.sh language-audit language-evidence/spelling-holdout/trace.json
+              ./lab/talk/run.sh events-check | diff - lab/talk/event-results.json
+              ./lab/talk/run.sh events-audit
+              ./lab/talk/run.sh events-audit event-evidence/first/trace.json
+              ./lab/talk/run.sh events-audit event-evidence/clarified/trace.json
+              ./lab/talk/run.sh initiative-check | diff - lab/talk/initiative-results.json
+              ./lab/talk/run.sh initiative-audit
+              ./lab/talk/run.sh initiative-audit initiative-evidence/first/trace.json
+              (cd lab/talk/initiative-evidence && sha256sum -c SHA256SUMS)
+              ;;
+            curiosity-revision)
+              ./lab/talk/run.sh curiosity-bench | diff - lab/talk/curiosity-results.json
+              ./lab/talk/run.sh curiosity-check | diff - lab/talk/curiosity-evidence/signed-training.json
+              ./lab/talk/run.sh curiosity-audit
+              ./lab/talk/run.sh curiosity-audit curiosity-evidence/cold/trace.json
+              ./lab/talk/run.sh curiosity-audit curiosity-evidence/birch/trace.json
+              ./lab/talk/run.sh adaptive-bench | diff - lab/talk/adaptive-results.json
+              ./lab/talk/run.sh adaptive-selective | diff - lab/talk/selective-results.json
+              ./lab/talk/run.sh adaptive-check
+              ./lab/talk/run.sh adaptive-audit
+              ./lab/talk/run.sh adaptive-audit adaptive-evidence/selective/trace.json
+              ./lab/talk/run.sh trust-bench | diff - lab/talk/trust-results.json
+              ./lab/talk/run.sh trust-check
+              ./lab/talk/run.sh revision-bench | diff - lab/talk/revision-results.json
+              ./lab/talk/run.sh revision-check
+              ;;
+            investigation-intervention)
+              ./lab/talk/run.sh investigation-bench | diff - lab/talk/investigation-results.json
+              ./lab/talk/run.sh investigation-check
+              (cd lab/talk && python3 -B -c 'import investigation as lab; assert len(lab.replay()["runs"]) == 4')
+              python3 -B lab/talk/calibration_fixture.py | diff - lab/talk/calibration-observations.json
+              ./lab/talk/run.sh calibration-bench | diff - lab/talk/calibration-results.json
+              ./lab/talk/run.sh calibration-check
+              (cd lab/talk && python3 -B -c 'import calibration as lab; data = lab.replay(); assert len(data["runs"]) == 4 and len(data["history"]) == 289')
+              python3 -B lab/talk/shared_fixture.py | diff - lab/talk/shared-observations.json
+              ./lab/talk/run.sh shared-bench | diff - lab/talk/shared-results.json
+              ./lab/talk/run.sh shared-check
+              (cd lab/talk && python3 -B -c 'import shared; data = shared.replay(); assert len(data["runs"]) == 5 and all(len(r["pairs"]) == 192 for r in data["runs"])')
+              python3 -B lab/talk/intervention_fixture.py | diff - lab/talk/intervention-observations.json
+              ./lab/talk/run.sh intervention-bench | diff - lab/talk/intervention-results.json
+              ./lab/talk/run.sh intervention-check
+              (cd lab/talk && python3 -B -c 'import intervention; data = intervention.replay(); assert len(data["runs"]) == 5 and all(len(r["screen"]) == 24 and len(r["confirmation"]) == 64 for r in data["runs"])')
+              ;;
+            verification-discovery)
+              python3 -B lab/talk/verification_fixture.py | diff - lab/talk/verification-observations.json
+              ./lab/talk/run.sh verification-bench | diff - lab/talk/verification-results.json
+              ./lab/talk/run.sh verification-check
+              (cd lab/talk && python3 -B -c 'import verification; data = verification.replay(); assert len(data["runs"]) == 5 and all(len(r["batch"]) == 8 and len(r["order"]) <= r["budget"] for r in data["runs"]) and len(data["results"]["online"]["windows"]) == 8')
+              ./lab/talk/run.sh humility-fixture | python3 -B lab/talk/humility_fixture.py | diff - lab/talk/humility-observations.json
+              ./lab/talk/run.sh humility-bench | diff - lab/talk/humility-results.json
+              ./lab/talk/run.sh humility-check
+              (cd lab/talk && python3 -B -c 'import humility; data = humility.replay(); assert len(data["runs"]) == 5 and len(data["results"]["replay"]["shifts"]) == 64 and all(len(r["order"]) <= 2 for r in data["runs"])')
+              ./lab/talk/run.sh verifier-fixture | diff - lab/talk/verifier-observations.json
+              ./lab/talk/run.sh verifier-bench | diff - lab/talk/verifier-results.json
+              ./lab/talk/run.sh verifier-holdout | diff - lab/talk/verifier-holdout.json
+              ./lab/talk/run.sh verifier-check
+              ./lab/talk/run.sh invention-fixture | diff - lab/talk/invention-observations.json
+              ./lab/talk/run.sh invention-bench | diff - lab/talk/invention-results.json
+              ./lab/talk/run.sh invention-check
+              ./lab/talk/run.sh discovery-fixture | diff - lab/talk/discovery-observations.json
+              ./lab/talk/run.sh discovery-bench | diff - lab/talk/discovery-results.json
+              ./lab/talk/run.sh discovery-lineage | diff - lab/talk/discovery-lineage.json
+              ./lab/talk/run.sh discovery-check
+              ;;
+            structure-uncertainty)
+              ./lab/talk/run.sh structure-fixture | diff - lab/talk/structure-observations.json
+              ./lab/talk/run.sh structure-bench | diff - lab/talk/structure-results.json
+              ./lab/talk/run.sh structure-twins | diff - lab/talk/structure-twins.json
+              ./lab/talk/run.sh structure-check
+              go run -mod=readonly ./lab/structure/export -trial 2 < lab/talk/structure-evidence/trace.json | cmp - lab/talk/structure-evidence/model.wav
+              ./lab/talk/run.sh recursive-fixture | diff - lab/talk/recursive-observations.json
+              ./lab/talk/run.sh recursive-bench | diff - lab/talk/recursive-results.json
+              ./lab/talk/run.sh recursive-holdout | diff - lab/talk/recursive-holdout.json
+              ./lab/talk/run.sh recursive-check
+              go run -mod=readonly ./lab/recursive/export -trial 3 < lab/talk/recursive-evidence/trace.json | cmp - lab/talk/recursive-evidence/model.wav
+              ./lab/talk/run.sh uncertainty-fixture | diff - lab/talk/uncertainty-observations.json
+              ./lab/talk/run.sh uncertainty-bench | diff - lab/talk/uncertainty-results.json
+              ./lab/talk/run.sh uncertainty-holdout | diff - lab/talk/uncertainty-holdout.json
+              ./lab/talk/run.sh uncertainty-stress | diff - lab/talk/uncertainty-stress.json
+              ./lab/talk/run.sh uncertainty-check
+              go run -mod=readonly ./lab/uncertainty/export -trial 2 < lab/talk/uncertainty-evidence/trace.json | cmp - lab/talk/uncertainty-evidence/model.wav
+              ;;
+            skepticism-forgetting)
+              ./lab/talk/run.sh skepticism-fixture | diff - lab/talk/skepticism-observations.json
+              ./lab/talk/run.sh skepticism-bench | diff - lab/talk/skepticism-results.json
+              ./lab/talk/run.sh skepticism-holdout | diff - lab/talk/skepticism-holdout.json
+              ./lab/talk/run.sh skepticism-recency | diff - lab/talk/skepticism-recency.json
+              ./lab/talk/run.sh skepticism-check
+              ./lab/talk/run.sh forgetting-fixture | diff - lab/talk/forgetting-observations.json
+              ./lab/talk/run.sh forgetting-bench | diff - lab/talk/forgetting-results.json
+              ./lab/talk/run.sh forgetting-holdout | diff - lab/talk/forgetting-holdout.json
+              ./lab/talk/run.sh forgetting-dynamics | diff - lab/talk/forgetting-dynamics.json
+              ./lab/talk/run.sh forgetting-check
+              ;;
+            *)
+              echo "Unknown talk-evidence shard: $SHARD" >&2
+              exit 1
+              ;;
+          esac
+
+  public-replay:
+    if: always()
+    needs:
+      - go-core-and-base
+      - site-and-lab-pages
+      - lab-suites
+      - talk-evidence
+    permissions: {}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Verify all parallel check jobs succeeded
+        shell: bash
+        env:
+          GO_CORE_RESULT: ${{ needs.go-core-and-base.result }}
+          SITE_PAGES_RESULT: ${{ needs.site-and-lab-pages.result }}
+          LAB_SUITES_RESULT: ${{ needs.lab-suites.result }}
+          TALK_EVIDENCE_RESULT: ${{ needs.talk-evidence.result }}
+        run: |
+          set -euo pipefail
+          for pair in \
+            "go-core-and-base:${GO_CORE_RESULT}" \
+            "site-and-lab-pages:${SITE_PAGES_RESULT}" \
+            "lab-suites:${LAB_SUITES_RESULT}" \
+            "talk-evidence:${TALK_EVIDENCE_RESULT}"; do
+            name="${pair%%:*}"
+            result="${pair#*:}"
+            if [[ "$result" != "success" ]]; then
+              echo "Required job '${name}' did not succeed (result=${result})." >&2
+              exit 1
+            fi
+          done
+          echo "All parallel public-replay checks succeeded."
