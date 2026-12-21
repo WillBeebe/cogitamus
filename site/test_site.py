@@ -77,6 +77,27 @@ class SiteTests(unittest.TestCase):
                 if not target.startswith(("https://", "http://", "#")):
                     self.assertTrue((readme.parent / target.split("#")[0]).exists(), target)
 
+    def test_identity_world_and_assets(self):
+        for name in ("identity.css", "identity.js", "favicon.svg", "favicon.ico", "device-dark.svg", "device-light.svg"):
+            target = self.out / name
+            self.assertTrue(target.is_file(), name)
+            self.assertGreater(target.stat().st_size, 0, name)
+        for url in self.page.urls:
+            if url.startswith("./") and url != "./":
+                self.assertTrue((self.out / url[2:]).is_file(), url)
+        css = (self.out / "identity.css").read_text(encoding="utf-8")
+        self.assertNotRegex(css, r"@import\b|url\(")
+        html_src = (self.out / "index.html").read_text(encoding="utf-8")
+        self.assertIn('data-world="cogitamus"', html_src)
+        self.assertIn('data-cid-mount="cogitamus"', html_src)
+        self.assertIn('aria-label="Catena ecosystem"', html_src)
+        self.assertIn('data-eco-theme-toggle', html_src)
+        readme = (build.SITE.parent / "README.md").read_text(encoding="utf-8")
+        self.assertNotIn("◉", readme)
+        self.assertIn('src="assets/logo.svg"', readme)
+        self.assertIn('srcset="assets/stack-dark.svg"', readme)
+        self.assertIn('srcset="assets/stack-light.svg"', readme)
+
 
 if __name__ == "__main__":
     unittest.main()

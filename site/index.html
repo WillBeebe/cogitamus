@@ -1,131 +1,226 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="color-scheme" content="light dark">
-  <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#080b13" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#f2e7c8" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#151721" media="(prefers-color-scheme: dark)">
   <title>Cogitamus — Four messages. Same weights.</title>
-  <meta name="description" content="Replay a frozen model’s 1,152 synthetic routing decisions before teaching, with four signed Fari examples and after a memory reset. Compare Cogito’s patch choices.">
+  <meta name="description" content="Replay a frozen model’s 1,152 synthetic routing decisions before teaching, with four signed Fari examples and after a memory reset. Compare Cogito’s patch choices and the fixed-rule tie.">
   <link rel="canonical" href="https://cogitamus.fyi/">
-  <link rel="icon" type="image/svg+xml" href="/logo.svg">
-  <link rel="icon" type="image/png" href="/favicon.png">
-  <link rel="apple-touch-icon" href="/favicon.png">
-  <link rel="alternate" type="text/markdown" href="/agents.md" title="Agent brief">
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg">
+  <link rel="icon" type="image/png" href="./favicon.png" sizes="192x192">
+  <link rel="icon" href="./favicon.ico" sizes="any">
+  <link rel="apple-touch-icon" href="./favicon.png">
+  <link rel="alternate" type="text/markdown" href="./agents.md" title="Agent brief">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://cogitamus.fyi/">
   <meta property="og:title" content="Cogitamus — Four messages. Same weights.">
-  <meta property="og:description" content="Two teachers, one frozen listener. Explore what changes when you clear the lessons.">
+  <meta property="og:description" content="Two teachers, one frozen listener. Explore what changes when you clear the lessons — and why a fixed rule tied.">
   <meta property="og:image" content="https://cogitamus.fyi/preview.png">
-  <meta property="og:image:alt" content="Cogitamus. Four messages. Same weights. One dot for each of 1,152 routing decisions.">
+  <meta property="og:image:alt" content="Cogitamus. Four messages. Same weights. The lesson press.">
   <meta name="twitter:card" content="summary_large_image">
-  <link rel="stylesheet" href="/style.css">
-  <script src="/site.js" defer></script>
+  <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="./identity.css">
+  <script src="./site.js" defer></script>
+  <script src="./identity.js" defer></script>
 </head>
 <body>
-  <a class="skip" href="#notes">Skip to research notes</a>
-  <div class="rail">
-    <nav class="rail-inner" aria-label="Ecosystem">
-      <a href="https://catena.fyi/">Catena</a>
-      <a href="https://comlink.fyi/">Comlink</a>
-      <a href="https://nexum.fyi/">Nexum</a>
-      <a href="https://fari.fyi/">Fari</a>
-      <a href="https://nectere.fyi/">Nectere</a>
-      <a class="engineering" href="https://catena.fyi/engineering.html">Engineering</a>
-      <a href="https://catena.fyi/#collection">Collection</a>
-    </nav>
-  </div>
-  <main>
-    <header>
-      <a class="brand" href="./" aria-label="Cogitamus home">
-        <svg width="35" height="35" viewBox="-18 -18 36 36" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.7">
-          <path d="M12 -10a15.5 15.5 0 1 0 0 20 M8 -6a10 10 0 1 0 0 12"/>
-          <circle r="3.9" fill="var(--accent)" stroke="none"/>
-        </svg>cogitamus
-      </a>
-      <nav aria-label="Experiments">
-        <a id="collective" href="#collective" aria-current="page">Collective</a>
-        <a id="cogito" href="#cogito">Cogito</a>
+  <a class="skip" href="#main-world">Skip to content</a>
+
+  <div class="cid-eco-bar">
+    <div class="cid-eco-in">
+      <nav class="cid-eco-rail" aria-label="Catena ecosystem">
+        <a class="cid-eco-link" href="https://catena.fyi/"><span class="cid-eco-dot cid-dot-cat" aria-hidden="true"></span>00 Catena</a>
+        <a class="cid-eco-link" href="https://comlink.fyi/"><span class="cid-eco-dot cid-dot-cl" aria-hidden="true"></span>01 Comlink</a>
+        <a class="cid-eco-link" href="https://nexum.fyi/"><span class="cid-eco-dot cid-dot-nx" aria-hidden="true"></span>02 Nexum</a>
+        <a class="cid-eco-link" href="https://fari.fyi/"><span class="cid-eco-dot cid-dot-fr" aria-hidden="true"></span>03 Fari</a>
+        <a class="cid-eco-link" href="https://nectere.fyi/"><span class="cid-eco-dot cid-dot-nc" aria-hidden="true"></span>04 Nectere</a>
+        <a class="cid-eco-link" href="./" aria-current="page"><span class="cid-eco-dot cid-dot-cg" aria-hidden="true"></span>05 Cogitamus</a>
+        <a class="cid-eco-link" href="https://fari.fyi/memoria/"><span class="cid-eco-dot cid-dot-mm" aria-hidden="true"></span>06 Memoria</a>
+        <a class="cid-eco-link" href="https://eventum.fyi/"><span class="cid-eco-dot cid-dot-ev" aria-hidden="true"></span>07 Eventum</a>
+        <a class="cid-eco-link" href="https://catena.fyi/engineering.html">Engineering</a>
+        <a class="cid-eco-link" href="https://catena.fyi/#collection">Atlas</a>
       </nav>
-      <a class="volume" href="#notes">Lab notes &nbsp; / &nbsp; <span>01</span></a>
-    </header>
-    <article aria-labelledby="headline">
-      <div class="hero">
-        <div class="story">
-          <div class="eyebrow">Collective cognition</div>
-          <h1 id="headline">Four messages.<br>Same weights.</h1>
-          <p class="lead">Two independently trained teachers sent four signed Fari messages to a frozen model before the questions existed.</p>
-          <div class="phases" role="group" aria-label="Compare experiment conditions" hidden>
-            <button type="button" aria-pressed="false"><span aria-hidden="true">01</span>Before</button>
-            <button type="button" aria-pressed="true"><span aria-hidden="true">02</span>Taught</button>
-            <button type="button" aria-pressed="false"><span aria-hidden="true">03</span>Reset</button>
+      <div class="cid-eco-actions">
+        <button type="button" class="cid-eco-btn" id="cid-cogitamus-lineup-btn" aria-expanded="false" aria-controls="cid-cogitamus-lineup">Lineup (19) ▾</button>
+        <button type="button" class="cid-eco-btn" data-eco-theme-toggle aria-pressed="false">Dark mode</button>
+        <a class="cid-eco-btn cid-eco-gh" href="https://github.com/WillBeebe/cogitamus">GitHub</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="cid-lineup" id="cid-cogitamus-lineup" hidden role="region" aria-label="Catena 1.0 full 19-product lineup">
+    <div class="cid-lm-grid">
+      <div>
+        <div class="cid-lm-h">Core Stack (00–07)</div>
+        <a class="cid-lm-a" href="https://catena.fyi/"><span class="cid-lm-no">00</span><span class="cid-lm-n">Catena</span></a>
+        <a class="cid-lm-a" href="https://comlink.fyi/"><span class="cid-lm-no">01</span><span class="cid-lm-n">Comlink</span></a>
+        <a class="cid-lm-a" href="https://nexum.fyi/"><span class="cid-lm-no">02</span><span class="cid-lm-n">Nexum</span></a>
+        <a class="cid-lm-a" href="https://fari.fyi/"><span class="cid-lm-no">03</span><span class="cid-lm-n">Fari</span></a>
+        <a class="cid-lm-a" href="https://nectere.fyi/"><span class="cid-lm-no">04</span><span class="cid-lm-n">Nectere</span></a>
+        <a class="cid-lm-a cur" href="./" aria-current="page"><span class="cid-lm-no">05</span><span class="cid-lm-n">Cogitamus</span></a>
+        <a class="cid-lm-a" href="https://fari.fyi/memoria/"><span class="cid-lm-no">06</span><span class="cid-lm-n">Memoria</span></a>
+        <a class="cid-lm-a" href="https://eventum.fyi/"><span class="cid-lm-no">07</span><span class="cid-lm-n">Eventum</span></a>
+      </div>
+      <div>
+        <div class="cid-lm-h">Verification (08–11)</div>
+        <a class="cid-lm-a" href="https://speculum.fyi/"><span class="cid-lm-no">08</span><span class="cid-lm-n">Speculum</span></a>
+        <a class="cid-lm-a" href="https://vestigium.fyi/"><span class="cid-lm-no">09</span><span class="cid-lm-n">Vestigium</span></a>
+        <a class="cid-lm-a" href="https://catena.fyi/legatus/"><span class="cid-lm-no">10</span><span class="cid-lm-n">Legatus</span></a>
+        <a class="cid-lm-a" href="https://catena.fyi/instantia/"><span class="cid-lm-no">11</span><span class="cid-lm-n">Instantia</span></a>
+      </div>
+      <div>
+        <div class="cid-lm-h">Governance (12–15)</div>
+        <a class="cid-lm-a" href="https://fabrica.fyi/"><span class="cid-lm-no">12</span><span class="cid-lm-n">Fabrica</span></a>
+        <a class="cid-lm-a" href="https://pactum.fyi/"><span class="cid-lm-no">13</span><span class="cid-lm-n">Pactum</span></a>
+        <a class="cid-lm-a" href="https://catena.fyi/concordia/"><span class="cid-lm-no">14</span><span class="cid-lm-n">Concordia</span></a>
+        <a class="cid-lm-a" href="https://catena.fyi/forum/"><span class="cid-lm-no">15</span><span class="cid-lm-n">Forum</span></a>
+      </div>
+      <div>
+        <div class="cid-lm-h">Workspace &amp; Standing (16–18)</div>
+        <a class="cid-lm-a" href="https://catena.fyi/conspectus/"><span class="cid-lm-no">16</span><span class="cid-lm-n">Conspectus</span></a>
+        <a class="cid-lm-a" href="https://catena.fyi/extensions/"><span class="cid-lm-no">17</span><span class="cid-lm-n">Nectere Extensions</span></a>
+        <a class="cid-lm-a" href="https://fides.fyi/"><span class="cid-lm-no">18</span><span class="cid-lm-n">Fides</span></a>
+      </div>
+    </div>
+  </div>
+
+  <div class="cid-world" data-world="cogitamus" id="main-world">
+    <section class="cid-hero" aria-labelledby="cid-cogitamus-title">
+      <div class="cid-hero-in">
+        <div>
+          <div class="cid-brand-row">
+            <img src="./logo.svg" width="44" height="44" alt="" class="cid-logo">
+            <div>
+              <div class="cid-brand-name">Cogitamus</div>
+              <div class="cid-latin">cō·gi·tā·mus · we think</div>
+            </div>
+            <span class="cid-pill cid-mono">CATENA 1.0 · 34 LABS</span>
+          </div>
+          <div class="cid-eyebrow">05 · The school of small minds</div>
+          <h1 class="cid-title" id="cid-cogitamus-title">Four messages.<br>Same weights.</h1>
+          <p class="cid-headline">The lesson press</p>
+          <div class="cid-lead">
+            <p>Give a tiny model a task it barely knows. Leave its weights alone. Let another model send it four signed lessons. Ask again.</p>
+            <p>In one study, the listener went from one answer in three to 1,152 out of 1,152.</p>
+            <p>Then we tried a fixed rule. It tied. So what did the lesson carry?</p>
+          </div>
+          <p class="cid-turn"><strong>The turn:</strong> Keep the tie in the opening — it is the invitation to run the next experiment. <a href="https://nectere.fyi/">Nectere</a> is where the small models go to work. Cogitamus is where you are allowed to doubt the explanation for why they work.</p>
+          <div class="cid-hero-actions">
+            <a class="cid-btn cid-btn-strong" href="#collective">Replay 1,152 decisions ↓</a>
+            <a class="cid-btn" href="#cogito">Explore Cogito ↓</a>
+            <a class="cid-btn" href="#notes">Lab notes ↓</a>
+          </div>
+          <div class="cid-device-row">
+            <div class="cid-device-mark" data-cid-device="cogitamus" aria-hidden="true"></div>
+            <noscript><img src="./device-light.svg" width="68" height="40" alt="Lesson lozenge secondary device"></noscript>
+            <div class="cid-device-meta"><strong>Lesson lozenge</strong> · Study index or paired results</div>
           </div>
         </div>
-        <figure>
-          <svg viewBox="-220 -220 440 440" aria-hidden="true">
-            <g id="ticks" fill="none"></g>
-            <g id="dots" stroke-linecap="round" fill="none"></g>
-          </svg>
-          <figcaption aria-live="polite" aria-atomic="true">
-            <strong>100%</strong>
-            <span>1,152 / 1,152</span>
-            <small>correct</small>
-          </figcaption>
-        </figure>
-      </div>
-      <div class="findings">
-        <div>
-          <h2>What changed?</h2>
-          <p id="finding">Accuracy rose from 33.3% to 100% on the synthetic routing task. Clearing the examples brought it back to 33.3%. All 2,459 parameters stayed fixed.</p>
-        </div>
-        <div>
-          <h2>How did the rule compare?</h2>
-          <p id="control">A fixed rule also scored 100% with the examples. All three training seeds reproduced the result on a Mac.</p>
+
+        <div class="cid-stage-card">
+          <div class="cid-stage-head">
+            <h2>Pass a lesson</h2>
+            <span class="cid-mono cid-tag">01–04 + CONTROL TIE</span>
+          </div>
+          <p class="cid-stage-help">Pass four signed lessons, then try the fixed rule. Let the control tie the model. Keep both faces identical: nobody changed the weights.</p>
+          <div id="cid-cogitamus-mount" data-cid-mount="cogitamus"></div>
+          <noscript><div class="cid-noscript"><strong>Cogitamus — The lesson press:</strong> Pass a lesson. Pass four signed lessons, then try the fixed rule. Let the control tie the model. Keep both faces identical: nobody changed the weights. Keep the tie in the opening. Cogitamus is where you are allowed to doubt the explanation for why small models work.</div></noscript>
         </div>
       </div>
-      <div class="legend">
-        <span class="key"><i></i>Correct &nbsp; <i></i>Missed</span>
-        <span>One dot per decision</span>
-        <span>Cloud spend &nbsp; $0</span>
-      </div>
-    </article>
-    <noscript>Turn on JavaScript to compare the six recorded conditions. Both experiments are documented below.</noscript>
-    <section id="notes" aria-labelledby="notes-title">
-      <div class="notes-head">
-        <h2 id="notes-title">Lab notes</h2>
-        <a href="https://github.com/WillBeebe/cogitamus">GitHub ↗</a>
-      </div>
-      <details id="teaching">
-        <summary><span>01</span> How did the lessons work?</summary>
-        <p>Each teacher saw a different input change. Each sent two examples on opposite sides of a change in route. The listener received all four through signed <a href="https://fari.fyi/">Fari</a> messages before anyone drew the test questions.</p>
-        <p>In the first trial, one teacher showed that the route changed at 2 on the first axis. The other showed a change at 7 on the second. Neither saw (3, 7). The listener combined both changes and chose route 2.</p>
-        <p>Each run used 16 queries in each of 72 synthetic worlds. The same 1,152 decisions appear in all three runs. The dots show one run, grouped by outcome. Shuffling lessons between worlds gave 397 correct. Clearing them gave 384.</p>
-        <p><a href="https://github.com/WillBeebe/cogitamus/tree/main/lab/lessons">Study the method ↗</a> &nbsp; <a href="/results/lessons.json">Routing data ↓</a></p>
-      </details>
-      <details id="patch">
-        <summary><span>02</span> What does Cogito ask?</summary>
-        <p>Two projects share a retry limit of three. Both have tried three times. Does the first attempt count? If it counts, stop. If only retries count, allow one more try.</p>
-        <p>Cogito is the individual model. Its 25-parameter scorer used a clue in the candidate behavior to choose one question, then selected a patch from three options. In 1,024 pairs of synthetic retry and permission cases, swapping the replies made every patch fail.</p>
-        <p><a href="#cogito">Explore Cogito ↑</a> &nbsp; <a href="https://github.com/WillBeebe/cogitamus/tree/main/lab/patch">Read the pilot ↗</a> &nbsp; <a href="/results/patch.json">Patch data ↓</a></p>
-      </details>
-      <details id="replicate">
-        <summary><span>03</span> What do the results establish?</summary>
-        <p>Four examples carried useful information inside a known task structure. A deterministic rule solved both tasks just as well. Whether a learned model can choose what to ask when the rules are uncertain remains open.</p>
-        <p>The display replays saved results. To check the numbers locally, run <code>go run ./lab/check</code> from the repository. To retrain the models and replay the signed exchanges, follow the <a href="https://github.com/WillBeebe/cogitamus/tree/main/lab">reproduction guide ↗</a>.</p>
-      </details>
     </section>
-    <footer>
-      <nav aria-label="Related projects">
-        <a href="https://catena.fyi/">Catena</a><a href="https://comlink.fyi/">Comlink</a>
-        <a href="https://nexum.fyi/">Nexum</a><a href="https://fari.fyi/">Fari</a>
-        <a href="https://nectere.fyi/">Nectere</a><a href="https://catena.fyi/engineering.html">Engineering</a>
-        <a href="https://catena.fyi/#collection">Collection</a><a href="https://fides.fyi/">Fides</a>
-        <a href="https://fabrica.fyi/">Fabrica</a><a href="https://pactum.fyi/">Pactum</a>
-        <a href="https://speculum.fyi/">Speculum</a><a href="https://vestigium.fyi/">Vestigium</a>
-      </nav>
-      <a href="/agents.md">agents.md</a>
-    </footer>
-  </main>
+
+    <main>
+      <header>
+        <a class="brand" href="#main-world" aria-label="Cogitamus top">
+          <img src="./logo.svg" width="32" height="32" alt="">
+          <span>cogitamus</span>
+        </a>
+        <nav aria-label="Experiments">
+          <a id="collective" href="#collective" aria-current="page">Collective</a>
+          <a id="cogito" href="#cogito">Cogito</a>
+        </nav>
+        <a class="volume" href="#notes">Lab notes &nbsp; / &nbsp; <span>01</span></a>
+      </header>
+      <article aria-labelledby="headline">
+        <div class="hero">
+          <div class="story">
+            <div class="eyebrow">Collective cognition</div>
+            <h2 id="headline">Four messages.<br>Same weights.</h2>
+            <p class="lead">Two independently trained teachers sent four signed Fari messages to a frozen model before the questions existed.</p>
+            <div class="phases" role="group" aria-label="Compare experiment conditions" hidden>
+              <button type="button" aria-pressed="false"><span aria-hidden="true">01</span>Before</button>
+              <button type="button" aria-pressed="true"><span aria-hidden="true">02</span>Taught</button>
+              <button type="button" aria-pressed="false"><span aria-hidden="true">03</span>Reset</button>
+            </div>
+          </div>
+          <figure>
+            <svg viewBox="-220 -220 440 440" aria-hidden="true">
+              <g id="ticks" fill="none"></g>
+              <g id="dots" stroke-linecap="round" fill="none"></g>
+            </svg>
+            <figcaption aria-live="polite" aria-atomic="true">
+              <strong>100%</strong>
+              <span>1,152 / 1,152</span>
+              <small>correct</small>
+            </figcaption>
+          </figure>
+        </div>
+        <div class="findings">
+          <div>
+            <h2>What changed?</h2>
+            <p id="finding">Accuracy rose from 33.3% to 100% on the synthetic routing task. Clearing the examples brought it back to 33.3%. All 2,459 parameters stayed fixed.</p>
+          </div>
+          <div>
+            <h2>How did the rule compare?</h2>
+            <p id="control">A fixed rule also scored 100% with the examples. All three training seeds reproduced the result on a Mac.</p>
+          </div>
+        </div>
+        <div class="legend">
+          <span class="key"><i></i>Correct &nbsp; <i></i>Missed</span>
+          <span>One dot per decision</span>
+          <span>Cloud spend &nbsp; $0</span>
+        </div>
+      </article>
+      <noscript>Turn on JavaScript to compare the six recorded conditions. Both experiments are documented below.</noscript>
+      <section id="notes" aria-labelledby="notes-title">
+        <div class="notes-head">
+          <h2 id="notes-title">Lab notes</h2>
+          <a href="https://github.com/WillBeebe/cogitamus">GitHub ↗</a>
+        </div>
+        <details id="teaching">
+          <summary><span>01</span> How did the lessons work?</summary>
+          <p>Each teacher saw a different input change. Each sent two examples on opposite sides of a change in route. The listener received all four through signed <a href="https://fari.fyi/">Fari</a> messages before anyone drew the test questions.</p>
+          <p>In the first trial, one teacher showed that the route changed at 2 on the first axis. The other showed a change at 7 on the second. Neither saw (3, 7). The listener combined both changes and chose route 2.</p>
+          <p>Each run used 16 queries in each of 72 synthetic worlds. The same 1,152 decisions appear in all three runs. The dots show one run, grouped by outcome. Shuffling lessons between worlds gave 397 correct. Clearing them gave 384.</p>
+          <p><a href="https://github.com/WillBeebe/cogitamus/tree/main/lab/lessons">Study the method ↗</a> &nbsp; <a href="./results/lessons.json">Routing data ↓</a></p>
+        </details>
+        <details id="patch">
+          <summary><span>02</span> What does Cogito ask?</summary>
+          <p>Two projects share a retry limit of three. Both have tried three times. Does the first attempt count? If it counts, stop. If only retries count, allow one more try.</p>
+          <p>Cogito is the individual model. Its 25-parameter scorer used a clue in the candidate behavior to choose one question, then selected a patch from three options. In 1,024 pairs of synthetic retry and permission cases, swapping the replies made every patch fail.</p>
+          <p><a href="#cogito">Explore Cogito ↑</a> &nbsp; <a href="https://github.com/WillBeebe/cogitamus/tree/main/lab/patch">Read the pilot ↗</a> &nbsp; <a href="./results/patch.json">Patch data ↓</a></p>
+        </details>
+        <details id="replicate">
+          <summary><span>03</span> What do the results establish?</summary>
+          <p>Four examples carried useful information inside a known task structure. A deterministic rule solved both tasks just as well. Whether a learned model can choose what to ask when the rules are uncertain remains open.</p>
+          <p>The display replays saved results. To check the numbers locally, run <code>go run ./lab/check</code> from the repository. To retrain the models and replay the signed exchanges, follow the <a href="https://github.com/WillBeebe/cogitamus/tree/main/lab">reproduction guide ↗</a>.</p>
+        </details>
+      </section>
+      <footer>
+        <nav aria-label="Related projects">
+          <a href="https://catena.fyi/">Catena</a><a href="https://comlink.fyi/">Comlink</a>
+          <a href="https://nexum.fyi/">Nexum</a><a href="https://fari.fyi/">Fari</a>
+          <a href="https://nectere.fyi/">Nectere</a><a href="https://catena.fyi/engineering.html">Engineering</a>
+          <a href="https://catena.fyi/#collection">Collection</a><a href="https://fides.fyi/">Fides</a>
+          <a href="https://fabrica.fyi/">Fabrica</a><a href="https://pactum.fyi/">Pactum</a>
+          <a href="https://speculum.fyi/">Speculum</a><a href="https://vestigium.fyi/">Vestigium</a>
+        </nav>
+        <a href="./agents.md">agents.md</a>
+      </footer>
+    </main>
+  </div>
 </body>
 </html>

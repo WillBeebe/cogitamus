@@ -1,6 +1,8 @@
 (() => {
   "use strict";
   const select = selector => document.querySelector(selector);
+  const studyScope = select('article[aria-labelledby="headline"]') || document;
+  const q = selector => studyScope.querySelector(selector);
   const tabs = [...document.querySelectorAll('header nav[aria-label="Experiments"] a')];
   const phases = [...document.querySelectorAll(".phases button")];
   const marks = [...document.querySelectorAll("#dots > g")];
@@ -12,7 +14,7 @@
       name: "Cogitamus",
       label: "Collective cognition",
       headline: ["Four messages.", "Same weights."],
-      lead: select(".lead").textContent,
+      lead: q(".lead").textContent,
       labels: ["Before", "Taught", "Reset"],
       findings: [
         "Without examples, the listener got one in three decisions right on the synthetic routing task.",
@@ -41,9 +43,9 @@
     const count = scores[page][phase];
     const total = Number(marks[page].dataset.total);
     document.title = study.name + " — " + study.headline.join(" ");
-    select(".eyebrow").textContent = study.label;
-    select("h1").replaceChildren(study.headline[0], document.createElement("br"), study.headline[1]);
-    select(".lead").textContent = study.lead;
+    q(".eyebrow").textContent = study.label;
+    q("#headline").replaceChildren(study.headline[0], document.createElement("br"), study.headline[1]);
+    q(".lead").textContent = study.lead;
     select(".volume span").textContent = page ? "02" : "01";
     select("#finding").textContent = study.findings[phase];
     select("#control").textContent = study.control;
@@ -59,8 +61,8 @@
     const [first, rest] = marks[page].children;
     first.classList.toggle("correct", count >= Number(marks[page].dataset.low));
     rest.classList.toggle("correct", count === total);
-    select("figcaption strong").textContent = percent.format(count / total);
-    select("figcaption span").textContent = format.format(count) + " / " + format.format(total);
+    q("figcaption strong").textContent = percent.format(count / total);
+    q("figcaption span").textContent = format.format(count) + " / " + format.format(total);
   }
 
   let active = 0;
@@ -73,7 +75,10 @@
     active = Number(id === "cogito");
     const index = studies[active].labels.findIndex(name => name.toLowerCase() === condition);
     render(active, index < 0 ? 1 : index);
-    if (id) window.scrollTo(0, 0);
+    if (id === "cogito" || id === "collective") {
+      const target = select("main header");
+      if (target && target.scrollIntoView) target.scrollIntoView();
+    }
   }
   phases.forEach((button, index) => {
     button.addEventListener("click", () => {

@@ -8,8 +8,10 @@ import shutil
 SITE = Path(__file__).resolve().parent
 LAB = SITE.parent / "lab"
 OUT = SITE / "dist"
-ASSETS = ("site.js", "style.css", "agents.md", "logo.svg", "favicon.png",
-          "favicon.ico", "preview.png", "robots.txt", "sitemap.xml")
+ASSETS = ("site.js", "style.css", "identity.css", "identity.js", "agents.md",
+          "logo.svg", "favicon.svg", "favicon.png", "favicon.ico",
+          "device-dark.svg", "device-light.svg", "preview.png",
+          "robots.txt", "sitemap.xml")
 
 
 def point(radius, turn):

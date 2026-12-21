@@ -1,12 +1,12 @@
 <p align="center">
-  <strong>◉</strong>
+  <img src="assets/logo.svg" width="72" height="72" alt="Cogitamus" />
 </p>
 
 <h1 align="center">Cogitamus</h1>
 
 <p align="center">
-  <em>cō·gi·tā·mus</em> (Lat. “we think together”) — <strong>Four messages. Same weights.</strong><br />
-  Studies how models teach one another through shared signed <a href="https://fari.fyi/">Fari</a> examples and learned weights.
+  <em>cō·gi·tā·mus</em> (Lat. “we think”) — <strong>Four messages. Same weights. Then a fixed rule tied.</strong><br />
+  Studies how models teach one another through shared signed <a href="https://fari.fyi/">Fari</a> examples without updating weights.
 </p>
 
 <p align="center">
@@ -21,13 +21,23 @@
 </p>
 
 <p align="center">
-  <a href="https://cogitamus.fyi/">
-    <img src="site/preview.png" width="100%" alt="Cogitamus — Four messages. Same weights. Two teachers and one frozen listener. 1,152 of 1,152 synthetic routing decisions correct with the lessons." />
-  </a>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/stack-dark.svg" />
+    <source media="(prefers-color-scheme: light)" srcset="assets/stack-light.svg" />
+    <img src="assets/stack-light.svg" width="840" alt="Cogitamus light header plate: The lesson press — primer paper with vermilion and cobalt cut-paper minds" />
+  </picture>
 </p>
 
 > [!NOTE]
 > **Research Satellite** · **[Apache-2.0](LICENSE)** · Preserves negative controls explicitly: a deterministic rule solved both benchmark tasks just as well; whether a learned model chooses better queries under uncertainty remains an open question. Local replay builds offline via `python3 site/build.py`.
+
+## The school of small minds · Four messages. Same weights.
+
+Give a tiny model a task it barely knows. Leave its weights alone. Let another model send it four signed lessons. Ask again.
+
+In one study, the listener went from one answer in three (`384 / 1,152`) to `1,152` out of `1,152`. Then we tried a fixed rule. It tied (`1,152 / 1,152`). So what did the lesson carry?
+
+Keep the tie in the opening — it is the invitation to run the next experiment. [Nectere](https://nectere.fyi/) is where small models go to work; Cogitamus is where you are allowed to doubt the explanation for why they work.
 
 ## Can Atlas learn how to learn?
 
