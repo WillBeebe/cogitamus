@@ -1,0 +1,160 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="1370" viewBox="0 0 1120 1370" role="img" aria-labelledby="heading sub">
+  <title id="heading">Resilient intelligence in Catena — the implementation graph</title>
+  <desc id="sub">Contracts lead to three parallel tasks and the first replay. The coordinator bridge supports both a cognition study and a fault study. Learning and live replacement converge at independent replication. Exact dependencies are listed in roadmap.md.</desc>
+  <defs>
+    <style>
+      text {font-family:"DejaVu Sans",sans-serif; fill:#102f3f}
+      .tag {font-family:"DejaVu Sans Mono",monospace; font-weight:bold; font-size:17px; letter-spacing:1.5px}
+      .title {font-size:44px; font-weight:bold; letter-spacing:-1.7px}
+      .sub {font-size:20px; fill:#465e68}
+      .node {font-size:21px; font-weight:bold; letter-spacing:-.4px}
+      .desc {font-size:17px; fill:#395664}
+      .num {font-size:18px; font-family:"DejaVu Sans Mono",monospace; font-weight:bold; text-anchor:middle}
+      .white {fill:#ffffff}
+      .ice {fill:#cde7ed}
+      .line {fill:none; stroke:#657f8a; stroke-width:2.6; stroke-linejoin:round; stroke-linecap:round; marker-end:url(#arrow)}
+    </style>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4.6" markerHeight="4.6" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 L2 5 Z" fill="#657f8a"/>
+    </marker>
+  </defs>
+  <rect width="1120" height="1370" fill="#f7faf9"/>
+  <text class="tag" x="44" y="46" style="fill:#00736b">CATENA   /   COGITAMUS     +     MEMORIA     +     NECTERE</text>
+  <text class="title" x="42" y="102">Resilient intelligence</text>
+  <text class="sub" x="44" y="143">Read down for prerequisites. Work on the same row can proceed in parallel.</text>
+  <g transform="translate(994 91)" fill="none" stroke="#077872" stroke-width="2.2">
+    <path d="M0 -62 L54 -31 L54 31 L0 62 L-54 31 L-54 -31 Z" />
+    <path d="M0 -62 L54 31 L-54 31 Z" />
+    <path d="M0 62 L54 -31 L-54 -31 Z" stroke="#b45b24" />
+    <g fill="#077872" stroke="#f7faf9" stroke-width="2">
+      <circle cy="-62" r="7"/><circle cx="54" cy="-31" r="7"/><circle cx="54" cy="31" r="7"/>
+      <circle cy="62" r="7"/><circle cx="-54" cy="31" r="7"/><circle cx="-54" cy="-31" r="7"/>
+    </g>
+  </g>
+  <path d="M44 173 H1076" stroke="#bcced2" stroke-width="1.5"/>
+  <g class="line">
+    <path id="e00-01" d="M430 285 V308 H208 V331"/>
+    <path id="e00-02" d="M560 285 V331"/>
+    <path id="e00-03" d="M690 285 V308 H912 V331"/>
+    <path id="e01-04" d="M208 421 V444 H430 V467"/>
+    <path id="e02-04" d="M560 421 V467"/>
+    <path id="e03-04" d="M912 421 V444 H690 V467"/>
+    <path id="e04-05" d="M430 557 V580 H208 V603"/>
+    <path id="e04-06" d="M560 557 V603"/>
+    <path id="e04-07" d="M690 557 V580 H912 V603"/>
+    <path id="e05-08" d="M208 693 V751"/>
+    <path id="e06-08" d="M507 693 V718 H430 V751"/>
+    <path id="e06-09" d="M613 693 V718 H690 V751"/>
+    <path id="e07-09" d="M912 693 V751"/>
+    <path id="e08-10" d="M297 841 V891"/>
+    <path id="e09-11" d="M823 841 V891"/>
+    <path id="e10-12" d="M297 981 V1006 H430 V1031"/>
+    <path id="e11-12" d="M823 981 V1006 H690 V1031"/>
+    <path id="e12-13" d="M560 1121 V1171"/>
+  </g>
+  <g id="task-00" transform="translate(264 197)">
+    <rect width="592" height="88" fill="#123446" stroke="#123446" stroke-width="1.7" rx="12"/>
+    <rect x="14" y="15" width="41" height="32" rx="6" fill="#c0f3e9"/>
+    <text x="34.5" y="37" class="num" style="fill:#123446">00</text>
+    <text x="67" y="38" class="node white">Freeze the contracts</text>
+    <text x="67" y="69" class="desc ice">Pin inputs, scoring, roles and limits.</text>
+  </g>
+  <g id="task-01" transform="translate(44 333)">
+    <rect width="328" height="88" fill="#ffffff" stroke="#b7cbd1" stroke-width="1.7" rx="12"/>
+    <rect x="14" y="15" width="41" height="32" rx="6" fill="#285770"/>
+    <text x="34.5" y="37" class="num" style="fill:#ffffff">01</text>
+    <text x="67" y="38" class="node">Worlds and evidence</text>
+    <text x="16" y="69" class="desc">Two views and a sealed key.</text>
+  </g>
+  <g id="task-02" transform="translate(396 333)">
+    <rect width="328" height="88" fill="#ffffff" stroke="#b7cbd1" stroke-width="1.7" rx="12"/>
+    <rect x="14" y="15" width="41" height="32" rx="6" fill="#285770"/>
+    <text x="34.5" y="37" class="num" style="fill:#ffffff">02</text>
+    <text x="67" y="38" class="node">Controls and routing</text>
+    <text x="16" y="69" class="desc">Four switches, two modes.</text>
+  </g>
+  <g id="task-03" transform="translate(748 333)">
+    <rect width="328" height="88" fill="#ffffff" stroke="#b7cbd1" stroke-width="1.7" rx="12"/>
+    <rect x="14" y="15" width="41" height="32" rx="6" fill="#285770"/>
+    <text x="34.5" y="37" class="num" style="fill:#ffffff">03</text>
+    <text x="67" y="38" class="node">Faults and scoring</text>
+    <text x="16" y="69" class="desc">One independent evaluator.</text>
+  </g>
+  <g id="task-04" transform="translate(264 469)">
+    <rect width="592" height="88" fill="#123446" stroke="#123446" stroke-width="1.7" rx="12"/>
+    <rect x="14" y="15" width="41" height="32" rx="6" fill="#c0f3e9"/>
+    <text x="34.5" y="37" class="num" style="fill:#123446">04</text>
+    <text x="67" y="38" class="node white">First replay</text>
+    <text x="67" y="69" class="desc ice">One decision, 16 masks, two ways to collaborate.</text>
+  </g>
+  <g id="task-05" transform="translate(44 605)">
+    <rect width="328" height="88" fill="#e0f5f0" stroke="#86c7ba" stroke-width="1.7" rx="12"/>
+    <rect x="14" y="15" width="41" height="32" rx="6" fill="#00665c"/>
+    <text x="34.5" y="37" class="num" style="fill:#ffffff">05</text>
+    <text x="67" y="38" class="node">Factorial screen</text>
+    <text x="16" y="69" class="desc">Screen 113 control designs.</text>
+  </g>
+  <g id="task-06" transform="translate(396 605)">
+    <rect width="328" height="88" fill="#ffffff" stroke="#b7cbd1" stroke-width="1.7" rx="12"/>
+    <rect x="14" y="15" width="41" height="32" rx="6" fill="#285770"/>
+    <text x="34.5" y="37" class="num" style="fill:#ffffff">06</text>
+    <text x="67" y="38" class="node">Coordinator bridge</text>
+    <text x="16" y="69" class="desc">Signed Fari over Comlink.</text>
+  </g>
+  <g id="task-07" transform="translate(748 605)">
+    <rect width="328" height="88" fill="#fff0e1" stroke="#e6b585" stroke-width="1.7" rx="12"/>
+    <rect x="14" y="15" width="41" height="32" rx="6" fill="#9f440d"/>
+    <text x="34.5" y="37" class="num" style="fill:#ffffff">07</text>
+    <text x="67" y="38" class="node">Trefoil topology</text>
+    <text x="16" y="69" class="desc">Map cuts and lost service.</text>
+  </g>
+  <g id="task-08" transform="translate(44 753)">
+    <rect width="506" height="88" fill="#e0f5f0" stroke="#86c7ba" stroke-width="1.7" rx="12"/>
+    <rect x="14" y="15" width="41" height="32" rx="6" fill="#00665c"/>
+    <text x="34.5" y="37" class="num" style="fill:#ffffff">08</text>
+    <text x="67" y="38" class="node">Fresh-reader test</text>
+    <text x="67" y="69" class="desc">Does exchange improve supported answers?</text>
+  </g>
+  <g id="task-09" transform="translate(570 753)">
+    <rect width="506" height="88" fill="#fff0e1" stroke="#e6b585" stroke-width="1.7" rx="12"/>
+    <rect x="14" y="15" width="41" height="32" rx="6" fill="#9f440d"/>
+    <text x="34.5" y="37" class="num" style="fill:#ffffff">09</text>
+    <text x="67" y="38" class="node">Live isolation</text>
+    <text x="67" y="69" class="desc">What survives a coordinator outage?</text>
+  </g>
+  <g id="task-10" transform="translate(44 893)">
+    <rect width="506" height="88" fill="#e0f5f0" stroke="#86c7ba" stroke-width="1.7" rx="12"/>
+    <rect x="14" y="15" width="41" height="32" rx="6" fill="#00665c"/>
+    <text x="34.5" y="37" class="num" style="fill:#ffffff">10</text>
+    <text x="67" y="38" class="node">Learn the connections</text>
+    <text x="67" y="69" class="desc">Can learned links outperform fixed ones?</text>
+  </g>
+  <g id="task-11" transform="translate(570 893)">
+    <rect width="506" height="88" fill="#fff0e1" stroke="#e6b585" stroke-width="1.7" rx="12"/>
+    <rect x="14" y="15" width="41" height="32" rx="6" fill="#9f440d"/>
+    <text x="34.5" y="37" class="num" style="fill:#ffffff">11</text>
+    <text x="67" y="38" class="node">Replace every part</text>
+    <text x="67" y="69" class="desc">Do facts survive and errors disappear?</text>
+  </g>
+  <g id="task-12" transform="translate(264 1033)">
+    <rect width="592" height="88" fill="#ffffff" stroke="#b7cbd1" stroke-width="1.7" rx="12"/>
+    <rect x="14" y="15" width="41" height="32" rx="6" fill="#285770"/>
+    <text x="34.5" y="37" class="num" style="fill:#ffffff">12</text>
+    <text x="67" y="38" class="node">Transfer and replication</text>
+    <text x="67" y="69" class="desc">New scenes, books, vinyl and physical placements.</text>
+  </g>
+  <g id="task-13" transform="translate(264 1173)">
+    <rect width="592" height="88" fill="#123446" stroke="#123446" stroke-width="1.7" rx="12"/>
+    <rect x="14" y="15" width="41" height="32" rx="6" fill="#c0f3e9"/>
+    <text x="34.5" y="37" class="num" style="fill:#123446">13</text>
+    <text x="67" y="38" class="node white">Decide what ships</text>
+    <text x="67" y="69" class="desc ice">Keep the simplest design the evidence supports.</text>
+  </g>
+  <path d="M44 1293 H1076" stroke="#bcced2" stroke-width="1.5"/>
+  <g class="desc">
+    <circle cx="52" cy="1330" r="6" fill="#285770"/><text x="70" y="1336">Shared foundations</text>
+    <circle cx="295" cy="1330" r="6" fill="#00665c"/><text x="313" y="1336">Cognition</text>
+    <circle cx="452" cy="1330" r="6" fill="#9f440d"/><text x="470" y="1336">Continuity</text>
+    <text x="1076" y="1336" text-anchor="end" class="tag" style="fill:#42616b">DESIGN   /   01</text>
+  </g>
+</svg>
