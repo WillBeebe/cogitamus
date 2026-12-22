@@ -8,11 +8,11 @@ import shutil
 SITE = Path(__file__).resolve().parent
 LAB = SITE.parent / "lab"
 OUT = SITE / "dist"
-ASSETS = ("site.js", "style.css", "identity.css", "identity.js", "tokens.css",
-          "shell.css", "blueprint.css", "ecosystem.js", "engineering.html",
-          "agents.md", "logo.svg", "favicon.svg", "favicon.png", "favicon.ico",
-          "device-dark.svg", "device-light.svg", "preview.png",
-          "robots.txt", "sitemap.xml")
+ASSETS = ("site.js", "style.css", "identity.css", "identity.js", "fonts.css",
+          "tokens.css", "shell.css", "blueprint.css", "ecosystem.js",
+          "engineering.html", "agents.md", "logo.svg", "favicon.svg",
+          "favicon.png", "favicon.ico", "device-dark.svg", "device-light.svg",
+          "preview.png", "robots.txt", "sitemap.xml")
 
 
 def point(radius, turn):
@@ -75,6 +75,12 @@ def build(out=OUT):
     (out / "index.html").write_text(page)
     for name in ASSETS:
         shutil.copyfile(SITE / name, out / name)
+    fonts_src = SITE / "fonts"
+    fonts_dst = out / "fonts"
+    fonts_dst.mkdir(exist_ok=True)
+    for font_file in sorted(fonts_src.iterdir()):
+        if font_file.is_file():
+            shutil.copyfile(font_file, fonts_dst / font_file.name)
     for name in ("lessons", "patch"):
         (out / "results" / f"{name}.json").write_bytes(data[f"{name}/results.json"])
 

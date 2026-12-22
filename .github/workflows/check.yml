@@ -48,9 +48,11 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          python3 -m unittest discover -s site
+          python3 -B -m unittest discover -s site
           python3 site/build.py
           node --check site/site.js
+          node --check site/identity.js
+          node --check site/ecosystem.js
           node <<'JS'
           const fs = require('fs')
           const tracked = require('child_process').execFileSync('git', ['ls-files', '-z', 'lab/*.html'], {encoding:'utf8'}).split('\0').filter(Boolean)
