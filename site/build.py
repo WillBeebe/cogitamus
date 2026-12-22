@@ -10,7 +10,7 @@ LAB = SITE.parent / "lab"
 OUT = SITE / "dist"
 ASSETS = ("site.js", "style.css", "identity.css", "identity.js", "fonts.css",
           "tokens.css", "shell.css", "blueprint.css", "ecosystem.js",
-          "engineering.html", "agents.md", "logo.svg", "favicon.svg",
+          "engineering.html", "blue-jeans.html", "agents.md", "logo.svg", "favicon.svg",
           "favicon.png", "favicon.ico", "device-dark.svg", "device-light.svg",
           "preview.png", "robots.txt", "sitemap.xml")
 
@@ -44,6 +44,29 @@ def dots(sizes, cut, width, active):
             f'<path class="correct" d="{"".join(paths[cut:])}"/></g>')
 
 
+def listening_room(out):
+    """Publish ordinary seekable MP4s and fail closed on missing media parts."""
+    folder = out / "blue-jeans"
+    shutil.copytree(SITE / "blue-jeans", folder, dirs_exist_ok=True)
+    parts = SITE.parent / "media" / "blue-jeans" / "v1"
+    checks = {
+        "Blue-Jeans.mp4": "ad7b9d1ab37e191f56de0b7736a72cf754f35e364ae396079c70590d761fcf21",
+        "Blue-Jeans-4K.mp4": "339bde7ae3a6c63792e31b8f876907ee070eedd05512dee2b94640762de88774",
+    }
+    for name, checksum in checks.items():
+        dest = folder / "media" / "v1" / name
+        digest = hashlib.sha256()
+        with dest.open("wb") as movie:
+            for part in sorted(parts.glob(name + ".*")):
+                if int(part.suffix[1:]) != movie.tell():
+                    raise ValueError(f"Unexpected media offset in {part}")
+                data = part.read_bytes()
+                digest.update(data)
+                movie.write(data)
+        if digest.hexdigest() != checksum:
+            raise ValueError(f"Damaged or missing recording {name}")
+
+
 def build(out=OUT):
     # The lab's Go checker validates these reports in CI. A static deploy
     # only needs to check that it received those same bytes.
@@ -71,6 +94,7 @@ def build(out=OUT):
     if "data-scores" not in page or page.count("data-total=") != 2 or ticks() not in page:
         raise ValueError("Incomplete chart template")
     out.mkdir(exist_ok=True)
+    listening_room(out)
     (out / "results").mkdir(exist_ok=True)
     (out / "index.html").write_text(page)
     for name in ASSETS:

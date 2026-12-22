@@ -1,0 +1,26 @@
+{
+  "ffmpeg": "7.1.6-0+deb13u1",
+  "source": "Blue-Jeans-Cogitamus.mp4",
+  "start_s": 68.0,
+  "frames": 240,
+  "mode": "saturation",
+  "scale": "bilinear",
+  "steady_frames": 230,
+  "budget_ms": 33.367,
+  "source_to_first_crc_ms": 239.798,
+  "steady_fps_including_read": 71.603,
+  "detail_ms_p50": 0.985,
+  "raw_to_packet_ms_p50_p95_p99_max": [
+    12.829,
+    16.672,
+    22.487,
+    36.831
+  ],
+  "raw_to_packet_over_budget": 1,
+  "deadline_misses": null,
+  "coded_mbps": 17.87,
+  "gain_min_max": [
+    0.1964,
+    0.2775
+  ]
+}

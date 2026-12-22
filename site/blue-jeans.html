@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Blue Jeans · Cogitamus Listening Room</title>
+<meta name="description" content="Hear Lana Del Rey live at ALT 98.7 FM. Switch between the original recording and the Cogitamus restoration on the same picture.">
+<link rel="canonical" href="https://cogitamus.fyi/blue-jeans.html">
+<link rel="icon" href="./favicon.svg">
+<link rel="stylesheet" href="./fonts.css">
+<link rel="stylesheet" href="./tokens.css">
+<link rel="stylesheet" href="./blue-jeans/room.css">
+<meta property="og:image" content="https://cogitamus.fyi/blue-jeans/media/v1/cover.jpg">
+<script type="module" src="./blue-jeans/room.js"></script>
+</head>
+<body data-project="cogitamus">
+<header><nav class="wrap">
+<a class="brand" href="./"><img src="./logo.svg" width="35" height="35" alt="">Cogitamus</a>
+<a href="#stream" class="miclink">Mic test</a>
+<a class="download" href="./blue-jeans/media/v1/Blue-Jeans-4K.mp4" download>
+<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>Download 4K</a>
+</nav></header>
+<main class="wrap">
+<section class="heading">
+<div>
+<h1>Blue Jeans<span>.</span></h1>
+<p>Lana Del Rey <span>·</span> Live at ALT 98.7 FM <span>·</span> 2011</p>
+</div>
+<div class="edition"><svg viewBox="0 0 78 30" aria-hidden="true"><path d="M2 13v4m6-9v14m6-11v8m6-15v22m6-17v12m6-7v2m6-11v20m6-23v26m6-20v14m6-10v6m6-12v18m6-15v12m6-8v4"/></svg>Listening room</div>
+</section>
+<div class="room" id="room">
+<section class="player" id="player" aria-label="Performance">
+<div class="screen" id="screen">
+<video id="movie" playsinline preload="metadata" poster="./blue-jeans/media/v1/cover.jpg" aria-label="Lana Del Rey performing Blue Jeans"></video>
+<canvas id="scope" aria-hidden="true" hidden></canvas>
+<button id="center" aria-label="Play video"><svg viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></svg></button>
+<div id="badge" hidden></div>
+</div>
+<div class="transport">
+<button id="play" aria-label="Play"><svg viewBox="0 0 24 24"><path id="playicon" d="M6 3v18l15-9z"/></svg></button>
+<span id="time">1:09</span>
+<div class="wave"><canvas id="wave"></canvas><input id="seek" type="range" step=".01" min="0" max="5" value="0" aria-label="Seek within the current selection"></div>
+<span id="end">1:14</span>
+<button id="audioOnly" aria-label="Hide video" title="Hide video" aria-pressed="false"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="14" rx="2"/><path d="M9 21h6"/><path id="slash" d="M2 2l20 20" hidden="hidden"/></svg></button>
+<button id="expand" aria-label="Enter fullscreen" title="Fullscreen"><svg viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg></button>
+</div>
+</section>
+<aside>
+<h2>Compare audio</h2>
+<div class="ab" role="group" aria-label="Choose a mix">
+<button id="original" aria-pressed="true"><kbd>A</kbd> Original</button>
+<button id="restored" aria-pressed="false"><kbd>B</kbd> Cogitamus</button>
+</div>
+<p id="hint">Switch while it plays. Each five-second loop is matched for loudness.</p>
+<div id="moments" role="group" aria-label="Choose a passage or the full performance">
+<button data-i="0"><span>0:21</span>Voice &amp; guitar</button>
+<button data-i="1" aria-pressed="true"><span>1:09</span>Sustained vocal</button>
+<button data-i="2"><span>2:12</span>High note</button>
+<button data-i="3"><span>3:00</span>Final chorus</button>
+<button data-i="4"><span>3:45</span>Full performance</button>
+</div>
+<div id="status" role="status"></div>
+</aside>
+</div>
+<div class="under">
+<div class="quality" aria-label="Picture resolution" role="group"><button id="hd" aria-pressed="true">720p</button><button id="uhd" aria-pressed="false">4K upscale</button></div>
+<button id="hide">Hide video</button>
+<a href="./blue-jeans/media/v1/Blue-Jeans.mp4" download>Download 720p · 42 MB</a>
+</div>
+<details id="import">
+<summary>Compare the whole song with your original file</summary>
+<p>The four loops include both recordings. For a full-length comparison, open the original ALT 98.7 FM MP4 or its unedited audio. Your browser checks the timing against all four passages. The file stays on this device.</p>
+<input id="file" type="file" accept="audio/*,video/mp4,.m4a,.mp4,.wav,.flac" aria-label="Original recording">
+<output id="match"></output>
+</details>
+<noscript>Enable JavaScript to compare audio. Both video downloads work without it.</noscript>
+<section class="notes">
+<h2>Inside the recording</h2>
+<div>
+<p>Listen to the held vowel at <button class="jump">1:09</button>. The loudest peaks in the recording flatten out. Four Cogitamus models tracked clipping, noise, pitch and similar sounds elsewhere in this take. Those decisions guided short waveform repairs and gentle filtering. The singer’s timing and pitch stay intact.</p>
+<p>For the 4K edition, two models tracked motion and edge detail to vary sharpening before scaling the 720p picture to 3840 × 2160. The image keeps the original framing and frame rate. Both downloads carry the restored stereo sound.</p>
+<a href="https://www.youtube.com/watch?v=5lB5khivbWs">Original performance</a> · <a href="https://github.com/WillBeebe/cogitamus/tree/main/media/blue-jeans">Experiment notes</a>
+</div>
+</section>
+<section id="stream" class="notes">
+<h2>Try your mic</h2>
+<div><p>The live version treats short clipped peaks and noise between sounds. Its 96-sample buffer adds 2 ms at 48 kHz. Your device adds more delay. The full song also uses pitch and reference matching offline.</p><div id="mic"></div></div>
+</section>
+</main>
+<footer class="wrap"><a href="./">Cogitamus</a><span>Recording by ALT 98.7 FM · Performance by Lana Del Rey</span></footer>
+</body></html>

@@ -49,6 +49,20 @@ class SiteTests(unittest.TestCase):
         build.build(cls.out)
         cls.page = Page((cls.out / "index.html").read_text(encoding="utf-8"))
 
+    def test_listening_room(self):
+        self.assertIn("./blue-jeans.html", self.page.urls)
+        room = Page((self.out / "blue-jeans.html").read_text(encoding="utf-8"))
+        self.assertFalse(room.inline_styles)
+        for url in room.urls:
+            if url.startswith("./"):
+                self.assertTrue((self.out / url).exists(), url)
+        for name in ("original.flac", "restored.flac", "cover.jpg", "peaks.json"):
+            self.assertTrue((self.out / "blue-jeans/media/v1" / name).stat().st_size)
+        for name in ("mic.js", "worklet.js", "core.js"):
+            self.assertTrue((self.out / "blue-jeans/stream" / name).is_file())
+        for name in ("original", "restored", "mic", "player", "file", "audioOnly"):
+            self.assertIn(name, room.ids)
+
     def test_decision_counts(self):
         self.assertEqual(self.page.scores, [[384, 1152, 384], [1024, 2048, 0]])
         for ring, scores in zip(self.page.rings, self.page.scores):
