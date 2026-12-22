@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-theme="light">
+<html lang="en" data-theme="light" data-bp-theme="cyanotype">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -7,7 +7,7 @@
   <meta name="theme-color" content="#f2e7c8" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#151721" media="(prefers-color-scheme: dark)">
   <title>Cogitamus — Four messages. Same weights.</title>
-  <meta name="description" content="Replay a frozen model’s 1,152 synthetic routing decisions before teaching, with four signed Fari examples and after a memory reset. Compare Cogito’s patch choices and the fixed-rule tie.">
+  <meta name="description" content="Four messages. Same weights. Then a fixed rule tied. Core collective cognition layer for Catena: frozen-weight Fari teaching, Cogito active querying, Memoria vote-bank handoffs, and 15 embedded .f32 routing models.">
   <link rel="canonical" href="https://cogitamus.fyi/">
   <link rel="icon" type="image/svg+xml" href="./favicon.svg">
   <link rel="icon" type="image/png" href="./favicon.png" sizes="192x192">
@@ -17,31 +17,33 @@
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://cogitamus.fyi/">
   <meta property="og:title" content="Cogitamus — Four messages. Same weights.">
-  <meta property="og:description" content="Two teachers, one frozen listener. Explore what changes when you clear the lessons — and why a fixed rule tied.">
+  <meta property="og:description" content="Two teachers, one frozen listener. Replay 1,152 decisions, Cogito active probing, Memoria vote-bank handoffs, and 15 embedded .f32 models.">
   <meta property="og:image" content="https://cogitamus.fyi/preview.png">
   <meta property="og:image:alt" content="Cogitamus. Four messages. Same weights. The lesson press.">
   <meta name="twitter:card" content="summary_large_image">
-  <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="./tokens.css">
+  <link rel="stylesheet" href="./shell.css">
   <link rel="stylesheet" href="./identity.css">
+  <link rel="stylesheet" href="./style.css">
   <script src="./site.js" defer></script>
   <script src="./identity.js" defer></script>
 </head>
-<body>
-  <a class="skip" href="#main-world">Skip to content</a>
+<body data-project="cogitamus" data-page="home">
+  <a class="skip-link" href="#main-world">Skip to content</a>
 
   <div class="cid-eco-bar">
     <div class="cid-eco-in">
       <nav class="cid-eco-rail" aria-label="Catena ecosystem">
         <a class="cid-eco-link" href="https://catena.fyi/"><span class="cid-eco-dot cid-dot-cat" aria-hidden="true"></span>00 Catena</a>
-        <a class="cid-eco-link" href="https://comlink.fyi/"><span class="cid-eco-dot cid-dot-cl" aria-hidden="true"></span>01 Comlink</a>
-        <a class="cid-eco-link" href="https://nexum.fyi/"><span class="cid-eco-dot cid-dot-nx" aria-hidden="true"></span>02 Nexum</a>
-        <a class="cid-eco-link" href="https://fari.fyi/"><span class="cid-eco-dot cid-dot-fr" aria-hidden="true"></span>03 Fari</a>
         <a class="cid-eco-link" href="https://nectere.fyi/"><span class="cid-eco-dot cid-dot-nc" aria-hidden="true"></span>04 Nectere</a>
         <a class="cid-eco-link" href="./" aria-current="page"><span class="cid-eco-dot cid-dot-cg" aria-hidden="true"></span>05 Cogitamus</a>
+        <a class="cid-eco-link" href="https://fari.fyi/"><span class="cid-eco-dot cid-dot-fr" aria-hidden="true"></span>03 Fari</a>
+        <a class="cid-eco-link" href="https://comlink.fyi/"><span class="cid-eco-dot cid-dot-cl" aria-hidden="true"></span>01 Comlink</a>
+        <a class="cid-eco-link" href="https://nexum.fyi/"><span class="cid-eco-dot cid-dot-nx" aria-hidden="true"></span>02 Nexum</a>
         <a class="cid-eco-link" href="https://fari.fyi/memoria/"><span class="cid-eco-dot cid-dot-mm" aria-hidden="true"></span>06 Memoria</a>
         <a class="cid-eco-link" href="https://eventum.fyi/"><span class="cid-eco-dot cid-dot-ev" aria-hidden="true"></span>07 Eventum</a>
-        <a class="cid-eco-link" href="https://catena.fyi/engineering.html">Engineering</a>
-        <a class="cid-eco-link" href="https://catena.fyi/#collection">Atlas</a>
+        <a class="cid-eco-link" href="./engineering.html">Engineering</a>
+        <a class="cid-eco-link" href="https://catena.fyi/atlas.html">Atlas</a>
       </nav>
       <div class="cid-eco-actions">
         <button type="button" class="cid-eco-btn" id="cid-cogitamus-lineup-btn" aria-expanded="false" aria-controls="cid-cogitamus-lineup">Lineup (19) ▾</button>
@@ -56,11 +58,11 @@
       <div>
         <div class="cid-lm-h">Core Stack (00–07)</div>
         <a class="cid-lm-a" href="https://catena.fyi/"><span class="cid-lm-no">00</span><span class="cid-lm-n">Catena</span></a>
-        <a class="cid-lm-a" href="https://comlink.fyi/"><span class="cid-lm-no">01</span><span class="cid-lm-n">Comlink</span></a>
-        <a class="cid-lm-a" href="https://nexum.fyi/"><span class="cid-lm-no">02</span><span class="cid-lm-n">Nexum</span></a>
-        <a class="cid-lm-a" href="https://fari.fyi/"><span class="cid-lm-no">03</span><span class="cid-lm-n">Fari</span></a>
         <a class="cid-lm-a" href="https://nectere.fyi/"><span class="cid-lm-no">04</span><span class="cid-lm-n">Nectere</span></a>
         <a class="cid-lm-a cur" href="./" aria-current="page"><span class="cid-lm-no">05</span><span class="cid-lm-n">Cogitamus</span></a>
+        <a class="cid-lm-a" href="https://fari.fyi/"><span class="cid-lm-no">03</span><span class="cid-lm-n">Fari</span></a>
+        <a class="cid-lm-a" href="https://comlink.fyi/"><span class="cid-lm-no">01</span><span class="cid-lm-n">Comlink</span></a>
+        <a class="cid-lm-a" href="https://nexum.fyi/"><span class="cid-lm-no">02</span><span class="cid-lm-n">Nexum</span></a>
         <a class="cid-lm-a" href="https://fari.fyi/memoria/"><span class="cid-lm-no">06</span><span class="cid-lm-n">Memoria</span></a>
         <a class="cid-lm-a" href="https://eventum.fyi/"><span class="cid-lm-no">07</span><span class="cid-lm-n">Eventum</span></a>
       </div>
@@ -88,139 +90,470 @@
   </div>
 
   <div class="cid-world" data-world="cogitamus" id="main-world">
-    <section class="cid-hero" aria-labelledby="cid-cogitamus-title">
-      <div class="cid-hero-in">
-        <div>
-          <div class="cid-brand-row">
-            <img src="./logo.svg" width="44" height="44" alt="" class="cid-logo">
-            <div>
-              <div class="cid-brand-name">Cogitamus</div>
-              <div class="cid-latin">cō·gi·tā·mus · we think</div>
-            </div>
-            <span class="cid-pill cid-mono">CATENA 1.0 · 34 LABS</span>
-          </div>
-          <div class="cid-eyebrow">05 · The school of small minds</div>
-          <h1 class="cid-title" id="cid-cogitamus-title">Four messages.<br>Same weights.</h1>
-          <p class="cid-headline">The lesson press</p>
-          <div class="cid-lead">
-            <p>Give a tiny model a task it barely knows. Leave its weights alone. Let another model send it four signed lessons. Ask again.</p>
-            <p>In one study, the listener went from one answer in three to 1,152 out of 1,152.</p>
-            <p>Then we tried a fixed rule. It tied. So what did the lesson carry?</p>
-          </div>
-          <p class="cid-turn"><strong>The turn:</strong> Keep the tie in the opening — it is the invitation to run the next experiment. <a href="https://nectere.fyi/">Nectere</a> is where the small models go to work. Cogitamus is where you are allowed to doubt the explanation for why they work.</p>
-          <div class="cid-hero-actions">
-            <a class="cid-btn cid-btn-strong" href="#collective">Replay 1,152 decisions ↓</a>
-            <a class="cid-btn" href="#cogito">Explore Cogito ↓</a>
-            <a class="cid-btn" href="#notes">Lab notes ↓</a>
-          </div>
-          <div class="cid-device-row">
-            <div class="cid-device-mark" data-cid-device="cogitamus" aria-hidden="true"></div>
-            <noscript><img src="./device-light.svg" width="68" height="40" alt="Lesson lozenge secondary device"></noscript>
-            <div class="cid-device-meta"><strong>Lesson lozenge</strong> · Study index or paired results</div>
-          </div>
-        </div>
-
-        <div class="cid-stage-card">
-          <div class="cid-stage-head">
-            <h2>Pass a lesson</h2>
-            <span class="cid-mono cid-tag">01–04 + CONTROL TIE</span>
-          </div>
-          <p class="cid-stage-help">Pass four signed lessons, then try the fixed rule. Let the control tie the model. Keep both faces identical: nobody changed the weights.</p>
-          <div id="cid-cogitamus-mount" data-cid-mount="cogitamus"></div>
-          <noscript><div class="cid-noscript"><strong>Cogitamus — The lesson press:</strong> Pass a lesson. Pass four signed lessons, then try the fixed rule. Let the control tie the model. Keep both faces identical: nobody changed the weights. Keep the tie in the opening. Cogitamus is where you are allowed to doubt the explanation for why small models work.</div></noscript>
-        </div>
+    <div class="cg-subbar">
+      <div class="cg-subbar-in">
+        <nav class="cg-subnav" aria-label="Cogitamus sections">
+          <a href="./" aria-current="page" class="is-active">Overview</a>
+          <a href="./engineering.html">Engineering Blueprints</a>
+          <a href="#pillars">Architecture</a>
+          <a href="#workbench">Evidence Lab</a>
+          <a href="#fleet">15 .f32 Fleet</a>
+          <a href="#labs">34 Labs</a>
+          <a href="#notes">Lab Notes</a>
+        </nav>
+        <span class="mono cg-domain-tag">cogitamus.fyi</span>
       </div>
-    </section>
+    </div>
 
-    <main>
-      <header>
-        <a class="brand" href="#main-world" aria-label="Cogitamus top">
-          <img src="./logo.svg" width="32" height="32" alt="">
-          <span>cogitamus</span>
-        </a>
-        <nav aria-label="Experiments">
-          <a id="collective" href="#collective" aria-current="page">Collective</a>
-          <a id="cogito" href="#cogito">Cogito</a>
-        </nav>
-        <a class="volume" href="#notes">Lab notes &nbsp; / &nbsp; <span>01</span></a>
-      </header>
-      <article aria-labelledby="headline">
-        <div class="hero">
-          <div class="story">
-            <div class="eyebrow">Collective cognition</div>
-            <h2 id="headline">Four messages.<br>Same weights.</h2>
-            <p class="lead">Two independently trained teachers sent four signed Fari messages to a frozen model before the questions existed.</p>
-            <div class="phases" role="group" aria-label="Compare experiment conditions" hidden>
-              <button type="button" aria-pressed="false"><span aria-hidden="true">01</span>Before</button>
-              <button type="button" aria-pressed="true"><span aria-hidden="true">02</span>Taught</button>
-              <button type="button" aria-pressed="false"><span aria-hidden="true">03</span>Reset</button>
+    <main id="main" class="eco-main">
+      <!-- Hero: The Lesson Press -->
+      <section class="hero" aria-labelledby="cg-title">
+        <div class="cg-hero-grid">
+          <div>
+            <div class="cg-brand-lockup">
+              <img src="./logo.svg" width="60" height="60" alt="Cogitamus twin cut-paper minds emblem" class="cg-brand-logo">
+              <div>
+                <div class="cg-pill-row">
+                  <span class="cg-kicker-pill">05 · CATENA 1.0 CORE</span>
+                  <span class="cg-kicker-pill is-cobalt">34 VERIFIED LABS · GO + FARI 4</span>
+                </div>
+                <div class="mono cg-meta-line">cō·gi·tā·mus (Lat. “we think”) · github.com/WillBeebe/cogitamus</div>
+              </div>
+            </div>
+
+            <h1 id="cg-title" class="cg-hero-title">Four messages.<br>Same weights.</h1>
+            <p class="cg-hero-sub">The lesson press — where small minds teach without editing a single parameter.</p>
+
+            <p class="hero-lead cg-hero-lead-tight">
+              Give a frozen 2,459-parameter listener a routing task it barely knows. Let two teachers send four signed
+              <strong>Fari</strong> examples. Accuracy jumps from <strong>384 / 1,152</strong> to <strong>1,152 / 1,152</strong>.
+              Then run a fixed deterministic rule — and watch it tie.
+            </p>
+
+            <div class="cg-turn-callout">
+              <strong>The scientific turn:</strong> We keep the fixed-rule tie on page one.
+              <a href="https://nectere.fyi/">Nectere</a> is where Cogitamus’s <strong>15 embedded <code>.f32</code> models (348 KB)</strong> plan, route, and taper real swarms in milliseconds;
+              <strong>Cogitamus</strong> is the falsifiable engineering bench where every policy carries its negative control, signed Fari trace, and SHA-256 evidence pin.
+            </div>
+
+            <div class="hero-actions">
+              <a class="cg-btn is-primary" href="./engineering.html">Engineering Blueprints (4 Plates) &rarr;</a>
+              <a class="cg-btn is-cobalt" href="#workbench">Run Interactive Evidence Lab</a>
+              <a class="cg-btn" href="#notes">Lab notes &amp; reproducibility</a>
+            </div>
+
+            <div class="cid-device-row">
+              <div class="cid-device-mark" data-cid-device="cogitamus" aria-hidden="true"></div>
+              <noscript><img src="./device-light.svg" width="68" height="40" alt="Lesson lozenge secondary device"></noscript>
+              <div class="cid-device-meta"><strong>Lesson lozenge</strong> · Study index or paired results</div>
             </div>
           </div>
-          <figure>
-            <svg viewBox="-220 -220 440 440" aria-hidden="true">
-              <g id="ticks" fill="none"></g>
-              <g id="dots" stroke-linecap="round" fill="none"></g>
-            </svg>
-            <figcaption aria-live="polite" aria-atomic="true">
-              <strong>100%</strong>
-              <span>1,152 / 1,152</span>
-              <small>correct</small>
-            </figcaption>
-          </figure>
+
+          <!-- Interactive Pass-a-Lesson Hero Stage (driven by identity.js) -->
+          <aside class="cg-press-card" aria-label="Pass a lesson interactive primer">
+            <div class="cg-press-hd">
+              <div>
+                <strong class="cg-press-title">Pass a lesson</strong>
+                <div class="mono cg-press-meta">Teacher (Vermilion) &rarr; Frozen Listener (Cobalt)</div>
+              </div>
+              <span id="cg-press-step" class="cg-kicker-pill">LESSONS: 02 / 04</span>
+            </div>
+            <p class="cid-stage-help">Pass four signed lessons, then try the fixed rule. Let the control tie the model. Keep both faces identical: nobody changed the weights.</p>
+            <div id="cid-cogitamus-mount" data-cid-mount="cogitamus"></div>
+            <noscript><div class="cid-noscript"><strong>Cogitamus — The lesson press:</strong> Pass four signed lessons, then try the fixed rule. Let the control tie the model. Keep both faces identical: nobody changed the weights.</div></noscript>
+            <div class="cg-press-foot">
+              <span class="mono cg-press-meta">01–04 + CONTROL TIE</span>
+              <a class="cg-btn" href="./engineering.html#dwg-01">Inspect DWG CAT-COG-001 &rarr;</a>
+            </div>
+          </aside>
         </div>
-        <div class="findings">
-          <div>
-            <h2>What changed?</h2>
-            <p id="finding">Accuracy rose from 33.3% to 100% on the synthetic routing task. Clearing the examples brought it back to 33.3%. All 2,459 parameters stayed fixed.</p>
+
+        <!-- Core Telemetry KPI Strip -->
+        <div class="cg-kpi-strip" aria-label="Verified Cogitamus metrics">
+          <div class="cg-kpi">
+            <div class="cg-kpi-val">1,152 / 1,152</div>
+            <div class="cg-kpi-lbl">Frozen 2,459-param listener after 4 signed Fari lessons (baseline 384; fixed rule ties)</div>
           </div>
-          <div>
-            <h2>How did the rule compare?</h2>
-            <p id="control">A fixed rule also scored 100% with the examples. All three training seeds reproduced the result on a Mac.</p>
+          <div class="cg-kpi">
+            <div class="cg-kpi-val is-cobalt">+39.41 pp</div>
+            <div class="cg-kpi-lbl">Memoria vote-bank lift (<code>405 &rarr; 859/1,152</code>, <code>T=8.0</code>) with immutable <code>WeightsDigest()</code></div>
+          </div>
+          <div class="cg-kpi">
+            <div class="cg-kpi-val">15 .f32 · 348 KB</div>
+            <div class="cg-kpi-lbl">In-process Cogitamus neural models shipped inside Nectere (DAG planning, routing, context elasticity)</div>
+          </div>
+          <div class="cg-kpi">
+            <div class="cg-kpi-val is-cobalt">11 probes / #7</div>
+            <div class="cg-kpi-lbl">Cogito recovers 4 Fari parser rows in 11 queries &amp; hits Go/OTP decimal bug on trial 7 of 36</div>
           </div>
         </div>
-        <div class="legend">
-          <span class="key"><i></i>Correct &nbsp; <i></i>Missed</span>
-          <span>One dot per decision</span>
-          <span>Cloud spend &nbsp; $0</span>
-        </div>
-      </article>
-      <noscript>Turn on JavaScript to compare the six recorded conditions. Both experiments are documented below.</noscript>
-      <section id="notes" aria-labelledby="notes-title">
-        <div class="notes-head">
-          <h2 id="notes-title">Lab notes</h2>
-          <a href="https://github.com/WillBeebe/cogitamus">GitHub ↗</a>
-        </div>
-        <details id="teaching">
-          <summary><span>01</span> How did the lessons work?</summary>
-          <p>Each teacher saw a different input change. Each sent two examples on opposite sides of a change in route. The listener received all four through signed <a href="https://fari.fyi/">Fari</a> messages before anyone drew the test questions.</p>
-          <p>In the first trial, one teacher showed that the route changed at 2 on the first axis. The other showed a change at 7 on the second. Neither saw (3, 7). The listener combined both changes and chose route 2.</p>
-          <p>Each run used 16 queries in each of 72 synthetic worlds. The same 1,152 decisions appear in all three runs. The dots show one run, grouped by outcome. Shuffling lessons between worlds gave 397 correct. Clearing them gave 384.</p>
-          <p><a href="https://github.com/WillBeebe/cogitamus/tree/main/lab/lessons">Study the method ↗</a> &nbsp; <a href="./results/lessons.json">Routing data ↓</a></p>
-        </details>
-        <details id="patch">
-          <summary><span>02</span> What does Cogito ask?</summary>
-          <p>Two projects share a retry limit of three. Both have tried three times. Does the first attempt count? If it counts, stop. If only retries count, allow one more try.</p>
-          <p>Cogito is the individual model. Its 25-parameter scorer used a clue in the candidate behavior to choose one question, then selected a patch from three options. In 1,024 pairs of synthetic retry and permission cases, swapping the replies made every patch fail.</p>
-          <p><a href="#cogito">Explore Cogito ↑</a> &nbsp; <a href="https://github.com/WillBeebe/cogitamus/tree/main/lab/patch">Read the pilot ↗</a> &nbsp; <a href="./results/patch.json">Patch data ↓</a></p>
-        </details>
-        <details id="replicate">
-          <summary><span>03</span> What do the results establish?</summary>
-          <p>Four examples carried useful information inside a known task structure. A deterministic rule solved both tasks just as well. Whether a learned model can choose what to ask when the rules are uncertain remains open.</p>
-          <p>The display replays saved results. To check the numbers locally, run <code>go run ./lab/check</code> from the repository. To retrain the models and replay the signed exchanges, follow the <a href="https://github.com/WillBeebe/cogitamus/tree/main/lab">reproduction guide ↗</a>.</p>
-        </details>
       </section>
-      <footer>
-        <nav aria-label="Related projects">
-          <a href="https://catena.fyi/">Catena</a><a href="https://comlink.fyi/">Comlink</a>
-          <a href="https://nexum.fyi/">Nexum</a><a href="https://fari.fyi/">Fari</a>
-          <a href="https://nectere.fyi/">Nectere</a><a href="https://catena.fyi/engineering.html">Engineering</a>
-          <a href="https://catena.fyi/#collection">Collection</a><a href="https://fides.fyi/">Fides</a>
-          <a href="https://fabrica.fyi/">Fabrica</a><a href="https://pactum.fyi/">Pactum</a>
-          <a href="https://speculum.fyi/">Speculum</a><a href="https://vestigium.fyi/">Vestigium</a>
-        </nav>
-        <a href="./agents.md">agents.md</a>
-      </footer>
+
+      <!-- 6 Core Engineering Pillars -->
+      <section id="pillars" class="section" aria-labelledby="pillars-hd">
+        <div class="section-hd">
+          <div>
+            <div class="kicker">Core Engineering Architecture · Go 1.26 + Fari 4</div>
+            <h2 id="pillars-hd" class="section-title cg-display">Six technical engines behind the lesson press.</h2>
+          </div>
+          <a class="cg-btn" href="./engineering.html">Open All 4 Blueprint Plates &rarr;</a>
+        </div>
+
+        <div class="cg-pillar-grid">
+          <article class="cg-pillar-card">
+            <span class="cg-kicker-pill">PILLAR 01 · TEACHING</span>
+            <h3>Frozen-Weight Signed Lessons</h3>
+            <p>
+              Two independent teachers send boundary examples via Ed25519-signed <code>fari/stream/v1</code> frames
+              (<code>base/handoff.Seal/Open</code>). Knowledge lives in signed context, never gradient updates — clearing
+              memory drops accuracy straight back to <code>384 / 1,152</code>.
+            </p>
+            <div class="cg-cite">teaching/ · base/handoff/ · lab/lessons/</div>
+          </article>
+
+          <article class="cg-pillar-card">
+            <span class="cg-kicker-pill is-cobalt">PILLAR 02 · COGITO</span>
+            <h3>Active Querying &amp; Compiler Differential Search</h3>
+            <p>
+              A 25-parameter scorer spends bounded clarification probes: <code>2,048/2,048</code> patch selection,
+              byte-exact recovery of 4 masked Fari infix precedence rows in 11 parser queries, Go-vs-OTP actor bug discovery
+              on probe 7/36, and <code>faridiff</code> typed vocabulary generation (375 words, 1,456 bigrams).
+            </p>
+            <div class="cg-cite">lab/patch/ · lab/compiler/ · lab/async/ · lab/synthesis/</div>
+          </article>
+
+          <article class="cg-pillar-card">
+            <span class="cg-kicker-pill">PILLAR 03 · HANDOFF</span>
+            <h3>Memoria Advisory Vote-Bank Handoff</h3>
+            <p>
+              Separate <code>cogitamus-votes-v1</code> SHA-256 snapshots (strictly isolated from <code>tell-abc-v1</code>
+              observed rooms) pack 27 cell counts into a single signed Fari teach frame and blend with frozen student logits at
+              <code>T = 8.0</code> — failing closed to exact bare softmax on any tamper or unseen context.
+            </p>
+            <div class="cg-cite">handoff/bank.go · handoff/blend.go · handoff/policy.fari</div>
+          </article>
+
+          <article class="cg-pillar-card">
+            <span class="cg-kicker-pill is-cobalt">PILLAR 04 · REVIEW</span>
+            <h3>Fari 4 Pure-Go Epistemic Policies</h3>
+            <p>
+              Reusable epistemic decision rules compiled from checked <code>Fari 4</code> sources into zero-dependency Go:
+              independent source consultation (<code>ShouldConsult</code>), 0.90 posterior support (<code>Supported</code>),
+              paired verifier quarantine (<code>Pair</code> / <code>Quarantine</code>), and adaptive forgetting.
+            </p>
+            <div class="cg-cite">review/policy.fari · base/decision/*.fari · base/metalearn/</div>
+          </article>
+
+          <article class="cg-pillar-card">
+            <span class="cg-kicker-pill">PILLAR 05 · EMBEDDED FLEET</span>
+            <h3>15 In-Process <code>.f32</code> Models in Nectere</h3>
+            <p>
+              Pure-Go float32 weights embedded directly inside Nectere’s daemon (348 KB total): sub-millisecond
+              DAG planning (<code>plan.f32</code>), graph action dispatch (<code>graph.f32</code>), cost/taper routing,
+              and six context-elasticity controllers — zero Python, zero GPU, zero network round-trips.
+            </p>
+            <div class="cg-cite">nectere/internal/cogitamus/*.f32 · DWG CAT-COG-004</div>
+          </article>
+
+          <article class="cg-pillar-card">
+            <span class="cg-kicker-pill is-cobalt">PILLAR 06 · REPRODUCIBILITY</span>
+            <h3>Pinned Offline Evidence &amp; Negative Controls</h3>
+            <p>
+              Every claim ships with its deterministic control, counterfactual, and SHA-256 manifest
+              (<code>lab/evidence.sha256</code>). Run <code>go run ./lab/check</code> or <code>go test -race ./handoff/... ./review/...</code>
+              entirely offline with <code>$0</code> cloud spend.
+            </p>
+            <div class="cg-cite">lab/check/main.go · lab/evidence.sha256 · lab/LESSONS.md</div>
+          </article>
+        </div>
+      </section>
+
+      <!-- Interactive Evidence Workbench -->
+      <section id="workbench" class="section" aria-labelledby="wb-hd">
+        <div class="section-hd">
+          <div>
+            <div class="kicker">Interactive Verification Workbench · Exact Go Math</div>
+            <h2 id="wb-hd" class="section-title cg-display">Inspect frozen replays &amp; live vote-bank fail-safes.</h2>
+          </div>
+          <span id="collective"></span><span id="cogito"></span>
+        </div>
+
+        <div class="cg-wb-shell">
+          <div class="cg-wb-tabs" role="tablist" aria-label="Evidence workbench views">
+            <button type="button" class="cg-btn is-active" role="tab" aria-selected="true" data-wb-tab="radial">01 · Collective (1,152) &amp; Cogito (2,048) Replay</button>
+            <button type="button" class="cg-btn" role="tab" aria-selected="false" data-wb-tab="blend">02 · Live Memoria Vote-Bank Blend &amp; Tamper Lab</button>
+          </div>
+
+          <!-- Tab 1: Radial Replay (Build-Verified Dots from lab/evidence.sha256) -->
+          <div data-wb-panel="radial">
+            <div class="cg-wb-grid">
+              <div class="cg-radial-box">
+                <figure>
+                  <svg viewBox="-220 -220 440 440" role="img" aria-label="Radial decision outcome chart">
+                    <g id="ticks" fill="none"></g>
+                    <g id="dots" stroke-linecap="round" fill="none"></g>
+                  </svg>
+                  <figcaption aria-live="polite" aria-atomic="true">
+                    <strong class="cg-radial-pct">100%</strong>
+                    <span class="cg-radial-frac">1,152 / 1,152</span>
+                    <small class="cg-radial-legend">COBALT OK · VERMILION MISS</small>
+                  </figcaption>
+                </figure>
+              </div>
+
+              <div>
+                <div class="cg-case-actions">
+                  <button type="button" class="cg-btn" data-cg-case="before">Before (384)</button>
+                  <button type="button" class="cg-btn is-active" data-cg-case="taught">Taught (1,152)</button>
+                  <button type="button" class="cg-btn" data-cg-case="reset">Reset (384)</button>
+                  <button type="button" class="cg-btn" data-cg-case="cogito">Cogito Asked (2,048)</button>
+                  <button type="button" class="cg-btn" data-cg-case="silent">Cogito Silent (1,024)</button>
+                  <button type="button" class="cg-btn" data-cg-case="swapped">Swapped (0)</button>
+                </div>
+                <h3 id="cg-case-title" class="cg-display cg-wb-subhead">Collective · Four Signed Lessons</h3>
+                <p id="cg-case-note" class="cg-wb-note"></p>
+                <div class="cg-status-box">
+                  <strong>Control &amp; Reproducibility:</strong> <span id="cg-case-ctrl"></span>
+                </div>
+                <div class="mono cg-wb-verify">
+                  Verify locally: <code>go run ./lab/check</code> &middot; <code>go test -race ./teaching/... ./review/...</code>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tab 2: Live Memoria Vote-Bank Blend & Tamper Lab -->
+          <div data-wb-panel="blend" hidden>
+            <div class="cg-wb-grid">
+              <div>
+                <div class="kicker cg-wb-kicker">handoff/blend.go · EXACT POSTERIOR FORMULA</div>
+                <h3 class="cg-display cg-wb-subhead">Teacher Vote-Bank Blend (Frozen Student)</h3>
+                <p class="cg-wb-copy">
+                  Bare frozen student logits for context <code>(B, B)</code> lean slightly toward <strong>A</strong>
+                  (<code>[0.65, 0.25, 0.40]</code>). A SHA-256-pinned <code>cogitamus-votes-v1</code> teacher bank
+                  supplies votes <code>[1, 2, 13]</code> inside a single signed Fari teach frame:
+                  <code>w[k] = exp((logit[k]-max)/T) * (1 + votes[k])</code>.
+                </p>
+
+                <div class="cg-wb-mode-row">
+                  <button type="button" class="cg-btn is-active" data-blend-mode="verified">Verified SHA-256 Pin</button>
+                  <button type="button" class="cg-btn" data-blend-mode="unseen">Unseen Context (support=0)</button>
+                  <button type="button" class="cg-btn" data-blend-mode="tampered">Inject Tampered Envelope</button>
+                </div>
+
+                <div class="cg-slider-row">
+                  <label for="cg-temp-slider"><strong>Blend Temperature</strong> (default <code>T = 8.0</code>)</label>
+                  <input id="cg-temp-slider" class="cg-temp-slider" type="range" min="1" max="12" step="0.5" value="8">
+                  <span id="cg-temp-val" class="cg-temp-val">T = 8.0</span>
+                </div>
+              </div>
+
+              <div>
+                <div class="mono cg-blend-caption">
+                  Planner Action Distribution &middot; WeightsDigest() = sha256:9f4a…c21e (LOCKED)
+                </div>
+                <div class="cg-blend-bar-wrap">
+                  <div class="cg-prob-row"><span>Action A</span><div class="cg-prob-track"><div id="cg-bar-A" class="cg-prob-fill"></div></div><strong id="cg-pct-A">12.0%</strong></div>
+                  <div class="cg-prob-row"><span>Action B</span><div class="cg-prob-track"><div id="cg-bar-B" class="cg-prob-fill"></div></div><strong id="cg-pct-B">16.0%</strong></div>
+                  <div class="cg-prob-row"><span>Action C</span><div class="cg-prob-track"><div id="cg-bar-C" class="cg-prob-fill is-top"></div></div><strong id="cg-pct-C">72.0%</strong></div>
+                </div>
+                <div id="cg-blend-status" class="cg-status-box" aria-live="polite"></div>
+                <div class="mono cg-blend-evidence">
+                  Replay evidence (N=1,152): Bare 35.16% &rarr; Verified Pin 74.57% (+39.41 pp) &middot; Tampered 1,152/1,152 abstained.
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Embedded 15 .f32 Neural Fleet in Nectere -->
+      <section id="fleet" class="section" aria-labelledby="fleet-hd">
+        <div class="section-hd">
+          <div>
+            <div class="kicker">Production Deployment · nectere/internal/cogitamus/</div>
+            <h2 id="fleet-hd" class="section-title cg-display">15 embedded <code>.f32</code> models running in-process (348 KB total).</h2>
+          </div>
+          <a class="cg-btn" href="./engineering.html#dwg-04">Inspect Fleet Plate CAT-COG-004 &rarr;</a>
+        </div>
+
+        <div class="cg-table-wrap">
+          <table class="cg-table">
+            <thead>
+              <tr>
+                <th>Model Family</th>
+                <th>Shipped Weights</th>
+                <th>Size</th>
+                <th>In-Process Role Inside Nectere</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>DAG &amp; Action Planning</strong></td>
+                <td class="mono">plan.f32 · graph.f32 · listener.f32</td>
+                <td class="mono">207 KB</td>
+                <td>Sub-millisecond speculative task-graph generation (<code>planner: "cogitamus"</code>), graph action scoring, and Fari stream decoding.</td>
+              </tr>
+              <tr>
+                <td><strong>Routing, Cost &amp; Taper</strong></td>
+                <td class="mono">start.f32 · start_v2.f32 · cost_v2.f32 · taper_v2.f32 · arbiter.f32 · explorers.f32</td>
+                <td class="mono">44 KB</td>
+                <td>Task-start tier selection, quota-aware model tapering, witness arbiter escalation, and exploration scheduling.</td>
+              </tr>
+              <tr>
+                <td><strong>Context Elasticity (P0–P7)</strong></td>
+                <td class="mono">context_admission_v1 · affinity_v1 · arbiter_v2 · restore_v1 · taper_v1 · value_v1.f32</td>
+                <td class="mono">73 KB</td>
+                <td>Six dedicated tiny neural policies governing context window admission, cache affinity, restoration, and value-ranked compaction.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Filterable 34-Lab Catalog -->
+      <section id="labs" class="section" aria-labelledby="labs-hd">
+        <div class="section-hd">
+          <div>
+            <div class="kicker">Falsifiable Research Ledger · lab/README.md &amp; lab/LESSONS.md</div>
+            <h2 id="labs-hd" class="section-title cg-display">Highlights across all 34 reproducible labs.</h2>
+          </div>
+        </div>
+
+        <div class="cg-lab-filters">
+          <button type="button" class="cg-btn is-active" data-lab-filter="all">All Featured (12)</button>
+          <button type="button" class="cg-btn" data-lab-filter="teaching">Teaching &amp; Cogito</button>
+          <button type="button" class="cg-btn" data-lab-filter="compiler">Compiler &amp; Differential</button>
+          <button type="button" class="cg-btn" data-lab-filter="epistemic">Epistemics &amp; Trust</button>
+          <button type="button" class="cg-btn" data-lab-filter="meta">Base &amp; Meta-Learning</button>
+        </div>
+
+        <div class="cg-lab-grid">
+          <article class="cg-lab-card" data-lab-cat="teaching">
+            <div class="cg-lab-top"><span class="cg-lab-name">lab/lessons</span><span class="cg-lab-tag is-tie">RULE TIED</span></div>
+            <p class="cg-lab-desc">Two teachers send 4 signed Fari boundary examples to a frozen 2,459-param listener.</p>
+            <div class="cg-lab-metric">384 &rarr; 1,152 / 1,152 &middot; Reset 384 &middot; Fixed rule 1,152</div>
+          </article>
+          <article class="cg-lab-card" data-lab-cat="teaching">
+            <div class="cg-lab-top"><span class="cg-lab-name">lab/patch (Cogito)</span><span class="cg-lab-tag is-tie">RULE TIED</span></div>
+            <p class="cg-lab-desc">25-param scorer asks 1 clarifying question before choosing a repair patch.</p>
+            <div class="cg-lab-metric">2,048 / 2,048 &middot; Silent 1,024 &middot; Swapped 0</div>
+          </article>
+          <article class="cg-lab-card" data-lab-cat="compiler">
+            <div class="cg-lab-top"><span class="cg-lab-name">lab/compiler</span><span class="cg-lab-tag is-tie">BYTE-EXACT</span></div>
+            <p class="cg-lab-desc">Recovers 4 masked Fari infix precedence rows using at most 3 parser yes/no probes each.</p>
+            <div class="cg-lab-metric">4/4 rows in 11 queries &middot; Go + Fari byte-identical</div>
+          </article>
+          <article class="cg-lab-card" data-lab-cat="compiler">
+            <div class="cg-lab-top"><span class="cg-lab-name">lab/async</span><span class="cg-lab-tag">GO VS OTP</span></div>
+            <p class="cg-lab-desc">Differential audiovisual actor search catches leading-zero decimal mismatch between Go and Erlang/OTP.</p>
+            <div class="cg-lab-metric">Hit on trial 7 of 36 &middot; 7-event regression fixed</div>
+          </article>
+          <article class="cg-lab-card" data-lab-cat="compiler">
+            <div class="cg-lab-top"><span class="cg-lab-name">lab/synthesis</span><span class="cg-lab-tag">FARIDIFF</span></div>
+            <p class="cg-lab-desc">Fits token &amp; bigram counts from 66 public <code>.fari</code> examples + pinned Memoria profile for <code>faridiff</code>.</p>
+            <div class="cg-lab-metric">375 words &middot; 1,456 pairs &middot; 125 Memoria packets</div>
+          </article>
+          <article class="cg-lab-card" data-lab-cat="teaching meta">
+            <div class="cg-lab-top"><span class="cg-lab-name">handoff/ (Vote Bank)</span><span class="cg-lab-tag">ADVISORY</span></div>
+            <p class="cg-lab-desc">Teacher-to-student Memoria vote-bank handoff in a single signed Fari teach frame.</p>
+            <div class="cg-lab-metric">405 &rarr; 859 / 1,152 (+39.41 pp) &middot; 100% tamper abstain</div>
+          </article>
+          <article class="cg-lab-card" data-lab-cat="epistemic">
+            <div class="cg-lab-top"><span class="cg-lab-name">lab/talk/trust &amp; revision</span><span class="cg-lab-tag">FARI 4</span></div>
+            <p class="cg-lab-desc">Detects quoted echoes vs independent witnesses and propagates belief retractions downstream.</p>
+            <div class="cg-lab-metric">89.36% vs 83.34% across 65,536 synthetic cases</div>
+          </article>
+          <article class="cg-lab-card" data-lab-cat="epistemic">
+            <div class="cg-lab-top"><span class="cg-lab-name">lab/talk/uncertainty</span><span class="cg-lab-tag">SKEPTICISM</span></div>
+            <p class="cg-lab-desc">Sends teacher error counts in 1 Fari token so pupils verify on 32 held-out readings before adopting.</p>
+            <div class="cg-lab-metric">85.58% &rarr; 91.78% replication accuracy</div>
+          </article>
+          <article class="cg-lab-card" data-lab-cat="epistemic">
+            <div class="cg-lab-top"><span class="cg-lab-name">lab/talk/structure</span><span class="cg-lab-tag">NONLINEAR</span></div>
+            <p class="cg-lab-desc">Transfers a reversal rule + 11 weights over Fari across machines to solve nonlinear sensors.</p>
+            <div class="cg-lab-metric">1,526 &rarr; 3,997 / 4,096 keys recovered</div>
+          </article>
+          <article class="cg-lab-card" data-lab-cat="epistemic">
+            <div class="cg-lab-top"><span class="cg-lab-name">lab/talk/collective</span><span class="cg-lab-tag">2 DEVICES</span></div>
+            <p class="cg-lab-desc">Two independent processes exchange signed Fari facts across Mac + Linux; listener answers after teacher exits.</p>
+            <div class="cg-lab-metric">0 &rarr; 20 / 20 worlds &middot; Cleared memory returns to 0</div>
+          </article>
+          <article class="cg-lab-card" data-lab-cat="meta">
+            <div class="cg-lab-top"><span class="cg-lab-name">base/curriculum</span><span class="cg-lab-tag">8 GENS</span></div>
+            <p class="cg-lab-desc">Eight generations design 12 measurements each and hand successors signed Fari distributions.</p>
+            <div class="cg-lab-metric">Beats cold starts on shared sensors; unrelated hurts</div>
+          </article>
+          <article class="cg-lab-card" data-lab-cat="meta">
+            <div class="cg-lab-top"><span class="cg-lab-name">base/metalearn</span><span class="cg-lab-tag">4 POLICIES</span></div>
+            <p class="cg-lab-desc">Learns how to blend four retention strategies from keeping all evidence to starting fresh.</p>
+            <div class="cg-lab-metric">Pure Go + Fari 4 &middot; base/neighborhood Memoria link</div>
+          </article>
+        </div>
+      </section>
+
+      <!-- Lab Notes & Evidence Downloads -->
+      <section id="notes" class="section" aria-labelledby="notes-title">
+        <div class="section-hd">
+          <div>
+            <div class="kicker">Pinned Lab Notes &amp; Raw Reports</div>
+            <h2 id="notes-title" class="section-title cg-display">Lab notes &amp; reproducible artifacts</h2>
+          </div>
+          <a class="cg-btn" href="https://github.com/WillBeebe/cogitamus">GitHub ↗</a>
+        </div>
+        <div class="cg-notes-panel">
+          <details id="teaching">
+            <summary><span>01</span> How did the lessons work?</summary>
+            <p>Each teacher saw a different input change. Each sent two examples on opposite sides of a change in route. The listener received all four through signed <a href="https://fari.fyi/">Fari</a> messages before anyone drew the test questions.</p>
+            <p>In the first trial, one teacher showed that the route changed at 2 on the first axis. The other showed a change at 7 on the second. Neither saw (3, 7). The listener combined both changes and chose route 2.</p>
+            <p>Each run used 16 queries in each of 72 synthetic worlds. The same 1,152 decisions appear in all three runs. The dots show one run, grouped by outcome. Shuffling lessons between worlds gave 397 correct. Clearing them gave 384.</p>
+            <p><a href="https://github.com/WillBeebe/cogitamus/tree/main/lab/lessons">Study the method ↗</a> &nbsp; <a href="./results/lessons.json">Routing data ↓</a></p>
+          </details>
+          <details id="patch">
+            <summary><span>02</span> What does Cogito ask?</summary>
+            <p>Two projects share a retry limit of three. Both have tried three times. Does the first attempt count? If it counts, stop. If only retries count, allow one more try.</p>
+            <p>Cogito is the individual model. Its 25-parameter scorer used a clue in the candidate behavior to choose one question, then selected a patch from three options. In 1,024 pairs of synthetic retry and permission cases, swapping the replies made every patch fail.</p>
+            <p><a href="#cogito">Explore Cogito ↑</a> &nbsp; <a href="https://github.com/WillBeebe/cogitamus/tree/main/lab/patch">Read the pilot ↗</a> &nbsp; <a href="./results/patch.json">Patch data ↓</a></p>
+          </details>
+          <details id="replicate">
+            <summary><span>03</span> What do the results establish?</summary>
+            <p>Four examples carried useful information inside a known task structure. A deterministic rule solved both tasks just as well. Whether a learned model can choose what to ask when the rules are uncertain remains open.</p>
+            <p>The display replays saved results. To check the numbers locally, run <code>go run ./lab/check</code> from the repository. To retrain the models and replay the signed exchanges, follow the <a href="https://github.com/WillBeebe/cogitamus/tree/main/lab">reproduction guide ↗</a>.</p>
+          </details>
+        </div>
+      </section>
     </main>
+
+    <footer class="eco-footer">
+      <div class="eco-ft-in">
+        <div class="eco-ft-row">
+          <nav class="eco-ft-links" aria-label="Engineering pages">
+            <strong>Blueprints</strong>
+            <a href="https://catena.fyi/engineering.html">Catena</a>
+            <a href="https://nectere.fyi/engineering.html">Nectere</a>
+            <a href="./engineering.html">Cogitamus</a>
+            <a href="https://fari.fyi/engineering.html">Fari</a>
+            <a href="https://comlink.fyi/engineering.html">Comlink</a>
+            <a href="https://nexum.fyi/engineering.html">Nexum</a>
+            <a href="https://fari.fyi/memoria/engineering.html">Memoria</a>
+            <a href="https://eventum.fyi/engineering.html">Eventum</a>
+          </nav>
+          <nav class="eco-ft-links" aria-label="Related projects">
+            <a href="https://catena.fyi/atlas.html">Atlas</a>
+            <a href="https://catena.fyi/#collection">Collection</a>
+            <a href="https://fabrica.fyi/">Fabrica</a>
+            <a href="https://fides.fyi/">Fides</a>
+            <a href="https://pactum.fyi/">Pactum</a>
+            <a href="https://speculum.fyi/">Speculum</a>
+            <a href="https://vestigium.fyi/">Vestigium</a>
+            <a href="https://conspectus.fyi/">Conspectus</a>
+            <a href="./agents.md">agents.md</a>
+            <a href="https://github.com/WillBeebe/cogitamus">Source on GitHub</a>
+          </nav>
+        </div>
+        <p class="eco-ft-disclaimer">Catena distributed cognitive architecture · Experimental software. The cryptography has not been independently audited.</p>
+      </div>
+    </footer>
   </div>
 </body>
 </html>
