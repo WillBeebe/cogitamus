@@ -1,0 +1,328 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A record from memory · Cogitamus</title>
+<style>
+:root{--ink:#172722;--muted:#59645c;--paper:#f6f3e9;--line:#cccfc1;--mint:#91e6c8;--orange:#ff9965;--mono:"SFMono-Regular",Consolas,"Liberation Mono",monospace}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:var(--paper);font:16px/1.5 system-ui,-apple-system,sans-serif}
+main{max-width:1150px;padding:0 42px 28px;margin:auto}
+header,footer,.row,.title,.player,.controls,.detail,.deckhead{display:flex;align-items:center;justify-content:space-between;gap:16px}
+header{padding:24px 0 17px;border-bottom:1px solid var(--ink)}
+.brand{display:flex;align-items:center;gap:12px;font-size:14px;letter-spacing:.14em;font-weight:750}
+.small,footer,.stamp,.eyebrow{font:12px/1.5 var(--mono);text-transform:uppercase;letter-spacing:.09em}
+.stamp,footer{color:var(--muted)}
+.title{padding:30px 0 32px;align-items:flex-end}
+h1,h2,p{margin:0}
+h1,h2{font:normal clamp(44px,6.5vw,76px)/1.1 Georgia,"Times New Roman",serif;letter-spacing:-.048em}
+h1 em{color:#246e59}
+.title p{max-width:645px;color:#46534c;margin-top:11px;font-size:16px}
+.stat{border-left:1px solid var(--line);padding:0 0 0 24px;margin:0 0 4px;white-space:nowrap}
+.stat strong{display:block;font:normal 39px/1.1 Georgia,serif;font-variant-numeric:lining-nums}
+button,input{cursor:pointer;font:inherit}
+button{border:0;background:none;color:inherit;padding:0}
+button:focus-visible,input:focus-visible{outline:3px solid #d66029;outline-offset:4px}
+.deck{padding:28px 34px 26px;border-radius:19px;color:#f8faf0;background:radial-gradient(ellipse at top left,#303d37 0,#1b2725 60%,#14211e);box-shadow:0 8px 18px #15221f16}
+.player{gap:36px}
+.turntable{width:23%;min-width:185px;position:relative;aspect-ratio:1;align-self:center}
+.record{position:absolute;inset:3%;border:2px solid #0a100e;border-radius:50%;background:repeating-radial-gradient(circle,#0b0e0d 0 1px,#272c28 1.3px,#101311 2.3px);box-shadow:0 5px 14px #0008,inset 0 0 0 4px #121412,0 0 0 1px #55615a}
+.record:before{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(from -23deg,transparent,#eee8 8%,transparent 14%,#fff1 23%,transparent 32%,#ccc3 40%,transparent 47%,#fff4 56%,transparent 66%,#fff1 80%,transparent 99%);opacity:.43}
+.label{position:absolute;inset:31%;display:flex;justify-content:center;align-items:center;border-radius:50%;background:var(--mint);box-shadow:inset 0 0 0 3px #7cc2ad;color:#19342e;font:700 10px var(--mono);letter-spacing:.17em;animation:spin 1.8s linear infinite paused}
+.playing .label{animation-play-state:running}
+.label span,.label:after{position:absolute}
+.label span{top:17%}
+.label:after{content:"33⅓";bottom:16%;font-size:11px}
+.label:before{content:"";height:9%;width:9%;border-radius:50%;background:#bec7bf;box-shadow:0 0 0 2px #111}
+@keyframes spin{to{transform:rotate(360deg)}}
+.arm{position:absolute;top:0;right:-4%;width:31%;height:63%;filter:drop-shadow(1px 3px 2px #0009)}
+.transport{flex:1;min-width:0}
+.tracks{display:grid;grid-template-columns:repeat(3,1fr);padding:4px;background:#111c19;border:1px solid #40524d;border-radius:11px;gap:4px}
+.tracks button{display:flex;justify-content:center;align-items:center;gap:9px;color:#d9e2de;font-weight:550;font-size:14px;border-radius:7px;min-height:42px;padding:6px 5px;line-height:1.2}
+.tracks button:hover{background:#293935}
+.tracks button[aria-pressed=true]{background:var(--mint);color:#10251d}
+.tracks button:last-child[aria-pressed=true]{background:var(--orange)}
+kbd{font:12px var(--mono);border:1px solid currentColor;padding:2px 4px;line-height:1;border-radius:4px;opacity:.75}
+.deckhead{font-size:13px;color:#c4d1ca;margin:16px 0 9px;min-height:21px}
+#corr{white-space:nowrap;color:var(--mint);font:13px var(--mono)}
+.seek{position:relative;height:92px;border:1px solid #43524c;border-radius:6px;background:#111c19;overflow:hidden}
+#roll,#cursor,#scrub{position:absolute;inset:0;width:100%;height:100%;margin:0}
+#roll{display:block}
+#cursor{width:2px;background:#fff;box-shadow:0 0 6px #fff9;pointer-events:none}
+#scrub{opacity:0;cursor:ew-resize}
+.seek:focus-within{outline:2px solid var(--mint);outline-offset:3px}
+.controls{margin-top:16px}
+.controls .row{gap:14px}
+.play{background:var(--mint);color:#10251d;border-radius:50%;width:48px;height:48px;display:grid;place-items:center}
+.play:hover{background:#bdffe8}
+.play svg{width:22px;height:22px;fill:currentColor}
+.playing #playIcon,body:not(.playing) #pauseIcon{display:none}
+.restart{height:36px;width:26px;display:grid;place-items:center;color:#c1d4c9}
+.restart:hover{color:white}
+.clock{font:15px var(--mono);white-space:nowrap}
+.clock span{color:#a5b5ac}
+#eventLabel{font:13px var(--mono);color:var(--orange)}
+.detail{align-items:flex-start;margin:33px 0;gap:5%}
+.detail section{flex:1;min-width:0}
+.detail section+section{padding-left:5%;border-left:1px solid var(--line)}
+.eyebrow{color:#326855;font-weight:600}
+h2{font-size:32px;letter-spacing:-.035em;margin:7px 0 10px}
+.detail p{font-size:14px;color:var(--muted);max-width:440px}
+#jumps{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+#jumps button{display:flex;align-items:center;gap:8px;border-radius:30px;border:1px solid #abb6ab;padding:9px 13px;font-size:14px;font-weight:550}
+#jumps button:before{content:"";width:0;height:0;border-left:8px solid #b55221;border-top:5px solid transparent;border-bottom:5px solid transparent}
+#jumps button:hover,#jumps button.active{background:#ffdbbe;border-color:#de976a}
+#tones{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:17px;row-gap:10px;margin-top:16px;min-height:74px;align-content:start}
+.tone{display:flex;align-items:center;gap:9px;font:13px var(--mono)}
+.tone i{height:5px;background:#dee1d7;flex:1;border-radius:8px;overflow:hidden}
+.tone b{display:block;background:#347660;height:100%;border-radius:8px}
+footer{padding-top:15px;border-top:1px solid var(--line);font-size:11px;flex-wrap:wrap}
+#error{color:var(--orange)}
+@media(max-width:900px){
+main{padding:0 24px 22px}.turntable{display:none}.title p{max-width:530px}.stat{padding-left:16px}.deck{padding:24px}.tracks button{font-size:13px}.detail{gap:3%}.detail section+section{padding-left:3%}
+}
+@media(max-width:650px){
+main{padding:0 16px 20px}header{padding-top:15px}.brand{font-size:12px;gap:7px}.stamp,.small,.eyebrow{font-size:11px}.stat{display:none}.title{padding:21px 0}.title p{font-size:14px}h1{font-size:clamp(36px,8.8vw,54px)}h2{font-size:29px}.deck{padding:14px;border-radius:14px}.tracks button{font-size:12px;min-height:48px}.tracks kbd{display:none}.deckhead{align-items:flex-start;font-size:12px;gap:8px;min-height:37px}#corr{font-size:12px;line-height:1.5}.controls{gap:6px;margin-top:12px}.controls .row{gap:8px}.play{width:40px;height:40px}.clock,#eventLabel{font-size:12px}.detail{display:block;margin:24px 0}.detail section+section{padding:21px 0 0;border:0;border-top:1px solid var(--line);margin-top:24px}footer{gap:6px;font-size:10px}.desktop{display:none}
+}
+@media(prefers-reduced-motion:reduce){.label{animation:none}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div class="brand"><svg width="33" height="25" viewBox="0 0 33 25" aria-hidden="true"><g stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><path d="M2 10v5m6-9v13M14 2v21m6-17v13m6-9v5"/><path stroke="#c45e32" d="M32 7v11"/></g></svg>COGITAMUS</div>
+  <div class="stamp">Vinyl lab <span class="desktop">/ synthetic record</span></div>
+</header>
+<div class="title">
+  <div><h1>A record <em>from memory</em></h1>
+  <p>One Cogito watched silent images of a synthetic groove and organized the song in Memoria. A second Cogito plays it using only the graph.</p></div>
+  <div class="stat"><strong id="rooms"></strong><span class="stamp">Memoria rooms</span></div>
+</div>
+<section class="deck" aria-label="Compare recordings">
+  <div class="player">
+    <div class="turntable" aria-hidden="true">
+      <div class="record"><div class="label"><span>COGITO</span></div></div>
+      <svg class="arm" viewBox="0 0 70 140" fill="none">
+        <circle cx="52" cy="18" r="15" fill="#111914" stroke="#7a8781" stroke-width="2"/>
+        <path d="M52 18L34 106 15 126" stroke="#949b96" stroke-width="8" stroke-linejoin="round"/>
+        <path d="M51 18L33 105 14 125" stroke="#eee9dc" stroke-width="2" stroke-linejoin="round"/>
+        <circle cx="52" cy="18" r="9" fill="#b3b6a9"/><circle cx="52" cy="18" r="5" fill="#27372f"/>
+        <path d="M25 108l10 10-18 20-12-11z" fill="#d6d7c8"/><path d="M10 122l12 11-5 5-12-11z" fill="#ff9965"/>
+      </svg>
+    </div>
+    <div class="transport">
+      <div class="tracks" id="tracks" role="group" aria-label="Switch recording at the same time"></div>
+      <div class="deckhead"><span id="description"></span><span id="corr" title="Waveform correlation against the original at zero lag"></span></div>
+      <div class="seek">
+        <svg id="roll" viewBox="0 0 900 100" preserveAspectRatio="none" aria-hidden="true"></svg>
+        <div id="cursor"></div>
+        <input id="scrub" type="range" min="0" step="1" value="0" aria-label="Playback position">
+      </div>
+      <div class="controls">
+        <div class="row">
+          <button id="play" class="play" aria-label="Play" title="Play or pause (Space)"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="playIcon" d="M6 3v18l15-9z"/><path id="pauseIcon" d="M5 4h5v16H5zm9 0h5v16h-5z"/></svg></button>
+          <button id="restart" class="restart" aria-label="Restart" title="Go to start"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 4v6h6M3.2 10A9 9 0 1 1 5 18"/></svg></button>
+          <div class="clock"><output id="elapsed"></output><span> / <span id="duration"></span></span></div>
+        </div>
+        <div id="eventLabel"></div>
+      </div>
+      <p id="error" role="alert"></p>
+    </div>
+  </div>
+</section>
+<div class="detail">
+  <section>
+    <div class="eyebrow" id="phraseID"></div>
+    <h2>One phrase, heard twice</h2>
+    <p id="phraseInfo"></p>
+    <div id="jumps"></div>
+  </section>
+  <section>
+    <div class="eyebrow" id="nodeID"></div>
+    <h2 id="count"></h2>
+    <p>Each bar shows the relative amplitude of a fitted frequency at the start of this event.</p>
+    <div id="tones"></div>
+  </section>
+</div>
+<footer><span>16 kHz mono · synthetic groove</span><span>r = waveform correlation with original</span></footer>
+</main>
+<script>
+"use strict";
+const data = __STUDY__;
+const el = id => document.getElementById(id);
+const total = data.events.reduce((sum,e) => sum + e.ms,0);
+const maxAmp = Math.max(1,...data.events.flatMap(e => e.tones.map(t => t.Amp)));
+const fmt = ms => (ms / 1000).toFixed(2) + "s";
+const descriptions = [
+  "The second Cogito plays from Memoria.",
+  "The source used to cut the synthetic groove.",
+  "The same events, played in reverse order."
+];
+let track = 0, events, starts, position = 0, eventIndex = -1;
+let context, buffers, source, origin = 0, frame, playing = false;
+el("rooms").textContent = data.rooms;
+el("duration").textContent = fmt(total);
+el("scrub").max = total;
+el("phraseID").textContent = "Shared phrase / Join " + data.phrase.id;
+data.tracks.forEach((item,i) => {
+  const button = document.createElement("button");
+  const key = document.createElement("kbd");
+  key.textContent = "ABC"[i];
+  button.append(key, document.createTextNode(item.name));
+  button.onclick = () => select(i);
+  el("tracks").append(button);
+});
+
+function showScore() {
+  events = data.events.slice();
+  starts = data.phrase.starts.slice();
+  if (track === 2) {
+    events.reverse();
+    starts = starts.map(t => total - t - data.phrase.duration).reverse();
+  }
+  const x = ms => 900 * ms / total;
+  let svg = "", time = 0;
+  for (const start of starts) {
+    svg += '<rect x="'+x(start)+'" width="'+x(data.phrase.duration)+'" height="100" fill="#ff9965" opacity=".13"/>';
+    svg += '<rect x="'+x(start)+'" width="'+x(data.phrase.duration)+'" height="3" fill="#ff9965"/>';
+  }
+  for (const e of events) {
+    const shared = starts.some(s => time >= s && time < s + data.phrase.duration);
+    svg += '<path d="M'+x(time)+' 0v100" stroke="#ffffff" opacity=".10"/>';
+    for (const tone of e.tones) {
+      const y = 92 - 82 * Math.log(Math.max(40,tone.Freq / 10)/40) / Math.log(2400/40);
+      const strength = Math.sqrt(tone.Amp / maxAmp);
+      svg += '<rect x="'+(x(time)+1.5)+'" y="'+y+'" width="'+Math.max(1,x(e.ms)-3)+'" height="'+(2+strength*3)+'" rx="1.5" fill="'+(shared?"#ffab80":"#91e6c8")+'" opacity="'+(.4+.6*strength)+'"/>';
+    }
+    time += e.ms;
+  }
+  el("roll").innerHTML = svg;
+  el("phraseInfo").textContent = "Both orange passages point to the same " + (data.phrase.duration/1000).toFixed(1) + "-second sequence in the graph." + (track===2 ? " Its events play in reverse order here." : " Jump to either occurrence to compare.");
+  el("jumps").replaceChildren();
+  starts.forEach((s,i) => {
+    const button = document.createElement("button");
+    button.textContent = (i ? "Again · " : "First · ") + fmt(s);
+    button.onclick = () => { seek(s); if (!playing) play(); };
+    el("jumps").append(button);
+  });
+  eventIndex = -1;
+}
+
+function update() {
+  el("elapsed").textContent = fmt(position);
+  el("scrub").value = Math.round(position);
+  el("scrub").setAttribute("aria-valuetext",fmt(position));
+  el("cursor").style.left = "min(calc(100% - 2px), "+(100 * position / total)+"%)";
+  let i = 0, end = events[0].ms;
+  while (i < events.length-1 && position >= end) end += events[++i].ms;
+  if (i === eventIndex) return;
+  eventIndex = i;
+  const e = events[i];
+  el("eventLabel").textContent = "Event " + (i+1) + "/" + events.length;
+  el("nodeID").textContent = "Graph event " + e.id + " / " + e.ms + " ms";
+  el("count").textContent = e.tones.length + (e.tones.length===1 ? " partial" : " partials");
+  el("tones").replaceChildren();
+  for (const tone of e.tones.slice().sort((a,b)=>a.Freq-b.Freq)) {
+    const bar = document.createElement("div");
+    bar.className = "tone";
+    bar.innerHTML = (tone.Freq/10).toFixed(1) + ' Hz <i><b style="width:'+100*tone.Amp/maxAmp+'%"></b></i>';
+    el("tones").append(bar);
+  }
+  starts.forEach((s,j) => el("jumps").children[j].classList.toggle("active",position>=s && position<s+data.phrase.duration));
+}
+
+function now() {
+  return source ? Math.min(total,(context.currentTime-origin)*1000) : position;
+}
+function stopSource() {
+  cancelAnimationFrame(frame);
+  if (source) {
+    source.onended = null;
+    source.stop();
+    source.disconnect();
+    source = null;
+  }
+}
+function setPlaying(value) {
+  playing = value;
+  document.body.classList.toggle("playing",value);
+  el("play").setAttribute("aria-label",value?"Pause":"Play");
+}
+function pause() {
+  position = now();
+  stopSource();
+  setPlaying(false);
+  update();
+}
+function tick() {
+  position = now();
+  update();
+  frame = requestAnimationFrame(tick);
+}
+function startSource() {
+  stopSource();
+  if (position >= total) position = 0;
+  source = context.createBufferSource();
+  source.buffer = buffers[track];
+  source.connect(context.destination);
+  source.onended = () => { pause(); position = total; update(); };
+  origin = context.currentTime - position/1000;
+  source.start(0,position/1000);
+  tick();
+}
+async function play() {
+  if (playing) return;
+  setPlaying(true);
+  el("error").textContent = "";
+  try {
+    context ??= new AudioContext();
+    await context.resume();
+    if (!buffers) {
+      buffers = await Promise.all(data.tracks.map(item => {
+        const bytes = Uint8Array.from(atob(item.wav.split(",")[1]),c=>c.charCodeAt(0));
+        return context.decodeAudioData(bytes.buffer);
+      }));
+    }
+    if (playing && !source) startSource();
+  } catch {
+    pause();
+    el("error").textContent = "Audio unavailable. Open this page in a browser with Web Audio enabled.";
+  }
+}
+function seek(ms) {
+  position = Math.max(0,Math.min(total,ms));
+  if (source) {
+    stopSource();
+    if (position < total) startSource();
+    else setPlaying(false);
+  }
+  update();
+}
+function select(index) {
+  position = now();
+  track = index;
+  Array.from(el("tracks").children).forEach((b,i) => b.setAttribute("aria-pressed",i===index));
+  el("description").textContent = descriptions[index];
+  el("corr").textContent = "r = " + data.tracks[index].r.toFixed(4);
+  showScore();
+  if (source) startSource();
+  update();
+}
+function toggle() { if (playing) pause(); else play(); }
+el("play").onclick = toggle;
+el("restart").onclick = () => seek(0);
+el("scrub").oninput = e => seek(+e.target.value);
+document.addEventListener("keydown", e => {
+  if (e.ctrlKey || e.altKey || e.metaKey || e.repeat) return;
+  const i = "abc".indexOf(e.key.toLowerCase());
+  if (i>=0) select(i);
+  if (e.code === "Space" && e.target.tagName !== "BUTTON") {
+    e.preventDefault();
+    toggle();
+  }
+});
+select(0);
+</script>
+</body>
+</html>

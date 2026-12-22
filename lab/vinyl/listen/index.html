@@ -1,0 +1,423 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Optical Listening · Cogitamus</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#19201e;--paper:#f4f2ea;--rule:#cbcfc6;--orange:#fc693b;--teal:#72e7c7;--mono:ui-monospace,"SFMono-Regular",Consolas,"Liberation Mono",monospace}
+body{background:var(--paper);color:var(--ink);margin:0;font:16px/1.5 system-ui,sans-serif}
+main{width:min(1160px,92%);margin:auto;padding-bottom:36px}
+nav,header,.row,.controls,.modes,.modes div,.caption,footer{display:flex;align-items:center;justify-content:space-between;gap:14px}
+nav{padding:21px 0;border-bottom:1px solid var(--rule)}
+.brand{display:flex;align-items:center;gap:11px;font-weight:650;letter-spacing:-.6px;font-size:19px}
+.mark{width:25px;aspect-ratio:1;background:radial-gradient(circle,#fff 0 5%,var(--orange) 7% 26%,#151a19 28% 46%,#a5a6a2 48% 49%,#151a19 51%);border-radius:50%}
+.tag,nav a,.caption,footer,select,small,summary,.time{font:12px/1.4 var(--mono);letter-spacing:.04em}
+.tag,.caption small{text-transform:uppercase;letter-spacing:.1em;font-weight:bold}
+.brand .tag{margin-left:7px;padding-left:16px;border-left:1px solid var(--rule);color:#646e69}
+a{color:inherit;text-underline-offset:4px}
+header{margin:32px 0 26px;align-items:end}
+h1,h2,p{margin:0}
+h1{font:normal clamp(46px,5.4vw,73px)/1 Georgia,serif;letter-spacing:-.06em}
+header p{margin-top:11px;color:#515d57;letter-spacing:-.015em}
+select,button{font-size:14px;border:1px solid #bcc3b8;border-radius:7px;padding:11px 15px;background:transparent;color:var(--ink);cursor:pointer}
+select{font:14px system-ui;min-width:175px;background-color:var(--paper)}
+label.tag{display:grid;gap:8px;font-size:11px;color:#57625d}
+button{font:550 14px system-ui;transition:background .15s}
+button:hover{background:#e9e8e1}
+button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid #178c76;outline-offset:4px}
+.deck{border-radius:18px;overflow:hidden;background:#1e2524;color:#fafbf6;box-shadow:0 9px 20px #24312714}
+.stage{display:grid;grid-template-columns:50% 50%;background:radial-gradient(ellipse at 18% 0%,#3b4240 0%,transparent 55%),linear-gradient(145deg,#202625,#151b1b);align-items:center}
+#deck{width:100%;display:block}
+.meters{padding:26px 8% 26px 2%;min-width:0}
+.eyebrow{display:flex;align-items:center;gap:9px;color:#bdc6c3;font-size:11px}
+.eyebrow:before{content:"";width:7px;height:7px;border-radius:50%;background:#f1c984}
+.speed{color:#b7c1bd}
+.lane{border-top:1px solid #ffffff24;padding:17px 0 11px;margin-top:16px;color:var(--teal)}
+.lane.stylus{color:#ff926f;margin-top:4px}
+.lane .tag{letter-spacing:.07em}
+.lane .row{min-height:44px}
+.pitch{font:500 40px/1 var(--mono);letter-spacing:-.05em}
+.hint{font:12px var(--mono);color:#b6c1bf;margin-top:4px}
+.wave{display:block;width:100%;height:63px;margin-top:6px}
+.score{display:grid;grid-template-columns:1fr 1.25fr 1fr;gap:12px;border-top:1px solid #ffffff24;padding-top:17px}
+.score b{display:block;font:normal clamp(20px,2.1vw,30px)/1.1 var(--mono);letter-spacing:-.06em}
+.score small{color:#b7c1bd;letter-spacing:0;display:block;margin-top:6px}
+.controls{padding:17px 26px;background:#fffef9;color:var(--ink);gap:18px}
+#play{border-radius:50%;border:0;background:var(--orange);padding:0;width:50px;height:50px;flex-shrink:0;display:grid;place-items:center}
+#play:hover{background:#ff8253}
+#rewind{border:none;padding:7px;display:grid;place-items:center}
+.time{white-space:nowrap;font-size:13px;letter-spacing:-.04em}
+input[type=range]{flex:1;min-width:40px;height:18px;accent-color:#26312e;cursor:pointer}
+.modes{gap:10px}.modes div{gap:0;background:#eeeee7;border-radius:7px;padding:3px}
+.modes button{border:none;font-size:13px;padding:8px 13px;border-radius:5px}
+.modes button[aria-pressed=true]{background:#fff;box-shadow:0 1px 3px #26363130}
+#modeText{font-size:13px;color:#556059;min-height:20px;margin:11px 0 25px;text-align:center}
+.inspector{display:grid;grid-template-columns:1.5fr 1fr;gap:5%;align-items:center;border-block:1px solid var(--rule);padding:26px 0}
+.caption{margin-bottom:12px}
+#strip{display:block;width:100%;border-radius:6px;background:#222}
+h2{font:normal 30px/1.1 Georgia,serif;letter-spacing:-.04em}
+.inspector p,details p{font-size:14px;color:#48544e;line-height:1.55;margin-top:9px}
+details{padding:21px 0;border-bottom:1px solid var(--rule)}
+summary{cursor:pointer;font-size:14px}
+.method{display:grid;grid-template-columns:repeat(3,1fr);gap:4%;padding:10px 0}
+.method strong{display:block;color:var(--ink);margin-bottom:5px}
+footer{padding:21px 0;color:#556059;flex-wrap:wrap} footer a{color:var(--ink)}footer div{display:flex;gap:22px}
+@media(max-width:950px){
+.meters{padding-top:19px;padding-bottom:19px}.lane{padding:10px 0 6px;margin-top:10px}.wave{height:46px}.modes small{display:none}.controls{gap:12px;padding:14px 17px}.pitch{font-size:32px}.score{padding-top:12px;gap:6px}.score small{font-size:11px}
+}
+@media(max-width:760px){
+header{align-items:start;flex-direction:column;margin:23px 0 18px}header p{font-size:15px}label.tag{display:flex;align-items:center}select{padding:7px 11px;font-size:16px}
+.stage,.inspector,.method{grid-template-columns:1fr;gap:0}#deck{max-height:310px;object-fit:contain}
+.meters{padding:0 5% 20px}.meters>.row{padding-top:4px}
+.lane{display:grid;grid-template-columns:44% 56%;align-items:center;gap:0;padding:10px 0}.lane .row{gap:2px;align-items:start;flex-direction:column}.hint{font-size:11px}.pitch{font-size:26px;margin-top:5px}.lane .tag{font-size:11px}.wave{height:54px}.score small{font-size:10px}.score b{font-size:21px}
+.controls{flex-wrap:wrap;gap:9px}.modes{width:100%;justify-content:center}.modes div{width:100%}.modes button{flex:1;padding:10px 7px}
+#play{width:43px;height:43px}#rewind{padding:4px}.time{font-size:11px}
+.inspector{gap:20px}.brand .tag{display:none}nav{padding:16px 0}.caption{font-size:10px}footer{font-size:11px}
+}
+nav div.links{display:flex;gap:22px}
+#memory{padding:32px 0 26px;border-block:1px solid var(--rule)}
+#memory .row{flex-wrap:wrap}
+#memory h2{font-size:clamp(32px,4vw,48px);margin-top:9px}
+#memory p{font-size:15px;color:#48544e;margin:16px 0;max-width:840px}
+#memory p.foot{font-size:13px;margin:18px 0 0}
+#finding{border-left:3px solid var(--orange);padding:8px 16px;margin-bottom:20px;font-size:15px;background:#eeebe2}
+.compare-grid{display:grid;grid-template-columns:178px 1fr 95px 95px;align-items:center;gap:18px;padding:11px 0;border-bottom:1px solid var(--rule)}
+.compare-grid canvas{display:block;width:100%;height:42px}
+.compare-grid span{font:16px var(--mono);text-align:right}
+.headings span{font:12px var(--mono);color:#53635d}
+.headings span:nth-child(-n+2){text-align:left}
+.player{display:flex;flex-wrap:wrap;gap:20px;align-items:center;margin-top:16px}
+.player button{width:178px}.player audio{height:42px;max-width:100%}
+#memory button{font-size:14px}
+#memory button[aria-pressed=true]{background:var(--ink);color:#fff}
+@media(max-width:760px){
+nav div.links{gap:8px}nav #how{display:none}
+.compare-grid{grid-template-columns:1fr 61px 61px;gap:8px}
+.compare-grid canvas{grid-column:1/-1;grid-row:2;height:32px}
+.compare-grid span{font-size:13px}.headings span{font-size:11px}
+.headings span:nth-child(2){display:none}
+#memory button{font-size:12px;padding:12px 3px}
+.player{gap:9px}.player button,.player audio{width:100%}
+}
+</style>
+<main>
+<nav><div class="brand"><span class="mark"></span>Cogitamus <span class="tag">Sound lab</span></div><div class="links"><a href="#memory">Memory test ↓</a><a href="#method" id="how">Notes ↓</a></div></nav>
+<header>
+<div><h1>Optical Listening</h1><p>Can a camera read the next note before the needle gets there?</p></div>
+<label class="tag">Optical reader <select id="reader"><option value="optical">Calibrated</option><option value="unadjusted">Uncalibrated</option><option value="covered">Covered lens</option></select></label>
+</header>
+<section class="deck" aria-label="Simulated half-turn playback">
+<div class="stage">
+<canvas id="deck" width="1120" height="880" aria-label="Clockwise turntable with a camera opposite the stylus. The dot travels half a turn in 900 milliseconds."></canvas>
+<div class="meters">
+<div class="row"><span class="tag eyebrow">Synthetic vinyl</span><small class="speed">33⅓ RPM · 180°</small></div>
+<div class="lane">
+<div class="row"><div><div class="tag">Camera</div><div class="hint" id="eyeHint">Reading ahead</div></div><div class="pitch" id="eye">—</div></div>
+<canvas class="wave" id="camwave" aria-label="Optically recovered waveform"></canvas>
+</div>
+<div class="lane stylus">
+<div class="row"><div><div class="tag">Stylus</div><div class="hint" id="pinHint">Waiting for the groove</div></div><div class="pitch" id="pin">—</div></div>
+<canvas class="wave" id="pinwave" aria-label="Delayed reference waveform from the simulated stylus"></canvas>
+</div>
+<div class="score">
+<div><b id="lead"></b><small>Block lead</small></div>
+<div><b id="checked"></b><small>Blocks checked</small></div>
+<div><b id="match"></b><small>Correlation</small></div>
+</div>
+</div>
+</div>
+<div class="controls">
+<button id="play" aria-label="Play"><svg width="23" height="23" viewBox="0 0 24 24" fill="currentColor"><path id="symbol" d="M7 3L21 12L7 21Z"/></svg></button>
+<button id="rewind" aria-label="Return to start"><svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor"><path d="M5 4h2v16H5zm14 0v16L8 12Z"/></svg></button>
+<span id="elapsed" class="time">0:00</span>
+<input type="range" min="0" step=".01" value="0" id="scrub" aria-label="Playback position">
+<span id="duration" class="time"></span>
+<div class="modes"><small>Listen to</small><div aria-label="Audio source" role="group"><button data-source="camera" aria-pressed="true">Camera</button><button data-source="stylus" aria-pressed="false">Stylus</button><button data-source="split" aria-pressed="false">Split L/R</button></div></div>
+</div>
+</section>
+<p id="modeText" aria-live="polite"></p>
+<section class="inspector">
+<div>
+<div class="caption"><small>Groove close-up</small><span id="frame"></span></div>
+<canvas id="strip" width="1280" height="160" aria-label="Sampled input pixels with a colored line showing the measured groove center"></canvas>
+</div>
+<div><h2 id="detailTitle">Follow the centerline</h2><p id="detail"></p></div>
+</section>
+<details id="method"><summary>How the experiment works</summary>
+<div class="method">
+<p><strong>01 &nbsp; Cut the record</strong><span id="song"></span> The simulated cutter moves sideways. The camera reads a 40 ms strip at 50 frames per second. The turntable is a diagram. The close-up shows every fifth input frame.</p>
+<p><strong>02 &nbsp; Learn the alignment</strong>On a separate practice excerpt, 120 delayed checks voted for a three-pixel correction. Memoria passes only those counts to a fresh reader. It combines overlapping views and converts the groove’s motion to sound.</p>
+<p><strong>03 &nbsp; Check what arrives</strong>At half a turn, the camera center leads by 900 ms. The first sample arrives 20 ms sooner. Each prediction is fixed before the verifier sees its reference. Correlation covers completed blocks, including misses as silence. Timing is simulated.</p>
+</div>
+<p>Pitch labels estimate one dominant note per block. This replay uses an ideal mono groove and an ideal stylus. Physical capture, stereo, record equalization, real processing latency and arbitrary camera footage remain open tests.</p>
+</details>
+<section id="memory">
+<div class="row"><div><div class="tag">Memory test &nbsp; / &nbsp; 02</div><h2>Where are we in the song?</h2></div>
+<label class="tag">Hidden excerpt<select id="scenario" aria-label="Hidden excerpt"></select></label></div>
+<p>Three readers watch the same four seconds. The first learns alignment from earlier stylus checks. The second finds the music in Memoria once and runs on its own clock. The third keeps checking the video.</p>
+<div id="finding" aria-live="polite"></div>
+<div class="compare-grid headings"><span>Listen</span><span>Waveform agreement by block</span><span>Full clip</span><span>Last 2 s</span></div>
+<div id="tracks"></div>
+<div class="player"><button id="refPlay">▶ Reference</button><audio id="clip" controls preload="metadata" aria-label="Selected comparison track"></audio><small id="exact"></small></div>
+<p class="foot">The lines show correlation with the reference every 20 ms. The two values compare whole waveforms. This second song comes from a complete symbolic score in 24 Memoria rooms. The simulated playback clock can run at 97.5%, 100% or 102.5% speed.</p>
+</section>
+<footer><span id="summary"></span><div><a id="download" download="optical.wav">Optical WAV ↓</a><a id="original" download="reference.wav">Reference WAV ↓</a></div></footer>
+</main>
+<script>
+'use strict'
+const data=/*REPLAY*/null
+const $=id=>document.getElementById(id)
+const n=data.notes.length, delay=data.lead/1000, length=n/50+delay
+const fmt=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0')+'.'+Math.floor(t*10+1e-6)%10
+function readWav(str){
+ const raw=atob(str), a=new Float32Array((raw.length-44)/2)
+ for(let i=0;i<a.length;i++)a[i]=((raw.charCodeAt(i*2+44)|raw.charCodeAt(i*2+45)<<8)<<16>>16)/32768
+ return a
+}
+const reference=readWav(data.truth), frames=new Image(), centers=data.centers.map(x=>atob(x))
+let sample, take, mode='camera', ctx, voices=[], playing=false, pos=0, epoch=0, scores, currentView=-1
+$('scrub').max=length
+$('duration').textContent=fmt(length)
+$('lead').textContent=data.lead+' ms'
+$('original').href='data:audio/wav;base64,'+data.truth
+$('song').textContent=data.custom?'The source is your local WAV.':'The source is an original 12-second plucked-key melody.'
+$('how').onclick=()=>{$('method').open=true}
+function loadTake(){
+ take=data[$('reader').value]
+ sample=readWav(take.pcm)
+ $('download').href='data:audio/wav;base64,'+take.pcm
+ const covered=take===data.covered
+ $('summary').textContent='Full take  /  '+take.score.valid+' of '+n+' blocks played  ·  r = '+take.score.corr.toFixed(3)
+ $('detailTitle').textContent=covered?'No groove in view':take===data.optical?'Follow the centerline':'Without the lesson'
+ $('detail').textContent=covered?'The covered camera sees a uniform field. The reader stays silent. Switch to Stylus to hear the same record continue.':take===data.optical?'The turquoise line follows one groove through the image. Tiny changes in its sideways position carry the sound. The reader applies the three-pixel correction it learned on another song.':'The reader sees the same pixels but uses the nominal crop position. Even a few pixels of misalignment can change the waveform score while the melody still sounds familiar.'
+ currentView=-1
+ scores=[null]
+ let x=0,y=0,xx=0,yy=0,xy=0
+ for(let i=0;i<sample.length;i++){
+   let a=sample[i],b=reference[i],m=i+1
+   x+=a;y+=b;xx+=a*a;yy+=b*b;xy+=a*b
+   if(m%320===0){const den=Math.sqrt(Math.max(0,(xx-x*x/m)*(yy-y*y/m)));scores.push(den?(xy-x*y/m)/den:0)}
+ }
+ updateText()
+}
+function updateText(){
+ $('modeText').textContent=mode==='split'?'Headphones recommended. Camera on the left, stylus on the right 880 ms later.':mode==='stylus'?'The simulated stylus starts 880 ms after the camera.':take===data.covered?'The lens is covered. The optical channel is silent.':'You’re hearing only the audio recovered from pixels. The stylus checks each block as it arrives.'
+}
+function time(){return playing?Math.max(0,Math.min(length,ctx.currentTime-epoch)):pos}
+function stop(){
+ pos=time()
+ for(const v of voices)v.stop()
+ voices=[];playing=false
+ $('play').setAttribute('aria-label','Play');$('symbol').setAttribute('d','M7 3L21 12L7 21Z')
+}
+function play(){
+ $('clip').pause()
+ if(pos>=length)pos=0
+ if(!ctx)ctx=new AudioContext()
+ ctx.resume().catch(e=>{$('modeText').textContent=e.message;stop()})
+ epoch=ctx.currentTime+.025-pos
+ const buf=ctx.createBuffer(2,Math.round(length*16000),16000)
+ for(let k=0;k<2;k++){
+   const fromEye=mode==='camera'||(mode==='split'&&k===0)
+   buf.copyToChannel(fromEye?sample:reference,k,fromEye?0:Math.round(delay*16000))
+ }
+ const src=ctx.createBufferSource();src.buffer=buf;src.connect(ctx.destination)
+ src.start(epoch+pos,pos);voices.push(src);playing=true
+ $('play').setAttribute('aria-label','Pause');$('symbol').setAttribute('d','M5 4h5v16H5zm9 0h5v16h-5z')
+}
+function change(fn){
+ const resume=playing;stop();fn();if(resume&&pos<length)play();draw()
+}
+$('play').onclick=()=>{if(playing)stop();else play();draw()}
+$('rewind').onclick=()=>change(()=>pos=0)
+$('scrub').oninput=e=>change(()=>pos=Number(e.target.value))
+$('reader').onchange=()=>change(loadTake)
+for(const b of document.querySelectorAll('[data-source]'))b.onclick=()=>change(()=>{
+ mode=b.dataset.source
+ for(const c of document.querySelectorAll('[data-source]'))c.setAttribute('aria-pressed',String(c===b))
+ updateText()
+})
+</script>
+<script>
+const teal='#72e7c7',coral='#ff926f',tau=2*Math.PI
+const disc=document.createElement('canvas');disc.width=1120;disc.height=880
+const fixed=disc.getContext('2d');fixed.scale(2,2);fixed.translate(268,221)
+function circle(g,x,y,r,fill,stroke,w=1){
+ g.beginPath();g.arc(x,y,r,0,tau)
+ if(fill){g.fillStyle=fill;g.fill()}
+ if(stroke){g.strokeStyle=stroke;g.lineWidth=w;g.stroke()}
+}
+function line(g,x,y,u,v,color,w){
+ g.beginPath();g.moveTo(x,y);g.lineTo(u,v);g.strokeStyle=color;g.lineWidth=w;g.stroke()
+}
+function metal(g,x,y,u,v){
+ const a=g.createLinearGradient(x,y,u,v)
+ ;['#686d69','#dadcd9','#969d99','#fcfdf7','#bfc4be','#767c78'].forEach((c,i)=>a.addColorStop(i/5,c));return a
+}
+function platter(g){
+ g.shadowColor='#0009';g.shadowBlur=30;g.shadowOffsetY=15
+ circle(g,0,0,198,metal(g,-143,-157,120,120));g.shadowColor='transparent'
+ circle(g,0,0,195,'#0e1111','#424744',2)
+ for(let i=0;i<180;i++){
+   const a=i*tau/180
+   line(g,192*Math.cos(a),192*Math.sin(a),194*Math.cos(a),194*Math.sin(a),i%3?'#707772':'#e2e3dd',1.8)
+ }
+ circle(g,0,0,189,'#080b0c','#080808',2)
+ const sheen=g.createConicGradient(.08,0,0)
+ ;['#151717','#090a0b','#383c3d','#141718','#090c0d','#373939','#171a1a','#090b0c','#3a3d3e','#121415','#090b0c','#373939','#151717'].forEach((c,i)=>sheen.addColorStop(i/12,c))
+ circle(g,0,0,186,sheen,'#4e514e',.6)
+ for(let i=0;i<117;i++)circle(g,0,0,69+i*.96,null,i%17===0?'#030503':'#0008',i%17===0?1.7:.42)
+ for(let i=0;i<50;i++)circle(g,0,0,71+i*2.23,null,'#f1f5ee15',.4)
+ circle(g,0,0,65,null,'#080909',1)
+ circle(g,0,0,61,'#ff693b')
+}
+platter(fixed)
+const g=$('deck').getContext('2d')
+const reduce=matchMedia('(prefers-reduced-motion: reduce)')
+function turn(t){
+ g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,1120,880);g.drawImage(disc,0,0)
+ g.setTransform(2,0,0,2,536,442)
+ g.save()
+ g.rotate(reduce.matches?0:t*tau/1.8)
+ circle(g,0,0,56,null,'#742e19',.65)
+ g.textAlign='center';g.fillStyle='#341709';g.font='bold 14px Georgia';g.fillText('Cogitamus',0,-25)
+ g.font='bold 8px monospace';g.fillText('S I D E   A',0,30);g.fillText('33 ⅓',0,42)
+ for(let i=0;i<5;i++)circle(g,0,0,14+i*1.7,null,'#a43a1a',.4)
+ g.restore()
+ circle(g,0,0,6,metal(g,-5,-5,4,5),'#341909',1)
+ // Half of a clockwise rotation. Fixed heads and moving material.
+ g.strokeStyle='#72e7c77d';g.lineWidth=1.6;g.setLineDash([3,5])
+ g.beginPath();g.arc(0,0,137,Math.PI,tau);g.stroke();g.setLineDash([])
+ const a=Math.PI*(1+(reduce.matches?.5:(t%.9)/.9))
+ circle(g,137*Math.cos(a),137*Math.sin(a),5,teal,'#0b1512',1)
+ g.fillStyle=teal;g.beginPath();g.moveTo(-3,-142);g.lineTo(6,-137);g.lineTo(-3,-132);g.fill()
+ // Articulated arm and headshell.
+ g.shadowColor='#000c';g.shadowBlur=8;g.shadowOffsetY=6
+ circle(g,218,-144,30,'#151916','#535958',2)
+ circle(g,218,-144,24,metal(g,199,-160,234,-124))
+ circle(g,218,-144,18,'#292e2e')
+ g.save();g.translate(218,-144);g.rotate(.51)
+ g.fillStyle=metal(g,-6,0,6,0);g.fillRect(-6,-40,12,191)
+ g.fillStyle=metal(g,-17,0,17,0);g.fillRect(-17,-53,34,23)
+ g.fillStyle='#2a2e2f';g.fillRect(-17,-37,34,3)
+ circle(g,0,0,11,metal(g,-10,-8,8,9));circle(g,0,0,4,'#1f2320')
+ g.fillStyle='#151716';g.fillRect(-11,127,22,34)
+ g.fillStyle='#737a77';g.fillRect(-10,128,20,29)
+ g.fillStyle='#303433';g.fillRect(-8,128,16,25)
+ g.fillStyle='#fd7048';g.fillRect(-10,155,20,6);g.restore();g.shadowColor='transparent'
+ g.fillStyle='#242b29';g.strokeStyle=teal;g.lineWidth=1.5
+ g.beginPath();g.roundRect(-198,-17,47,34,6);g.fill();g.stroke()
+ circle(g,-174,0,10,'#0c1314','#71857d',2);circle(g,-174,0,5,'#317664');circle(g,-172,-2,2,'#cbfff6')
+ line(g,-151,0,-137,0,teal,1.6)
+ for(const [x,c,label] of [[-137,teal,'CAMERA'],[137,coral,'STYLUS']]){
+    circle(g,x,0,8,'#121819',c,1.3);circle(g,x,0,3.3,c)
+    line(g,x,10,x,34,c,1)
+    g.fillStyle=c;g.textAlign='center';g.font='bold 12px monospace';g.fillText(label,x,49)
+ }
+}
+function wave(el,values,index,color){
+ const w=el.width=Math.round(el.clientWidth*2),h=el.height=el.clientHeight*2,c=el.getContext('2d')
+ for(let x=0;x<w;x+=w/10)line(c,x,0,x,h,'#ffffff14',1)
+ line(c,0,h/2,w,h/2,'#ffffff38',1)
+ if(index<0||index>=n)return
+ c.strokeStyle=color;c.lineWidth=2.4;c.beginPath()
+ const start=Math.max(0,(index-1)*320),end=(index+1)*320
+ for(let i=start;i<end;i++)c.lineTo((i-start)*w/(end-start),h/2-values[i]*h*.58)
+ c.stroke()
+}
+function inspect(i){
+ i=Math.floor(Math.min(n-1,i)/5)
+ if(currentView===i||!frames.naturalWidth)return
+ currentView=i
+ const c=$('strip').getContext('2d')
+ c.fillStyle='#1a1e1e';c.fillRect(0,0,1280,160)
+ $('frame').textContent=take===data.covered?'Lens covered':'Frame '+(i*5+1)+' / '+n+' · 640 × 80'
+ if(take===data.covered)return
+ c.drawImage(frames,(i%10)*640,Math.floor(i/10)*80,640,80,0,0,1280,160)
+ c.strokeStyle=teal;c.lineWidth=3;c.beginPath()
+ for(let x=0;x<centers[i].length;x++)c.lineTo(x*2+1,centers[i].charCodeAt(x)/2+1)
+ c.stroke()
+}
+function draw(){
+ let t=time()
+ if(t>=length&&playing)stop()
+ const i=Math.floor(t*50+1e-6),j=i-data.lead/20,done=Math.min(n,Math.max(0,j))
+ $('elapsed').textContent=fmt(t);$('scrub').value=t
+ $('checked').textContent=done+' / '+n
+ $('match').textContent=done?scores[done].toFixed(3):'—'
+ $('eye').textContent=take.notes[i]||'—'
+ $('eyeHint').textContent=i>=n?'Read complete':take===data.covered?'No signal':'Reading ahead'
+ $('pin').textContent=data.notes[j]||'—'
+ $('pinHint').textContent=j<0?'Waiting for the groove':j>=n?'Checks complete':'Playing now'
+ wave($('camwave'),sample,i,teal);wave($('pinwave'),reference,j,coral)
+ turn(t);inspect(i)
+}
+function tick(){if(playing)draw();requestAnimationFrame(tick)}
+loadTake();frames.onload=draw;frames.src='data:image/jpeg;base64,'+data.frames
+window.addEventListener('resize',draw)
+draw();tick()
+</script>
+<script>
+const trials=/*TRIALS*/null
+const selector=$('scenario'),clip=$('clip')
+trials.forEach((r,k)=>selector.add(new Option(r.scenario,k)))
+selector.value='4'
+const scenarios=[
+ 'The readers found the correct position on the second frame. The fixed clock then reproduced every remaining sample.',
+ 'The song runs 2.5% fast throughout. One position and speed estimate was enough.',
+ 'Two identical phrases begin six seconds apart. Memory alone cannot tell them apart until the next note changes.',
+ 'The same opening appears earlier in the score. Both readers wait for the passage to diverge.',
+ 'At two seconds the source slows by 2.5%. The fixed clock drifts out of phase. Continued observation keeps the music aligned.',
+ 'The original rule falsely matched a different record. Watching the video again brought the third reader back to optical sound after one wrong block.'
+]
+const labels=['Learn','Full memory','Memory + video','Reference']
+let active=2
+function playArm(k,auto){
+ if(playing){stop();draw()}
+ active=k
+ const r=trials[+selector.value]
+ clip.src='data:audio/wav;base64,'+r.audio[k]
+ $('exact').textContent=k===3?'Simulated stylus':r.arms[k].identicalBlocks+' / 200 blocks sample-identical'
+ for(const [i,button] of Array.from(document.querySelectorAll('#memory button')).entries())button.setAttribute('aria-pressed',String(i===k))
+ if(auto)clip.play().catch(e=>$('exact').textContent=e.message)
+}
+function traceBlocks(canvas,a,b){
+ const c=canvas.getContext('2d')
+ c.fillStyle='#e6e6dc';c.fillRect(0,0,800,90)
+ line(c,400,0,400,90,'#717c73',2);line(c,0,45,800,45,'#b9bcb3',1)
+ c.lineWidth=3;c.strokeStyle='#14765e';c.beginPath()
+ for(let j=0;j<200;j++){
+   let x=0,y=0,xx=0,yy=0,xy=0
+   for(let i=j*320;i<(j+1)*320;i++){
+     x+=a[i];y+=b[i];xx+=a[i]*a[i];yy+=b[i]*b[i];xy+=a[i]*b[i]
+   }
+   const denom=Math.sqrt(Math.max(0,(xx-x*x/320)*(yy-y*y/320)))
+   const r=denom?(xy-x*y/320)/denom:0
+   c.lineTo(2+4*j,45-40*r)
+ }
+ c.stroke()
+}
+function compare(){
+ const k=Number(selector.value),r=trials[k],truth=readWav(r.audio[3])
+ $('finding').textContent=(r.correctLock?'Located after ':'False match at ')+r.cameraLockMs+' ms. '+scenarios[k]
+ $('tracks').replaceChildren()
+ r.arms.forEach((arm,i)=>{
+   const row=document.createElement('div');row.className='compare-grid'
+   const b=document.createElement('button');b.textContent='▶ '+labels[i];b.onclick=()=>playArm(i,true)
+   const c=document.createElement('canvas');c.width=800;c.height=90;c.setAttribute('aria-label',labels[i]+' correlation over time')
+   traceBlocks(c,readWav(r.audio[i]),truth)
+   row.append(b,c)
+   for(const value of [arm.r,arm.secondHalfR]){
+     const span=document.createElement('span');span.textContent=value.toFixed(4);row.append(span)
+   }
+   $('tracks').append(row)
+ })
+ playArm(active,false)
+}
+$('refPlay').onclick=()=>playArm(3,true)
+clip.onplay=()=>{if(playing){stop();draw()}}
+selector.onchange=compare
+compare()
+</script>
+</html>

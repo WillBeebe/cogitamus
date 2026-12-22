@@ -1,0 +1,68 @@
+[
+  {
+    "seed": 40,
+    "opticalCue": [
+      71,
+      71,
+      74,
+      76
+    ],
+    "selection": "a",
+    "recalledSuffix": [
+      64,
+      71,
+      67,
+      67
+    ],
+    "writtenSuffix": [
+      76,
+      71,
+      67,
+      67
+    ],
+    "exactMidi": 3,
+    "pitchClass": 4,
+    "referenceDetectorMatch": 4,
+    "wrongRecordExactMidi": 0
+  },
+  {
+    "seed": 43,
+    "opticalCue": [
+      73,
+      73,
+      71,
+      68
+    ],
+    "selection": "b",
+    "recalledSuffix": [
+      56,
+      66,
+      64,
+      64
+    ],
+    "writtenSuffix": [
+      68,
+      66,
+      64,
+      64
+    ],
+    "exactMidi": 3,
+    "pitchClass": 4,
+    "referenceDetectorMatch": 4,
+    "wrongRecordExactMidi": 0
+  },
+  {
+    "seed": 41,
+    "opticalCue": [
+      72,
+      72,
+      75,
+      77
+    ],
+    "selection": "abstain",
+    "exactMidi": 0,
+    "pitchClass": 0,
+    "referenceDetectorMatch": 0,
+    "wrongRecordExactMidi": 0
+  }
+]

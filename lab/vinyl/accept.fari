@@ -1,0 +1,10 @@
+fari 2
+# A weak observation is never a substitute for a missing groove.
+input tracked 0
+input contrast 0
+admit = match tracked | contrast
+    1 | >= 400 -> true
+    _ | _      -> false
+end
+answer = a <say> $admit
+serve /accept $answer

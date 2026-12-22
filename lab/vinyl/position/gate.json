@@ -1,0 +1,154 @@
+[
+  {
+    "group": "original",
+    "arms": [
+      {
+        "meanLossLimit": 0.12,
+        "trueLocks": 5,
+        "falseLocks": 1,
+        "misses": 0,
+        "correctRejections": 0,
+        "lockMs": [
+          20,
+          20,
+          1500,
+          1500,
+          20,
+          380
+        ],
+        "falseRows": [
+          5
+        ]
+      },
+      {
+        "meanLossLimit": 0.05,
+        "trueLocks": 5,
+        "falseLocks": 0,
+        "misses": 0,
+        "correctRejections": 1,
+        "lockMs": [
+          20,
+          20,
+          1500,
+          1500,
+          20,
+          null
+        ]
+      }
+    ]
+  },
+  {
+    "group": "fresh starts",
+    "arms": [
+      {
+        "meanLossLimit": 0.12,
+        "trueLocks": 16,
+        "falseLocks": 0,
+        "misses": 0,
+        "correctRejections": 0,
+        "lockMs": [
+          80,
+          20,
+          1320,
+          920,
+          440,
+          20,
+          60,
+          20,
+          20,
+          100,
+          20,
+          20,
+          20,
+          120,
+          20,
+          1400
+        ]
+      },
+      {
+        "meanLossLimit": 0.05,
+        "trueLocks": 16,
+        "falseLocks": 0,
+        "misses": 0,
+        "correctRejections": 0,
+        "lockMs": [
+          80,
+          20,
+          1320,
+          920,
+          440,
+          20,
+          160,
+          220,
+          160,
+          100,
+          20,
+          20,
+          20,
+          120,
+          20,
+          1400
+        ]
+      }
+    ]
+  },
+  {
+    "group": "unseen songs",
+    "arms": [
+      {
+        "meanLossLimit": 0.12,
+        "trueLocks": 0,
+        "falseLocks": 2,
+        "misses": 0,
+        "correctRejections": 14,
+        "lockMs": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          80,
+          null,
+          null,
+          null,
+          null,
+          null,
+          60,
+          null,
+          null
+        ],
+        "falseRows": [
+          7,
+          13
+        ]
+      },
+      {
+        "meanLossLimit": 0.05,
+        "trueLocks": 0,
+        "falseLocks": 0,
+        "misses": 0,
+        "correctRejections": 16,
+        "lockMs": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ]
+      }
+    ]
+  }
+]

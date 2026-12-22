@@ -40,10 +40,13 @@ See [reusable lessons and their limits](LESSONS.md) for the shared Go and Fari r
 | [Cogitamus Base v0.1](base/README.md) | Transfer a lesson learned from scale readings to a fresh mind choosing questions in conversation. | [Signed lesson](base/lesson.json) · [Learning history](base/lineage.jsonl) · [Five panels](base/results.json) |
 | [Autonomous curriculum](curriculum/README.md) | Can eight generations design more useful experiments with the same 96 readings? | [Analysis plan](curriculum/protocol.md) · [Signed handoffs](curriculum/handoffs.json) · [All controls](curriculum/results.json) |
 | [Learning to learn](metalearn/README.md) | Can a successor choose a better test, interpret identical readings and learn when to forget? | [Study](metalearn/results.json) · [Matched readings](metalearn/matched.json) · [Strategy results](metalearn/strategy.json) |
+| [Optical Listening](vinyl/README.md) | Recover a melody from silent groove images and check each block half a turn later. | [Nine conditions](vinyl/results.json) · [Retuning](vinyl/retune/results.json) · [Recall](vinyl/recall/results.json) |
+| [Finding the needle](vinyl/position/README.md) | Compare learning from scratch, a full score in Memoria and continued visual tracking. | [Positions](vinyl/position/results.json) · [False matches](vinyl/position/gate.json) |
+| [A record from memory](vinyl/induction/README.md) | Start with an empty graph, discover repeated sounds and let a fresh player perform the learned arrangement. | [Handoff and controls](vinyl/induction/results.json) · [Memoria graph](vinyl/induction/graph.json) |
 
 ## Lab pages
 
-Each link in the first column opens the checked-in HTML source. Use the corresponding launcher from the repository root to serve its data and audio. The voice and live device consoles have additional setup instructions in the linked guides. The sixteen most recent replays work offline once Go dependencies are cached.
+Each link in the first column opens the checked-in HTML source. Use the corresponding launcher from the repository root to serve its data and audio. The voice and live device consoles have additional setup instructions in the linked guides. The most recent replays work offline once Go dependencies are cached.
 
 | Page source | Launcher or setup | Local address |
 |---|---|---|
@@ -71,6 +74,7 @@ Each link in the first column opens the checked-in HTML source. Use the correspo
 | [Cogitamus Base](base/index.html) | `go run ./lab/base` | [8199](http://127.0.0.1:8199/) |
 | [Autonomous curriculum](curriculum/index.html) | `go run ./lab/curriculum` | [8200](http://127.0.0.1:8200/) |
 | [Learning to learn](metalearn/index.html) | `go run ./lab/metalearn` | [8201](http://127.0.0.1:8201/) |
+| [Optical Listening](vinyl/listen/index.html) | `go run ./lab/vinyl/listen` | [8202](http://127.0.0.1:8202/) |
 
 The voice experiments have independent launchers and tests. Run `./lab/talk/run.sh text` from the repository root for a terminal conversation using only Python 3 and Go. The browser microphone and speech models are optional.
 

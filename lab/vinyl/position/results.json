@@ -1,0 +1,212 @@
+[
+  {
+    "scenario": "Steady",
+    "startMs": 3140,
+    "speed": 1,
+    "secondHalfSpeed": 1,
+    "cameraLockMs": 20,
+    "stylusLockMs": 920,
+    "correctLock": true,
+    "arms": [
+      {
+        "name": "Learn",
+        "memoryBlocks": 0,
+        "exactPositionAndSpeed": 0,
+        "identicalBlocks": 0,
+        "r": 0.9433486211518871,
+        "secondHalfR": 0.9858591637261312
+      },
+      {
+        "name": "Full memory",
+        "memoryBlocks": 199,
+        "exactPositionAndSpeed": 199,
+        "identicalBlocks": 199,
+        "r": 0.9991945361515719,
+        "secondHalfR": 1
+      },
+      {
+        "name": "Memory + video",
+        "memoryBlocks": 191,
+        "exactPositionAndSpeed": 191,
+        "identicalBlocks": 191,
+        "r": 0.9985423774651202,
+        "secondHalfR": 0.9993950462791421
+      }
+    ]
+  },
+  {
+    "scenario": "Fast",
+    "startMs": 4320,
+    "speed": 1.025,
+    "secondHalfSpeed": 1.025,
+    "cameraLockMs": 20,
+    "stylusLockMs": 920,
+    "correctLock": true,
+    "arms": [
+      {
+        "name": "Learn",
+        "memoryBlocks": 0,
+        "exactPositionAndSpeed": 0,
+        "identicalBlocks": 0,
+        "r": 0.9440318208599218,
+        "secondHalfR": 0.986117774671587
+      },
+      {
+        "name": "Full memory",
+        "memoryBlocks": 199,
+        "exactPositionAndSpeed": 199,
+        "identicalBlocks": 199,
+        "r": 0.9990393472898792,
+        "secondHalfR": 1
+      },
+      {
+        "name": "Memory + video",
+        "memoryBlocks": 194,
+        "exactPositionAndSpeed": 194,
+        "identicalBlocks": 194,
+        "r": 0.9986224113125487,
+        "secondHalfR": 0.9995527682043199
+      }
+    ]
+  },
+  {
+    "scenario": "Repeat A",
+    "startMs": 1000,
+    "speed": 1,
+    "secondHalfSpeed": 1,
+    "cameraLockMs": 1500,
+    "stylusLockMs": 2400,
+    "correctLock": true,
+    "arms": [
+      {
+        "name": "Learn",
+        "memoryBlocks": 0,
+        "exactPositionAndSpeed": 0,
+        "identicalBlocks": 0,
+        "r": 0.9323130425571274,
+        "secondHalfR": 0.9862120260439023
+      },
+      {
+        "name": "Full memory",
+        "memoryBlocks": 125,
+        "exactPositionAndSpeed": 125,
+        "identicalBlocks": 125,
+        "r": 0.940414299635736,
+        "secondHalfR": 1
+      },
+      {
+        "name": "Memory + video",
+        "memoryBlocks": 120,
+        "exactPositionAndSpeed": 120,
+        "identicalBlocks": 120,
+        "r": 0.9400863924756063,
+        "secondHalfR": 0.999450544704177
+      }
+    ]
+  },
+  {
+    "scenario": "Repeat B",
+    "startMs": 7000,
+    "speed": 1,
+    "secondHalfSpeed": 1,
+    "cameraLockMs": 1500,
+    "stylusLockMs": 2400,
+    "correctLock": true,
+    "arms": [
+      {
+        "name": "Learn",
+        "memoryBlocks": 0,
+        "exactPositionAndSpeed": 0,
+        "identicalBlocks": 0,
+        "r": 0.9336847621153492,
+        "secondHalfR": 0.986657244800618
+      },
+      {
+        "name": "Full memory",
+        "memoryBlocks": 125,
+        "exactPositionAndSpeed": 125,
+        "identicalBlocks": 125,
+        "r": 0.9417113880622414,
+        "secondHalfR": 1
+      },
+      {
+        "name": "Memory + video",
+        "memoryBlocks": 120,
+        "exactPositionAndSpeed": 120,
+        "identicalBlocks": 120,
+        "r": 0.9413743113460898,
+        "secondHalfR": 0.9994504472675275
+      }
+    ]
+  },
+  {
+    "scenario": "Speed change",
+    "startMs": 2740,
+    "speed": 1,
+    "secondHalfSpeed": 0.975,
+    "cameraLockMs": 20,
+    "stylusLockMs": 920,
+    "correctLock": true,
+    "arms": [
+      {
+        "name": "Learn",
+        "memoryBlocks": 0,
+        "exactPositionAndSpeed": 0,
+        "identicalBlocks": 0,
+        "r": 0.9523118799714418,
+        "secondHalfR": 0.9858615228523743
+      },
+      {
+        "name": "Full memory",
+        "memoryBlocks": 199,
+        "exactPositionAndSpeed": 99,
+        "identicalBlocks": 99,
+        "r": 0.5068772820214831,
+        "secondHalfR": 0.0015307515105608353
+      },
+      {
+        "name": "Memory + video",
+        "memoryBlocks": 192,
+        "exactPositionAndSpeed": 192,
+        "identicalBlocks": 192,
+        "r": 0.9989610201807573,
+        "secondHalfR": 0.9996091155330911
+      }
+    ]
+  },
+  {
+    "scenario": "Wrong record",
+    "startMs": 3140,
+    "speed": 1,
+    "secondHalfSpeed": 1,
+    "cameraLockMs": 380,
+    "stylusLockMs": 1140,
+    "correctLock": false,
+    "arms": [
+      {
+        "name": "Learn",
+        "memoryBlocks": 0,
+        "exactPositionAndSpeed": 0,
+        "identicalBlocks": 0,
+        "r": 0.9669562391937667,
+        "secondHalfR": 0.9923660164259513
+      },
+      {
+        "name": "Full memory",
+        "memoryBlocks": 181,
+        "exactPositionAndSpeed": 0,
+        "identicalBlocks": 0,
+        "r": 0.1989775144581948,
+        "secondHalfR": -0.011568924200173605
+      },
+      {
+        "name": "Memory + video",
+        "memoryBlocks": 1,
+        "exactPositionAndSpeed": 0,
+        "identicalBlocks": 0,
+        "r": 0.9669363328481795,
+        "secondHalfR": 0.9923660164259513
+      }
+    ]
+  }
+]

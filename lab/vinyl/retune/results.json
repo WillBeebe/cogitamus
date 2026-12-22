@@ -1,0 +1,88 @@
+{
+  "pin": "5e4c0e8f2929ae1bd97210e11b7429cb29fe0148754c02b37dcde85f11550404",
+  "songSeed": 46,
+  "cameraSeed": 482,
+  "changeBlock": 300,
+  "results": [
+    {
+      "name": "fixed lesson",
+      "initialShift": 3,
+      "window": 0,
+      "recoveryMs": null,
+      "before": {
+        "blocks": 300,
+        "valid": 300,
+        "corr": 0.9950874495232871,
+        "snr": 20.04453535099017,
+        "minLeadMs": 879.9999999999994
+      },
+      "after": {
+        "blocks": 300,
+        "valid": 300,
+        "corr": 0.4031471402360136,
+        "snr": -7.12043327679896,
+        "minLeadMs": 879.999999999999
+      }
+    },
+    {
+      "name": "fixed zero",
+      "initialShift": 0,
+      "window": 0,
+      "recoveryMs": null,
+      "before": {
+        "blocks": 300,
+        "valid": 300,
+        "corr": 0.8208225638694043,
+        "snr": 3.149476282856093,
+        "minLeadMs": 879.9999999999994
+      },
+      "after": {
+        "blocks": 300,
+        "valid": 300,
+        "corr": 0.8258915785034024,
+        "snr": 3.3155131172011747,
+        "minLeadMs": 879.999999999999
+      }
+    },
+    {
+      "name": "short memory",
+      "initialShift": 3,
+      "window": 15,
+      "recoveryMs": 1080,
+      "before": {
+        "blocks": 300,
+        "valid": 300,
+        "corr": 0.9950874495232871,
+        "snr": 20.04453535099017,
+        "minLeadMs": 879.9999999999994
+      },
+      "after": {
+        "blocks": 300,
+        "valid": 300,
+        "corr": 0.8852296933095434,
+        "snr": 5.589181324622208,
+        "minLeadMs": 879.999999999999
+      }
+    },
+    {
+      "name": "long memory",
+      "initialShift": 3,
+      "window": 151,
+      "recoveryMs": 2440,
+      "before": {
+        "blocks": 300,
+        "valid": 300,
+        "corr": 0.9950874495232871,
+        "snr": 20.04453535099017,
+        "minLeadMs": 879.9999999999994
+      },
+      "after": {
+        "blocks": 300,
+        "valid": 300,
+        "corr": 0.7111151734033327,
+        "snr": 0.098759170000851,
+        "minLeadMs": 879.999999999999
+      }
+    }
+  ]
+}

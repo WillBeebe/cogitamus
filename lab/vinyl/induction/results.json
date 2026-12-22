@@ -1,0 +1,101 @@
+{
+  "pin": "98460e0a6c762a5e9b7bdddf7c4fb64e034a85067e9644807e76299806716f82",
+  "bundle_bytes": 82897,
+  "input_frames": 600,
+  "rooms": 213,
+  "tones": 89,
+  "mixes": 82,
+  "distinct_events": 21,
+  "joins": 21,
+  "playback_path": [
+    12,
+    18,
+    29,
+    39,
+    49,
+    58,
+    67,
+    78,
+    82,
+    94,
+    103,
+    112,
+    123,
+    132,
+    29,
+    39,
+    49,
+    135,
+    144,
+    151,
+    162,
+    173,
+    185,
+    192
+  ],
+  "longest_shared_phrase_ms": {
+    "id": 194,
+    "starts": [
+      1000,
+      7000
+    ],
+    "duration": 1500
+  },
+  "optical_r": 0.99039477,
+  "without_sharing_r": 0.99461168,
+  "fresh_player_r": 0.99469273,
+  "reverse_joins_r": 0.34060364,
+  "wav_sha256": "59ad044fd50841ee095c4d1c234ada64383d60fa603cdb5ac2a0e94212dcc882",
+  "empty_refused": true,
+  "damage_refused": true,
+  "second_camera": [
+    {
+      "start_ms": 220,
+      "cue_ms": 600,
+      "wrong_song": false,
+      "found_ms": 220
+    },
+    {
+      "start_ms": 3140,
+      "cue_ms": 600,
+      "wrong_song": false,
+      "found_ms": 3140
+    },
+    {
+      "start_ms": 8900,
+      "cue_ms": 600,
+      "wrong_song": false,
+      "found_ms": 8900
+    },
+    {
+      "start_ms": 1000,
+      "cue_ms": 1500,
+      "wrong_song": false,
+      "found_ms": null
+    },
+    {
+      "start_ms": 7000,
+      "cue_ms": 1500,
+      "wrong_song": false,
+      "found_ms": null
+    },
+    {
+      "start_ms": 1000,
+      "cue_ms": 2000,
+      "wrong_song": false,
+      "found_ms": 1000
+    },
+    {
+      "start_ms": 7000,
+      "cue_ms": 2000,
+      "wrong_song": false,
+      "found_ms": 7000
+    },
+    {
+      "start_ms": 3140,
+      "cue_ms": 600,
+      "wrong_song": true,
+      "found_ms": null
+    }
+  ]
+}

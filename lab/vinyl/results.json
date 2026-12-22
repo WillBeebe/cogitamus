@@ -1,0 +1,91 @@
+{
+  "lesson": {
+    "pin": "5e4c0e8f2929ae1bd97210e11b7429cb29fe0148754c02b37dcde85f11550404",
+    "votes": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      120,
+      0
+    ],
+    "shift": 3
+  },
+  "conditions": [
+    {
+      "name": "calibrated",
+      "blocks": 600,
+      "valid": 600,
+      "corr": 0.9950151630893712,
+      "snr": 19.980622431533313,
+      "minLeadMs": 879.999999999999
+    },
+    {
+      "name": "unadjusted",
+      "blocks": 600,
+      "valid": 600,
+      "corr": 0.8535031654658984,
+      "snr": 4.285886995885571,
+      "minLeadMs": 879.999999999999
+    },
+    {
+      "name": "single frame",
+      "blocks": 600,
+      "valid": 600,
+      "corr": 0.993258868562147,
+      "snr": 18.658284027902074,
+      "minLeadMs": 879.999999999999
+    },
+    {
+      "name": "covered",
+      "blocks": 600,
+      "valid": 0,
+      "corr": 0,
+      "snr": -120,
+      "minLeadMs": 879.999999999999
+    },
+    {
+      "name": "wrong record",
+      "blocks": 600,
+      "valid": 600,
+      "corr": -0.013659650178656363,
+      "snr": -37.29039804591756,
+      "minLeadMs": 879.999999999999
+    },
+    {
+      "name": "second camera",
+      "blocks": 600,
+      "valid": 600,
+      "corr": 0.9926823240857927,
+      "snr": 18.298093376583765,
+      "minLeadMs": 879.999999999999
+    },
+    {
+      "name": "second unadjusted",
+      "blocks": 600,
+      "valid": 600,
+      "corr": 0.8515036671499717,
+      "snr": 4.211327399848121,
+      "minLeadMs": 879.999999999999
+    },
+    {
+      "name": "moved camera",
+      "blocks": 600,
+      "valid": 600,
+      "corr": 0.4919096957051747,
+      "snr": -4.959126784141205,
+      "minLeadMs": 879.999999999999
+    },
+    {
+      "name": "moved unadjusted",
+      "blocks": 600,
+      "valid": 600,
+      "corr": 0.8515898297821767,
+      "snr": 4.214524824975137,
+      "minLeadMs": 879.999999999999
+    }
+  ]
+}
