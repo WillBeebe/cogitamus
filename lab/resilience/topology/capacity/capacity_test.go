@@ -591,3 +591,206 @@ func TestSingleBlockerModesAndTopologyValidationErrors(t *testing.T) {
 		})
 	}
 }
+
+func TestReworkRegressionFixes(t *testing.T) {
+	topo, err := BuildSixSlotTopology("octahedron", 600)
+	if err != nil {
+		t.Fatalf("BuildSixSlotTopology: %v", err)
+	}
+	// Bug 3: negative totalCapacity must return ErrInvalidConfig.
+	if _, err := BuildSixSlotTopology("octahedron", -1); !errors.Is(err, ErrInvalidConfig) {
+		t.Fatalf("expected ErrInvalidConfig for negative totalCapacity, got %v", err)
+	}
+	if _, err := BuildSixSlotTopology("star", -100); !errors.Is(err, ErrInvalidConfig) {
+		t.Fatalf("expected ErrInvalidConfig for negative star totalCapacity, got %v", err)
+	}
+
+	// Bug 1: empty support sets / empty fact IDs / negative ProcessingTicks must return ErrInvalidConfig (no panic).
+	topo.Vertices[0].Capabilities = []Capability{CapResolver, CapAuthority, CapControlD, CapMemoryReplica}
+	topo.Vertices[0].AuthorityScopes = []string{"room-X"}
+	topo.Vertices[0].LocalSnapshots = []string{"rep-1"}
+
+	if _, err := SimulateDelivery(SimulationInput{
+		EpisodeID: "ep-empty-set",
+		Topology:  topo,
+		Probes: []ProbeSpec{{
+			ProbeID:               "p-empty-set",
+			QuestionID:            "q-empty-set",
+			TargetNode:            "S0",
+			DeadlineTick:          5,
+			AnswerableIntact:      true,
+			AcceptableSupportSets: [][]string{{}},
+		}},
+	}); !errors.Is(err, ErrInvalidConfig) {
+		t.Fatalf("expected ErrInvalidConfig for empty support set entry, got %v", err)
+	}
+
+	if _, err := SimulateDelivery(SimulationInput{
+		EpisodeID: "ep-blank-fact",
+		Topology:  topo,
+		Probes: []ProbeSpec{{
+			ProbeID:               "p-blank-fact",
+			QuestionID:            "q-blank-fact",
+			TargetNode:            "S0",
+			DeadlineTick:          5,
+			AnswerableIntact:      true,
+			AcceptableSupportSets: [][]string{{"  "}},
+		}},
+	}); !errors.Is(err, ErrInvalidConfig) {
+		t.Fatalf("expected ErrInvalidConfig for blank fact ID in support set, got %v", err)
+	}
+
+	if _, err := SimulateDelivery(SimulationInput{
+		EpisodeID: "ep-neg-proc",
+		Topology:  topo,
+		Probes: []ProbeSpec{{
+			ProbeID:               "p-neg-proc",
+			QuestionID:            "q-neg-proc",
+			TargetNode:            "S0",
+			DeadlineTick:          5,
+			ProcessingTicks:       -1,
+			AnswerableIntact:      true,
+			AcceptableSupportSets: [][]string{{"f1"}},
+		}},
+	}); !errors.Is(err, ErrInvalidConfig) {
+		t.Fatalf("expected ErrInvalidConfig for negative ProcessingTicks, got %v", err)
+	}
+
+	// Direct diagnoseProbe call with degenerate support set must not panic.
+	diag := diagnoseProbe(
+		ProbeSpec{
+			ProbeID:               "p-direct",
+			QuestionID:            "q-direct",
+			TargetNode:            "S0",
+			DeadlineTick:          5,
+			AnswerableIntact:      true,
+			AcceptableSupportSets: [][]string{{}},
+		},
+		"ep-direct",
+		SimulationInput{Topology: topo},
+		nil,
+		map[string]VertexSpec{"S0": topo.Vertices[0]},
+		map[string]bool{"S0": true},
+		map[string]map[Capability]bool{"S0": {CapResolver: true}},
+		map[string]int{"S0": 0},
+		map[string]bool{},
+		map[string]bool{},
+	)
+	if diag.Succeeded || diag.FirstMissingPrerequisite == nil {
+		t.Fatalf("expected non-panicking failure diagnostic, got %+v", diag)
+	}
+
+	// Bug 2: fastCanDeliverSupportedAnswer matches SimulateDelivery on empty ResolverScopes,
+	// RequiredControls, RequiredReplicas, DeadlineTick <= 0, and DeadlineTick > 40.
+	topoCut, err := BuildSixSlotTopology("octahedron", 600)
+	if err != nil {
+		t.Fatalf("BuildSixSlotTopology: %v", err)
+	}
+	// S0: CapResolver with empty ResolverScopes (allowed in SimulateDelivery), CapAuthority.
+	topoCut.Vertices[0].Capabilities = []Capability{CapResolver, CapAuthority}
+	topoCut.Vertices[0].AuthorityScopes = []string{"room-X"}
+	// S1: CapControlD (only provider of SwitchDepth).
+	topoCut.Vertices[1].Capabilities = []Capability{CapControlD}
+	// S2: CapMemoryReplica hosting rep-local.
+	topoCut.Vertices[2].Capabilities = []Capability{CapMemoryReplica}
+	topoCut.Vertices[2].LocalSnapshots = []string{"rep-local"}
+
+	vMap := make(map[string]VertexSpec, len(topoCut.Vertices))
+	for _, v := range topoCut.Vertices {
+		vMap[v.ID] = v
+	}
+
+	baseMinInput := MinimalCutInput{
+		Topology:       topoCut,
+		LocalSnapshots: map[string][]string{"S0": {"fact-local"}},
+		Probes: []ProbeSpec{{
+			ProbeID:               "p-match",
+			QuestionID:            "q-match",
+			TargetNode:            "S0",
+			DeadlineTick:          50, // > 40 to also verify MaxTicks: 0 auto-sizing
+			RequiredResolverScope: "room-X",
+			RequiredAuthorities:   []string{"room-X"},
+			RequiredControls:      []spec.SwitchRole{spec.SwitchDepth},
+			RequiredReplicas:      []string{"rep-local"},
+			AcceptableSupportSets: [][]string{{"fact-local"}},
+			ExpectedAnswer:        "yes",
+			AnswerableIntact:      true,
+		}},
+	}
+
+	// Healthy: empty ResolverScopes + RequiredControls + RequiredReplicas + DeadlineTick 50 must pass both.
+	if !fastCanDeliverSupportedAnswer(baseMinInput, vMap, nil, nil) {
+		t.Fatal("fastCanDeliverSupportedAnswer failed on healthy probe with empty ResolverScopes")
+	}
+	healthySim, err := SimulateDelivery(SimulationInput{
+		EpisodeID:      "ep-match-ok",
+		Topology:       topoCut,
+		Probes:         baseMinInput.Probes,
+		LocalSnapshots: baseMinInput.LocalSnapshots,
+		MaxTicks:       0,
+	})
+	if err != nil || healthySim.SucceededProbes != 1 {
+		t.Fatalf("SimulateDelivery healthy mismatch: sim=%+v err=%v", healthySim, err)
+	}
+
+	// Taking S1 offline removes SwitchDepth: both must fail.
+	if fastCanDeliverSupportedAnswer(baseMinInput, vMap, []string{"S1"}, nil) {
+		t.Fatal("fastCanDeliverSupportedAnswer passed when RequiredControls SwitchDepth (S1) is offline")
+	}
+	// Taking S2 offline removes RequiredReplicas rep-local: both must fail.
+	if fastCanDeliverSupportedAnswer(baseMinInput, vMap, []string{"S2"}, nil) {
+		t.Fatal("fastCanDeliverSupportedAnswer passed when RequiredReplicas rep-local (S2) is offline")
+	}
+
+	// DeadlineTick <= 0 with LocalSnapshots must fail in both.
+	zeroDLInput := baseMinInput
+	zeroDLInput.Probes = []ProbeSpec{baseMinInput.Probes[0]}
+	zeroDLInput.Probes[0].DeadlineTick = 0
+	if fastCanDeliverSupportedAnswer(zeroDLInput, vMap, nil, nil) {
+		t.Fatal("fastCanDeliverSupportedAnswer passed with DeadlineTick <= 0 on LocalSnapshots")
+	}
+
+	// DeadlineTick = 50 with a packet created at tick 42 must succeed under MaxTicks: 0.
+	latePktInput := MinimalCutInput{
+		Topology: topoCut,
+		Packets: []PacketSpec{{
+			PacketID:     "pkt-late-42",
+			Kind:         PacketEvidence,
+			SourceNode:   "S3",
+			DestNode:     "S0",
+			CreatedTick:  42,
+			DeadlineTick: 50,
+			SizeBytes:    256,
+			FactID:       "fact-late",
+			QuestionID:   "q-late",
+		}},
+		Probes: []ProbeSpec{{
+			ProbeID:               "p-late",
+			QuestionID:            "q-late",
+			TargetNode:            "S0",
+			DeadlineTick:          50,
+			RequiredResolverScope: "room-X",
+			RequiredAuthorities:   []string{"room-X"},
+			RequiredControls:      []spec.SwitchRole{spec.SwitchDepth},
+			AcceptableSupportSets: [][]string{{"fact-late"}},
+			ExpectedAnswer:        "yes",
+			AnswerableIntact:      true,
+		}},
+	}
+	cuts, err := FindCapabilityMinimalCuts(latePktInput)
+	if err != nil {
+		t.Fatalf("FindCapabilityMinimalCuts(latePktInput): %v", err)
+	}
+	var foundSA bool
+	for _, c := range cuts {
+		if c.Capability == CapSupportedAnswer {
+			foundSA = true
+			if c.MinimalCutSize != 1 || !c.VerifiedMinimal {
+				t.Fatalf("expected minimal cut size 1 for late packet scenario, got %+v", c)
+			}
+		}
+	}
+	if !foundSA {
+		t.Fatal("missing CapSupportedAnswer in minimal cuts")
+	}
+}

@@ -458,6 +458,9 @@ func BuildSixSlotTopology(kind string, totalCapacity int) (TopologySpec, error) 
 		return TopologySpec{}, fmt.Errorf("%w: unknown 6-slot topology kind %q", ErrInvalidTopology, kind)
 	}
 
+	if totalCapacity < 0 {
+		return TopologySpec{}, fmt.Errorf("%w: totalCapacity=%d must be >= 0", ErrInvalidConfig, totalCapacity)
+	}
 	bwPerLink := 256
 	if totalCapacity > 0 {
 		if totalCapacity < len(pairs) {

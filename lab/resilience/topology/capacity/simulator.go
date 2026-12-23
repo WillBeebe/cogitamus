@@ -276,6 +276,19 @@ func SimulateDelivery(in SimulationInput) (SimulationResult, error) {
 		if !spec.IsValidID(pr.ProbeID) || !spec.IsValidID(pr.QuestionID) || !spec.IsValidID(pr.TargetNode) {
 			return SimulationResult{}, fmt.Errorf("%w: invalid probe identifiers on %q", ErrInvalidConfig, pr.ProbeID)
 		}
+		if pr.ProcessingTicks < 0 {
+			return SimulationResult{}, fmt.Errorf("%w: probe %q processing_ticks=%d must be >= 0", ErrInvalidConfig, pr.ProbeID, pr.ProcessingTicks)
+		}
+		for i, set := range pr.AcceptableSupportSets {
+			if len(set) == 0 {
+				return SimulationResult{}, fmt.Errorf("%w: probe %q has empty support set at index %d", ErrInvalidConfig, pr.ProbeID, i)
+			}
+			for _, id := range set {
+				if strings.TrimSpace(id) == "" {
+					return SimulationResult{}, fmt.Errorf("%w: probe %q has empty fact id in support set %d", ErrInvalidConfig, pr.ProbeID, i)
+				}
+			}
+		}
 		if pr.DeadlineTick > maxDeadline {
 			maxDeadline = pr.DeadlineTick
 		}
@@ -683,11 +696,17 @@ func SimulateDelivery(in SimulationInput) (SimulationResult, error) {
 }
 
 func sourceCapabilityHealthy(v VertexSpec, caps map[Capability]bool, ps PacketSpec, offDep map[string]bool) bool {
+	capOK := func(c Capability) bool {
+		if caps != nil {
+			return caps[c]
+		}
+		return v.HasCapability(c) && !anyInSet(v.CapabilityDeps[c], offDep)
+	}
 	if ps.SourceCapability != "" {
 		if !v.HasCapability(ps.SourceCapability) {
 			return false
 		}
-		return caps[ps.SourceCapability]
+		return capOK(ps.SourceCapability)
 	}
 	// If no explicit capability was named, check capability deps matching the packet kind.
 	switch ps.Kind {
@@ -696,21 +715,21 @@ func sourceCapabilityHealthy(v VertexSpec, caps map[Capability]bool, ps PacketSp
 		if !hasObs {
 			return true
 		}
-		return (v.HasCapability(CapPrimaryObserver) && caps[CapPrimaryObserver]) ||
-			(v.HasCapability(CapAlternateObserver) && caps[CapAlternateObserver])
+		return (v.HasCapability(CapPrimaryObserver) && capOK(CapPrimaryObserver)) ||
+			(v.HasCapability(CapAlternateObserver) && capOK(CapAlternateObserver))
 	case PacketReplica:
 		if v.HasCapability(CapMemoryReplica) {
-			return caps[CapMemoryReplica]
+			return capOK(CapMemoryReplica)
 		}
 	case PacketControlChallenge:
 		if ps.ControlRole != "" {
 			if capName, ok := RoleToCapability(ps.ControlRole); ok && v.HasCapability(capName) {
-				return caps[capName]
+				return capOK(capName)
 			}
 		}
 	case PacketAuthority:
 		if v.HasCapability(CapAuthority) {
-			return caps[CapAuthority]
+			return capOK(CapAuthority)
 		}
 	}
 	return !anyInSet(v.Dependencies, offDep)
@@ -884,26 +903,32 @@ func diagnoseProbe(
 		if !hasCompleteSet {
 			missingDetails := make([]string, 0)
 			missingSub := "not_observed"
-			missingTarget := pr.AcceptableSupportSets[0][0]
-			for _, f := range pr.AcceptableSupportSets[0] {
-				if _, ok := factArrival[f]; !ok {
-					missingTarget = f
-					if r, hasR := factFailReasons[f]; hasR {
-						missingDetails = append(missingDetails, fmt.Sprintf("%s (%s)", f, r))
-						if strings.Contains(r, "partitioned") {
-							missingSub = "partitioned"
-						} else if strings.Contains(r, "queue_overflow") {
-							missingSub = "queue_overflow"
-						} else if strings.Contains(r, "dependency_offline") {
-							missingSub = "dependency_offline"
+			missingTarget := pr.QuestionID
+			if len(pr.AcceptableSupportSets[0]) > 0 {
+				missingTarget = pr.AcceptableSupportSets[0][0]
+				for _, f := range pr.AcceptableSupportSets[0] {
+					if _, ok := factArrival[f]; !ok {
+						missingTarget = f
+						if r, hasR := factFailReasons[f]; hasR {
+							missingDetails = append(missingDetails, fmt.Sprintf("%s (%s)", f, r))
+							if strings.Contains(r, "partitioned") {
+								missingSub = "partitioned"
+							} else if strings.Contains(r, "queue_overflow") {
+								missingSub = "queue_overflow"
+							} else if strings.Contains(r, "dependency_offline") {
+								missingSub = "dependency_offline"
+							}
+						} else {
+							missingDetails = append(missingDetails, fmt.Sprintf("%s (unavailable)", f))
 						}
-					} else {
-						missingDetails = append(missingDetails, fmt.Sprintf("%s (unavailable)", f))
-					}
-					if factExpired[f] {
-						anyFactExpired = true
+						if factExpired[f] {
+							anyFactExpired = true
+						}
 					}
 				}
+			}
+			if len(missingDetails) == 0 {
+				missingDetails = append(missingDetails, "empty support set")
 			}
 			addBlocker(BlockerMissingFact, missingTarget, missingSub, "missing required facts: "+strings.Join(missingDetails, "; "))
 		} else {

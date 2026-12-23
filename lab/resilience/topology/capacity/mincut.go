@@ -88,7 +88,7 @@ func FindCapabilityMinimalCuts(in MinimalCutInput) ([]CapabilityMinimalCut, erro
 				Packets:        in.Packets,
 				Probes:         in.Probes,
 				LocalSnapshots: in.LocalSnapshots,
-				MaxTicks:       40,
+				MaxTicks:       0,
 			})
 			if err != nil {
 				return false, err
@@ -108,7 +108,7 @@ func FindCapabilityMinimalCuts(in MinimalCutInput) ([]CapabilityMinimalCut, erro
 				Packets:        in.Packets,
 				Probes:         in.Probes,
 				LocalSnapshots: in.LocalSnapshots,
-				MaxTicks:       40,
+				MaxTicks:       0,
 			})
 			if err != nil {
 				return false, err
@@ -334,10 +334,10 @@ func fastCanDeliverSupportedAnswer(
 	// Build shortest-hop latency map for alive evidence packets.
 	adj := make(map[string][]*dirLink)
 	for _, l := range in.Topology.Links {
-		if offVSet[l.From] || offVSet[l.To] {
+		if _, alive := compOf[l.From]; !alive {
 			continue
 		}
-		if anyInSet(vertexMap[l.From].Dependencies, offDSet) || anyInSet(vertexMap[l.To].Dependencies, offDSet) {
+		if _, alive := compOf[l.To]; !alive {
 			continue
 		}
 		plane := l.Plane
@@ -353,60 +353,126 @@ func fastCanDeliverSupportedAnswer(
 	}
 
 	for _, pr := range in.Probes {
-		if !pr.AnswerableIntact {
+		if !pr.AnswerableIntact || pr.DeadlineTick <= 0 || len(pr.AcceptableSupportSets) == 0 {
 			continue
 		}
 		targetComp, ok := compOf[pr.TargetNode]
 		if !ok {
 			continue
 		}
-		// Check resolver and authorities reachable in component.
+		// Check resolver, authorities, and required controls reachable in component.
 		hasRes := false
-		hasAuth := len(pr.RequiredAuthorities) == 0
+		authSatisfied := make([]bool, len(pr.RequiredAuthorities))
+		controlsSatisfied := make([]bool, len(pr.RequiredControls))
+		for i, role := range pr.RequiredControls {
+			if _, valid := RoleToCapability(role); !valid {
+				controlsSatisfied[i] = true
+			}
+		}
 		for _, v := range in.Topology.Vertices {
-			if _, alive := compOf[v.ID]; !alive || compOf[v.ID] != targetComp {
+			if comp, alive := compOf[v.ID]; !alive || comp != targetComp {
 				continue
 			}
 			if v.HasCapability(CapResolver) && !anyInSet(v.CapabilityDeps[CapResolver], offDSet) {
-				if pr.RequiredResolverScope == "" || slices.Contains(v.ResolverScopes, pr.RequiredResolverScope) || slices.Contains(v.ResolverScopes, "global") {
+				if pr.RequiredResolverScope == "" || len(v.ResolverScopes) == 0 || slices.Contains(v.ResolverScopes, pr.RequiredResolverScope) || slices.Contains(v.ResolverScopes, "global") {
 					hasRes = true
 				}
 			}
-			if !hasAuth && v.HasCapability(CapAuthority) && !anyInSet(v.CapabilityDeps[CapAuthority], offDSet) {
-				allA := true
-				for _, a := range pr.RequiredAuthorities {
-					if !slices.Contains(v.AuthorityScopes, a) && !slices.Contains(v.AuthorityScopes, "global") {
-						allA = false
-						break
+			if v.HasCapability(CapAuthority) && !anyInSet(v.CapabilityDeps[CapAuthority], offDSet) {
+				for i, a := range pr.RequiredAuthorities {
+					if !authSatisfied[i] && (slices.Contains(v.AuthorityScopes, a) || slices.Contains(v.AuthorityScopes, "global")) {
+						authSatisfied[i] = true
 					}
 				}
-				if allA {
-					hasAuth = true
+			}
+			for i, role := range pr.RequiredControls {
+				if controlsSatisfied[i] {
+					continue
+				}
+				if capName, valid := RoleToCapability(role); valid {
+					if v.HasCapability(capName) && !anyInSet(v.CapabilityDeps[capName], offDSet) {
+						controlsSatisfied[i] = true
+					}
 				}
 			}
 		}
-		if !hasRes || !hasAuth {
+		hasAuth := !slices.Contains(authSatisfied, false)
+		hasControls := !slices.Contains(controlsSatisfied, false)
+		if !hasRes || !hasAuth || !hasControls {
+			continue
+		}
+
+		// Check required replicas reachable in component (either local snapshot on CapMemoryReplica or packet).
+		hasReplicas := true
+		for _, repID := range pr.RequiredReplicas {
+			repOK := false
+			for _, v := range in.Topology.Vertices {
+				if comp, alive := compOf[v.ID]; !alive || comp != targetComp {
+					continue
+				}
+				if v.HasCapability(CapMemoryReplica) && !anyInSet(v.CapabilityDeps[CapMemoryReplica], offDSet) && slices.Contains(v.LocalSnapshots, repID) {
+					repOK = true
+					break
+				}
+			}
+			if !repOK {
+				for _, p := range in.Packets {
+					if p.Kind != PacketReplica || p.ReplicaID != repID || p.DestNode != pr.TargetNode {
+						continue
+					}
+					if _, okSrc := compOf[p.SourceNode]; !okSrc {
+						continue
+					}
+					srcV := vertexMap[p.SourceNode]
+					if !sourceCapabilityHealthy(srcV, nil, p, offDSet) {
+						continue
+					}
+					if p.SourceNode == p.DestNode {
+						if p.CreatedTick <= pr.DeadlineTick {
+							repOK = true
+							break
+						}
+						continue
+					}
+					if compOf[p.SourceNode] != targetComp {
+						continue
+					}
+					_, minLat, found := findShortestPlanePath(p.SourceNode, p.DestNode, PacketReplica, adj)
+					if found && p.CreatedTick+minLat <= pr.DeadlineTick {
+						repOK = true
+						break
+					}
+				}
+			}
+			if !repOK {
+				hasReplicas = false
+				break
+			}
+		}
+		if !hasReplicas {
 			continue
 		}
 
 		// Collect facts reachable within deadline.
 		availFacts := make(map[string]bool)
-		for _, f := range in.LocalSnapshots[pr.TargetNode] {
-			availFacts[f] = true
+		if pr.ProcessingTicks <= pr.DeadlineTick {
+			for _, f := range in.LocalSnapshots[pr.TargetNode] {
+				availFacts[f] = true
+			}
 		}
 		for _, p := range in.Packets {
 			if p.Kind != PacketEvidence || p.DestNode != pr.TargetNode || p.FactID == "" {
 				continue
 			}
-			srcV, okSrc := vertexMap[p.SourceNode]
-			if !okSrc || offVSet[p.SourceNode] || anyInSet(srcV.Dependencies, offDSet) {
+			if _, okSrc := compOf[p.SourceNode]; !okSrc {
 				continue
 			}
-			if p.SourceCapability != "" && (!srcV.HasCapability(p.SourceCapability) || anyInSet(srcV.CapabilityDeps[p.SourceCapability], offDSet)) {
+			srcV := vertexMap[p.SourceNode]
+			if !sourceCapabilityHealthy(srcV, nil, p, offDSet) {
 				continue
 			}
 			if p.SourceNode == p.DestNode {
-				if p.CreatedTick <= pr.DeadlineTick {
+				if p.CreatedTick+pr.ProcessingTicks <= pr.DeadlineTick {
 					availFacts[p.FactID] = true
 				}
 				continue
