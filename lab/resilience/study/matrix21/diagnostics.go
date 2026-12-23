@@ -572,6 +572,9 @@ func RunPerfectSourceDiagnostic(worlds []synth.GeneratedWorld) (PerfectSourceRep
 	if len(worlds) == 0 {
 		return PerfectSourceReport{}, fmt.Errorf("%w: empty worlds for perfect source diagnostic", ErrInvalidConfig)
 	}
+	if err := validateWorlds(worlds); err != nil {
+		return PerfectSourceReport{}, err
+	}
 
 	var (
 		totalProbes    int

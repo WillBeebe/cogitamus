@@ -129,6 +129,14 @@ func TestMatrix21FullScreenAndInvariants(t *testing.T) {
 	if rep.Bootstrap == nil || rep.Decision == nil {
 		t.Fatal("expected non-nil Bootstrap and Decision")
 	}
+	if rep.Bootstrap.FamilySize != 5 || !almostEqual(rep.Bootstrap.BonferroniAlpha, 0.01, 1e-12) {
+		t.Fatalf("unexpected bootstrap Bonferroni family/alpha: family=%d bonf=%v (want 5, 0.01)",
+			rep.Bootstrap.FamilySize, rep.Bootstrap.BonferroniAlpha)
+	}
+	if rep.Bootstrap.OverlapGain.FamilySize != 5 || !almostEqual(rep.Bootstrap.OverlapGain.BonferroniAlpha, 0.01, 1e-12) {
+		t.Fatalf("unexpected overlap gain Bonferroni family/alpha: family=%d bonf=%v (want 5, 0.01)",
+			rep.Bootstrap.OverlapGain.FamilySize, rep.Bootstrap.OverlapGain.BonferroniAlpha)
+	}
 	var sumPriv, sumOvl [stats.MaskCount]float64
 	dmgCount := 0
 	for _, c := range rep.Cells {
@@ -443,6 +451,7 @@ func TestConfigValidationErrors(t *testing.T) {
 		{"negative_rate", matrix21.Config{CorruptionRate: -0.1}},
 		{"rate_gt_1", matrix21.Config{CorruptionRate: 1.5}},
 		{"bad_outage_window", matrix21.Config{OutageStartTurn: 5, OutageEndTurn: 3}},
+		{"bounded_outage_end_turn", matrix21.Config{OutageStartTurn: 3, OutageEndTurn: 4}},
 		{"low_bootstrap", matrix21.Config{BootstrapResamples: 100}},
 		{"negative_worlds", matrix21.Config{WorldCount: -1}},
 	}
@@ -453,5 +462,26 @@ func TestConfigValidationErrors(t *testing.T) {
 				t.Fatalf("expected ErrInvalidConfig for %s, got %v", tc.name, err)
 			}
 		})
+	}
+}
+
+func TestPerfectSourceDiagnosticValidationErrors(t *testing.T) {
+	if _, err := matrix21.RunPerfectSourceDiagnostic(nil); !errors.Is(err, matrix21.ErrInvalidConfig) {
+		t.Fatalf("expected ErrInvalidConfig for empty worlds, got %v", err)
+	}
+
+	batch, err := synth.GenerateBatch(spec.SplitDevelopment, 0, 1)
+	if err != nil {
+		t.Fatalf("GenerateBatch: %v", err)
+	}
+
+	malformed := batch[0]
+	malformed.Public.Observations = nil
+	if _, err := matrix21.RunPerfectSourceDiagnostic([]synth.GeneratedWorld{malformed}); !errors.Is(err, matrix21.ErrInvalidConfig) {
+		t.Fatalf("expected ErrInvalidConfig for malformed world, got %v", err)
+	}
+
+	if _, err := matrix21.RunPerfectSourceDiagnostic([]synth.GeneratedWorld{batch[0], batch[0]}); !errors.Is(err, matrix21.ErrInvalidConfig) {
+		t.Fatalf("expected ErrInvalidConfig for duplicate world_id, got %v", err)
 	}
 }

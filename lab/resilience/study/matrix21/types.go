@@ -208,6 +208,20 @@ type normalizedConfig struct {
 	adapterOpts     []replay.AdapterOption
 }
 
+func validateWorlds(worlds []synth.GeneratedWorld) error {
+	seenWorlds := make(map[string]struct{}, len(worlds))
+	for i, w := range worlds {
+		if err := synth.ValidateWorldPair(w.Public, w.Truth); err != nil {
+			return fmt.Errorf("%w: worlds[%d]: %v", ErrInvalidConfig, i, err)
+		}
+		if _, dup := seenWorlds[w.Public.WorldID]; dup {
+			return fmt.Errorf("%w: duplicate world_id %q", ErrInvalidConfig, w.Public.WorldID)
+		}
+		seenWorlds[w.Public.WorldID] = struct{}{}
+	}
+	return nil
+}
+
 func normalizeConfig(cfg Config) (normalizedConfig, error) {
 	split := cfg.Split
 	if split == "" {
@@ -236,6 +250,9 @@ func normalizeConfig(cfg Config) (normalizedConfig, error) {
 	if startTurn < 1 || endTurn < startTurn || endTurn > synth.NumTurns {
 		return normalizedConfig{}, fmt.Errorf("%w: outage turns [%d..%d] outside [1..%d]", ErrInvalidConfig, startTurn, endTurn, synth.NumTurns)
 	}
+	if endTurn != synth.NumTurns {
+		return normalizedConfig{}, fmt.Errorf("%w: outage_end_turn=%d unsupported (SlotOfflineRule requires end_turn=%d)", ErrInvalidConfig, endTurn, synth.NumTurns)
+	}
 
 	resamples := cfg.BootstrapResamples
 	if resamples == 0 {
@@ -259,18 +276,10 @@ func normalizeConfig(cfg Config) (normalizedConfig, error) {
 
 	var worlds []synth.GeneratedWorld
 	if len(cfg.Worlds) > 0 {
-		worlds = make([]synth.GeneratedWorld, len(cfg.Worlds))
-		seenWorlds := make(map[string]struct{}, len(cfg.Worlds))
-		for i, w := range cfg.Worlds {
-			if err := synth.ValidateWorldPair(w.Public, w.Truth); err != nil {
-				return normalizedConfig{}, fmt.Errorf("%w: worlds[%d]: %v", ErrInvalidConfig, i, err)
-			}
-			if _, dup := seenWorlds[w.Public.WorldID]; dup {
-				return normalizedConfig{}, fmt.Errorf("%w: duplicate world_id %q", ErrInvalidConfig, w.Public.WorldID)
-			}
-			seenWorlds[w.Public.WorldID] = struct{}{}
-			worlds[i] = w
+		if err := validateWorlds(cfg.Worlds); err != nil {
+			return normalizedConfig{}, err
 		}
+		worlds = slices.Clone(cfg.Worlds)
 		split = worlds[0].Public.Split
 	} else {
 		count := cfg.WorldCount

@@ -411,10 +411,9 @@ func Run(cfg Config) (MatrixReport, error) {
 			}
 		}
 		bootRes, err := stats.BootstrapFactorial(stats.BootstrapConfig{
-			Resamples:  norm.bootResamples,
-			Seed:       norm.bootSeed,
-			Alpha:      norm.bootAlpha,
-			FamilySize: len(clusters),
+			Resamples: norm.bootResamples,
+			Seed:      norm.bootSeed,
+			Alpha:     norm.bootAlpha,
 		}, clusters)
 		if err != nil {
 			return MatrixReport{}, fmt.Errorf("bootstrap factorial: %w", err)
