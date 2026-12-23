@@ -1313,3 +1313,191 @@ func TestReworkGen4Fixes(t *testing.T) {
 		t.Fatalf("direct diagnoseProbe must not rewrite invalid ExpectedAnswer to 'yes', got %+v", diagBadAns.ViewAnswer)
 	}
 }
+
+func TestScopedResolverCutAndPacketValidation(t *testing.T) {
+	// (a) 3-node S0--S1--S2 scoped-resolver cut:
+	// S0 only has CapResolver scoped to "room-X"; probe requires "room-Y", which is only
+	// hosted on S2 behind S1 (bound to "dep-bridge"). relevantSupportedAnswerDeps must
+	// mark S0's component as needing remote reachability so DependencyCutSize == 1 ("dep-bridge").
+	topo := TopologySpec{
+		Name: "three-node-scoped-resolver",
+		Dependencies: []PhysicalDependency{
+			{ID: "dep-bridge", Kind: DepHost, Domain: "bridge", Label: "bridge host", UnitCost: 1},
+		},
+		Vertices: []VertexSpec{
+			{
+				ID:             "S0",
+				Neighborhood:   NeighborhoodX,
+				LocalIndex:     0,
+				Capabilities:   []Capability{CapResolver},
+				ResolverScopes: []string{"room-X"},
+			},
+			{
+				ID:           "S1",
+				Neighborhood: NeighborhoodX,
+				LocalIndex:   1,
+				Dependencies: []string{"dep-bridge"},
+			},
+			{
+				ID:             "S2",
+				Neighborhood:   NeighborhoodY,
+				LocalIndex:     0,
+				Capabilities:   []Capability{CapResolver},
+				ResolverScopes: []string{"room-Y"},
+			},
+		},
+		Links: []LinkSpec{
+			{ID: "l-01", From: "S0", To: "S1", BandwidthBytesPerTick: 512, LatencyTicks: 1, QueueCapacityBytes: 1024, Plane: PlaneShared, Bidirectional: true},
+			{ID: "l-12", From: "S1", To: "S2", BandwidthBytesPerTick: 512, LatencyTicks: 1, QueueCapacityBytes: 1024, Plane: PlaneShared, Bidirectional: true},
+		},
+	}
+	probeY := ProbeSpec{
+		ProbeID:               "p-scoped-y",
+		QuestionID:            "q-scoped-y",
+		TargetNode:            "S0",
+		DeadlineTick:          5,
+		RequiredResolverScope: "room-Y",
+		AcceptableSupportSets: [][]string{{"obs-local"}},
+		ExpectedAnswer:        "yes",
+		AnswerableIntact:      true,
+	}
+	snapshots := map[string][]string{"S0": {"obs-local"}}
+
+	// Intact simulation must succeed using remote S2 resolver; losing dep-bridge must fail with BlockerOfflineResolver.
+	simOK, err := SimulateDelivery(SimulationInput{
+		EpisodeID:      "ep-scoped-ok",
+		Topology:       topo,
+		Probes:         []ProbeSpec{probeY},
+		LocalSnapshots: snapshots,
+	})
+	if err != nil || simOK.SucceededProbes != 1 {
+		t.Fatalf("expected intact scoped-resolver simulation to succeed, got sim=%+v err=%v", simOK, err)
+	}
+	simCut, err := SimulateDelivery(SimulationInput{
+		EpisodeID:      "ep-scoped-cut",
+		Topology:       topo,
+		Faults:         FaultScenario{Name: "lose-bridge", OfflineDependencies: []string{"dep-bridge"}},
+		Probes:         []ProbeSpec{probeY},
+		LocalSnapshots: snapshots,
+	})
+	if err != nil {
+		t.Fatalf("SimulateDelivery(lose-bridge): %v", err)
+	}
+	if simCut.SucceededProbes != 0 || simCut.ProbeOutcomes[0].FirstMissingPrerequisite == nil ||
+		simCut.ProbeOutcomes[0].FirstMissingPrerequisite.Kind != BlockerOfflineResolver {
+		t.Fatalf("expected BlockerOfflineResolver when dep-bridge fails, got %+v", simCut.ProbeOutcomes[0])
+	}
+
+	cuts, err := FindCapabilityMinimalCuts(MinimalCutInput{
+		Topology:       topo,
+		Probes:         []ProbeSpec{probeY},
+		LocalSnapshots: snapshots,
+	})
+	if err != nil {
+		t.Fatalf("FindCapabilityMinimalCuts(scoped-resolver): %v", err)
+	}
+	var saCut CapabilityMinimalCut
+	var foundSA bool
+	for _, c := range cuts {
+		if c.Capability == CapSupportedAnswer {
+			saCut = c
+			foundSA = true
+			break
+		}
+	}
+	if !foundSA || saCut.DependencyCutSize != 1 || !slices.Equal(saCut.DependencyCutUnits, []string{"dep-bridge"}) || !saCut.VerifiedMinimal {
+		t.Fatalf("expected CapSupportedAnswer DependencyCutSize=1 [dep-bridge], got found=%v cut=%+v", foundSA, saCut)
+	}
+
+	// Nearest exception: when S0 matches the probe's scope ("room-X"), dep-bridge is NOT a cut.
+	probeX := probeY
+	probeX.RequiredResolverScope = "room-X"
+	cutsLocal, err := FindCapabilityMinimalCuts(MinimalCutInput{
+		Topology:       topo,
+		Probes:         []ProbeSpec{probeX},
+		LocalSnapshots: snapshots,
+	})
+	if err != nil {
+		t.Fatalf("FindCapabilityMinimalCuts(local-scope): %v", err)
+	}
+	for _, c := range cutsLocal {
+		if c.Capability == CapSupportedAnswer && c.DependencyCutSize != 0 {
+			t.Fatalf("expected DependencyCutSize=0 when S0 matches RequiredResolverScope, got %+v", c)
+		}
+	}
+
+	// (b) PacketSpec.Validate() rejects invalid non-empty ControlRole ("Z") and unknown non-empty SourceCapability,
+	// and sourceCapabilityHealthy returns false instead of falling through.
+	basePkt := PacketSpec{
+		PacketID:     "pkt-valid",
+		Kind:         PacketControlChallenge,
+		SourceNode:   "S0",
+		DestNode:     "S1",
+		CreatedTick:  0,
+		DeadlineTick: 5,
+		SizeBytes:    64,
+		ControlRole:  spec.SwitchDepth,
+	}
+	if err := basePkt.Validate(); err != nil {
+		t.Fatalf("expected valid ControlRole packet to pass Validate(), got %v", err)
+	}
+	validCapPkt := PacketSpec{
+		PacketID:         "pkt-valid-cap",
+		Kind:             PacketEvidence,
+		SourceNode:       "S0",
+		DestNode:         "S1",
+		CreatedTick:      0,
+		DeadlineTick:     5,
+		SizeBytes:        64,
+		SourceCapability: CapPrimaryObserver,
+	}
+	if err := validCapPkt.Validate(); err != nil {
+		t.Fatalf("expected valid SourceCapability packet to pass Validate(), got %v", err)
+	}
+
+	badRolePkt := basePkt
+	badRolePkt.ControlRole = spec.SwitchRole("Z")
+	if err := badRolePkt.Validate(); !errors.Is(err, ErrInvalidConfig) {
+		t.Fatalf("expected ErrInvalidConfig for invalid ControlRole %q, got %v", badRolePkt.ControlRole, err)
+	}
+	if _, err := SimulateDelivery(SimulationInput{
+		EpisodeID: "ep-bad-pkt-role",
+		Topology:  topo,
+		Packets:   []PacketSpec{badRolePkt},
+	}); !errors.Is(err, ErrInvalidConfig) {
+		t.Fatalf("expected SimulateDelivery ErrInvalidConfig for invalid ControlRole, got %v", err)
+	}
+	if _, err := FindCapabilityMinimalCuts(MinimalCutInput{
+		Topology: topo,
+		Packets:  []PacketSpec{badRolePkt},
+	}); !errors.Is(err, ErrInvalidConfig) {
+		t.Fatalf("expected FindCapabilityMinimalCuts ErrInvalidConfig for invalid ControlRole, got %v", err)
+	}
+
+	badCapPkt := validCapPkt
+	badCapPkt.SourceCapability = Capability("unknown_cap")
+	if err := badCapPkt.Validate(); !errors.Is(err, ErrInvalidConfig) {
+		t.Fatalf("expected ErrInvalidConfig for unknown SourceCapability %q, got %v", badCapPkt.SourceCapability, err)
+	}
+	if _, err := SimulateDelivery(SimulationInput{
+		EpisodeID: "ep-bad-pkt-cap",
+		Topology:  topo,
+		Packets:   []PacketSpec{badCapPkt},
+	}); !errors.Is(err, ErrInvalidConfig) {
+		t.Fatalf("expected SimulateDelivery ErrInvalidConfig for unknown SourceCapability, got %v", err)
+	}
+
+	ctrlVertex := VertexSpec{
+		ID:           "V0",
+		Capabilities: []Capability{CapControlD},
+	}
+	if !sourceCapabilityHealthy(ctrlVertex, nil, basePkt, nil) {
+		t.Fatal("expected sourceCapabilityHealthy true for valid ControlRole on vertex with CapControlD")
+	}
+	if sourceCapabilityHealthy(ctrlVertex, nil, badRolePkt, nil) {
+		t.Fatal("expected sourceCapabilityHealthy false for invalid non-empty ControlRole")
+	}
+	if sourceCapabilityHealthy(ctrlVertex, map[Capability]bool{Capability("unknown_cap"): true}, badCapPkt, nil) {
+		t.Fatal("expected sourceCapabilityHealthy false for unknown SourceCapability")
+	}
+}

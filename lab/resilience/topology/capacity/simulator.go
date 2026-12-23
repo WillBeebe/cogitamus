@@ -94,6 +94,12 @@ func (p PacketSpec) Validate() error {
 	if p.SizeBytes <= 0 {
 		return fmt.Errorf("%w: packet %q size_bytes=%d must be > 0", ErrInvalidConfig, p.PacketID, p.SizeBytes)
 	}
+	if p.ControlRole != "" && !p.ControlRole.Valid() {
+		return fmt.Errorf("%w: packet %q invalid control_role %q", ErrInvalidConfig, p.PacketID, p.ControlRole)
+	}
+	if p.SourceCapability != "" && !p.SourceCapability.Valid() {
+		return fmt.Errorf("%w: packet %q unknown source_capability %q", ErrInvalidConfig, p.PacketID, p.SourceCapability)
+	}
 	return nil
 }
 
@@ -757,8 +763,13 @@ func sourceCapabilityHealthy(v VertexSpec, caps map[Capability]bool, ps PacketSp
 		}
 		return v.HasCapability(c) && !anyInSet(v.CapabilityDeps[c], offDep)
 	}
+	if ps.ControlRole != "" {
+		if _, ok := RoleToCapability(ps.ControlRole); !ok {
+			return false
+		}
+	}
 	if ps.SourceCapability != "" {
-		if !v.HasCapability(ps.SourceCapability) {
+		if !ps.SourceCapability.Valid() || !v.HasCapability(ps.SourceCapability) {
 			return false
 		}
 		return capOK(ps.SourceCapability)
@@ -1258,6 +1269,13 @@ func hasReachableCapability(
 	return false
 }
 
+func resolverMatchesScope(v VertexSpec, scope string) bool {
+	if !v.HasCapability(CapResolver) {
+		return false
+	}
+	return scope == "" || len(v.ResolverScopes) == 0 || slices.Contains(v.ResolverScopes, scope) || slices.Contains(v.ResolverScopes, "global")
+}
+
 func hasReachableResolver(
 	vertexMap map[string]VertexSpec,
 	vertexOnline map[string]bool,
@@ -1274,12 +1292,10 @@ func hasReachableResolver(
 		if !vertexOnline[vID] || compOf[vID] != targetComp {
 			continue
 		}
-		if !v.HasCapability(CapResolver) || !capAlive[vID][CapResolver] {
+		if !capAlive[vID][CapResolver] || !resolverMatchesScope(v, scope) {
 			continue
 		}
-		if scope == "" || len(v.ResolverScopes) == 0 || slices.Contains(v.ResolverScopes, scope) || slices.Contains(v.ResolverScopes, "global") {
-			return true
-		}
+		return true
 	}
 	return false
 }

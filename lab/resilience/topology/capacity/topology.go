@@ -123,6 +123,11 @@ func AllCapabilities() []Capability {
 	return slices.Clone(allCapabilities)
 }
 
+// Valid reports whether c is a defined Capability token.
+func (c Capability) Valid() bool {
+	return slices.Contains(allCapabilities, c)
+}
+
 // RoleToCapability maps a switch role (D, N, L, C) to its Capability token.
 func RoleToCapability(role spec.SwitchRole) (Capability, bool) {
 	switch role {

@@ -462,10 +462,8 @@ func fastCanDeliverSupportedAnswer(
 			if comp, alive := compOf[v.ID]; !alive || comp != targetComp {
 				continue
 			}
-			if v.HasCapability(CapResolver) && !anyInSet(v.CapabilityDeps[CapResolver], offDSet) {
-				if pr.RequiredResolverScope == "" || len(v.ResolverScopes) == 0 || slices.Contains(v.ResolverScopes, pr.RequiredResolverScope) || slices.Contains(v.ResolverScopes, "global") {
-					hasRes = true
-				}
+			if resolverMatchesScope(v, pr.RequiredResolverScope) && !anyInSet(v.CapabilityDeps[CapResolver], offDSet) {
+				hasRes = true
 			}
 			if v.HasCapability(CapAuthority) && !anyInSet(v.CapabilityDeps[CapAuthority], offDSet) {
 				for i, a := range pr.RequiredAuthorities {
@@ -655,7 +653,7 @@ func relevantSupportedAnswerDeps(in MinimalCutInput, vertexMap map[string]Vertex
 		}
 		if c, ok := compOfIntact[pr.TargetNode]; ok {
 			tV := vertexMap[pr.TargetNode]
-			if !tV.HasCapability(CapResolver) || len(pr.RequiredControls) > 0 || len(pr.RequiredAuthorities) > 0 || len(pr.RequiredReplicas) > 0 {
+			if !resolverMatchesScope(tV, pr.RequiredResolverScope) || len(pr.RequiredControls) > 0 || len(pr.RequiredAuthorities) > 0 || len(pr.RequiredReplicas) > 0 {
 				compNeedsRemote[c] = true
 			}
 		}
