@@ -487,6 +487,50 @@ func TestStudySelectionConfirmationSplitHygieneAndDeterministicExports(t *testin
 	t.Logf("Summary markdown:\n%s", mdA)
 }
 
+func TestConfigValidationAndFastDirectParity(t *testing.T) {
+	w, err := synth.GenerateWorld(spec.SplitSelection, 0)
+	if err != nil {
+		t.Fatalf("GenerateWorld: %v", err)
+	}
+	cat, err := screen113.BuildCatalog()
+	if err != nil {
+		t.Fatalf("BuildCatalog: %v", err)
+	}
+
+	// Reject invalid BootstrapResamples and OutageEndTurn cleanly before execution.
+	badBoot := screen113.DefaultConfig()
+	badBoot.BootstrapResamples = 500
+	if _, err := screen113.RunWorldScreen(w, badBoot); !errors.Is(err, screen113.ErrInvalidConfig) {
+		t.Fatalf("expected ErrInvalidConfig for BootstrapResamples=500, got %v", err)
+	}
+
+	badOutage := screen113.DefaultConfig()
+	badOutage.OutageEndTurn = spec.DefaultBudgets().MaxObservations + 1
+	if _, err := screen113.RunWorldScreen(w, badOutage); !errors.Is(err, screen113.ErrInvalidConfig) {
+		t.Fatalf("expected ErrInvalidConfig for OutageEndTurn>MaxObservations, got %v", err)
+	}
+
+	// Fast -race parity check with DirectExecution=true and Workers>=2.
+	cfg := screen113.DefaultConfig()
+	cfg.DirectExecution = true
+	cfg.Workers = 4
+	designIndices := []int{
+		cat.PrivateEndpoints[0],
+		cat.Private4Index,
+		cat.OneEdge4Indices[0],
+		cat.Complete4Index,
+	}
+	outageMasks := []uint8{0, 0b111111}
+	parity, err := screen113.VerifyParity(w, cfg, designIndices, outageMasks)
+	if err != nil {
+		t.Fatalf("VerifyParity(DirectExecution=true, Workers=4): %v", err)
+	}
+	wantChecked := len(designIndices) * screen113.NumNoiseRegimes * len(outageMasks)
+	if parity.CheckedConditions != wantChecked || parity.BitExactMatches != wantChecked {
+		t.Fatalf("unexpected parity result: %+v", parity)
+	}
+}
+
 func TestBlindingAndZeroGlobalMathRandInScreen113(t *testing.T) {
 	resilienceRoot, err := filepath.Abs(filepath.Join("..", ".."))
 	if err != nil {

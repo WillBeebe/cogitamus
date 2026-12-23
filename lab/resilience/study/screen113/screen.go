@@ -40,15 +40,6 @@ func resolveConfig(cfg Config) (Config, spec.BudgetLimits, string, string, error
 	if out.CorruptionRate == 0 {
 		out.CorruptionRate = faults.DefaultCorruptionRate
 	}
-	if out.OutageStartTurn == 0 {
-		out.OutageStartTurn = faults.DefaultOutageStartTurn
-	}
-	if out.OutageEndTurn == 0 {
-		out.OutageEndTurn = faults.DefaultOutageEndTurn
-	}
-	if out.OutageStartTurn < 1 || out.OutageEndTurn < out.OutageStartTurn || out.OutageEndTurn > spec.DefaultBudgets().MaxObservations {
-		return Config{}, spec.BudgetLimits{}, "", "", fmt.Errorf("%w: invalid outage window [%d..%d]", ErrInvalidConfig, out.OutageStartTurn, out.OutageEndTurn)
-	}
 	budgets := spec.DefaultBudgets()
 	if out.Budgets != nil {
 		budgets = *out.Budgets
@@ -56,8 +47,26 @@ func resolveConfig(cfg Config) (Config, spec.BudgetLimits, string, string, error
 			return Config{}, spec.BudgetLimits{}, "", "", fmt.Errorf("%w: %v", ErrBudgetViolation, err)
 		}
 	}
+	if out.OutageStartTurn < 0 || out.OutageEndTurn < 0 {
+		return Config{}, spec.BudgetLimits{}, "", "", fmt.Errorf("%w: invalid outage window [%d..%d]", ErrInvalidConfig, out.OutageStartTurn, out.OutageEndTurn)
+	}
+	if out.OutageStartTurn == 0 {
+		out.OutageStartTurn = faults.DefaultOutageStartTurn
+	}
+	if out.OutageEndTurn == 0 {
+		out.OutageEndTurn = faults.DefaultOutageEndTurn
+	}
+	if out.OutageStartTurn < 1 || out.OutageEndTurn < out.OutageStartTurn || out.OutageEndTurn > budgets.MaxObservations {
+		return Config{}, spec.BudgetLimits{}, "", "", fmt.Errorf("%w: invalid outage window [%d..%d]", ErrInvalidConfig, out.OutageStartTurn, out.OutageEndTurn)
+	}
+	if out.BootstrapResamples < 0 {
+		return Config{}, spec.BudgetLimits{}, "", "", fmt.Errorf("%w: bootstrap_resamples %d outside [%d..%d]", ErrInvalidConfig, out.BootstrapResamples, stats.MinBootstrapResamples, stats.MaxBootstrapResamples)
+	}
 	if out.BootstrapResamples == 0 {
 		out.BootstrapResamples = stats.DefaultBootstrapResamples
+	}
+	if out.BootstrapResamples < stats.MinBootstrapResamples || out.BootstrapResamples > stats.MaxBootstrapResamples {
+		return Config{}, spec.BudgetLimits{}, "", "", fmt.Errorf("%w: bootstrap_resamples %d outside [%d..%d]", ErrInvalidConfig, out.BootstrapResamples, stats.MinBootstrapResamples, stats.MaxBootstrapResamples)
 	}
 	if out.BootstrapSeed == "" {
 		out.BootstrapSeed = "cogitamus-resilience-screen113-bootstrap-v1"
@@ -185,32 +194,14 @@ func runWorldScreenWithCatalog(cat Catalog, w synth.GeneratedWorld, cfg Config) 
 
 	var outcomes []ConditionOutcome
 	var tStats turnReceiptStats
+	var execErr error
 	if normCfg.DirectExecution {
-		outcomes = make([]ConditionOutcome, len(distinctTasks))
-		errs := make([]error, len(distinctTasks))
-		runPool(len(distinctTasks), workers, func(idx int) {
-			task := distinctTasks[idx]
-			outcomes[idx], errs[idx] = executeCondition(traces[task.traceIdx], cat.Graphs[task.designIdx], normCfg, task.keyDig)
-			if errs[idx] == nil {
-				tStats = turnReceiptStats{} // counted below deterministically
-			}
-		})
-		for idx, execErr := range errs {
-			if execErr != nil {
-				return WorldScreenReport{}, fmt.Errorf("execute direct task %d: %w", idx, execErr)
-			}
-		}
-		for _, task := range distinctTasks {
-			tStats.TotalConditionTurns += traces[task.traceIdx].MaxTurns
-		}
-		tStats.DistinctTurnExecutions = tStats.TotalConditionTurns
-		tStats.SharedTurnReceipts = 0
+		outcomes, tStats, execErr = executeDirectTasks(cat, traces, distinctTasks, normCfg, workers)
 	} else {
-		var execErr error
 		outcomes, tStats, execErr = executeReceiptShared(cat, traces, distinctTasks, normCfg, len(jobs))
-		if execErr != nil {
-			return WorldScreenReport{}, execErr
-		}
+	}
+	if execErr != nil {
+		return WorldScreenReport{}, execErr
 	}
 
 	rows := make([]ConditionRow, totalConds)
@@ -607,16 +598,11 @@ func VerifyParity(w synth.GeneratedWorld, cfg Config, designIndices []int, outag
 	}
 
 	// 2. Execute direct unshared tasks concurrently.
-	directOut := make([]ConditionOutcome, len(jobs))
-	directErrs := make([]error, len(jobs))
-	runPool(len(jobs), effectiveWorkers(normCfg.Workers), func(i int) {
-		job := jobs[i]
-		directOut[i], directErrs[i] = executeCondition(traces[job.traceIdx], cat.Graphs[job.designIdx], normCfg, job.keyDig)
-	})
-	for i, e := range directErrs {
-		if e != nil {
-			return ParityReport{}, fmt.Errorf("direct task %d: %w", i, e)
-		}
+	directCfg := normCfg
+	directCfg.DirectExecution = true
+	directOut, _, err := executeDirectTasks(cat, traces, jobs, directCfg, effectiveWorkers(normCfg.Workers))
+	if err != nil {
+		return ParityReport{}, fmt.Errorf("direct execution: %w", err)
 	}
 
 	rep := ParityReport{
@@ -692,6 +678,33 @@ type turnReceiptStats struct {
 	TotalConditionTurns    int
 	DistinctTurnExecutions int
 	SharedTurnReceipts     int
+}
+
+func executeDirectTasks(
+	cat Catalog,
+	traces []preparedTrace,
+	tasks []receiptTaskSpec,
+	cfg Config,
+	workers int,
+) ([]ConditionOutcome, turnReceiptStats, error) {
+	outcomes := make([]ConditionOutcome, len(tasks))
+	errs := make([]error, len(tasks))
+	runPool(len(tasks), workers, func(idx int) {
+		task := tasks[idx]
+		outcomes[idx], errs[idx] = executeCondition(traces[task.traceIdx], cat.Graphs[task.designIdx], cfg, task.keyDig)
+	})
+	for idx, execErr := range errs {
+		if execErr != nil {
+			return nil, turnReceiptStats{}, fmt.Errorf("execute direct task %d: %w", idx, execErr)
+		}
+	}
+	var tStats turnReceiptStats
+	for _, task := range tasks {
+		tStats.TotalConditionTurns += traces[task.traceIdx].MaxTurns
+	}
+	tStats.DistinctTurnExecutions = tStats.TotalConditionTurns
+	tStats.SharedTurnReceipts = 0
+	return outcomes, tStats, nil
 }
 
 func executeReceiptShared(
