@@ -3,6 +3,7 @@ package baselines
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"math/rand/v2"
 	"slices"
@@ -18,8 +19,12 @@ import (
 )
 
 const (
-	reconsiderOutputTokenReserve = 96
-	ensembleOutputTokenReserve   = 80
+	// Minimum output reserve guarantees space for at least a valid abstention or
+	// single-citation JSON reply while handlers enforce inv.MaxOutputTokens.
+	reconsiderOutputTokenReserve = 64
+	ensembleOutputTokenReserve   = 64
+	// Maximum per-call cap accommodates full spec.DefaultBudgets() citations + auth_ids.
+	maxWireReplyOutputCap = 256
 )
 
 // SpendSavingsConfig configures the protocol.md §2 Spend-the-savings baseline.
@@ -56,6 +61,108 @@ type SpendSavingsReport struct {
 	OriginEnsembleGainVsEmpty  float64            `json:"origin_ensemble_gain_vs_empty"`
 	DNLCGainVsSingleReconsider float64            `json:"dnlc_gain_vs_single_reconsider"`
 	DNLCGainVsOriginEnsemble   float64            `json:"dnlc_gain_vs_origin_ensemble"`
+}
+
+type wireProbeReply struct {
+	Answer  string   `json:"answer"`
+	Cites   []string `json:"citations"`
+	AuthIDs []string `json:"auth_ids"`
+	Abstain string   `json:"abstain"`
+	Digest  string   `json:"view_digest"`
+}
+
+func unavailableAnswerFrom(base spec.ViewAnswer) spec.ViewAnswer {
+	out := base
+	out.Answer = spec.Unknown
+	out.AbstentionReason = spec.AbstainUnavailable
+	out.Citations = []string{}
+	out.AuthorizedEvidenceIDs = []string{}
+	out.RetrievedBytes = 0
+	return out
+}
+
+func marshalBoundedWireReply(w wireProbeReply, maxOutputTokens int) ([]byte, error) {
+	if w.Cites == nil {
+		w.Cites = []string{}
+	}
+	if w.AuthIDs == nil {
+		w.AuthIDs = []string{}
+	}
+	fits := func(raw []byte) bool {
+		if maxOutputTokens <= 0 {
+			return true
+		}
+		return max(1, (len(raw)+3)/4) <= maxOutputTokens
+	}
+
+	raw, err := json.Marshal(w)
+	if err != nil {
+		return nil, err
+	}
+	if fits(raw) {
+		return raw, nil
+	}
+
+	// Preserve cited IDs inside AuthIDs (required by grader.checkSupport)
+	// while trimming extra non-cited AuthIDs from the tail first.
+	citedSet := make(map[string]bool, len(w.Cites))
+	for _, c := range w.Cites {
+		citedSet[c] = true
+	}
+	citedAuth := make([]string, 0, len(w.Cites))
+	extraAuth := make([]string, 0, len(w.AuthIDs))
+	seenCitedAuth := make(map[string]bool, len(w.Cites))
+	for _, a := range w.AuthIDs {
+		if citedSet[a] && !seenCitedAuth[a] {
+			citedAuth = append(citedAuth, a)
+			seenCitedAuth[a] = true
+		} else if !citedSet[a] {
+			extraAuth = append(extraAuth, a)
+		}
+	}
+	for _, c := range w.Cites {
+		if !seenCitedAuth[c] {
+			citedAuth = append(citedAuth, c)
+			seenCitedAuth[c] = true
+		}
+	}
+
+	for len(extraAuth) > 0 {
+		extraAuth = extraAuth[:len(extraAuth)-1]
+		cand := w
+		cand.AuthIDs = append(slices.Clone(citedAuth), extraAuth...)
+		if b, mErr := json.Marshal(cand); mErr == nil && fits(b) {
+			return b, nil
+		}
+	}
+
+	for keep := len(w.Cites); keep >= 1; keep-- {
+		cand := w
+		cand.Cites = slices.Clone(w.Cites[:keep])
+		cand.AuthIDs = slices.Clone(cand.Cites)
+		if b, mErr := json.Marshal(cand); mErr == nil && fits(b) {
+			return b, nil
+		}
+	}
+
+	abstain := w.Abstain
+	if abstain == "" {
+		abstain = string(spec.AbstainInsufficientEvidence)
+	}
+	for _, reason := range []string{abstain, string(spec.AbstainUnavailable)} {
+		cand := wireProbeReply{
+			Answer:  spec.Unknown,
+			Cites:   []string{},
+			AuthIDs: []string{},
+			Abstain: reason,
+			Digest:  w.Digest,
+		}
+		if b, mErr := json.Marshal(cand); mErr == nil && fits(b) {
+			return b, nil
+		}
+	}
+
+	return nil, fmt.Errorf("%w: wire reply exceeds max_output_tokens=%d", model.ErrBudgetExceeded, maxOutputTokens)
 }
 
 type ensembleCandidate struct {
@@ -431,7 +538,13 @@ func runSingleReaderReconsiderAudited(
 			qid := inv.Metadata["question_id"]
 			p := probeMap[qid]
 			cand := reconsiderProbeOverAdmitted(ep.EpisodeID, p, availObs, obsByTurn, estsByTurn, viewsByTurn, observedObjs)
-			raw, mErr := json.Marshal(cand)
+			raw, mErr := marshalBoundedWireReply(wireProbeReply{
+				Answer:  cand.Answer,
+				Cites:   cand.Cites,
+				AuthIDs: cand.AuthIDs,
+				Abstain: cand.Abstain,
+				Digest:  cand.Digest,
+			}, inv.MaxOutputTokens)
 			if mErr != nil {
 				return model.AttestedReply{}, mErr
 			}
@@ -463,7 +576,7 @@ func runSingleReaderReconsiderAudited(
 				continue
 			}
 			ctxSummary := formatAdmittedContextPrompt(p, availObs, obsByTurn)
-			maxOut, ok := rem.nextInvocationOutputCap(invoker.Stats(), ctxSummary, 256, reconsiderOutputTokenReserve)
+			maxOut, ok := rem.nextInvocationOutputCap(invoker.Stats(), ctxSummary, maxWireReplyOutputCap, reconsiderOutputTokenReserve)
 			if !ok {
 				budgetExhausted = true
 				break
@@ -479,15 +592,13 @@ func runSingleReaderReconsiderAudited(
 			}
 			reply, invErr := invoker.Invoke(context.Background(), inv)
 			if invErr != nil {
+				if errors.Is(invErr, model.ErrBudgetExceeded) {
+					budgetExhausted = true
+					break
+				}
 				return nil, AccountingLedger{}, invoker, invErr
 			}
-			var cand struct {
-				Answer  string   `json:"answer"`
-				Cites   []string `json:"citations"`
-				AuthIDs []string `json:"auth_ids"`
-				Abstain string   `json:"abstain"`
-				Digest  string   `json:"view_digest"`
-			}
+			var cand wireProbeReply
 			if uErr := json.Unmarshal(reply.ParsedJSON, &cand); uErr != nil {
 				return nil, AccountingLedger{}, invoker, fmt.Errorf("decode reconsider reply for %s: %w", p.QuestionID, uErr)
 			}
@@ -534,7 +645,11 @@ func runRepeatedReaderEnsemble(
 	obsLedger := LedgerFromEpisode(ep, emptyExec, nil)
 	rem := computeRemainingBudget(budget, obsLedger)
 	if rem.exhausted() {
-		return slices.Clone(pass1Answers), slices.Clone(pass1Answers), obsLedger, nil
+		unavail := make([]spec.ViewAnswer, len(pass1Answers))
+		for i, p1 := range pass1Answers {
+			unavail[i] = unavailableAnswerFrom(p1)
+		}
+		return unavail, slices.Clone(unavail), obsLedger, nil
 	}
 
 	effReps := replicates
@@ -563,14 +678,6 @@ func runRepeatedReaderEnsemble(
 		pass1ByQ[a.QuestionID] = a
 	}
 
-	type wireVote struct {
-		Answer  string   `json:"answer"`
-		Cites   []string `json:"citations"`
-		AuthIDs []string `json:"auth_ids"`
-		Abstain string   `json:"abstain"`
-		Digest  string   `json:"view_digest"`
-	}
-
 	invoker, err := NewAuditedReaderInvoker("qwen3-vl:2b-instruct-ensemble", "qwen3-vl", invBudget,
 		func(_ context.Context, inv model.Invocation) (model.AttestedReply, error) {
 			qid := inv.Metadata["question_id"]
@@ -591,13 +698,13 @@ func runRepeatedReaderEnsemble(
 				rng := newChaCha8RNG("ensemble-replicate", seed, ep.EpisodeID, qid, strconv.Itoa(repIdx))
 				cand = sampleReplicateCandidate(ep, p, repIdx, rng, availObs, obsByTurn, estsByTurn, viewsByTurn, observedObjs)
 			}
-			raw, mErr := json.Marshal(wireVote{
+			raw, mErr := marshalBoundedWireReply(wireProbeReply{
 				Answer:  cand.answer,
 				Cites:   cand.citations,
 				AuthIDs: cand.authIDs,
 				Abstain: string(cand.abstain),
 				Digest:  cand.viewDigest,
-			})
+			}, inv.MaxOutputTokens)
 			if mErr != nil {
 				return model.AttestedReply{}, mErr
 			}
@@ -618,7 +725,7 @@ func runRepeatedReaderEnsemble(
 		for _, p1 := range pass1Answers {
 			p := probeMap[p1.QuestionID]
 			prompt := formatAdmittedContextPrompt(p, availObs, obsByTurn)
-			maxOut, ok := rem.nextInvocationOutputCap(invoker.Stats(), prompt, 128, ensembleOutputTokenReserve)
+			maxOut, ok := rem.nextInvocationOutputCap(invoker.Stats(), prompt, maxWireReplyOutputCap, ensembleOutputTokenReserve)
 			if !ok {
 				budgetExhausted = true
 				break
@@ -633,9 +740,13 @@ func runRepeatedReaderEnsemble(
 				},
 			})
 			if invErr != nil {
+				if errors.Is(invErr, model.ErrBudgetExceeded) {
+					budgetExhausted = true
+					break
+				}
 				return nil, nil, AccountingLedger{}, invErr
 			}
-			var w wireVote
+			var w wireProbeReply
 			if uErr := json.Unmarshal(reply.ParsedJSON, &w); uErr != nil {
 				return nil, nil, AccountingLedger{}, fmt.Errorf("decode ensemble reply for %s: %w", p1.QuestionID, uErr)
 			}
@@ -657,8 +768,10 @@ func runRepeatedReaderEnsemble(
 	for _, p1 := range pass1Answers {
 		cands := candsByQ[p1.QuestionID]
 		if len(cands) == 0 {
-			naiveAnswers = append(naiveAnswers, p1)
-			originAnswers = append(originAnswers, p1)
+			// Abstain as Unavailable when 0 AuditedInvoker calls executed for this probe.
+			unavail := unavailableAnswerFrom(p1)
+			naiveAnswers = append(naiveAnswers, unavail)
+			originAnswers = append(originAnswers, unavail)
 			continue
 		}
 		p := probeMap[p1.QuestionID]

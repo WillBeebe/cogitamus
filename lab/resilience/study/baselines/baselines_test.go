@@ -7,6 +7,7 @@ import (
 	"encoding/json"
 	"errors"
 	"math"
+	"slices"
 	"strings"
 	"testing"
 
@@ -452,11 +453,27 @@ func TestStudyConfigValidationAndInjectWorldFaults(t *testing.T) {
 		{"nan_corruption", StudyConfig{CorruptionRate: math.NaN()}},
 		{"inf_corruption", StudyConfig{CorruptionRate: math.Inf(1)}},
 		{"combined_negative", StudyConfig{WorldCount: -1, CorruptionRate: -0.5}},
+		{"invalid_offline_slot", StudyConfig{OfflineSlots: []spec.SlotID{spec.SlotHost}}},
+		{"duplicate_offline_slot", StudyConfig{OfflineSlots: []spec.SlotID{spec.SlotPrimary, spec.SlotPrimary}}},
 	}
 	for _, tc := range badConfigs {
 		if _, err := tc.cfg.normalize(); !errors.Is(err, ErrInvalidConfig) {
 			t.Fatalf("%s: expected ErrInvalidConfig, got %v", tc.name, err)
 		}
+	}
+	if _, err := (StudyConfig{OfflineSlots: []spec.SlotID{spec.SlotHost}}).normalize(); !errors.Is(err, faults.ErrInvalidConfig) {
+		t.Fatalf("invalid_offline_slot: expected faults.ErrInvalidConfig too")
+	}
+	if emptyOfflineNorm, err := (StudyConfig{OfflineSlots: []spec.SlotID{}}).normalize(); err != nil || len(emptyOfflineNorm.OfflineSlots) != 0 {
+		t.Fatalf("empty OfflineSlots normalize failed: %+v, err=%v", emptyOfflineNorm.OfflineSlots, err)
+	}
+	wsNorm, err := (StudyConfig{IncludeStrongerArm: true, StrongerModelLabel: "   \t "}).normalize()
+	if err != nil || wsNorm.StrongerModelLabel != "stronger-comparison-reader-v1" {
+		t.Fatalf("whitespace StrongerModelLabel normalize failed: %q, err=%v", wsNorm.StrongerModelLabel, err)
+	}
+	trimNorm, err := (StudyConfig{IncludeStrongerArm: true, StrongerModelLabel: "  custom-stronger-v2  "}).normalize()
+	if err != nil || trimNorm.StrongerModelLabel != "custom-stronger-v2" {
+		t.Fatalf("trimmed StrongerModelLabel normalize failed: %q, err=%v", trimNorm.StrongerModelLabel, err)
 	}
 	if _, err := BuildMatchedWorlds(StudyConfig{WorldCount: -1, CorruptionRate: -0.5}); !errors.Is(err, ErrInvalidConfig) {
 		t.Fatalf("BuildMatchedWorlds negative config: expected ErrInvalidConfig, got %v", err)
@@ -532,14 +549,15 @@ func TestEnsembleObserverLedgerParity(t *testing.T) {
 		t.Fatalf("observer calls mismatch: %d vs %d", rep.RepeatedReaderNaive.Cost.ObserverCalls, obsOnly.ObserverCalls)
 	}
 
-	// Run ensemble with zero remaining calls budget: ensLedger must equal obsOnly byte-for-byte.
+	// Run ensemble with zero remaining calls budget: ensLedger must equal obsOnly byte-for-byte,
+	// and all returned answers must abstain as Unavailable (zero unpaid answers).
 	tightBudget := CostBudget{
 		MaxCalls:        obsOnly.TotalCalls,
 		MaxInputTokens:  obsOnly.InputTokens,
 		MaxOutputTokens: obsOnly.OutputTokens,
 		MaxTotalTokens:  obsOnly.TotalTokens,
 	}
-	_, _, zeroCallEnsLedger, err := runRepeatedReaderEnsemble(
+	zeroNaive, zeroOrigin, zeroCallEnsLedger, err := runRepeatedReaderEnsemble(
 		bundles[0].DamagedEp, brEmpty.Execution, LedgerFromEpisode(bundles[0].DamagedEp, brEmpty.Execution, brEmpty.Answers),
 		tightBudget, 3, cfg.ProbeSeed,
 	)
@@ -548,6 +566,23 @@ func TestEnsembleObserverLedgerParity(t *testing.T) {
 	}
 	if zeroCallEnsLedger != obsOnly {
 		t.Fatalf("expected zero-call ensemble ledger %+v == obsOnly %+v", zeroCallEnsLedger, obsOnly)
+	}
+	for name, set := range map[string][]spec.ViewAnswer{"naive": zeroNaive, "origin": zeroOrigin} {
+		for _, a := range set {
+			if a.AbstentionReason != spec.AbstainUnavailable || a.Answer != spec.Unknown || len(a.Citations) != 0 || len(a.AuthorizedEvidenceIDs) != 0 || a.RetrievedBytes != 0 {
+				t.Fatalf("zero-call %s answer %s must abstain as Unavailable with zero evidence/bytes, got %+v", name, a.QuestionID, a)
+			}
+			if err := a.Validate(); err != nil {
+				t.Fatalf("zero-call %s answer %s invalid: %v", name, a.QuestionID, err)
+			}
+		}
+		repZero, err := gradeEpisode(bundles[0].DamagedEp, set, bundles[0].World.Truth.Resolutions)
+		if err != nil {
+			t.Fatalf("gradeEpisode zero-call %s: %v", name, err)
+		}
+		if repZero.UsefulCount != 0 || repZero.SafeAbstentionCount != 0 || repZero.FalseAnswerCount != 0 || repZero.UnavailableCount != len(bundles[0].DamagedEp.Probes) {
+			t.Fatalf("zero-call %s graded unexpected credit: %+v", name, repZero)
+		}
 	}
 }
 
@@ -570,8 +605,8 @@ func TestAuditedLoopBudgetGuardsAndStrongerModelWiring(t *testing.T) {
 	lEmpty := LedgerFromEpisode(b.DamagedEp, brEmpty.Execution, brEmpty.Answers)
 	obsOnly := LedgerFromEpisode(b.DamagedEp, brEmpty.Execution, nil)
 
-	// Repro case: remOutputTokens=50, remTotalTokens=1000 must NEVER overrun CostBudget.Within.
-	for _, remOut := range []int{0, 10, 50, 110, 160} {
+	// Tight remaining OutputTokens (including 64/80/96 reserve boundaries) must NEVER overrun CostBudget.Within.
+	for _, remOut := range []int{0, 10, 50, 64, 80, 96, 110, 160} {
 		recBudget := CostBudget{
 			MaxCalls:        lEmpty.TotalCalls + 20,
 			MaxInputTokens:  lEmpty.InputTokens + 1000,
@@ -592,13 +627,126 @@ func TestAuditedLoopBudgetGuardsAndStrongerModelWiring(t *testing.T) {
 			MaxOutputTokens: obsOnly.OutputTokens + remOut,
 			MaxTotalTokens:  obsOnly.TotalTokens + 1000,
 		}
-		_, _, ensL, err := runRepeatedReaderEnsemble(b.DamagedEp, brEmpty.Execution, lEmpty, ensBudget, 3, cfg.ProbeSeed)
+		ensNaive, ensOrigin, ensL, err := runRepeatedReaderEnsemble(b.DamagedEp, brEmpty.Execution, lEmpty, ensBudget, 3, cfg.ProbeSeed)
 		if err != nil {
 			t.Fatalf("runRepeatedReaderEnsemble(remOut=%d): %v", remOut, err)
 		}
 		if err := ensBudget.Within(ensL); err != nil {
 			t.Fatalf("ensemble overran budget (remOut=%d): %v (ledger=%+v, budget=%+v)", remOut, err, ensL, ensBudget)
 		}
+		if ensL.EnsembleVoteCalls == 0 {
+			for _, a := range append(slices.Clone(ensNaive), ensOrigin...) {
+				if a.AbstentionReason != spec.AbstainUnavailable || a.RetrievedBytes != 0 {
+					t.Fatalf("remOut=%d had 0 ensemble calls yet non-Unavailable answer %+v", remOut, a)
+				}
+			}
+		}
+	}
+
+	// Tight remaining TotalTokens near reserve boundaries must also clamp cleanly without ErrBudgetExceeded.
+	for _, remTot := range []int{80, 120, 160} {
+		recTotBudget := CostBudget{
+			MaxCalls:        lEmpty.TotalCalls + 20,
+			MaxInputTokens:  lEmpty.InputTokens + 1000,
+			MaxOutputTokens: lEmpty.OutputTokens + 1000,
+			MaxTotalTokens:  lEmpty.TotalTokens + remTot,
+		}
+		_, recTotL, err := runSingleReaderReconsider(b.DamagedEp, brEmpty.Execution, lEmpty, recTotBudget, "qwen3-vl:2b-instruct", "qwen3-vl")
+		if err != nil {
+			t.Fatalf("runSingleReaderReconsider(remTot=%d): %v", remTot, err)
+		}
+		if err := recTotBudget.Within(recTotL); err != nil {
+			t.Fatalf("reconsider overran total budget (remTot=%d): %v", remTot, err)
+		}
+
+		ensTotBudget := CostBudget{
+			MaxCalls:        obsOnly.TotalCalls + 20,
+			MaxInputTokens:  obsOnly.InputTokens + 1000,
+			MaxOutputTokens: obsOnly.OutputTokens + 1000,
+			MaxTotalTokens:  obsOnly.TotalTokens + remTot,
+		}
+		_, _, ensTotL, err := runRepeatedReaderEnsemble(b.DamagedEp, brEmpty.Execution, lEmpty, ensTotBudget, 3, cfg.ProbeSeed)
+		if err != nil {
+			t.Fatalf("runRepeatedReaderEnsemble(remTot=%d): %v", remTot, err)
+		}
+		if err := ensTotBudget.Within(ensTotL); err != nil {
+			t.Fatalf("ensemble overran total budget (remTot=%d): %v", remTot, err)
+		}
+	}
+
+	// Mid-loop call stop: only billed probes may return voted answers; unbilled probes must abstain as Unavailable.
+	partialBudget := CostBudget{
+		MaxCalls:        obsOnly.TotalCalls + 3,
+		MaxInputTokens:  obsOnly.InputTokens + 4096,
+		MaxOutputTokens: obsOnly.OutputTokens + 4096,
+		MaxTotalTokens:  obsOnly.TotalTokens + 8192,
+	}
+	partNaive, partOrigin, partL, err := runRepeatedReaderEnsemble(b.DamagedEp, brEmpty.Execution, lEmpty, partialBudget, 3, cfg.ProbeSeed)
+	if err != nil {
+		t.Fatalf("runRepeatedReaderEnsemble(partial): %v", err)
+	}
+	if partL.EnsembleVoteCalls != 3 {
+		t.Fatalf("expected 3 executed ensemble calls under partial budget, got %d", partL.EnsembleVoteCalls)
+	}
+	unavailNaive, unavailOrigin := 0, 0
+	for _, a := range partNaive {
+		if a.AbstentionReason == spec.AbstainUnavailable && a.RetrievedBytes == 0 && len(a.Citations) == 0 {
+			unavailNaive++
+		}
+	}
+	for _, a := range partOrigin {
+		if a.AbstentionReason == spec.AbstainUnavailable && a.RetrievedBytes == 0 && len(a.Citations) == 0 {
+			unavailOrigin++
+		}
+	}
+	wantUnavail := len(b.DamagedEp.Probes) - 3
+	if unavailNaive != wantUnavail || unavailOrigin != wantUnavail {
+		t.Fatalf("expected %d Unavailable unbilled probes, got naive=%d origin=%d", wantUnavail, unavailNaive, unavailOrigin)
+	}
+
+	// Direct handler clamping check for max citations (4) + max auth_ids (16) from spec.DefaultBudgets().
+	cites4 := []string{
+		"obs-dev-0123456789abcdef",
+		"obs-dev-1123456789abcdef",
+		"obs-dev-2123456789abcdef",
+		"obs-dev-3123456789abcdef",
+	}
+	auth16 := append(slices.Clone(cites4),
+		"obs-dev-4123456789abcdef", "obs-dev-5123456789abcdef", "obs-dev-6123456789abcdef", "obs-dev-7123456789abcdef",
+		"obs-dev-8123456789abcdef", "obs-dev-9123456789abcdef", "obs-dev-a123456789abcdef", "obs-dev-b123456789abcdef",
+		"obs-dev-c123456789abcdef", "obs-dev-d123456789abcdef", "obs-dev-e123456789abcdef", "obs-dev-f123456789abcdef",
+	)
+	bigReply := wireProbeReply{
+		Answer:  "left",
+		Cites:   cites4,
+		AuthIDs: auth16,
+		Digest:  spec.SHA256Hex([]byte("big-reply")),
+	}
+	for _, capTok := range []int{45, 64, 80, 96, 256} {
+		raw, err := marshalBoundedWireReply(bigReply, capTok)
+		if err != nil {
+			t.Fatalf("marshalBoundedWireReply(capTok=%d): %v", capTok, err)
+		}
+		tok := max(1, (len(raw)+3)/4)
+		if tok > capTok {
+			t.Fatalf("marshalBoundedWireReply(capTok=%d) emitted %d tokens (%dB)", capTok, tok, len(raw))
+		}
+		var decoded wireProbeReply
+		if err := json.Unmarshal(raw, &decoded); err != nil {
+			t.Fatalf("unmarshal bounded wire reply: %v", err)
+		}
+		authSet := make(map[string]bool, len(decoded.AuthIDs))
+		for _, a := range decoded.AuthIDs {
+			authSet[a] = true
+		}
+		for _, c := range decoded.Cites {
+			if !authSet[c] {
+				t.Fatalf("capTok=%d dropped cited ID %q from auth_ids", capTok, c)
+			}
+		}
+	}
+	if _, err := marshalBoundedWireReply(bigReply, 10); !errors.Is(err, model.ErrBudgetExceeded) {
+		t.Fatalf("expected model.ErrBudgetExceeded for capTok=10, got %v", err)
 	}
 
 	// Tight remaining InputTokens must also stay strictly within budget.
@@ -616,7 +764,7 @@ func TestAuditedLoopBudgetGuardsAndStrongerModelWiring(t *testing.T) {
 		t.Fatalf("ensemble overran tight input budget: %v", err)
 	}
 
-	// StrongerModelLabel must be wired into AuditedInvoker's ModelCard.
+	// StrongerModelLabel must be wired into AuditedInvoker's ModelCard and fallback whitespace cleanly.
 	generousBudget := CostBudget{
 		MaxCalls:        lEmpty.TotalCalls + 20,
 		MaxInputTokens:  lEmpty.InputTokens + 4096,
@@ -629,5 +777,21 @@ func TestAuditedLoopBudgetGuardsAndStrongerModelWiring(t *testing.T) {
 	}
 	if inv.Card().Identity.ID != "custom-stronger-v9" {
 		t.Fatalf("expected stronger model ID %q on AuditedInvoker, got %q", "custom-stronger-v9", inv.Card().Identity.ID)
+	}
+
+	wsSpendCfg := SpendSavingsConfig{
+		StudyConfig: StudyConfig{
+			WorldCount:         1,
+			IncludeStrongerArm: true,
+			StrongerModelLabel: "   ",
+		},
+		UseDamagedWorlds: true,
+	}
+	wsRep, err := RunSpendSavings(wsSpendCfg)
+	if err != nil {
+		t.Fatalf("RunSpendSavings(whitespace StrongerModelLabel): %v", err)
+	}
+	if wsRep.StrongerModelComparison == nil || wsRep.StrongerModelComparison.ModelMix != "stronger-comparison-reader-v1" || wsRep.StrongerModelComparison.StrongerModelLabel != "stronger-comparison-reader-v1" {
+		t.Fatalf("expected whitespace StrongerModelLabel fallback, got %+v", wsRep.StrongerModelComparison)
 	}
 }

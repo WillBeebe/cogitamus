@@ -6,6 +6,7 @@ import (
 	"maps"
 	"math"
 	"slices"
+	"strings"
 
 	"github.com/WillBeebe/cogitamus/lab/resilience/eval/faults"
 	"github.com/WillBeebe/cogitamus/lab/resilience/eval/grader"
@@ -327,6 +328,10 @@ func (c StudyConfig) normalize() (StudyConfig, error) {
 	} else {
 		out.OfflineSlots = slices.Clone(out.OfflineSlots)
 	}
+	if _, err := faults.MaskForOutageSubset(out.OfflineSlots); err != nil {
+		return StudyConfig{}, fmt.Errorf("%w (%w): %w", ErrInvalidConfig, spec.ErrInvalidContract, err)
+	}
+	out.StrongerModelLabel = strings.TrimSpace(out.StrongerModelLabel)
 	if out.IncludeStrongerArm && out.StrongerModelLabel == "" {
 		out.StrongerModelLabel = "stronger-comparison-reader-v1"
 	}
