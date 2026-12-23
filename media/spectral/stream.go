@@ -265,48 +265,106 @@ func (a *StreamAnalyzer) Flush() ([]Hop, error) {
 	return hops, nil
 }
 
+// WindowBounds describes the aligned analysis window for a single emitted hop.
+type WindowBounds struct {
+	SampleIndex uint64
+	WindowStart int64
+	WindowEnd   int64
+	Lookahead   int
+}
+
+// NextWindowBounds computes the aligned analysis window for the next hop at
+// nextHopSample given totalSamples pushed so far and whether EOF is reached.
+// It returns false when more samples are required or no further hops remain.
+func NextWindowBounds(mode Mode, nextHopSample, totalSamples uint64, eof bool) (WindowBounds, bool) {
+	switch mode {
+	case ModeCentered:
+		if !eof {
+			if totalSamples < nextHopSample || totalSamples-nextHopSample < CenteredLookahead {
+				return WindowBounds{}, false
+			}
+		} else if nextHopSample > totalSamples {
+			return WindowBounds{}, false
+		}
+		lookahead := 0
+		if totalSamples > nextHopSample {
+			lookahead = int(min(uint64(CenteredLookahead), totalSamples-nextHopSample))
+		}
+		center := int64(nextHopSample)
+		return WindowBounds{
+			SampleIndex: nextHopSample,
+			WindowStart: center - CenteredLookahead,
+			WindowEnd:   center + CenteredLookahead,
+			Lookahead:   lookahead,
+		}, true
+	case ModeCausal:
+		if !eof {
+			if totalSamples < nextHopSample || totalSamples-nextHopSample < HopFrames {
+				return WindowBounds{}, false
+			}
+			end := int64(nextHopSample + HopFrames)
+			return WindowBounds{
+				SampleIndex: nextHopSample,
+				WindowStart: end - WindowFrames,
+				WindowEnd:   end,
+				Lookahead:   0,
+			}, true
+		}
+		if nextHopSample >= totalSamples {
+			return WindowBounds{}, false
+		}
+		endUint := totalSamples
+		if totalSamples-nextHopSample > HopFrames {
+			endUint = nextHopSample + HopFrames
+		}
+		end := int64(endUint)
+		return WindowBounds{
+			SampleIndex: nextHopSample,
+			WindowStart: end - WindowFrames,
+			WindowEnd:   end,
+			Lookahead:   0,
+		}, true
+	default:
+		return WindowBounds{}, false
+	}
+}
+
+// RetainHistoryStart returns the earliest sample index that must remain buffered
+// after a drain. In ModeCausal it retains up to WindowFrames frames so an EOF
+// at the earliest possible next endpoint keeps full support, clipped to
+// [bufStart, totalSamples]. ModeCentered retains from nextHopSample-CenteredLookahead.
+func RetainHistoryStart(mode Mode, bufStart, totalSamples, nextHopSample uint64) uint64 {
+	if totalSamples <= bufStart {
+		return bufStart
+	}
+	var minNeeded uint64
+	switch mode {
+	case ModeCentered:
+		if nextHopSample > CenteredLookahead {
+			minNeeded = nextHopSample - CenteredLookahead
+		}
+	case ModeCausal:
+		if totalSamples > WindowFrames {
+			minNeeded = totalSamples - WindowFrames
+		}
+	default:
+		return bufStart
+	}
+	if minNeeded <= bufStart {
+		return bufStart
+	}
+	return min(minNeeded, totalSamples)
+}
+
 func (a *StreamAnalyzer) drainReady(eof bool) ([]Hop, error) {
 	var out []Hop
 	for {
-		var winStartSigned, winEndSigned int64
-		var sampleIdx uint64
-		var lookahead int
-
-		if a.mode == ModeCentered {
-			center := a.nextHopSample
-			if !eof {
-				if a.totalSamples < center+CenteredLookahead {
-					break
-				}
-			} else if center > a.totalSamples {
-				break
-			}
-			sampleIdx = center
-			winStartSigned = int64(center) - CenteredLookahead
-			winEndSigned = int64(center) + CenteredLookahead
-			if a.totalSamples > center {
-				lookahead = int(min(uint64(CenteredLookahead), a.totalSamples-center))
-			}
-		} else {
-			start := a.nextHopSample
-			end := start + hopSize
-			if !eof {
-				if a.totalSamples < end {
-					break
-				}
-			} else {
-				if start >= a.totalSamples {
-					break
-				}
-				end = a.totalSamples
-			}
-			sampleIdx = start
-			winEndSigned = int64(end)
-			winStartSigned = winEndSigned - fftWidth
-			lookahead = 0
+		bounds, ok := NextWindowBounds(a.mode, a.nextHopSample, a.totalSamples, eof)
+		if !ok {
+			break
 		}
 
-		hop, err := a.measureWindow(sampleIdx, winStartSigned, winEndSigned, lookahead)
+		hop, err := a.measureWindow(bounds.SampleIndex, bounds.WindowStart, bounds.WindowEnd, bounds.Lookahead)
 		if err != nil {
 			return out, err
 		}
@@ -360,16 +418,10 @@ func (a *StreamAnalyzer) measureWindow(sampleIdx uint64, winStartSigned, winEndS
 }
 
 func (a *StreamAnalyzer) trimBuffer() {
-	var minNeeded int64
-	if a.mode == ModeCentered {
-		minNeeded = int64(a.nextHopSample) - CenteredLookahead
-	} else {
-		minNeeded = int64(a.nextHopSample) + hopSize - fftWidth
-	}
-	if minNeeded <= int64(a.bufStart) {
+	keepFrom := RetainHistoryStart(a.mode, a.bufStart, a.totalSamples, a.nextHopSample)
+	if keepFrom <= a.bufStart {
 		return
 	}
-	keepFrom := min(uint64(minNeeded), a.totalSamples)
 	drop := int(keepFrom - a.bufStart)
 	if drop <= 0 {
 		return

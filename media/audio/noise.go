@@ -369,45 +369,12 @@ func (m *NoiseMonitor) Flush() ([]NoiseObservation, error) {
 func (m *NoiseMonitor) drainReady(eof bool) ([]NoiseObservation, error) {
 	var out []NoiseObservation
 	for {
-		var winStartSigned, winEndSigned int64
-		var sampleIdx uint64
-		var lookahead int
-
-		if m.mode == spectral.ModeCentered {
-			center := m.nextHopSample
-			if !eof {
-				if m.totalSamples < center+spectral.CenteredLookahead {
-					break
-				}
-			} else if center > m.totalSamples {
-				break
-			}
-			sampleIdx = center
-			winStartSigned = int64(center) - spectral.CenteredLookahead
-			winEndSigned = int64(center) + spectral.CenteredLookahead
-			if m.totalSamples > center {
-				lookahead = int(min(uint64(spectral.CenteredLookahead), m.totalSamples-center))
-			}
-		} else {
-			start := m.nextHopSample
-			end := start + HopFrames
-			if !eof {
-				if m.totalSamples < end {
-					break
-				}
-			} else {
-				if start >= m.totalSamples {
-					break
-				}
-				end = m.totalSamples
-			}
-			sampleIdx = start
-			winEndSigned = int64(end)
-			winStartSigned = winEndSigned - WindowFrames
-			lookahead = 0
+		bounds, ok := spectral.NextWindowBounds(m.mode, m.nextHopSample, m.totalSamples, eof)
+		if !ok {
+			break
 		}
 
-		obs := m.observeWindow(sampleIdx, winStartSigned, winEndSigned, lookahead)
+		obs := m.observeWindow(bounds.SampleIndex, bounds.WindowStart, bounds.WindowEnd, bounds.Lookahead)
 		out = append(out, obs)
 		m.nextHopSample += HopFrames
 		m.hopCount++
@@ -585,16 +552,10 @@ func (m *NoiseMonitor) measureHopSpectrum(stereo []float32, out *[SpectrumBins]f
 }
 
 func (m *NoiseMonitor) trimBuffer() {
-	var minNeeded int64
-	if m.mode == spectral.ModeCentered {
-		minNeeded = int64(m.nextHopSample) - spectral.CenteredLookahead
-	} else {
-		minNeeded = int64(m.nextHopSample) + HopFrames - WindowFrames
-	}
-	if minNeeded <= int64(m.bufStart) {
+	keepFrom := spectral.RetainHistoryStart(m.mode, m.bufStart, m.totalSamples, m.nextHopSample)
+	if keepFrom <= m.bufStart {
 		return
 	}
-	keepFrom := min(uint64(minNeeded), m.totalSamples)
 	drop := int(keepFrom - m.bufStart)
 	if drop <= 0 {
 		return
