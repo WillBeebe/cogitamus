@@ -147,6 +147,7 @@ type TrialResult struct {
 	Strategy     Strategy        `json:"strategy"`
 	Scores       labvinyl.Scores `json:"scores"`
 	Abstained    int             `json:"abstained"`
+	Bridged      int             `json:"bridged,omitempty"`
 	AdaptedShift int             `json:"adapted_shift"`
 	ModelCalls   int             `json:"model_calls"`
 	FailureMode  string          `json:"failure_mode"`
@@ -315,9 +316,19 @@ func blockCorr(a, b []float64) float64 {
 // RunTrial executes one (condition, strategy) pair under the strict 880ms
 // lab/vinyl.Verifier Commit-before-Reveal discipline.
 func RunTrial(ctx context.Context, cond ConditionSpec, strat Strategy, lesson labvinyl.Lesson, familiar []float64, scoreAdapter *model.DeterministicAdapter) (TrialResult, error) {
+	if lesson.Shift < -4 || lesson.Shift > 4 {
+		return TrialResult{}, fmt.Errorf("lesson shift %d out of range [-4, 4]", lesson.Shift)
+	}
+	if cond.SpeedRatio < 0 {
+		return TrialResult{}, fmt.Errorf("negative speed ratio %v", cond.SpeedRatio)
+	}
+	if (strat == StrategyStoredScore || strat == StrategyHybrid) && scoreAdapter == nil {
+		return TrialResult{}, fmt.Errorf("strategy %q requires non-nil scoreAdapter", strat)
+	}
+
 	rawTruth := labvinyl.Song(cond.RecordSeed, RecordDurationSec)
 	speed := cond.SpeedRatio
-	if speed <= 0 {
+	if speed == 0 {
 		speed = 1.0
 	}
 	truth := resampleLinear(rawTruth, speed)
@@ -336,12 +347,15 @@ func RunTrial(ctx context.Context, cond ConditionSpec, strat Strategy, lesson la
 
 	// Ring buffer of optical readings for strictly causal delayed stylus review.
 	var pending [labvinyl.HalfTurn + 1]labvinyl.Reading
-	currentShift := lesson.Shift
-	var shiftVotes [9]int
+	align := labvinyl.NewAlignment(lesson.Shift, 15)
 	var abstained int
+	var bridged int
 	var modelCalls int
 	var recentAgree [3]bool
 	var agreeCount int
+	var agreeStreak int
+	var dropoutRun int
+	lastNoiseVerdict := fari.NoiseUnreliableWindow
 
 	for tick := 0; tick < blocks+labvinyl.HalfTurn; tick++ {
 		if tick < blocks {
@@ -382,33 +396,27 @@ func RunTrial(ctx context.Context, cond ConditionSpec, strat Strategy, lesson la
 				valid = true
 
 			case StrategyHybrid:
-				// Gate optical observation with Fari abstention policy first so
-				// silent grooves / covered lens never hallucinate stored score.
-				abstainReason := fari.DecideAbstain(fari.AbstainRouteInput{
-					InScope:      true,
-					Unavailable:  !r.Valid,
-					Observed:     r.Valid,
-					SupportCount: uint64(boolToInt(r.Valid)),
-					Sufficient:   r.Valid,
-				})
-				if abstainReason != "" {
-					abstained++
-					valid = false
-				} else {
-					opt := r.Samples(currentShift)
+				if r.Valid {
+					dropoutRun = 0
+					opt := r.Samples(align.Shift())
 					stored, err := invokeStoredScore(ctx, scoreAdapter, tick)
 					if err != nil {
 						return TrialResult{}, err
 					}
 					modelCalls++
 					agrees := blockCorr(opt, stored) >= 0.70
+					if agrees {
+						agreeStreak++
+					} else {
+						agreeStreak = 0
+					}
 
 					// Track 3-turn temporal noise window via Fari NoiseRoute.
 					prevAgree := recentAgree[1]
 					currAgree := recentAgree[2]
 					recentAgree[0], recentAgree[1], recentAgree[2] = prevAgree, currAgree, agrees
 					agreeCount++
-					_ = fari.ClassifyNoise(fari.NoiseRouteInput{
+					lastNoiseVerdict = fari.ClassifyNoise(fari.NoiseRouteInput{
 						SameSubject: true,
 						WindowSpan:  2,
 						MaxSpan:     2,
@@ -420,15 +428,16 @@ func RunTrial(ctx context.Context, cond ConditionSpec, strat Strategy, lesson la
 						CurrEqNext:  recentAgree[1] == recentAgree[2],
 					})
 
+					repaired := align.Shift() != lesson.Shift
 					outcome := fari.Resolve(fari.ResolveRouteInput{
 						ValidLineage:     true,
 						DistinctRoots:    2,
 						PrimaryKnown:     true,
-						AltKnown:         true,
+						AltKnown:         agrees,
 						AltCompatible:    agrees,
 						Agrees:           agrees,
-						EvidencedRepair:  currentShift != lesson.Shift,
-						ConflictResolved: true,
+						EvidencedRepair:  repaired,
+						ConflictResolved: repaired,
 					})
 					switch outcome {
 					case fari.ResolvePrimary, fari.ResolveRepaired:
@@ -437,9 +446,52 @@ func RunTrial(ctx context.Context, cond ConditionSpec, strat Strategy, lesson la
 					case fari.ResolveAlternate:
 						pred = stored
 						valid = true
+						bridged++
 					default:
-						pred = opt
-						valid = true
+						abstained++
+						valid = false
+					}
+				} else {
+					dropoutRun++
+					// Bridge only short transient dropouts (<=2 ticks) when prior
+					// optical observations established stable agreement with the
+					// stored score; silent grooves and unconfirmed dropouts abstain.
+					canBridge := dropoutRun <= 2 && agreeStreak >= 3 && lastNoiseVerdict == fari.NoiseStable
+					abstainReason := fari.DecideAbstain(fari.AbstainRouteInput{
+						InScope:      true,
+						Unavailable:  !canBridge,
+						Observed:     canBridge,
+						SupportCount: uint64(agreeStreak),
+						Sufficient:   canBridge,
+					})
+					if abstainReason != "" {
+						abstained++
+						valid = false
+					} else {
+						stored, err := invokeStoredScore(ctx, scoreAdapter, tick)
+						if err != nil {
+							return TrialResult{}, err
+						}
+						modelCalls++
+						outcome := fari.Resolve(fari.ResolveRouteInput{
+							ValidLineage:     true,
+							DistinctRoots:    2,
+							PrimaryKnown:     false,
+							AltKnown:         true,
+							AltCompatible:    true,
+							Agrees:           false,
+							EvidencedRepair:  false,
+							ConflictResolved: false,
+						})
+						switch outcome {
+						case fari.ResolveAlternate:
+							pred = stored
+							valid = true
+							bridged++
+						default:
+							abstained++
+							valid = false
+						}
 					}
 				}
 			default:
@@ -466,17 +518,7 @@ func RunTrial(ctx context.Context, cond ConditionSpec, strat Strategy, lesson la
 			// stylus reference blocks (never future blocks).
 			if strat == StrategyHybrid && check.Valid {
 				if bestShift, ok := labvinyl.BestShift(pending[i%len(pending)], ref); ok {
-					shiftVotes[bestShift+4]++
-					winner, maxVotes := currentShift, 0
-					for k, votes := range shiftVotes {
-						if votes > maxVotes {
-							maxVotes = votes
-							winner = k - 4
-						}
-					}
-					if maxVotes >= 5 {
-						currentShift = winner
-					}
+					align.Observe(bestShift)
 				}
 			}
 		}
@@ -487,25 +529,20 @@ func RunTrial(ctx context.Context, cond ConditionSpec, strat Strategy, lesson la
 		return TrialResult{}, fmt.Errorf("lead time %.3fms below required %.3fms", scores.MinLeadMS, MinRequiredLeadMS)
 	}
 
+	adaptedShift := align.Shift()
 	return TrialResult{
 		Condition:    cond.Name,
 		Strategy:     strat,
 		Scores:       scores,
 		Abstained:    abstained,
-		AdaptedShift: currentShift,
+		Bridged:      bridged,
+		AdaptedShift: adaptedShift,
 		ModelCalls:   modelCalls,
-		FailureMode:  classifyFailureMode(cond.Name, strat, scores, abstained, currentShift, lesson.Shift),
+		FailureMode:  classifyFailureMode(cond.Name, strat, scores, abstained, bridged, adaptedShift, lesson.Shift),
 	}, nil
 }
 
-func boolToInt(b bool) int {
-	if b {
-		return 1
-	}
-	return 0
-}
-
-func classifyFailureMode(cond ConditionName, strat Strategy, s labvinyl.Scores, abstained, adaptedShift, inheritedShift int) string {
+func classifyFailureMode(cond ConditionName, strat Strategy, s labvinyl.Scores, abstained, bridged, adaptedShift, inheritedShift int) string {
 	switch cond {
 	case ConditionSilentGrooves:
 		if s.Valid == 0 && abstained == s.Blocks {
@@ -533,6 +570,9 @@ func classifyFailureMode(cond ConditionName, strat Strategy, s labvinyl.Scores, 
 			return "ignored_camera_oracle: relied purely on memorized score without optical grounding"
 		}
 	case ConditionFrameDropout:
+		if strat == StrategyHybrid && bridged > 0 && s.Corr >= 0.90 {
+			return fmt.Sprintf("bridged_transient_dropout: bridged %d dropped blocks via ResolveAlternate, abstained on %d unconfirmed blocks", bridged, abstained)
+		}
 		if abstained > 0 && s.Corr >= 0.80 {
 			return fmt.Sprintf("partial_dropout_abstention: abstained on %d/%d unbridged burst-dropout blocks", abstained, s.Blocks)
 		}

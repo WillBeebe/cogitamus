@@ -85,6 +85,14 @@ func TestTransferWorkloadAllConditionsAndStrategies(t *testing.T) {
 		byKey[string(r.Condition)+"/"+string(r.Strategy)] = r
 	}
 
+	// 0. Baseline: all strategies achieve high correlation on the familiar calibrated record.
+	for _, strat := range AllStrategies() {
+		r := byKey[string(ConditionBaseline)+"/"+string(strat)]
+		if r.Scores.Corr < 0.90 {
+			t.Errorf("baseline/%s expected corr >= 0.90, got %.4f", strat, r.Scores.Corr)
+		}
+	}
+
 	// 1. Silent grooves: optical_only and hybrid must abstain (0 valid blocks);
 	// stored_score hallucinates full playback.
 	for _, strat := range []Strategy{StrategyOpticalOnly, StrategyHybrid} {
@@ -96,6 +104,25 @@ func TestTransferWorkloadAllConditionsAndStrategies(t *testing.T) {
 	}
 	if r := byKey[string(ConditionSilentGrooves)+"/"+string(StrategyStoredScore)]; r.Scores.Valid != r.Scores.Blocks {
 		t.Errorf("silent_grooves/stored_score expected hallucinated blocks=%d, got %d", r.Scores.Blocks, r.Scores.Valid)
+	}
+
+	// 2. Frame dropout: hybrid bridges transient dropouts via ResolveAlternate
+	// once prior optical agreement is established, while abstaining on unconfirmed dropouts.
+	optDropout := byKey[string(ConditionFrameDropout)+"/"+string(StrategyOpticalOnly)]
+	hybDropout := byKey[string(ConditionFrameDropout)+"/"+string(StrategyHybrid)]
+	if hybDropout.Bridged == 0 {
+		t.Errorf("frame_dropout/hybrid expected bridged > 0 via ResolveAlternate, got 0")
+	}
+	if hybDropout.Scores.Valid <= optDropout.Scores.Valid {
+		t.Errorf("frame_dropout/hybrid valid (%d) should exceed optical_only valid (%d)",
+			hybDropout.Scores.Valid, optDropout.Scores.Valid)
+	}
+	if hybDropout.Abstained == 0 {
+		t.Errorf("frame_dropout/hybrid expected abstained > 0 on initial unconfirmed dropouts, got 0")
+	}
+	if hybDropout.Scores.Corr < optDropout.Scores.Corr {
+		t.Errorf("frame_dropout/hybrid corr (%.4f) should be >= optical_only corr (%.4f)",
+			hybDropout.Scores.Corr, optDropout.Scores.Corr)
 	}
 
 	// 2. Wrong familiar record: stored_score fails (<0.25 corr), optical_only and hybrid track Song(9,12) (>0.90).
@@ -129,6 +156,34 @@ func TestTransferWorkloadAllConditionsAndStrategies(t *testing.T) {
 	if hybShifted.Scores.Corr <= optShifted.Scores.Corr+0.20 {
 		t.Errorf("shifted_camera/hybrid (%.4f) should substantially outperform optical_only (%.4f)",
 			hybShifted.Scores.Corr, optShifted.Scores.Corr)
+	}
+}
+
+func TestRunTrialValidationErrors(t *testing.T) {
+	ctx := context.Background()
+	cond := DefaultConditions()[0]
+	familiar := labvinyl.Song(FamiliarSongSeed, RecordDurationSec)
+	adapter, err := newStoredScoreAdapter(familiar)
+	if err != nil {
+		t.Fatalf("newStoredScoreAdapter: %v", err)
+	}
+
+	for _, badShift := range []int{-5, 5} {
+		if _, err := RunTrial(ctx, cond, StrategyOpticalOnly, labvinyl.Lesson{Shift: badShift}, familiar, adapter); err == nil {
+			t.Errorf("expected error for out-of-range lesson shift %d", badShift)
+		}
+	}
+
+	for _, strat := range []Strategy{StrategyStoredScore, StrategyHybrid} {
+		if _, err := RunTrial(ctx, cond, strat, labvinyl.Lesson{Shift: 3}, familiar, nil); err == nil {
+			t.Errorf("expected error for nil scoreAdapter with strategy %q", strat)
+		}
+	}
+
+	badSpeed := cond
+	badSpeed.SpeedRatio = -1.0
+	if _, err := RunTrial(ctx, badSpeed, StrategyOpticalOnly, labvinyl.Lesson{Shift: 3}, familiar, adapter); err == nil {
+		t.Errorf("expected error for negative speed ratio %v", badSpeed.SpeedRatio)
 	}
 }
 

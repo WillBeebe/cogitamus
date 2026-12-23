@@ -196,15 +196,16 @@
       "strategy": "hybrid",
       "scores": {
         "blocks": 600,
-        "valid": 539,
-        "corr": 0.9436098894318119,
-        "snr": 9.097729213496372,
+        "valid": 598,
+        "corr": 0.9903131513579495,
+        "snr": 17.064411664461744,
         "minLeadMs": 879.999999999999
       },
-      "abstained": 61,
+      "abstained": 2,
+      "bridged": 59,
       "adapted_shift": 3,
-      "model_calls": 539,
-      "failure_mode": "partial_dropout_abstention: abstained on 61/600 unbridged burst-dropout blocks"
+      "model_calls": 598,
+      "failure_mode": "bridged_transient_dropout: bridged 59 dropped blocks via ResolveAlternate, abstained on 2 unconfirmed blocks"
     },
     {
       "condition": "speed_change",
@@ -287,8 +288,8 @@
       "scores": {
         "blocks": 600,
         "valid": 600,
-        "corr": 0.9390009230913599,
-        "snr": 8.724307596369673,
+        "corr": 0.9439416065088901,
+        "snr": 9.125663953519153,
         "minLeadMs": 879.999999999999
       },
       "abstained": 0,
@@ -365,13 +366,13 @@
     },
     {
       "strategy": "hybrid",
-      "mean_corr": 0.8112112279243243,
+      "mean_corr": 0.8198185521482689,
       "min_corr": 0,
-      "mean_snr": -7.095171158874674,
+      "mean_snr": -5.700498024188864,
       "min_lead_ms": 879.999999999999,
       "total_blocks": 3600,
-      "total_valid": 2939,
-      "total_abstains": 661
+      "total_valid": 2998,
+      "total_abstains": 602
     }
   ]
 }
