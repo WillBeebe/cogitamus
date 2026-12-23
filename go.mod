@@ -3,14 +3,14 @@ module github.com/WillBeebe/cogitamus
 go 1.26.0
 
 require (
-	github.com/WillBeebe/fari/wire v0.0.0-20261218081716-41a3b86ffdc6
+	github.com/WillBeebe/fari/wire v0.0.0-20261223010157-3c7ceace12a8
 	github.com/WillBeebe/memoria v0.0.0-20261219150614-41869147be37
 	github.com/WillBeebe/nectere v1.20.2
-	github.com/WillBeebe/nexum/v3 v3.5.1-0.20261218065237-0803000bdab0
+	github.com/WillBeebe/nexum/v3 v3.7.0
 )
 
 require (
-	github.com/WillBeebe/comlink v1.4.1-0.20261216071417-94cd099bd120 // indirect
+	github.com/WillBeebe/comlink v1.6.0 // indirect
 	github.com/google/jsonschema-go v0.4.2 // indirect
 	github.com/modelcontextprotocol/go-sdk v1.4.1 // indirect
 	github.com/segmentio/asm v1.1.3 // indirect
