@@ -794,3 +794,294 @@ func TestReworkRegressionFixes(t *testing.T) {
 		t.Fatal("missing CapSupportedAnswer in minimal cuts")
 	}
 }
+
+func TestReworkGen3MinimalCutValidationAndParity(t *testing.T) {
+	// 1. Non-minimal vertex cut under ScopeBaseCutsToReader must evaluate TargetReaderNode (k=1)
+	// before accepting a size-2 provider cut.
+	spreadTopo, err := BuildTrefoilRoutedTopology(
+		RoutingSharedLinks,
+		512,
+		1,
+		2048,
+		BuildDomainSpreadControlPlacement(),
+	)
+	if err != nil {
+		t.Fatalf("BuildTrefoilRoutedTopology: %v", err)
+	}
+	scopedCuts, err := FindCapabilityMinimalCuts(MinimalCutInput{
+		Topology:              spreadTopo,
+		TargetReaderNode:      "X0",
+		ScopeBaseCutsToReader: true,
+	})
+	if err != nil {
+		t.Fatalf("FindCapabilityMinimalCuts(scoped): %v", err)
+	}
+	for _, cut := range scopedCuts {
+		if cut.Capability == CapSupportedAnswer {
+			continue
+		}
+		if cut.MinimalCutSize != 1 || cut.VertexCutSize != 1 || !cut.VerifiedMinimal {
+			t.Fatalf("scoped %s expected minimal vertex cut size 1, got %+v", cut.Capability, cut)
+		}
+		if cut.Capability == CapControlD && !slices.Equal(cut.VertexCutUnits, []string{"X0"}) {
+			t.Fatalf("scoped CapControlD expected vertex cut [X0], got %v", cut.VertexCutUnits)
+		}
+	}
+
+	unscopedCuts, err := FindCapabilityMinimalCuts(MinimalCutInput{
+		Topology:              spreadTopo,
+		TargetReaderNode:      "X0",
+		ScopeBaseCutsToReader: false,
+	})
+	if err != nil {
+		t.Fatalf("FindCapabilityMinimalCuts(unscoped): %v", err)
+	}
+	for _, cut := range unscopedCuts {
+		if cut.Capability == CapControlD {
+			if cut.VertexCutSize != 2 || !cut.VerifiedMinimal {
+				t.Fatalf("unscoped CapControlD expected vertex cut size 2, got %+v", cut)
+			}
+		}
+	}
+
+	// 2a. fastCanDeliverSupportedAnswer parity with SimulateDelivery on PacketSpec.DeadlineTick.
+	topoLat2, err := BuildSixSlotTopology("octahedron", 600) // 12 links * 50 B/tick
+	if err != nil {
+		t.Fatalf("BuildSixSlotTopology: %v", err)
+	}
+	for i := range topoLat2.Links {
+		topoLat2.Links[i].LatencyTicks = 2
+	}
+	topoLat2.Vertices[0].Capabilities = []Capability{CapResolver, CapAuthority}
+	topoLat2.Vertices[0].AuthorityScopes = []string{"room-X"}
+	topoLat2.Vertices[1].Capabilities = []Capability{CapPrimaryObserver}
+	vMapLat2 := make(map[string]VertexSpec, len(topoLat2.Vertices))
+	for _, v := range topoLat2.Vertices {
+		vMapLat2[v.ID] = v
+	}
+
+	for _, pktQID := range []string{"q1", ""} {
+		in := MinimalCutInput{
+			Topology: topoLat2,
+			Packets: []PacketSpec{{
+				PacketID:     "pkt-exp-dl",
+				Kind:         PacketEvidence,
+				SourceNode:   "S1",
+				DestNode:     "S0",
+				CreatedTick:  0,
+				DeadlineTick: 1,
+				SizeBytes:    50,
+				FactID:       "f1",
+				QuestionID:   pktQID,
+			}},
+			Probes: []ProbeSpec{{
+				ProbeID:               "p1",
+				QuestionID:            "q1",
+				TargetNode:            "S0",
+				DeadlineTick:          5,
+				RequiredAuthorities:   []string{"room-X"},
+				AcceptableSupportSets: [][]string{{"f1"}},
+				ExpectedAnswer:        "yes",
+				AnswerableIntact:      true,
+			}},
+		}
+		sim, err := SimulateDelivery(SimulationInput{
+			EpisodeID: "ep-pkt-dl",
+			Topology:  in.Topology,
+			Packets:   in.Packets,
+			Probes:    in.Probes,
+		})
+		if err != nil {
+			t.Fatalf("SimulateDelivery(pktQID=%q): %v", pktQID, err)
+		}
+		if sim.SucceededProbes != 0 || sim.ProbeOutcomes[0].FirstMissingPrerequisite == nil ||
+			sim.ProbeOutcomes[0].FirstMissingPrerequisite.Kind != BlockerExpiredDeadline {
+			t.Fatalf("expected BlockerExpiredDeadline for pktQID=%q, got %+v", pktQID, sim.ProbeOutcomes[0])
+		}
+		if fastCanDeliverSupportedAnswer(in, vMapLat2, nil, nil) {
+			t.Fatalf("fastCanDeliverSupportedAnswer returned true for expired packet (pktQID=%q)", pktQID)
+		}
+	}
+
+	// 2b. Per-hop serialization delay parity when SizeBytes > bw and len(offV) >= 3.
+	topoSer, err := BuildSixSlotTopology("octahedron", 600) // 50 B/tick per link, lat=1
+	if err != nil {
+		t.Fatalf("BuildSixSlotTopology: %v", err)
+	}
+	topoSer.Vertices[0].Capabilities = []Capability{CapResolver, CapAuthority}
+	topoSer.Vertices[0].AuthorityScopes = []string{"room-X"}
+	topoSer.Vertices[1].Capabilities = []Capability{CapPrimaryObserver}
+	topoSer.Vertices[2].Capabilities = []Capability{CapMemoryReplica}
+	vMapSer := make(map[string]VertexSpec, len(topoSer.Vertices))
+	for _, v := range topoSer.Vertices {
+		vMapSer[v.ID] = v
+	}
+	// SizeBytes=200 over bw=50 takes 4 serialization ticks + 1 lat - 1 = arrival tick 4.
+	// With ProbeSpec.DeadlineTick=3 and 3 offline unrelated vertices (S3, S4, S5),
+	// SimulateDelivery fails and fastCanDeliverSupportedAnswer must also return false.
+	serInput := MinimalCutInput{
+		Topology: topoSer,
+		Packets: []PacketSpec{
+			{
+				PacketID:     "pkt-ser-evid",
+				Kind:         PacketEvidence,
+				SourceNode:   "S1",
+				DestNode:     "S0",
+				CreatedTick:  0,
+				DeadlineTick: 5,
+				SizeBytes:    200,
+				FactID:       "f-ser",
+				QuestionID:   "q-ser",
+			},
+			{
+				PacketID:     "pkt-ser-rep",
+				Kind:         PacketReplica,
+				SourceNode:   "S2",
+				DestNode:     "S0",
+				CreatedTick:  0,
+				DeadlineTick: 2,
+				SizeBytes:    200, // arrives at tick 4 > packet deadline 2
+				ReplicaID:    "rep-ser",
+			},
+		},
+		Probes: []ProbeSpec{{
+			ProbeID:               "p-ser",
+			QuestionID:            "q-ser",
+			TargetNode:            "S0",
+			DeadlineTick:          3,
+			RequiredAuthorities:   []string{"room-X"},
+			AcceptableSupportSets: [][]string{{"f-ser"}},
+			ExpectedAnswer:        "yes",
+			AnswerableIntact:      true,
+		}},
+	}
+	off3 := []string{"S3", "S4", "S5"}
+	simSer, err := SimulateDelivery(SimulationInput{
+		EpisodeID: "ep-ser",
+		Topology:  serInput.Topology,
+		Faults:    FaultScenario{Name: "off3", OfflineVertices: off3},
+		Packets:   serInput.Packets,
+		Probes:    serInput.Probes,
+	})
+	if err != nil {
+		t.Fatalf("SimulateDelivery(ser): %v", err)
+	}
+	if simSer.SucceededProbes != 0 {
+		t.Fatalf("expected 0 succeeded probes under serialization delay, got %+v", simSer.ProbeOutcomes[0])
+	}
+	if fastCanDeliverSupportedAnswer(serInput, vMapSer, off3, nil) {
+		t.Fatal("fastCanDeliverSupportedAnswer ignored serialization delay for len(offV) >= 3")
+	}
+	// Also test replica packet expiration when probe deadline is generous (DeadlineTick=10).
+	repSerInput := serInput
+	repSerInput.Probes = []ProbeSpec{{
+		ProbeID:               "p-rep-ser",
+		QuestionID:            "q-rep-ser",
+		TargetNode:            "S0",
+		DeadlineTick:          10,
+		RequiredAuthorities:   []string{"room-X"},
+		RequiredReplicas:      []string{"rep-ser"},
+		AcceptableSupportSets: [][]string{{"f-ser"}},
+		ExpectedAnswer:        "yes",
+		AnswerableIntact:      true,
+	}}
+	repSim, err := SimulateDelivery(SimulationInput{
+		EpisodeID: "ep-rep-ser",
+		Topology:  repSerInput.Topology,
+		Packets:   repSerInput.Packets,
+		Probes:    repSerInput.Probes,
+	})
+	if err != nil {
+		t.Fatalf("SimulateDelivery(rep-ser): %v", err)
+	}
+	if repSim.SucceededProbes != 0 || repSim.ProbeOutcomes[0].FirstMissingPrerequisite == nil ||
+		repSim.ProbeOutcomes[0].FirstMissingPrerequisite.Kind != BlockerExpiredDeadline {
+		t.Fatalf("expected expired replica deadline blocker, got %+v", repSim.ProbeOutcomes[0])
+	}
+	if fastCanDeliverSupportedAnswer(repSerInput, vMapSer, nil, nil) {
+		t.Fatal("fastCanDeliverSupportedAnswer accepted expired PacketReplica")
+	}
+
+	// 3. Negative-value rejections & ProbeSpec/Topology validation.
+	validProbe := ProbeSpec{
+		ProbeID:               "p-ok",
+		QuestionID:            "q-ok",
+		TargetNode:            "S0",
+		DeadlineTick:          5,
+		RequiredAuthorities:   []string{"room-X"},
+		AcceptableSupportSets: [][]string{{"f1"}},
+		ExpectedAnswer:        "yes",
+		AnswerableIntact:      true,
+	}
+	if _, err := SimulateDelivery(SimulationInput{
+		EpisodeID: "ep-neg-maxticks",
+		Topology:  topoSer,
+		Probes:    []ProbeSpec{validProbe},
+		MaxTicks:  -1,
+	}); !errors.Is(err, ErrInvalidConfig) {
+		t.Fatalf("expected ErrInvalidConfig for MaxTicks < 0, got %v", err)
+	}
+	negDLProbe := validProbe
+	negDLProbe.DeadlineTick = -1
+	if _, err := SimulateDelivery(SimulationInput{
+		EpisodeID: "ep-neg-prdl",
+		Topology:  topoSer,
+		Probes:    []ProbeSpec{negDLProbe},
+	}); !errors.Is(err, ErrInvalidConfig) {
+		t.Fatalf("expected ErrInvalidConfig for ProbeSpec.DeadlineTick < 0, got %v", err)
+	}
+	if _, err := FindCapabilityMinimalCuts(MinimalCutInput{
+		Topology:         topoSer,
+		MaxVertexSearchK: -1,
+	}); !errors.Is(err, ErrInvalidConfig) {
+		t.Fatalf("expected ErrInvalidConfig for MaxVertexSearchK < 0, got %v", err)
+	}
+	badScopeProbe := validProbe
+	badScopeProbe.ScopePin = "bad scope"
+	if _, err := SimulateDelivery(SimulationInput{
+		EpisodeID: "ep-bad-scope",
+		Topology:  topoSer,
+		Probes:    []ProbeSpec{badScopeProbe},
+	}); !errors.Is(err, ErrInvalidConfig) {
+		t.Fatalf("expected ErrInvalidConfig for invalid ScopePin, got %v", err)
+	}
+	dupFactProbe := validProbe
+	dupFactProbe.AcceptableSupportSets = [][]string{{"f1", "f1"}}
+	if _, err := SimulateDelivery(SimulationInput{
+		EpisodeID: "ep-dup-fact",
+		Topology:  topoSer,
+		Probes:    []ProbeSpec{dupFactProbe},
+	}); !errors.Is(err, ErrInvalidConfig) {
+		t.Fatalf("expected ErrInvalidConfig for duplicate fact id in support set, got %v", err)
+	}
+	badFactIDProbe := validProbe
+	badFactIDProbe.AcceptableSupportSets = [][]string{{"bad id"}}
+	if _, err := SimulateDelivery(SimulationInput{
+		EpisodeID: "ep-bad-factid",
+		Topology:  topoSer,
+		Probes:    []ProbeSpec{badFactIDProbe},
+	}); !errors.Is(err, ErrInvalidConfig) {
+		t.Fatalf("expected ErrInvalidConfig for invalid fact id in support set, got %v", err)
+	}
+	if _, err := FindCapabilityMinimalCuts(MinimalCutInput{
+		Topology: topoSer,
+		Probes:   []ProbeSpec{badScopeProbe},
+	}); !errors.Is(err, ErrInvalidConfig) {
+		t.Fatalf("expected ErrInvalidConfig in FindCapabilityMinimalCuts for invalid ScopePin, got %v", err)
+	}
+
+	// TopologySpec.Validate must reject undeclared vertex Dependencies & CapabilityDeps even when len(t.Dependencies)==0.
+	topoBadDep, _ := BuildSixSlotTopology("octahedron", 600)
+	topoBadDep.Vertices[0].Dependencies = []string{"undeclared-dep"}
+	if err := topoBadDep.Validate(); !errors.Is(err, ErrInvalidTopology) {
+		t.Fatalf("expected ErrInvalidTopology for undeclared vertex dependency, got %v", err)
+	}
+	topoBadCapDep, _ := BuildSixSlotTopology("octahedron", 600)
+	topoBadCapDep.Vertices[0].Capabilities = []Capability{CapPrimaryObserver}
+	topoBadCapDep.Vertices[0].CapabilityDeps = map[Capability][]string{
+		CapPrimaryObserver: {"undeclared-cap-dep"},
+	}
+	if err := topoBadCapDep.Validate(); !errors.Is(err, ErrInvalidTopology) {
+		t.Fatalf("expected ErrInvalidTopology for undeclared capability dependency, got %v", err)
+	}
+}

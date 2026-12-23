@@ -243,6 +243,60 @@ type simPacket struct {
 	inQueue         bool
 }
 
+func validatePacketsAndProbes(packets []PacketSpec, probes []ProbeSpec) (int64, error) {
+	seenPkt := make(map[string]struct{}, len(packets))
+	var maxDeadline int64
+	for _, p := range packets {
+		if err := p.Validate(); err != nil {
+			return 0, err
+		}
+		if _, dup := seenPkt[p.PacketID]; dup {
+			return 0, fmt.Errorf("%w: duplicate packet_id %q", ErrInvalidConfig, p.PacketID)
+		}
+		seenPkt[p.PacketID] = struct{}{}
+		if p.DeadlineTick > maxDeadline {
+			maxDeadline = p.DeadlineTick
+		}
+	}
+	for _, pr := range probes {
+		if !spec.IsValidID(pr.ProbeID) || !spec.IsValidID(pr.QuestionID) || !spec.IsValidID(pr.TargetNode) {
+			return 0, fmt.Errorf("%w: invalid probe identifiers on %q", ErrInvalidConfig, pr.ProbeID)
+		}
+		if pr.ScopePin != "" {
+			if !spec.IsValidID(pr.ScopePin) {
+				return 0, fmt.Errorf("%w: probe %q invalid scope_pin %q", ErrInvalidConfig, pr.ProbeID, pr.ScopePin)
+			}
+		} else if !spec.IsValidID("node-" + pr.TargetNode) {
+			return 0, fmt.Errorf("%w: probe %q derived scope_pin exceeds id bounds", ErrInvalidConfig, pr.ProbeID)
+		}
+		if pr.DeadlineTick < 0 {
+			return 0, fmt.Errorf("%w: probe %q deadline_tick=%d must be >= 0", ErrInvalidConfig, pr.ProbeID, pr.DeadlineTick)
+		}
+		if pr.ProcessingTicks < 0 {
+			return 0, fmt.Errorf("%w: probe %q processing_ticks=%d must be >= 0", ErrInvalidConfig, pr.ProbeID, pr.ProcessingTicks)
+		}
+		for i, set := range pr.AcceptableSupportSets {
+			if len(set) == 0 {
+				return 0, fmt.Errorf("%w: probe %q has empty support set at index %d", ErrInvalidConfig, pr.ProbeID, i)
+			}
+			seenFact := make(map[string]struct{}, len(set))
+			for _, id := range set {
+				if !spec.IsValidID(id) {
+					return 0, fmt.Errorf("%w: probe %q has invalid fact id %q in support set %d", ErrInvalidConfig, pr.ProbeID, id, i)
+				}
+				if _, dup := seenFact[id]; dup {
+					return 0, fmt.Errorf("%w: probe %q has duplicate fact id %q in support set %d", ErrInvalidConfig, pr.ProbeID, id, i)
+				}
+				seenFact[id] = struct{}{}
+			}
+		}
+		if pr.DeadlineTick > maxDeadline {
+			maxDeadline = pr.DeadlineTick
+		}
+	}
+	return maxDeadline, nil
+}
+
 // SimulateDelivery replays packetized evidence, replica, and control-challenge
 // traffic over an explicit capacity-limited topology and diagnoses every probe's
 // first missing prerequisite and full list of active blockers.
@@ -257,45 +311,17 @@ func SimulateDelivery(in SimulationInput) (SimulationResult, error) {
 	if !spec.IsValidID(epID) {
 		return SimulationResult{}, fmt.Errorf("%w: invalid episode_id %q", ErrInvalidConfig, epID)
 	}
-
-	seenPkt := make(map[string]struct{}, len(in.Packets))
-	var maxDeadline int64
-	for _, p := range in.Packets {
-		if err := p.Validate(); err != nil {
-			return SimulationResult{}, err
-		}
-		if _, dup := seenPkt[p.PacketID]; dup {
-			return SimulationResult{}, fmt.Errorf("%w: duplicate packet_id %q", ErrInvalidConfig, p.PacketID)
-		}
-		seenPkt[p.PacketID] = struct{}{}
-		if p.DeadlineTick > maxDeadline {
-			maxDeadline = p.DeadlineTick
-		}
+	if in.MaxTicks < 0 {
+		return SimulationResult{}, fmt.Errorf("%w: max_ticks=%d must be >= 0", ErrInvalidConfig, in.MaxTicks)
 	}
-	for _, pr := range in.Probes {
-		if !spec.IsValidID(pr.ProbeID) || !spec.IsValidID(pr.QuestionID) || !spec.IsValidID(pr.TargetNode) {
-			return SimulationResult{}, fmt.Errorf("%w: invalid probe identifiers on %q", ErrInvalidConfig, pr.ProbeID)
-		}
-		if pr.ProcessingTicks < 0 {
-			return SimulationResult{}, fmt.Errorf("%w: probe %q processing_ticks=%d must be >= 0", ErrInvalidConfig, pr.ProbeID, pr.ProcessingTicks)
-		}
-		for i, set := range pr.AcceptableSupportSets {
-			if len(set) == 0 {
-				return SimulationResult{}, fmt.Errorf("%w: probe %q has empty support set at index %d", ErrInvalidConfig, pr.ProbeID, i)
-			}
-			for _, id := range set {
-				if strings.TrimSpace(id) == "" {
-					return SimulationResult{}, fmt.Errorf("%w: probe %q has empty fact id in support set %d", ErrInvalidConfig, pr.ProbeID, i)
-				}
-			}
-		}
-		if pr.DeadlineTick > maxDeadline {
-			maxDeadline = pr.DeadlineTick
-		}
+
+	maxDeadline, err := validatePacketsAndProbes(in.Packets, in.Probes)
+	if err != nil {
+		return SimulationResult{}, err
 	}
 
 	maxTicks := in.MaxTicks
-	if maxTicks <= 0 {
+	if maxTicks == 0 {
 		maxTicks = max(maxDeadline+20, 64)
 	}
 
@@ -814,10 +840,12 @@ func diagnoseProbe(
 
 	// Collect facts available at pr.TargetNode with their earliest arrival tick.
 	factArrival := make(map[string]int64)
+	factOnTimeArrival := make(map[string]int64)
 	if targetOnline {
 		for _, f := range in.LocalSnapshots[pr.TargetNode] {
 			if !unavailFacts[f] {
 				factArrival[f] = 0
+				factOnTimeArrival[f] = 0
 			}
 		}
 	}
@@ -826,6 +854,7 @@ func diagnoseProbe(
 	factExpired := make(map[string]bool)
 	questionExpired := false
 	replicaArrival := make(map[string]int64)
+	replicaOnTime := make(map[string]bool)
 
 	for _, p := range pkts {
 		if p.spec.QuestionID == pr.QuestionID && p.expiredDeadline {
@@ -836,7 +865,11 @@ func diagnoseProbe(
 				if prev, ok := factArrival[p.spec.FactID]; !ok || p.deliveryTick < prev {
 					factArrival[p.spec.FactID] = p.deliveryTick
 				}
-				if p.expiredDeadline {
+				if !p.expiredDeadline {
+					if prev, ok := factOnTimeArrival[p.spec.FactID]; !ok || p.deliveryTick < prev {
+						factOnTimeArrival[p.spec.FactID] = p.deliveryTick
+					}
+				} else {
 					factExpired[p.spec.FactID] = true
 				}
 			} else if p.dropped {
@@ -852,6 +885,9 @@ func diagnoseProbe(
 			if prev, ok := replicaArrival[p.spec.ReplicaID]; !ok || p.deliveryTick < prev {
 				replicaArrival[p.spec.ReplicaID] = p.deliveryTick
 			}
+			if !p.expiredDeadline {
+				replicaOnTime[p.spec.ReplicaID] = true
+			}
 		}
 	}
 
@@ -866,7 +902,7 @@ func diagnoseProbe(
 		})
 	}
 
-	// 1. Evaluate AcceptableSupportSets (missing facts vs late arrival).
+	// 1. Evaluate AcceptableSupportSets (preferring on-time packets, distinguishing missing facts vs late arrival).
 	var (
 		matchedSet     []string
 		completionTick int64
@@ -876,27 +912,41 @@ func diagnoseProbe(
 	if !pr.AnswerableIntact || len(pr.AcceptableSupportSets) == 0 {
 		addBlocker(BlockerMissingFact, pr.QuestionID, "not_observed", "no acceptable support set exists for unanswerable/unobserved probe")
 	} else {
-		bestTime := int64(-1)
-		for _, set := range pr.AcceptableSupportSets {
-			if len(set) == 0 {
-				continue
-			}
-			setOK := true
-			maxT := int64(0)
-			for _, f := range set {
-				t, ok := factArrival[f]
-				if !ok || unavailFacts[f] {
-					setOK = false
-					break
+		evalSupportSets := func(arrivals map[string]int64) ([]string, int64, bool) {
+			var bestSet []string
+			bestTime := int64(-1)
+			found := false
+			for _, set := range pr.AcceptableSupportSets {
+				if len(set) == 0 {
+					continue
 				}
-				if t > maxT {
-					maxT = t
+				setOK := true
+				maxT := int64(0)
+				for _, f := range set {
+					t, ok := arrivals[f]
+					if !ok || unavailFacts[f] {
+						setOK = false
+						break
+					}
+					if t > maxT {
+						maxT = t
+					}
+				}
+				if setOK && (!found || maxT < bestTime) {
+					found = true
+					bestTime = maxT
+					bestSet = slices.Clone(set)
 				}
 			}
-			if setOK && (!hasCompleteSet || maxT < bestTime) {
-				hasCompleteSet = true
-				bestTime = maxT
-				matchedSet = slices.Clone(set)
+			return bestSet, bestTime, found
+		}
+
+		var bestTime int64
+		matchedSet, bestTime, hasCompleteSet = evalSupportSets(factOnTimeArrival)
+		if !hasCompleteSet {
+			matchedSet, bestTime, hasCompleteSet = evalSupportSets(factArrival)
+			if hasCompleteSet {
+				anyFactExpired = true
 			}
 		}
 
@@ -951,13 +1001,14 @@ func diagnoseProbe(
 				if slices.Contains(v.LocalSnapshots, repID) {
 					ok = true
 					t = 0
+					replicaOnTime[repID] = true
 					break
 				}
 			}
 		}
 		if !ok {
 			addBlocker(BlockerReplicaUnavailable, repID, "replica_missing", fmt.Sprintf("required replica %q unavailable in component", repID))
-		} else if pr.DeadlineTick > 0 && t > pr.DeadlineTick {
+		} else if pr.DeadlineTick <= 0 || !replicaOnTime[repID] || t > pr.DeadlineTick {
 			anyFactExpired = true
 		}
 	}

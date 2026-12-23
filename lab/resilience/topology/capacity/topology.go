@@ -356,18 +356,14 @@ func (t TopologySpec) Validate() error {
 			}
 		}
 		for _, depID := range v.Dependencies {
-			if len(depMap) > 0 {
-				if _, ok := depMap[depID]; !ok {
-					return fmt.Errorf("%w: vertex %q references unknown dependency %q", ErrInvalidTopology, v.ID, depID)
-				}
+			if _, ok := depMap[depID]; !ok {
+				return fmt.Errorf("%w: vertex %q references unknown dependency %q", ErrInvalidTopology, v.ID, depID)
 			}
 		}
 		for _, deps := range v.CapabilityDeps {
 			for _, depID := range deps {
-				if len(depMap) > 0 {
-					if _, ok := depMap[depID]; !ok {
-						return fmt.Errorf("%w: vertex %q capability_deps references unknown dependency %q", ErrInvalidTopology, v.ID, depID)
-					}
+				if _, ok := depMap[depID]; !ok {
+					return fmt.Errorf("%w: vertex %q capability_deps references unknown dependency %q", ErrInvalidTopology, v.ID, depID)
 				}
 			}
 		}

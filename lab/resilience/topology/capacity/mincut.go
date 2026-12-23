@@ -48,8 +48,14 @@ func FindCapabilityMinimalCuts(in MinimalCutInput) ([]CapabilityMinimalCut, erro
 	if err := in.Topology.Validate(); err != nil {
 		return nil, err
 	}
+	if in.MaxVertexSearchK < 0 {
+		return nil, fmt.Errorf("%w: max_vertex_search_k=%d must be >= 0", ErrInvalidConfig, in.MaxVertexSearchK)
+	}
+	if _, err := validatePacketsAndProbes(in.Packets, in.Probes); err != nil {
+		return nil, err
+	}
 	maxK := in.MaxVertexSearchK
-	if maxK <= 0 {
+	if maxK == 0 {
 		maxK = 5
 	}
 
@@ -125,22 +131,35 @@ func FindCapabilityMinimalCuts(in MinimalCutInput) ([]CapabilityMinimalCut, erro
 		var err error
 
 		if capName == CapSupportedAnswer {
-			depCut, err = searchMinSubset(depIDs, len(depIDs), func(sub []string) (bool, error) {
-				return isSupportedAnswerCut(nil, sub)
-			})
-			if err != nil {
-				return nil, err
+			if len(depIDs) > 0 {
+				allCut := true
+				if len(in.Probes) == 0 {
+					allCut, err = isSupportedAnswerCut(nil, depIDs)
+					if err != nil {
+						return nil, err
+					}
+				}
+				if allCut {
+					depCut, err = searchMinSubset(depIDs, len(depIDs), func(sub []string) (bool, error) {
+						return isSupportedAnswerCut(nil, sub)
+					})
+					if err != nil {
+						return nil, err
+					}
+				}
 			}
 			vtxCut, err = searchVertexCutForSupportedAnswer(in, vertexMap, vertexIDs, maxK, isSupportedAnswerCut)
 			if err != nil {
 				return nil, err
 			}
 		} else {
-			depCut, err = searchMinSubset(depIDs, len(depIDs), func(sub []string) (bool, error) {
-				return isBaseCapCut(capName, nil, sub), nil
-			})
-			if err != nil {
-				return nil, err
+			if len(depIDs) > 0 && isBaseCapCut(capName, nil, depIDs) {
+				depCut, err = searchMinSubset(depIDs, len(depIDs), func(sub []string) (bool, error) {
+					return isBaseCapCut(capName, nil, sub), nil
+				})
+				if err != nil {
+					return nil, err
+				}
 			}
 			vtxCut, err = searchVertexCutForBaseCap(in, vertexMap, vertexIDs, capName, maxK)
 			if err != nil {
@@ -319,6 +338,18 @@ func allBaseCapsAvailable(in MinimalCutInput, vertexMap map[string]VertexSpec, o
 	return true
 }
 
+func minPacketArrivalTick(p PacketSpec, path []*dirLink) (int64, bool) {
+	arrival := p.CreatedTick
+	for _, dl := range path {
+		if p.SizeBytes > dl.queueCap {
+			return 0, false
+		}
+		txTicks := int64((p.SizeBytes + dl.bw - 1) / dl.bw)
+		arrival += (txTicks - 1) + int64(dl.lat)
+	}
+	return arrival, true
+}
+
 func fastCanDeliverSupportedAnswer(
 	in MinimalCutInput,
 	vertexMap map[string]VertexSpec,
@@ -331,7 +362,7 @@ func fastCanDeliverSupportedAnswer(
 		return false
 	}
 
-	// Build shortest-hop latency map for alive evidence packets.
+	// Build shortest-hop latency map for alive evidence/replica/control packets.
 	adj := make(map[string][]*dirLink)
 	for _, l := range in.Topology.Links {
 		if _, alive := compOf[l.From]; !alive {
@@ -344,12 +375,44 @@ func fastCanDeliverSupportedAnswer(
 		if plane == "" {
 			plane = PlaneShared
 		}
-		fwd := &dirLink{linkID: l.ID, from: l.From, to: l.To, lat: l.LatencyTicks, plane: plane}
+		fwd := &dirLink{linkID: l.ID, from: l.From, to: l.To, bw: l.BandwidthBytesPerTick, lat: l.LatencyTicks, queueCap: l.QueueCapacityBytes, plane: plane}
 		adj[l.From] = append(adj[l.From], fwd)
 		if l.Bidirectional {
-			rev := &dirLink{linkID: l.ID, from: l.To, to: l.From, lat: l.LatencyTicks, plane: plane}
+			rev := &dirLink{linkID: l.ID, from: l.To, to: l.From, bw: l.BandwidthBytesPerTick, lat: l.LatencyTicks, queueCap: l.QueueCapacityBytes, plane: plane}
 			adj[l.To] = append(adj[l.To], rev)
 		}
+	}
+	for node := range adj {
+		slices.SortFunc(adj[node], func(a, b *dirLink) int {
+			if a.to != b.to {
+				return strings.Compare(a.to, b.to)
+			}
+			return strings.Compare(a.linkID, b.linkID)
+		})
+	}
+
+	packetMinArrival := func(p PacketSpec) (int64, bool) {
+		if _, okSrc := compOf[p.SourceNode]; !okSrc {
+			return 0, false
+		}
+		if _, okDst := compOf[p.DestNode]; !okDst {
+			return 0, false
+		}
+		srcV := vertexMap[p.SourceNode]
+		if !sourceCapabilityHealthy(srcV, nil, p, offDSet) {
+			return 0, false
+		}
+		if p.SourceNode == p.DestNode {
+			return p.CreatedTick, true
+		}
+		if compOf[p.SourceNode] != compOf[p.DestNode] {
+			return 0, false
+		}
+		path, _, found := findShortestPlanePath(p.SourceNode, p.DestNode, p.Kind, adj)
+		if !found {
+			return 0, false
+		}
+		return minPacketArrivalTick(p, path)
 	}
 
 	for _, pr := range in.Probes {
@@ -358,6 +421,21 @@ func fastCanDeliverSupportedAnswer(
 		}
 		targetComp, ok := compOf[pr.TargetNode]
 		if !ok {
+			continue
+		}
+		// Any packet tagged with pr.QuestionID that arrives after its own DeadlineTick
+		// sets questionExpired = true in SimulateDelivery and fails the probe.
+		questionExpired := false
+		for _, p := range in.Packets {
+			if p.QuestionID != pr.QuestionID || p.DeadlineTick <= 0 {
+				continue
+			}
+			if arr, okReach := packetMinArrival(p); okReach && arr > p.DeadlineTick {
+				questionExpired = true
+				break
+			}
+		}
+		if questionExpired {
 			continue
 		}
 		// Check resolver, authorities, and required controls reachable in component.
@@ -420,25 +498,7 @@ func fastCanDeliverSupportedAnswer(
 					if p.Kind != PacketReplica || p.ReplicaID != repID || p.DestNode != pr.TargetNode {
 						continue
 					}
-					if _, okSrc := compOf[p.SourceNode]; !okSrc {
-						continue
-					}
-					srcV := vertexMap[p.SourceNode]
-					if !sourceCapabilityHealthy(srcV, nil, p, offDSet) {
-						continue
-					}
-					if p.SourceNode == p.DestNode {
-						if p.CreatedTick <= pr.DeadlineTick {
-							repOK = true
-							break
-						}
-						continue
-					}
-					if compOf[p.SourceNode] != targetComp {
-						continue
-					}
-					_, minLat, found := findShortestPlanePath(p.SourceNode, p.DestNode, PacketReplica, adj)
-					if found && p.CreatedTick+minLat <= pr.DeadlineTick {
+					if arr, okReach := packetMinArrival(p); okReach && (p.DeadlineTick == 0 || arr <= p.DeadlineTick) && arr <= pr.DeadlineTick {
 						repOK = true
 						break
 					}
@@ -453,7 +513,7 @@ func fastCanDeliverSupportedAnswer(
 			continue
 		}
 
-		// Collect facts reachable within deadline.
+		// Collect facts reachable within both packet and probe deadlines.
 		availFacts := make(map[string]bool)
 		if pr.ProcessingTicks <= pr.DeadlineTick {
 			for _, f := range in.LocalSnapshots[pr.TargetNode] {
@@ -464,24 +524,7 @@ func fastCanDeliverSupportedAnswer(
 			if p.Kind != PacketEvidence || p.DestNode != pr.TargetNode || p.FactID == "" {
 				continue
 			}
-			if _, okSrc := compOf[p.SourceNode]; !okSrc {
-				continue
-			}
-			srcV := vertexMap[p.SourceNode]
-			if !sourceCapabilityHealthy(srcV, nil, p, offDSet) {
-				continue
-			}
-			if p.SourceNode == p.DestNode {
-				if p.CreatedTick+pr.ProcessingTicks <= pr.DeadlineTick {
-					availFacts[p.FactID] = true
-				}
-				continue
-			}
-			if compOf[p.SourceNode] != targetComp {
-				continue
-			}
-			_, minLat, found := findShortestPlanePath(p.SourceNode, p.DestNode, PacketEvidence, adj)
-			if found && p.CreatedTick+minLat+pr.ProcessingTicks <= pr.DeadlineTick {
+			if arr, okReach := packetMinArrival(p); okReach && (p.DeadlineTick == 0 || arr <= p.DeadlineTick) && arr+pr.ProcessingTicks <= pr.DeadlineTick {
 				availFacts[p.FactID] = true
 			}
 		}
@@ -513,8 +556,9 @@ func searchVertexCutForBaseCap(
 	maxK int,
 ) ([]string, error) {
 	// Providers hosting capName are the direct hitting set; also if TargetReaderNode
-	// is set, disconnecting TargetReaderNode from all providers (e.g. TargetReaderNode's
-	// neighbors or TargetReaderNode itself!) can be smaller!
+	// is set and ScopeBaseCutsToReader is true, disconnecting TargetReaderNode from
+	// all providers (e.g. TargetReaderNode's neighbors or TargetReaderNode itself!)
+	// can be smaller than the provider hitting set.
 	var providers []string
 	for _, id := range allVertices {
 		if vertexMap[id].HasCapability(capName) {
@@ -525,22 +569,36 @@ func searchVertexCutForBaseCap(
 		return nil, nil
 	}
 
-	// Candidate vertices for small cuts: providers + reader + reader's neighbors + exhaustive up to k<=4.
-	if cut, err := searchMinSubset(providers, len(providers), func(sub []string) (bool, error) {
+	cut, err := searchMinSubset(providers, len(providers), func(sub []string) (bool, error) {
 		return !isBaseCapabilityAvailable(in, vertexMap, capName, sub, nil), nil
-	}); err != nil {
+	})
+	if err != nil {
 		return nil, err
-	} else if len(cut) > 0 && len(cut) <= 2 {
+	}
+	if len(cut) == 1 {
+		return cut, nil
+	}
+	if in.ScopeBaseCutsToReader && in.TargetReaderNode != "" {
+		if !isBaseCapabilityAvailable(in, vertexMap, capName, []string{in.TargetReaderNode}, nil) {
+			return []string{in.TargetReaderNode}, nil
+		}
+		if k1, err := findSubsetOfSize(allVertices, 1, func(sub []string) (bool, error) {
+			return !isBaseCapabilityAvailable(in, vertexMap, capName, sub, nil), nil
+		}); err != nil {
+			return nil, err
+		} else if len(k1) > 0 {
+			return k1, nil
+		}
+	}
+	if len(cut) > 0 && len(cut) <= 2 {
 		return cut, nil
 	}
 
 	limit := min(maxK, len(allVertices))
 	// Limit exhaustive vertex search to k<=4 (<=4047 checks), plus exact provider hitting set or reader-neighbor cut.
-	best := slices.Clone(providers)
-	if in.TargetReaderNode != "" {
-		if !isBaseCapabilityAvailable(in, vertexMap, capName, []string{in.TargetReaderNode}, nil) && len(best) > 1 {
-			best = []string{in.TargetReaderNode}
-		}
+	best := cut
+	if len(best) == 0 {
+		best = slices.Clone(providers)
 	}
 	searchCap := min(limit, 4)
 	if len(best) <= searchCap {
