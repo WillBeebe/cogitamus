@@ -4,6 +4,7 @@ import (
 	"errors"
 	"testing"
 
+	"github.com/WillBeebe/cogitamus/lab/resilience/control/noise"
 	"github.com/WillBeebe/cogitamus/lab/resilience/eval/faults"
 	"github.com/WillBeebe/cogitamus/lab/resilience/eval/stats"
 	"github.com/WillBeebe/cogitamus/lab/resilience/spec"
@@ -66,6 +67,70 @@ func TestResolveConfigValidation(t *testing.T) {
 			},
 			wantErr: ErrInvalidConfig,
 		},
+		{
+			name:    "negative_policy_reply_deadline",
+			mutate:  func(c *Config) { c.Policy.ReplyDeadline = -1 },
+			wantErr: ErrInvalidConfig,
+		},
+		{
+			name:    "negative_policy_evaluation_time",
+			mutate:  func(c *Config) { c.Policy.EvaluationTime = -1 },
+			wantErr: ErrInvalidConfig,
+		},
+		{
+			name: "invalid_policy_noise_field",
+			mutate: func(c *Config) {
+				c.Policy.NoiseConfig = &noise.Config{
+					Fields: []spec.EstimateField{"bogus"},
+				}
+			},
+			wantErr: ErrInvalidConfig,
+		},
+		{
+			name: "invalid_policy_noise_role",
+			mutate: func(c *Config) {
+				c.Policy.NoiseConfig = &noise.Config{
+					Roles: []spec.EstimateRole{"bogus"},
+				}
+			},
+			wantErr: ErrInvalidConfig,
+		},
+		{
+			name: "invalid_policy_noise_flicker_reason",
+			mutate: func(c *Config) {
+				c.Policy.NoiseConfig = &noise.Config{
+					FlickerReason: spec.ChallengeReason("bogus"),
+				}
+			},
+			wantErr: ErrInvalidConfig,
+		},
+		{
+			name: "negative_policy_noise_max_challenges",
+			mutate: func(c *Config) {
+				c.Policy.NoiseConfig = &noise.Config{
+					MaxChallenges: -1,
+				}
+			},
+			wantErr: ErrInvalidConfig,
+		},
+		{
+			name: "negative_policy_noise_remaining_rounds",
+			mutate: func(c *Config) {
+				c.Policy.NoiseConfig = &noise.Config{
+					RemainingRounds: -1,
+				}
+			},
+			wantErr: ErrInvalidConfig,
+		},
+		{
+			name: "negative_policy_noise_reply_deadline",
+			mutate: func(c *Config) {
+				c.Policy.NoiseConfig = &noise.Config{
+					ReplyDeadline: -1,
+				}
+			},
+			wantErr: ErrInvalidConfig,
+		},
 	}
 
 	for _, tc := range cases {
@@ -78,8 +143,10 @@ func TestResolveConfigValidation(t *testing.T) {
 		})
 	}
 
-	// Zero values resolve to documented defaults cleanly.
-	resolved, budgets, _, _, err := resolveConfig(Config{})
+	// Zero numeric/string values resolve to documented defaults cleanly, while
+	// boolean Policy.PeerDiagnosisForMissingField stays false (matching
+	// replay.NewConfiguredRouter) unless DefaultConfig() is used.
+	resolved, budgets, _, policyDigZero, err := resolveConfig(Config{})
 	if err != nil {
 		t.Fatalf("resolveConfig(zero): %v", err)
 	}
@@ -93,6 +160,69 @@ func TestResolveConfigValidation(t *testing.T) {
 	}
 	if budgets.MaxObservations != spec.DefaultBudgets().MaxObservations {
 		t.Fatalf("MaxObservations = %d, want %d", budgets.MaxObservations, spec.DefaultBudgets().MaxObservations)
+	}
+	if resolved.Policy.ReplyDeadline != defaultReplyDeadline {
+		t.Fatalf("ReplyDeadline = %d, want %d", resolved.Policy.ReplyDeadline, defaultReplyDeadline)
+	}
+	if resolved.Policy.PeerDiagnosisForMissingField {
+		t.Fatalf("zero Config{} should preserve PeerDiagnosisForMissingField=false")
+	}
+
+	// Explicit ReplyDeadline=500 must canonicalize to the exact same PolicyDigest as ReplyDeadline=0.
+	resolved500, _, _, policyDig500, err := resolveConfig(Config{Policy: AdapterPolicy{ReplyDeadline: 500}})
+	if err != nil {
+		t.Fatalf("resolveConfig(ReplyDeadline=500): %v", err)
+	}
+	if resolved500.Policy.ReplyDeadline != 500 || policyDig500 != policyDigZero {
+		t.Fatalf("PolicyDigest mismatch between ReplyDeadline 0 and 500: %s vs %s", policyDigZero, policyDig500)
+	}
+
+	// DefaultConfig resolves identically whether ReplyDeadline is explicit 500 or omitted 0.
+	defCfg := DefaultConfig()
+	if !defCfg.Policy.PeerDiagnosisForMissingField || defCfg.Policy.ReplyDeadline != defaultReplyDeadline {
+		t.Fatalf("unexpected DefaultConfig policy: %+v", defCfg.Policy)
+	}
+	_, _, _, defDig, err := resolveConfig(defCfg)
+	if err != nil {
+		t.Fatalf("resolveConfig(DefaultConfig): %v", err)
+	}
+	_, _, _, zeroPeerDig, err := resolveConfig(Config{Policy: AdapterPolicy{PeerDiagnosisForMissingField: true}})
+	if err != nil {
+		t.Fatalf("resolveConfig(PeerDiagnosis=true): %v", err)
+	}
+	if defDig != zeroPeerDig {
+		t.Fatalf("DefaultConfig PolicyDigest %s != zero-deadline PeerDiagnosis=true PolicyDigest %s", defDig, zeroPeerDig)
+	}
+
+	// VerifyParity rejects invalid Policy up front even when running only the empty `none` endpoint.
+	w, err := synth.GenerateWorld(spec.SplitSelection, 0)
+	if err != nil {
+		t.Fatalf("GenerateWorld: %v", err)
+	}
+	cat, err := BuildCatalog()
+	if err != nil {
+		t.Fatalf("BuildCatalog: %v", err)
+	}
+	for _, tc := range []struct {
+		name string
+		cfg  Config
+	}{
+		{
+			name: "eval_time_neg1",
+			cfg:  Config{Policy: AdapterPolicy{EvaluationTime: -1}},
+		},
+		{
+			name: "noise_bogus_reason",
+			cfg:  Config{Policy: AdapterPolicy{NoiseConfig: &noise.Config{FlickerReason: "bogus"}}},
+		},
+		{
+			name: "reply_deadline_neg1",
+			cfg:  Config{Policy: AdapterPolicy{ReplyDeadline: -1}},
+		},
+	} {
+		if _, err := VerifyParity(w, tc.cfg, []int{cat.PrivateEndpoints[0]}, []uint8{0}); !errors.Is(err, ErrInvalidConfig) {
+			t.Fatalf("VerifyParity(%s on none) err = %v, want ErrInvalidConfig", tc.name, err)
+		}
 	}
 }
 

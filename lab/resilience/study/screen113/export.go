@@ -34,7 +34,7 @@ func marshalIndentedJSON(v any) ([]byte, error) {
 	return buf.Bytes(), nil
 }
 
-// WriteStudyJSON writes deterministic JSON bytes and its sidecar SHA-256 checksum.
+// WriteStudyJSON writes deterministic JSON bytes to path and returns its SHA-256 hex digest.
 func WriteStudyJSON(path string, report StudyReport) (string, error) {
 	raw, err := MarshalStudyJSON(report)
 	if err != nil {

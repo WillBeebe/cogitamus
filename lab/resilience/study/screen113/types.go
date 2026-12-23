@@ -71,13 +71,13 @@ type Config struct {
 	// conditions per world independently (used for parity verification).
 	DirectExecution bool `json:"direct_execution"`
 
-	// CorruptionRate overrides faults.DefaultCorruptionRate (0.20 when <= 0).
+	// CorruptionRate overrides faults.DefaultCorruptionRate (0.20 when == 0; < 0 or > 1 returns ErrInvalidConfig).
 	CorruptionRate float64 `json:"corruption_rate"`
 
-	// OutageStartTurn overrides faults.DefaultOutageStartTurn (3 when <= 0).
+	// OutageStartTurn overrides faults.DefaultOutageStartTurn (3 when == 0; < 0 returns ErrInvalidConfig).
 	OutageStartTurn int `json:"outage_start_turn"`
 
-	// OutageEndTurn overrides faults.DefaultOutageEndTurn (6 when <= 0).
+	// OutageEndTurn overrides faults.DefaultOutageEndTurn (6 when == 0; < 0 or outside [OutageStartTurn..Budgets.MaxObservations] returns ErrInvalidConfig).
 	OutageEndTurn int `json:"outage_end_turn"`
 
 	// Policy pins deterministic router/adapter options held fixed across all arms.
@@ -87,7 +87,7 @@ type Config struct {
 	// and held fixed across all 113 designs.
 	Budgets *spec.BudgetLimits `json:"budgets,omitempty"`
 
-	// BootstrapResamples configures stats.BootstrapScalarContrasts (>= 10,000; 0 uses 10,000).
+	// BootstrapResamples configures stats.BootstrapScalarContrasts ([10,000..1,000,000]; 0 uses 10,000).
 	BootstrapResamples int `json:"bootstrap_resamples"`
 
 	// BootstrapSeed seeds deterministic ChaCha8 bootstrap resampling.
@@ -105,7 +105,13 @@ type Config struct {
 }
 
 // AdapterPolicy captures the deterministic router/switch options held constant
-// across every condition in a screen.
+// across every condition in a screen. Zero-valued EvaluationTime (0) uses each
+// estimate's EventTime, zero-valued ReplyDeadline (0) normalizes to 500
+// (matching replay.NewConfiguredRouter), and negative values or invalid
+// NoiseConfig fields/roles/reasons/negative counts return ErrInvalidConfig.
+// Note that PeerDiagnosisForMissingField defaults to false in zero-valued
+// Config{} (matching replay.NewConfiguredRouter), whereas DefaultConfig sets
+// it to true (matching replay.RunMovingCupFork / replay.EvaluateSynthPanel).
 type AdapterPolicy struct {
 	EvaluationTime               int64         `json:"evaluation_time"`
 	ReplyDeadline                int64         `json:"reply_deadline"`

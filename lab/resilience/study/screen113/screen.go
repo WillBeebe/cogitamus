@@ -11,6 +11,7 @@ import (
 	"sync/atomic"
 	"time"
 
+	"github.com/WillBeebe/cogitamus/lab/resilience/control/noise"
 	"github.com/WillBeebe/cogitamus/lab/resilience/control/router"
 	"github.com/WillBeebe/cogitamus/lab/resilience/eval/faults"
 	"github.com/WillBeebe/cogitamus/lab/resilience/eval/stats"
@@ -18,7 +19,15 @@ import (
 	"github.com/WillBeebe/cogitamus/lab/resilience/world/synth"
 )
 
-// DefaultConfig returns the standard Pkg 05 factorial screen configuration.
+const defaultReplyDeadline int64 = 500
+
+// DefaultConfig returns the standard Pkg 05 factorial screen configuration,
+// matching replay.RunMovingCupFork / replay.EvaluateSynthPanel with
+// PeerDiagnosisForMissingField: true and ReplyDeadline: 500.
+// Note: passing a zero-value Config{} defaults numeric/string zero fields
+// (including normalizing ReplyDeadline == 0 to 500) while leaving boolean
+// Policy.PeerDiagnosisForMissingField as false (matching
+// replay.NewConfiguredRouter).
 func DefaultConfig() Config {
 	return Config{
 		CorruptionRate:     faults.DefaultCorruptionRate,
@@ -27,6 +36,7 @@ func DefaultConfig() Config {
 		BootstrapResamples: stats.DefaultBootstrapResamples,
 		BootstrapSeed:      "cogitamus-resilience-screen113-bootstrap-v1",
 		Policy: AdapterPolicy{
+			ReplyDeadline:                defaultReplyDeadline,
 			PeerDiagnosisForMissingField: true,
 		},
 	}
@@ -71,6 +81,9 @@ func resolveConfig(cfg Config) (Config, spec.BudgetLimits, string, string, error
 	if out.BootstrapSeed == "" {
 		out.BootstrapSeed = "cogitamus-resilience-screen113-bootstrap-v1"
 	}
+	if err := validateAndNormalizePolicy(&out.Policy); err != nil {
+		return Config{}, spec.BudgetLimits{}, "", "", err
+	}
 	budgetsDig, err := spec.CanonicalDigest(budgets)
 	if err != nil {
 		return Config{}, spec.BudgetLimits{}, "", "", err
@@ -80,6 +93,42 @@ func resolveConfig(cfg Config) (Config, spec.BudgetLimits, string, string, error
 		return Config{}, spec.BudgetLimits{}, "", "", err
 	}
 	return out, budgets, budgetsDig, policyDig, nil
+}
+
+func validateAndNormalizePolicy(p *AdapterPolicy) error {
+	if p.EvaluationTime < 0 {
+		return fmt.Errorf("%w: negative policy evaluation_time %d", ErrInvalidConfig, p.EvaluationTime)
+	}
+	if p.ReplyDeadline < 0 {
+		return fmt.Errorf("%w: negative policy reply_deadline %d", ErrInvalidConfig, p.ReplyDeadline)
+	}
+	if p.ReplyDeadline == 0 {
+		p.ReplyDeadline = defaultReplyDeadline
+	}
+	if p.NoiseConfig != nil {
+		nc := *p.NoiseConfig
+		for _, f := range nc.Fields {
+			if !f.Valid() {
+				return fmt.Errorf("%w: invalid policy noise field %q", ErrInvalidConfig, f)
+			}
+		}
+		for _, r := range nc.Roles {
+			if !r.Valid() {
+				return fmt.Errorf("%w: invalid policy noise role %q", ErrInvalidConfig, r)
+			}
+		}
+		if nc.FlickerReason != "" && !noise.IsFlickerReason(nc.FlickerReason) {
+			return fmt.Errorf("%w: invalid policy noise flicker_reason %q", ErrInvalidConfig, nc.FlickerReason)
+		}
+		if nc.MaxChallenges < 0 || nc.RemainingRounds < 0 || nc.ReplyDeadline < 0 {
+			return fmt.Errorf("%w: negative policy noise config count (max_challenges=%d remaining_rounds=%d reply_deadline=%d)",
+				ErrInvalidConfig, nc.MaxChallenges, nc.RemainingRounds, nc.ReplyDeadline)
+		}
+		nc.Fields = slices.Clone(nc.Fields)
+		nc.Roles = slices.Clone(nc.Roles)
+		p.NoiseConfig = &nc
+	}
+	return nil
 }
 
 func effectiveWorkers(requested int) int {
