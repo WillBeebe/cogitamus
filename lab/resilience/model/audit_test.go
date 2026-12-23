@@ -231,3 +231,135 @@ func TestAuditedInvokerRejectsTamperingAndCapabilityViolations(t *testing.T) {
 		t.Fatalf("expected ErrDomainMismatch, got %v", err)
 	}
 }
+
+func TestAuditedInvokerPolicyRequireJSONWithInvocationRequireJSONFalse(t *testing.T) {
+	card := makeTestCard("qwen-json", "qwen3-vl:2b-instruct", "ollama", "http://127.0.0.1:4191", "qwen3", "local-gpu",
+		CapabilityText, CapabilityStructuredJSON)
+
+	fixedNow := time.Date(2026, 12, 23, 3, 5, 0, 0, time.UTC)
+	det, err := NewDeterministicAdapter(DeterministicConfig{
+		Card: card,
+		Responses: map[string]string{
+			"hi": `{"status":"ok","count":2}`,
+		},
+		Now: func() time.Time { return fixedNow },
+	})
+	if err != nil {
+		t.Fatalf("NewDeterministicAdapter: %v", err)
+	}
+
+	audited, err := NewAuditedInvoker(card, det, AuditPolicy{
+		RequireJSON:         true,
+		EnforceCapabilities: true,
+	}, WithAuditClock(func() time.Time { return fixedNow }))
+	if err != nil {
+		t.Fatalf("NewAuditedInvoker: %v", err)
+	}
+
+	inv := Invocation{Prompt: "hi"} // RequireJSON=false, len(JSONSchema)==0
+	reply, err := audited.Invoke(context.Background(), inv)
+	if err != nil {
+		t.Fatalf("audited.Invoke with policy RequireJSON=true failed: %v", err)
+	}
+	if string(reply.ParsedJSON) != `{"status":"ok","count":2}` {
+		t.Fatalf("expected ParsedJSON populated, got %q", reply.ParsedJSON)
+	}
+	if err := VerifyAttestation(inv, reply); err != nil {
+		t.Fatalf("VerifyAttestation failed: %v", err)
+	}
+	records := audited.Records()
+	if len(records) != 1 || records[0].OutputDigest != reply.OutputDigest || records[0].ReceiptDigest != reply.ReceiptDigest {
+		t.Fatalf("audit record digests do not match final reply: rec=%+v reply=%+v", records, reply)
+	}
+
+	// Non-JSON text from inner adapter still fails closed with ErrInvalidResponse.
+	detNonJSON, err := NewDeterministicAdapter(DeterministicConfig{
+		Card: card,
+		Responses: map[string]string{
+			"plain": "not valid json",
+		},
+	})
+	if err != nil {
+		t.Fatalf("NewDeterministicAdapter non-json: %v", err)
+	}
+	auditedNonJSON, err := NewAuditedInvoker(card, detNonJSON, AuditPolicy{RequireJSON: true})
+	if err != nil {
+		t.Fatalf("NewAuditedInvoker non-json: %v", err)
+	}
+	if _, err := auditedNonJSON.Invoke(context.Background(), Invocation{Prompt: "plain"}); !errors.Is(err, ErrInvalidResponse) {
+		t.Fatalf("expected ErrInvalidResponse for non-JSON reply under policy RequireJSON=true, got %v", err)
+	}
+
+	// Tampered inner output_digest still fails closed with ErrDigestMismatch under policy RequireJSON=true.
+	tamperedInner := ModelInvokerFunc(func(ctx context.Context, inv Invocation) (AttestedReply, error) {
+		inDig, _ := inv.Digest()
+		return AttestedReply{
+			Text:         `{"status":"ok"}`,
+			InputDigest:  inDig,
+			OutputDigest: "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+		}, nil
+	})
+	auditedTampered, err := NewAuditedInvoker(card, tamperedInner, AuditPolicy{RequireJSON: true})
+	if err != nil {
+		t.Fatalf("NewAuditedInvoker tampered: %v", err)
+	}
+	if _, err := auditedTampered.Invoke(context.Background(), inv); !errors.Is(err, ErrDigestMismatch) {
+		t.Fatalf("expected ErrDigestMismatch on tampered inner reply, got %v", err)
+	}
+}
+
+func TestAuditedInvokerPartialFailureDomainBackfillAndMismatch(t *testing.T) {
+	card := makeTestCard("qwen-dom", "qwen3-vl:2b-instruct", "ollama", "http://127.0.0.1:4191", "qwen3", "local-gpu",
+		CapabilityText, CapabilityStructuredJSON)
+	card.Domain.Region = "us-west"
+
+	inv := Invocation{Prompt: "hi"}
+	inDig, _ := inv.Digest()
+
+	partialInner := ModelInvokerFunc(func(ctx context.Context, inv Invocation) (AttestedReply, error) {
+		rep := AttestedReply{
+			Model:         ModelIdentity{ID: card.Identity.ID},
+			FailureDomain: FailureDomain{Provider: "ollama"},
+			Text:          "ok",
+			InputDigest:   inDig,
+		}
+		rep.OutputDigest = ComputeOutputDigest(rep)
+		rep.ReceiptDigest = ComputeReceiptDigest(rep)
+		return rep, nil
+	})
+	audited, err := NewAuditedInvoker(card, partialInner, AuditPolicy{})
+	if err != nil {
+		t.Fatalf("NewAuditedInvoker partial domain: %v", err)
+	}
+	reply, err := audited.Invoke(context.Background(), inv)
+	if err != nil {
+		t.Fatalf("Invoke with matching partial FailureDomain failed: %v", err)
+	}
+	if err := reply.FailureDomain.ValidateForDiversity(); err != nil {
+		t.Fatalf("expected backfilled FailureDomain to satisfy ValidateForDiversity, got %v (%+v)", err, reply.FailureDomain)
+	}
+	if reply.FailureDomain.ServiceEndpoint != card.Domain.ServiceEndpoint ||
+		reply.FailureDomain.ModelFamily != card.Domain.ModelFamily ||
+		reply.FailureDomain.HostCluster != card.Domain.HostCluster ||
+		reply.FailureDomain.Region != card.Domain.Region {
+		t.Fatalf("partial FailureDomain was not backfilled cleanly: %+v", reply.FailureDomain)
+	}
+	if err := VerifyAttestation(inv, reply); err != nil {
+		t.Fatalf("VerifyAttestation failed after domain backfill: %v", err)
+	}
+
+	// Partial domain with a mismatching cluster must still fail closed.
+	mismatchInner := ModelInvokerFunc(func(ctx context.Context, inv Invocation) (AttestedReply, error) {
+		return AttestedReply{
+			Text:          "ok",
+			FailureDomain: FailureDomain{Provider: "ollama", HostCluster: "wrong-cluster"},
+		}, nil
+	})
+	auditedMismatch, err := NewAuditedInvoker(card, mismatchInner, AuditPolicy{})
+	if err != nil {
+		t.Fatalf("NewAuditedInvoker mismatch domain: %v", err)
+	}
+	if _, err := auditedMismatch.Invoke(context.Background(), inv); !errors.Is(err, ErrDomainMismatch) {
+		t.Fatalf("expected ErrDomainMismatch for mismatching cluster, got %v", err)
+	}
+}

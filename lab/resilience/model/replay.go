@@ -211,8 +211,8 @@ func (r *ReplayAdapter) Invoke(ctx context.Context, inv Invocation) (AttestedRep
 	if r.card.Disabled {
 		return AttestedReply{}, fmt.Errorf("%w: %s", ErrModelDisabled, r.card.Identity.ID)
 	}
-	if inv.Model != "" && inv.Model != r.card.Identity.ID && inv.Model != r.card.Identity.Name {
-		return AttestedReply{}, fmt.Errorf("%w: invocation targets %q, replay card is %q", ErrModelMismatch, inv.Model, r.card.Identity.ID)
+	if err := checkInvocationTargetModel(r.card, inv); err != nil {
+		return AttestedReply{}, err
 	}
 	wantInDigest, err := ComputeInputDigest(inv)
 	if err != nil {
@@ -236,17 +236,20 @@ func (r *ReplayAdapter) Invoke(ctx context.Context, inv Invocation) (AttestedRep
 	if err := verifyReplayRecord(wantInDigest, rec); err != nil {
 		return AttestedReply{}, err
 	}
+	if err := rec.Reply.Usage.Validate(); err != nil {
+		return AttestedReply{}, err
+	}
+	if err := verifyReplyIdentityAndDomain(r.card, rec.Reply); err != nil {
+		return AttestedReply{}, err
+	}
 
 	reply := rec.Reply.Clone()
-	if reply.Model.ID != "" && reply.Model.ID != r.card.Identity.ID && reply.Model.ID != r.card.Identity.Name {
-		return AttestedReply{}, fmt.Errorf("%w: stored reply model %q != replay card %q",
-			ErrModelMismatch, reply.Model.ID, r.card.Identity.ID)
-	}
-	if reply.Model.ID == "" {
-		reply.Model = r.card.Identity
-	}
-	if reply.FailureDomain == (FailureDomain{}) {
-		reply.FailureDomain = r.card.Domain
+	backfillReplyUsage(&reply.Usage, r.card.CostPer1KTokens)
+	backfillReplyIdentityAndDomain(r.card, &reply)
+	if inv.RequireJSON || len(inv.JSONSchema) > 0 {
+		if err := ensureReplyJSON(&reply); err != nil {
+			return AttestedReply{}, err
+		}
 	}
 	reply.Replayed = true
 	reply.InputDigest = wantInDigest

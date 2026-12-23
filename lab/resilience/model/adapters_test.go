@@ -132,6 +132,128 @@ func TestReplayAdapterFailClosedCacheMissAndDigestMismatch(t *testing.T) {
 	}
 }
 
+func TestReplayAdapterDirectValidationAndJSONEnrichment(t *testing.T) {
+	card := makeTestCard("qwen-replay", "qwen3-vl:2b-instruct", "replay", "replay://archive-1", "qwen3", "offline",
+		CapabilityText, CapabilityStructuredJSON)
+	inv := Invocation{Prompt: "extract", RequireJSON: true}
+	inDig, err := inv.Digest()
+	if err != nil {
+		t.Fatalf("inv.Digest: %v", err)
+	}
+
+	makeSignedRec := func(reply AttestedReply) ReplayRecord {
+		reply.InputDigest = inDig
+		reply.OutputDigest = ComputeOutputDigest(reply)
+		reply.ReceiptDigest = ComputeReceiptDigest(reply)
+		return ReplayRecord{
+			Key:         inDig,
+			InputDigest: inDig,
+			Reply:       reply,
+		}
+	}
+
+	// Unenriched JSON reply (Text valid JSON, ParsedJSON nil, OutputDigest over empty ParsedJSON)
+	// must verify pre-existing digests first, then enrich ParsedJSON and recompute digests.
+	unenriched := makeSignedRec(AttestedReply{
+		Model:         card.Identity,
+		FailureDomain: FailureDomain{Provider: "replay"}, // partial domain -> must backfill
+		Text:          `{"ok":true}`,
+		Usage:         TokenUsage{InputTokens: 4, OutputTokens: 3},
+	})
+	replayOK, err := NewReplayAdapter(card, unenriched)
+	if err != nil {
+		t.Fatalf("NewReplayAdapter unenriched: %v", err)
+	}
+	got, err := replayOK.Invoke(context.Background(), inv)
+	if err != nil {
+		t.Fatalf("replayOK.Invoke: %v", err)
+	}
+	if string(got.ParsedJSON) != `{"ok":true}` {
+		t.Fatalf("expected ParsedJSON populated, got %q", got.ParsedJSON)
+	}
+	if err := got.FailureDomain.ValidateForDiversity(); err != nil {
+		t.Fatalf("expected partial domain backfilled, got %v (%+v)", err, got.FailureDomain)
+	}
+	if err := VerifyAttestation(inv, got); err != nil {
+		t.Fatalf("VerifyAttestation: %v", err)
+	}
+
+	// Direct ReplayAdapter.Invoke checks FailureDomain, Model.Name, Usage, and RequireJSON.
+	cases := []struct {
+		name    string
+		rec     ReplayRecord
+		wantErr error
+	}{
+		{
+			name: "failure domain mismatch",
+			rec: makeSignedRec(AttestedReply{
+				Model:         card.Identity,
+				FailureDomain: FailureDomain{Provider: "other-provider"},
+				Text:          `{"ok":true}`,
+			}),
+			wantErr: ErrDomainMismatch,
+		},
+		{
+			name: "model name mismatch",
+			rec: makeSignedRec(AttestedReply{
+				Model:         ModelIdentity{ID: card.Identity.ID, Name: "wrong-model-name"},
+				FailureDomain: card.Domain,
+				Text:          `{"ok":true}`,
+			}),
+			wantErr: ErrModelMismatch,
+		},
+		{
+			name: "invalid usage",
+			rec: makeSignedRec(AttestedReply{
+				Model:         card.Identity,
+				FailureDomain: card.Domain,
+				Text:          `{"ok":true}`,
+				Usage:         TokenUsage{InputTokens: -1},
+			}),
+			wantErr: ErrInvalidResponse,
+		},
+		{
+			name: "non-json text when RequireJSON is true",
+			rec: makeSignedRec(AttestedReply{
+				Model:         card.Identity,
+				FailureDomain: card.Domain,
+				Text:          "not json",
+			}),
+			wantErr: ErrInvalidResponse,
+		},
+	}
+
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			ra, err := NewReplayAdapter(card, tc.rec)
+			if err != nil {
+				t.Fatalf("NewReplayAdapter: %v", err)
+			}
+			if _, err := ra.Invoke(context.Background(), inv); !errors.Is(err, tc.wantErr) {
+				t.Fatalf("expected %v, got %v", tc.wantErr, err)
+			}
+		})
+	}
+
+	// JSONSchema non-empty with RequireJSON=false must also validate JSON on direct ReplayAdapter.Invoke.
+	schemaInv := Invocation{Prompt: "schema-only", JSONSchema: json.RawMessage(`{"type":"object"}`)}
+	schemaInDig, _ := schemaInv.Digest()
+	badSchemaReply := AttestedReply{
+		Model:         card.Identity,
+		FailureDomain: card.Domain,
+		Text:          "not json",
+		InputDigest:   schemaInDig,
+	}
+	badSchemaReply.OutputDigest = ComputeOutputDigest(badSchemaReply)
+	raSchema, err := NewReplayAdapter(card, ReplayRecord{Key: schemaInDig, InputDigest: schemaInDig, Reply: badSchemaReply})
+	if err != nil {
+		t.Fatalf("NewReplayAdapter schema: %v", err)
+	}
+	if _, err := raSchema.Invoke(context.Background(), schemaInv); !errors.Is(err, ErrInvalidResponse) {
+		t.Fatalf("expected ErrInvalidResponse for non-json reply with JSONSchema, got %v", err)
+	}
+}
+
 func TestDeterministicAdapterReproducibilityAndRules(t *testing.T) {
 	card := makeTestCard("det-reader", "deterministic-v1", "synthetic", "local://deterministic", "rule-engine", "local",
 		CapabilityText, CapabilityStructuredJSON, CapabilityDeterministicSeed)
@@ -515,6 +637,15 @@ func TestComlinkRemoteAdapterLoopbackAndMockFailures(t *testing.T) {
 			}(),
 			wantErr: ErrDomainMismatch,
 		},
+		{
+			name: "remote model name mismatch fails closed",
+			resp: func() RemoteInvocationResponse {
+				r := validReply.Clone()
+				r.Model.Name = "spoofed-model-name"
+				return RemoteInvocationResponse{ProtocolVersion: ComlinkModelProtocolV1, PeerID: "peer-gpu-1", Reply: r}
+			}(),
+			wantErr: ErrModelMismatch,
+		},
 	}
 
 	for _, tc := range mockCases {
@@ -534,4 +665,65 @@ func TestComlinkRemoteAdapterLoopbackAndMockFailures(t *testing.T) {
 			}
 		})
 	}
+
+	// Unenriched remote JSON reply (ParsedJSON nil, OutputDigest & ReceiptDigest computed over
+	// empty ParsedJSON) + partial FailureDomain must verify BEFORE mutation, then enrich & backfill.
+	t.Run("unenriched remote json reply and partial failure domain", func(t *testing.T) {
+		unenriched := AttestedReply{
+			Model:         ModelIdentity{ID: remoteCard.Identity.ID},
+			FailureDomain: FailureDomain{Provider: remoteCard.Domain.Provider},
+			Text:          `{"ok":true}`,
+			InputDigest:   goodInDigest,
+			Usage:         TokenUsage{InputTokens: 5, OutputTokens: 3, TotalTokens: 8},
+		}
+		unenriched.OutputDigest = ComputeOutputDigest(unenriched)
+		unenriched.ReceiptDigest = ComputeReceiptDigest(unenriched)
+
+		mockAdapter, err := NewComlinkRemoteAdapter(ComlinkRemoteConfig{
+			Card:           remoteCard,
+			ExpectedPeerID: "peer-gpu-1",
+			Transport: RemoteTransportFunc(func(ctx context.Context, req RemoteInvocationRequest) (RemoteInvocationResponse, error) {
+				return RemoteInvocationResponse{
+					ProtocolVersion: ComlinkModelProtocolV1,
+					PeerID:          "peer-gpu-1",
+					Reply:           unenriched,
+				}, nil
+			}),
+		})
+		if err != nil {
+			t.Fatalf("NewComlinkRemoteAdapter unenriched: %v", err)
+		}
+		got, err := mockAdapter.Invoke(context.Background(), inv)
+		if err != nil {
+			t.Fatalf("mockAdapter.Invoke unenriched: %v", err)
+		}
+		if string(got.ParsedJSON) != `{"ok":true}` {
+			t.Fatalf("expected ParsedJSON populated, got %q", got.ParsedJSON)
+		}
+		if err := got.FailureDomain.ValidateForDiversity(); err != nil {
+			t.Fatalf("expected backfilled FailureDomain, got %v (%+v)", err, got.FailureDomain)
+		}
+		if err := VerifyAttestation(inv, got); err != nil {
+			t.Fatalf("VerifyAttestation failed: %v", err)
+		}
+	})
+
+	// NewComlinkHTTPHandler must reject payloads exceeding defaultMaxResponseBytes with 413.
+	t.Run("http handler rejects oversized request body", func(t *testing.T) {
+		handler := NewComlinkHTTPHandler("peer-gpu-1", workerAudited)
+		oversized := bytes.Repeat([]byte("a"), int(defaultMaxResponseBytes)+1)
+		req := httptest.NewRequest(http.MethodPost, "/", bytes.NewReader(oversized))
+		rec := httptest.NewRecorder()
+		handler.ServeHTTP(rec, req)
+		if rec.Code != http.StatusRequestEntityTooLarge {
+			t.Fatalf("expected HTTP 413 RequestEntityTooLarge, got %d body=%s", rec.Code, rec.Body.String())
+		}
+		var errResp RemoteInvocationResponse
+		if err := json.Unmarshal(rec.Body.Bytes(), &errResp); err != nil {
+			t.Fatalf("decode handler error response: %v", err)
+		}
+		if errResp.ErrorCode != "request_too_large" {
+			t.Fatalf("expected error_code request_too_large, got %q", errResp.ErrorCode)
+		}
+	})
 }

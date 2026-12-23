@@ -104,9 +104,8 @@ func (d *DeterministicAdapter) Invoke(ctx context.Context, inv Invocation) (Atte
 	if d.card.Disabled {
 		return AttestedReply{}, fmt.Errorf("%w: %s", ErrModelDisabled, d.card.Identity.ID)
 	}
-	if inv.Model != "" && inv.Model != d.card.Identity.ID && inv.Model != d.card.Identity.Name {
-		return AttestedReply{}, fmt.Errorf("%w: invocation targets %q, deterministic card is %q",
-			ErrModelMismatch, inv.Model, d.card.Identity.ID)
+	if err := checkInvocationTargetModel(d.card, inv); err != nil {
+		return AttestedReply{}, err
 	}
 
 	inDigest, err := ComputeInputDigest(inv)
@@ -143,26 +142,15 @@ func (d *DeterministicAdapter) Invoke(ctx context.Context, inv Invocation) (Atte
 	if reply.Usage.InputTokens == 0 && reply.Usage.OutputTokens == 0 && reply.Usage.TotalTokens == 0 {
 		reply.Usage = estimateDeterministicUsage(inv, reply.Text, d.card.CostPer1KTokens)
 	} else {
-		if reply.Usage.TotalTokens == 0 {
-			reply.Usage.TotalTokens = reply.Usage.InputTokens + reply.Usage.OutputTokens
-		}
-		if reply.Usage.EstimatedUSD == 0 && d.card.CostPer1KTokens > 0 {
-			reply.Usage.EstimatedUSD = float64(reply.Usage.EffectiveTotal()) / 1000.0 * d.card.CostPer1KTokens
-		}
+		backfillReplyUsage(&reply.Usage, d.card.CostPer1KTokens)
 	}
 
 	if reply.FinishReason == "" {
 		reply.FinishReason = "stop"
 	}
 	if inv.RequireJSON || len(inv.JSONSchema) > 0 {
-		if len(reply.ParsedJSON) == 0 {
-			trimmed := strings.TrimSpace(reply.Text)
-			if trimmed == "" || !json.Valid([]byte(trimmed)) {
-				return AttestedReply{}, fmt.Errorf("%w: deterministic reply is not valid JSON", ErrInvalidResponse)
-			}
-			reply.ParsedJSON = json.RawMessage(trimmed)
-		} else if !json.Valid(reply.ParsedJSON) {
-			return AttestedReply{}, fmt.Errorf("%w: deterministic parsed_json is invalid JSON", ErrInvalidResponse)
+		if err := ensureReplyJSON(&reply); err != nil {
+			return AttestedReply{}, err
 		}
 	}
 

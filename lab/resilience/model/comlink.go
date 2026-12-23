@@ -102,9 +102,8 @@ func (c *ComlinkRemoteAdapter) Invoke(ctx context.Context, inv Invocation) (Atte
 	if c.card.Disabled {
 		return AttestedReply{}, fmt.Errorf("%w: %s", ErrModelDisabled, c.card.Identity.ID)
 	}
-	if inv.Model != "" && inv.Model != c.card.Identity.ID && inv.Model != c.card.Identity.Name {
-		return AttestedReply{}, fmt.Errorf("%w: invocation targets %q, remote card is %q",
-			ErrModelMismatch, inv.Model, c.card.Identity.ID)
+	if err := checkInvocationTargetModel(c.card, inv); err != nil {
+		return AttestedReply{}, err
 	}
 
 	prepared := inv.Clone()
@@ -147,62 +146,30 @@ func (c *ComlinkRemoteAdapter) Invoke(ctx context.Context, inv Invocation) (Atte
 		return AttestedReply{}, fmt.Errorf("%w: %s", ErrRemoteInvocation, resp.Error)
 	}
 
-	reply := resp.Reply.Clone()
-	if err := reply.Usage.Validate(); err != nil {
+	if err := resp.Reply.Usage.Validate(); err != nil {
 		return AttestedReply{}, err
 	}
-	if reply.Usage.TotalTokens == 0 {
-		reply.Usage.TotalTokens = reply.Usage.InputTokens + reply.Usage.OutputTokens
+	if err := verifyReplyIdentityAndDomain(c.card, resp.Reply); err != nil {
+		return AttestedReply{}, err
 	}
-	if reply.Usage.EstimatedUSD == 0 && c.card.CostPer1KTokens > 0 {
-		reply.Usage.EstimatedUSD = float64(reply.Usage.EffectiveTotal()) / 1000.0 * c.card.CostPer1KTokens
+	// Fail closed against the unmutated remote reply before enriching ParsedJSON or
+	// backfilling Model/FailureDomain/Usage fields.
+	if err := verifyPreexistingReplyDigests(resp.Reply, inDigest, true); err != nil {
+		return AttestedReply{}, err
 	}
 
-	if reply.Model.ID != "" && reply.Model.ID != c.card.Identity.ID && reply.Model.ID != c.card.Identity.Name {
-		return AttestedReply{}, fmt.Errorf("%w: remote reply model %q != card %q", ErrModelMismatch, reply.Model.ID, c.card.Identity.ID)
-	}
-	if reply.Model.ID == "" {
-		reply.Model = c.card.Identity
-	}
-	if err := verifyRemoteDomain(c.card.Domain, reply.FailureDomain); err != nil {
-		return AttestedReply{}, err
-	}
-	if reply.FailureDomain == (FailureDomain{}) {
-		reply.FailureDomain = c.card.Domain
-	}
+	reply := resp.Reply.Clone()
+	backfillReplyUsage(&reply.Usage, c.card.CostPer1KTokens)
+	backfillReplyIdentityAndDomain(c.card, &reply)
 
 	if prepared.RequireJSON || len(prepared.JSONSchema) > 0 {
-		if len(reply.ParsedJSON) == 0 {
-			trimmed := strings.TrimSpace(reply.Text)
-			if trimmed == "" || !json.Valid([]byte(trimmed)) {
-				return AttestedReply{}, fmt.Errorf("%w: remote reply is not valid JSON", ErrInvalidResponse)
-			}
-			reply.ParsedJSON = json.RawMessage(trimmed)
-		} else if !json.Valid(reply.ParsedJSON) {
-			return AttestedReply{}, fmt.Errorf("%w: remote parsed_json is invalid JSON", ErrInvalidResponse)
-		}
-	}
-
-	// Fail closed unless the remote peer returns matching SHA-256 attestations.
-	gotIn, err := NormalizeSHA256(reply.InputDigest)
-	if err != nil || gotIn != inDigest {
-		return AttestedReply{}, fmt.Errorf("%w: remote input_digest %q != %s", ErrDigestMismatch, reply.InputDigest, inDigest)
-	}
-	wantOut := ComputeOutputDigest(reply)
-	gotOut, err := NormalizeSHA256(reply.OutputDigest)
-	if err != nil || gotOut != wantOut {
-		return AttestedReply{}, fmt.Errorf("%w: remote output_digest %q != %s", ErrDigestMismatch, reply.OutputDigest, wantOut)
-	}
-	if reply.ReceiptDigest != "" {
-		wantReceipt := ComputeReceiptDigest(resp.Reply)
-		gotReceipt, err := NormalizeSHA256(reply.ReceiptDigest)
-		if err != nil || gotReceipt != wantReceipt {
-			return AttestedReply{}, fmt.Errorf("%w: remote receipt_digest mismatch", ErrDigestMismatch)
+		if err := ensureReplyJSON(&reply); err != nil {
+			return AttestedReply{}, err
 		}
 	}
 
 	reply.InputDigest = inDigest
-	reply.OutputDigest = wantOut
+	reply.OutputDigest = ComputeOutputDigest(reply)
 	if reply.Latency == 0 {
 		reply.Latency = maxDuration(c.now().UTC().Sub(startedAt), 0)
 	}
@@ -211,24 +178,6 @@ func (c *ComlinkRemoteAdapter) Invoke(ctx context.Context, inv Invocation) (Atte
 	}
 	reply.ReceiptDigest = ComputeReceiptDigest(reply)
 	return reply, nil
-}
-
-func verifyRemoteDomain(expected, actual FailureDomain) error {
-	exp := expected.Normalize()
-	act := actual.Normalize()
-	if act.Provider != "" && exp.Provider != "" && act.Provider != exp.Provider {
-		return fmt.Errorf("%w: remote provider %q != %q", ErrDomainMismatch, actual.Provider, expected.Provider)
-	}
-	if act.ServiceEndpoint != "" && exp.ServiceEndpoint != "" && act.ServiceEndpoint != exp.ServiceEndpoint {
-		return fmt.Errorf("%w: remote service_endpoint %q != %q", ErrDomainMismatch, actual.ServiceEndpoint, expected.ServiceEndpoint)
-	}
-	if act.ModelFamily != "" && exp.ModelFamily != "" && act.ModelFamily != exp.ModelFamily {
-		return fmt.Errorf("%w: remote model_family %q != %q", ErrDomainMismatch, actual.ModelFamily, expected.ModelFamily)
-	}
-	if act.HostCluster != "" && exp.HostCluster != "" && act.HostCluster != exp.HostCluster {
-		return fmt.Errorf("%w: remote host_cluster %q != %q", ErrDomainMismatch, actual.HostCluster, expected.HostCluster)
-	}
-	return nil
 }
 
 // ComlinkHTTPTransport implements RemoteTransport over stdlib net/http JSON RPC,
@@ -312,6 +261,11 @@ func NewComlinkHTTPHandler(peerID string, invoker ModelInvoker) http.Handler {
 		body, err := io.ReadAll(io.LimitReader(r.Body, defaultMaxResponseBytes+1))
 		if err != nil {
 			writeComlinkHTTPError(w, http.StatusBadRequest, peerID, "read_error", err.Error())
+			return
+		}
+		if int64(len(body)) > defaultMaxResponseBytes {
+			writeComlinkHTTPError(w, http.StatusRequestEntityTooLarge, peerID, "request_too_large",
+				fmt.Sprintf("request exceeded %d bytes", defaultMaxResponseBytes))
 			return
 		}
 		var req RemoteInvocationRequest

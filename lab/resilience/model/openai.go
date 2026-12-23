@@ -214,9 +214,8 @@ func (o *OpenAICompatAdapter) Invoke(ctx context.Context, inv Invocation) (Attes
 	if o.card.Disabled {
 		return AttestedReply{}, fmt.Errorf("%w: %s", ErrModelDisabled, o.card.Identity.ID)
 	}
-	if inv.Model != "" && inv.Model != o.card.Identity.ID && inv.Model != o.card.Identity.Name {
-		return AttestedReply{}, fmt.Errorf("%w: invocation targets %q, card is %q",
-			ErrModelMismatch, inv.Model, o.card.Identity.ID)
+	if err := checkInvocationTargetModel(o.card, inv); err != nil {
+		return AttestedReply{}, err
 	}
 
 	inDigest, err := ComputeInputDigest(inv)
@@ -314,11 +313,9 @@ func (o *OpenAICompatAdapter) Invoke(ctx context.Context, inv Invocation) (Attes
 		reply.Metadata = map[string]string{"wire_model": parsed.Model}
 	}
 	if inv.RequireJSON || len(inv.JSONSchema) > 0 {
-		trimmed := strings.TrimSpace(reply.Text)
-		if trimmed == "" || !json.Valid([]byte(trimmed)) {
-			return AttestedReply{}, fmt.Errorf("%w: openai response is not valid JSON", ErrInvalidResponse)
+		if err := ensureReplyJSON(&reply); err != nil {
+			return AttestedReply{}, err
 		}
-		reply.ParsedJSON = json.RawMessage(trimmed)
 	}
 	reply.InputDigest = inDigest
 	reply.OutputDigest = ComputeOutputDigest(reply)

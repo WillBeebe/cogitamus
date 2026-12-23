@@ -103,17 +103,8 @@ func NewAuditedInvoker(card ModelCard, inner ModelInvoker, policy AuditPolicy, o
 	if err := policy.Validate(); err != nil {
 		return nil, err
 	}
-	cp := card.Clone()
-	cp.Identity.ID = strings.TrimSpace(cp.Identity.ID)
-	cp.Identity.Name = strings.TrimSpace(cp.Identity.Name)
-	if cp.Identity.ID == "" {
-		cp.Identity.ID = cp.Identity.Name
-	}
-	if cp.Identity.Name == "" {
-		cp.Identity.Name = cp.Identity.ID
-	}
 	a := &AuditedInvoker{
-		card:   cp,
+		card:   normalizeCardIdentity(card),
 		inner:  inner,
 		policy: policy,
 		now:    time.Now,
@@ -221,8 +212,8 @@ func (a *AuditedInvoker) prepareInvocation(inv Invocation) (Invocation, string, 
 		return Invocation{}, "", err
 	}
 	prepared := inv.Clone()
-	if strings.TrimSpace(prepared.Model) != "" && prepared.Model != a.card.Identity.ID && prepared.Model != a.card.Identity.Name {
-		return Invocation{}, "", fmt.Errorf("%w: invocation targets %q, card is %q", ErrModelMismatch, prepared.Model, a.card.Identity.ID)
+	if err := checkInvocationTargetModel(a.card, prepared); err != nil {
+		return Invocation{}, "", err
 	}
 	if a.card.MaxOutputTokens > 0 && prepared.MaxOutputTokens > a.card.MaxOutputTokens {
 		return Invocation{}, "", fmt.Errorf("%w: requested max_output_tokens %d exceeds model limit %d",
@@ -395,52 +386,25 @@ func (a *AuditedInvoker) finalizeFailure(seq int, inputDigest string, usage Toke
 }
 
 func (a *AuditedInvoker) attestAndVerifyReply(prepared Invocation, wantInDigest string, raw AttestedReply, startedAt time.Time) (AttestedReply, error) {
-	reply := raw.Clone()
-	if err := reply.Usage.Validate(); err != nil {
+	if err := raw.Usage.Validate(); err != nil {
 		return AttestedReply{}, err
 	}
-	if reply.Usage.TotalTokens == 0 {
-		reply.Usage.TotalTokens = reply.Usage.InputTokens + reply.Usage.OutputTokens
+	if err := verifyReplyIdentityAndDomain(a.card, raw); err != nil {
+		return AttestedReply{}, err
 	}
-	if reply.Usage.EstimatedUSD == 0 && a.card.CostPer1KTokens > 0 {
-		reply.Usage.EstimatedUSD = float64(reply.Usage.EffectiveTotal()) / 1000.0 * a.card.CostPer1KTokens
+	// Verify pre-existing digests against the unmutated inner reply before
+	// enriching ParsedJSON, Model, FailureDomain, Usage, or envelope metadata.
+	if err := verifyPreexistingReplyDigests(raw, wantInDigest, false); err != nil {
+		return AttestedReply{}, err
 	}
 
-	if err := a.verifyIdentityAndDomain(&reply); err != nil {
-		return AttestedReply{}, err
-	}
+	reply := raw.Clone()
+	backfillReplyUsage(&reply.Usage, a.card.CostPer1KTokens)
+	backfillReplyIdentityAndDomain(a.card, &reply)
 
 	if prepared.RequireJSON || len(prepared.JSONSchema) > 0 || a.policy.RequireJSON {
-		if len(reply.ParsedJSON) == 0 {
-			trimmed := strings.TrimSpace(reply.Text)
-			if trimmed == "" || !json.Valid([]byte(trimmed)) {
-				return AttestedReply{}, fmt.Errorf("%w: reply does not contain valid JSON", ErrInvalidResponse)
-			}
-			reply.ParsedJSON = json.RawMessage(trimmed)
-		} else if !json.Valid(reply.ParsedJSON) {
-			return AttestedReply{}, fmt.Errorf("%w: reply parsed_json is invalid JSON", ErrInvalidResponse)
-		}
-	}
-
-	// Verify any pre-existing digests before stamping the audited envelope.
-	if reply.InputDigest != "" {
-		gotIn, err := NormalizeSHA256(reply.InputDigest)
-		if err != nil || gotIn != wantInDigest {
-			return AttestedReply{}, fmt.Errorf("%w: inner reply input_digest %q != %s", ErrDigestMismatch, reply.InputDigest, wantInDigest)
-		}
-	}
-	wantOutDigest := ComputeOutputDigest(reply)
-	if reply.OutputDigest != "" {
-		gotOut, err := NormalizeSHA256(reply.OutputDigest)
-		if err != nil || gotOut != wantOutDigest {
-			return AttestedReply{}, fmt.Errorf("%w: inner reply output_digest %q != %s", ErrDigestMismatch, reply.OutputDigest, wantOutDigest)
-		}
-	}
-	if reply.ReceiptDigest != "" {
-		wantReceipt := ComputeReceiptDigest(raw)
-		gotReceipt, err := NormalizeSHA256(reply.ReceiptDigest)
-		if err != nil || gotReceipt != wantReceipt {
-			return AttestedReply{}, fmt.Errorf("%w: inner reply receipt_digest mismatch", ErrDigestMismatch)
+		if err := ensureReplyJSON(&reply); err != nil {
+			return AttestedReply{}, err
 		}
 	}
 
@@ -452,51 +416,133 @@ func (a *AuditedInvoker) attestAndVerifyReply(prepared Invocation, wantInDigest 
 		reply.AttestedAt = completedAt
 	}
 	reply.InputDigest = wantInDigest
-	reply.OutputDigest = wantOutDigest
+	reply.OutputDigest = ComputeOutputDigest(reply)
 	reply.ReceiptDigest = ComputeReceiptDigest(reply)
 	return reply, nil
 }
 
-func (a *AuditedInvoker) verifyIdentityAndDomain(reply *AttestedReply) error {
-	if reply.Model.ID != "" && reply.Model.ID != a.card.Identity.ID && reply.Model.ID != a.card.Identity.Name {
-		return fmt.Errorf("%w: reply model %q != card %q", ErrModelMismatch, reply.Model.ID, a.card.Identity.ID)
+func checkInvocationTargetModel(card ModelCard, inv Invocation) error {
+	target := strings.TrimSpace(inv.Model)
+	if target != "" && target != card.Identity.ID && target != card.Identity.Name {
+		return fmt.Errorf("%w: invocation targets %q, card is %q", ErrModelMismatch, inv.Model, card.Identity.ID)
 	}
-	if reply.Model.Name != "" && reply.Model.Name != a.card.Identity.Name && reply.Model.Name != a.card.Identity.ID {
-		return fmt.Errorf("%w: reply model name %q != card %q", ErrModelMismatch, reply.Model.Name, a.card.Identity.Name)
+	return nil
+}
+
+func verifyPreexistingReplyDigests(raw AttestedReply, wantInDigest string, requireInputAndOutput bool) error {
+	if requireInputAndOutput || raw.InputDigest != "" {
+		gotIn, err := NormalizeSHA256(raw.InputDigest)
+		if err != nil || gotIn != wantInDigest {
+			return fmt.Errorf("%w: reply input_digest %q != %s", ErrDigestMismatch, raw.InputDigest, wantInDigest)
+		}
 	}
+	if requireInputAndOutput || raw.OutputDigest != "" {
+		wantOut := ComputeOutputDigest(raw)
+		gotOut, err := NormalizeSHA256(raw.OutputDigest)
+		if err != nil || gotOut != wantOut {
+			return fmt.Errorf("%w: reply output_digest %q != %s", ErrDigestMismatch, raw.OutputDigest, wantOut)
+		}
+	}
+	if raw.ReceiptDigest != "" {
+		wantReceipt := ComputeReceiptDigest(raw)
+		gotReceipt, err := NormalizeSHA256(raw.ReceiptDigest)
+		if err != nil || gotReceipt != wantReceipt {
+			return fmt.Errorf("%w: reply receipt_digest mismatch", ErrDigestMismatch)
+		}
+	}
+	return nil
+}
+
+func verifyReplyIdentityAndDomain(card ModelCard, raw AttestedReply) error {
+	if raw.Model.ID != "" && raw.Model.ID != card.Identity.ID && raw.Model.ID != card.Identity.Name {
+		return fmt.Errorf("%w: reply model %q != card %q", ErrModelMismatch, raw.Model.ID, card.Identity.ID)
+	}
+	if raw.Model.Name != "" && raw.Model.Name != card.Identity.Name && raw.Model.Name != card.Identity.ID {
+		return fmt.Errorf("%w: reply model name %q != card %q", ErrModelMismatch, raw.Model.Name, card.Identity.Name)
+	}
+
+	cardDom := card.Domain.Normalize()
+	repDom := raw.FailureDomain.Normalize()
+	if repDom.Provider != "" && cardDom.Provider != "" && repDom.Provider != cardDom.Provider {
+		return fmt.Errorf("%w: provider %q != %q", ErrDomainMismatch, raw.FailureDomain.Provider, card.Domain.Provider)
+	}
+	if repDom.ServiceEndpoint != "" && cardDom.ServiceEndpoint != "" && repDom.ServiceEndpoint != cardDom.ServiceEndpoint {
+		return fmt.Errorf("%w: service_endpoint %q != %q", ErrDomainMismatch, raw.FailureDomain.ServiceEndpoint, card.Domain.ServiceEndpoint)
+	}
+	if repDom.ModelFamily != "" && cardDom.ModelFamily != "" && repDom.ModelFamily != cardDom.ModelFamily {
+		return fmt.Errorf("%w: model_family %q != %q", ErrDomainMismatch, raw.FailureDomain.ModelFamily, card.Domain.ModelFamily)
+	}
+	if repDom.HostCluster != "" && cardDom.HostCluster != "" && repDom.HostCluster != cardDom.HostCluster {
+		return fmt.Errorf("%w: host_cluster %q != %q", ErrDomainMismatch, raw.FailureDomain.HostCluster, card.Domain.HostCluster)
+	}
+	if repDom.Region != "" && cardDom.Region != "" && repDom.Region != cardDom.Region {
+		return fmt.Errorf("%w: region %q != %q", ErrDomainMismatch, raw.FailureDomain.Region, card.Domain.Region)
+	}
+	if repDom.Wrapper != "" && cardDom.Wrapper != "" && repDom.Wrapper != cardDom.Wrapper {
+		return fmt.Errorf("%w: wrapper %q != %q", ErrDomainMismatch, raw.FailureDomain.Wrapper, card.Domain.Wrapper)
+	}
+	return nil
+}
+
+func backfillReplyIdentityAndDomain(card ModelCard, reply *AttestedReply) {
 	if reply.Model.ID == "" {
-		reply.Model = a.card.Identity
+		reply.Model = card.Identity
 	} else {
 		if reply.Model.Name == "" {
-			reply.Model.Name = a.card.Identity.Name
+			reply.Model.Name = card.Identity.Name
 		}
 		if reply.Model.Version == "" {
-			reply.Model.Version = a.card.Identity.Version
+			reply.Model.Version = card.Identity.Version
 		}
 		if reply.Model.Wrapper == "" {
-			reply.Model.Wrapper = a.card.Identity.Wrapper
+			reply.Model.Wrapper = card.Identity.Wrapper
 		}
 		if reply.Model.WeightsDigest == "" {
-			reply.Model.WeightsDigest = a.card.Identity.WeightsDigest
+			reply.Model.WeightsDigest = card.Identity.WeightsDigest
 		}
 	}
 
-	cardDom := a.card.Domain.Normalize()
 	repDom := reply.FailureDomain.Normalize()
-	if repDom.Provider != "" && cardDom.Provider != "" && repDom.Provider != cardDom.Provider {
-		return fmt.Errorf("%w: provider %q != %q", ErrDomainMismatch, reply.FailureDomain.Provider, a.card.Domain.Provider)
+	if repDom.Provider == "" {
+		reply.FailureDomain.Provider = card.Domain.Provider
 	}
-	if repDom.ServiceEndpoint != "" && cardDom.ServiceEndpoint != "" && repDom.ServiceEndpoint != cardDom.ServiceEndpoint {
-		return fmt.Errorf("%w: service_endpoint %q != %q", ErrDomainMismatch, reply.FailureDomain.ServiceEndpoint, a.card.Domain.ServiceEndpoint)
+	if repDom.ServiceEndpoint == "" {
+		reply.FailureDomain.ServiceEndpoint = card.Domain.ServiceEndpoint
 	}
-	if repDom.ModelFamily != "" && cardDom.ModelFamily != "" && repDom.ModelFamily != cardDom.ModelFamily {
-		return fmt.Errorf("%w: model_family %q != %q", ErrDomainMismatch, reply.FailureDomain.ModelFamily, a.card.Domain.ModelFamily)
+	if repDom.ModelFamily == "" {
+		reply.FailureDomain.ModelFamily = card.Domain.ModelFamily
 	}
-	if repDom.HostCluster != "" && cardDom.HostCluster != "" && repDom.HostCluster != cardDom.HostCluster {
-		return fmt.Errorf("%w: host_cluster %q != %q", ErrDomainMismatch, reply.FailureDomain.HostCluster, a.card.Domain.HostCluster)
+	if repDom.HostCluster == "" {
+		reply.FailureDomain.HostCluster = card.Domain.HostCluster
 	}
-	if reply.FailureDomain == (FailureDomain{}) {
-		reply.FailureDomain = a.card.Domain
+	if repDom.Region == "" {
+		reply.FailureDomain.Region = card.Domain.Region
+	}
+	if repDom.Wrapper == "" {
+		reply.FailureDomain.Wrapper = card.Domain.Wrapper
+	}
+}
+
+func backfillReplyUsage(usage *TokenUsage, costPer1K float64) {
+	if usage.TotalTokens == 0 {
+		usage.TotalTokens = usage.InputTokens + usage.OutputTokens
+	}
+	if usage.EstimatedUSD == 0 && costPer1K > 0 {
+		usage.EstimatedUSD = float64(usage.EffectiveTotal()) / 1000.0 * costPer1K
+	}
+}
+
+func ensureReplyJSON(reply *AttestedReply) error {
+	if len(reply.ParsedJSON) == 0 {
+		trimmed := strings.TrimSpace(reply.Text)
+		if trimmed == "" || !json.Valid([]byte(trimmed)) {
+			return fmt.Errorf("%w: reply does not contain valid JSON", ErrInvalidResponse)
+		}
+		reply.ParsedJSON = json.RawMessage(trimmed)
+		return nil
+	}
+	if !json.Valid(reply.ParsedJSON) {
+		return fmt.Errorf("%w: reply parsed_json is invalid JSON", ErrInvalidResponse)
 	}
 	return nil
 }
