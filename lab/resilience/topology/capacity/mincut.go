@@ -75,6 +75,14 @@ func FindCapabilityMinimalCuts(in MinimalCutInput) ([]CapabilityMinimalCut, erro
 	for _, v := range in.Topology.Vertices {
 		vertexMap[v.ID] = v
 	}
+	if in.TargetReaderNode != "" {
+		if !spec.IsValidID(in.TargetReaderNode) {
+			return nil, fmt.Errorf("%w: invalid target_reader_node %q", ErrInvalidConfig, in.TargetReaderNode)
+		}
+		if _, ok := vertexMap[in.TargetReaderNode]; !ok {
+			return nil, fmt.Errorf("%w: unknown target_reader_node %q", ErrInvalidConfig, in.TargetReaderNode)
+		}
+	}
 
 	// Precompute candidate check for base capability availability.
 	isBaseCapCut := func(capName Capability, offV, offD []string) bool {
@@ -85,6 +93,13 @@ func FindCapabilityMinimalCuts(in MinimalCutInput) ([]CapabilityMinimalCut, erro
 	isSupportedAnswerCut := func(offV, offD []string) (bool, error) {
 		if len(in.Probes) == 0 {
 			return !allBaseCapsAvailable(in, vertexMap, offV, offD), nil
+		}
+		// Fast structural check before running full simulation.
+		if !fastCanDeliverSupportedAnswer(in, vertexMap, offV, offD) {
+			return true, nil
+		}
+		if len(in.Packets) == 0 {
+			return false, nil
 		}
 		if len(offV) == 0 && len(offD) > 0 {
 			simRes, err := SimulateDelivery(SimulationInput{
@@ -100,10 +115,6 @@ func FindCapabilityMinimalCuts(in MinimalCutInput) ([]CapabilityMinimalCut, erro
 				return false, err
 			}
 			return simRes.SucceededProbes == 0, nil
-		}
-		// Fast structural check before running full simulation when searching vertex subsets.
-		if !fastCanDeliverSupportedAnswer(in, vertexMap, offV, offD) {
-			return true, nil
 		}
 		// For small k <= 2 on <= 18 nodes, also run full simulation to catch congestion-induced deadline misses.
 		if len(offV) <= 2 && len(in.Packets) > 0 {
@@ -131,16 +142,21 @@ func FindCapabilityMinimalCuts(in MinimalCutInput) ([]CapabilityMinimalCut, erro
 		var err error
 
 		if capName == CapSupportedAnswer {
-			if len(depIDs) > 0 {
-				allCut := true
-				if len(in.Probes) == 0 {
-					allCut, err = isSupportedAnswerCut(nil, depIDs)
-					if err != nil {
-						return nil, err
-					}
+			relevantDeps := relevantSupportedAnswerDeps(in, vertexMap, depIDs)
+			if len(relevantDeps) > 0 {
+				allCut, err := isSupportedAnswerCut(nil, relevantDeps)
+				if err != nil {
+					return nil, err
 				}
 				if allCut {
-					depCut, err = searchMinSubset(depIDs, len(depIDs), func(sub []string) (bool, error) {
+					depSearchCap := len(relevantDeps)
+					if depSearchCap > 6 {
+						depSearchCap = min(depSearchCap, 4)
+					}
+					depCut, err = searchMinSubset(relevantDeps, depSearchCap, func(sub []string) (bool, error) {
+						if len(sub) > 2 && len(relevantDeps) > 8 && len(in.Packets) > 0 {
+							return !fastCanDeliverSupportedAnswer(in, vertexMap, nil, sub), nil
+						}
 						return isSupportedAnswerCut(nil, sub)
 					})
 					if err != nil {
@@ -442,11 +458,6 @@ func fastCanDeliverSupportedAnswer(
 		hasRes := false
 		authSatisfied := make([]bool, len(pr.RequiredAuthorities))
 		controlsSatisfied := make([]bool, len(pr.RequiredControls))
-		for i, role := range pr.RequiredControls {
-			if _, valid := RoleToCapability(role); !valid {
-				controlsSatisfied[i] = true
-			}
-		}
 		for _, v := range in.Topology.Vertices {
 			if comp, alive := compOf[v.ID]; !alive || comp != targetComp {
 				continue
@@ -546,6 +557,172 @@ func fastCanDeliverSupportedAnswer(
 		}
 	}
 	return false
+}
+
+// relevantSupportedAnswerDeps prunes depIDs to dependencies referenced by active
+// components, probe capability requirements, or packet source/destination paths.
+func relevantSupportedAnswerDeps(in MinimalCutInput, vertexMap map[string]VertexSpec, depIDs []string) []string {
+	if len(depIDs) == 0 {
+		return nil
+	}
+	used := make(map[string]bool)
+	if len(in.Probes) == 0 {
+		for _, v := range in.Topology.Vertices {
+			if !v.Offline {
+				for _, d := range v.Dependencies {
+					used[d] = true
+				}
+				for _, deps := range v.CapabilityDeps {
+					for _, d := range deps {
+						used[d] = true
+					}
+				}
+			}
+		}
+		return filterInSet(depIDs, used)
+	}
+
+	compOfIntact := fastComponentMap(in.Topology, vertexMap, nil, nil)
+	activeComps := make(map[int]bool)
+	reqControls := make(map[Capability]bool)
+	reqAuths, reqReplicas, probeTargets := make(map[string]bool), make(map[string]bool), make(map[string]bool)
+	for _, pr := range in.Probes {
+		if !pr.AnswerableIntact || pr.DeadlineTick <= 0 || len(pr.AcceptableSupportSets) == 0 {
+			continue
+		}
+		probeTargets[pr.TargetNode] = true
+		if c, ok := compOfIntact[pr.TargetNode]; ok {
+			activeComps[c] = true
+		}
+		for _, role := range pr.RequiredControls {
+			if capName, valid := RoleToCapability(role); valid {
+				reqControls[capName] = true
+			}
+		}
+		for _, a := range pr.RequiredAuthorities {
+			reqAuths[a] = true
+		}
+		for _, r := range pr.RequiredReplicas {
+			reqReplicas[r] = true
+		}
+	}
+	if len(probeTargets) == 0 {
+		return nil
+	}
+
+	pktNodes := make(map[string]bool)
+	pktSrcCaps := make(map[string]map[Capability]bool)
+	addPktCap := func(vID string, c Capability) {
+		if pktSrcCaps[vID] == nil {
+			pktSrcCaps[vID] = make(map[Capability]bool)
+		}
+		pktSrcCaps[vID][c] = true
+	}
+	for _, p := range in.Packets {
+		pktNodes[p.SourceNode], pktNodes[p.DestNode] = true, true
+		if c, ok := compOfIntact[p.SourceNode]; ok {
+			activeComps[c] = true
+		}
+		if c, ok := compOfIntact[p.DestNode]; ok {
+			activeComps[c] = true
+		}
+		if _, ok := vertexMap[p.SourceNode]; !ok {
+			continue
+		}
+		if p.SourceCapability != "" {
+			addPktCap(p.SourceNode, p.SourceCapability)
+			continue
+		}
+		switch p.Kind {
+		case PacketEvidence:
+			addPktCap(p.SourceNode, CapPrimaryObserver)
+			addPktCap(p.SourceNode, CapAlternateObserver)
+		case PacketReplica:
+			addPktCap(p.SourceNode, CapMemoryReplica)
+		case PacketControlChallenge:
+			if capName, valid := RoleToCapability(p.ControlRole); valid {
+				addPktCap(p.SourceNode, capName)
+			}
+		case PacketAuthority:
+			addPktCap(p.SourceNode, CapAuthority)
+		}
+	}
+
+	compNeedsRemote := make(map[int]bool)
+	for _, pr := range in.Probes {
+		if !pr.AnswerableIntact || pr.DeadlineTick <= 0 || len(pr.AcceptableSupportSets) == 0 {
+			continue
+		}
+		if c, ok := compOfIntact[pr.TargetNode]; ok {
+			tV := vertexMap[pr.TargetNode]
+			if !tV.HasCapability(CapResolver) || len(pr.RequiredControls) > 0 || len(pr.RequiredAuthorities) > 0 || len(pr.RequiredReplicas) > 0 {
+				compNeedsRemote[c] = true
+			}
+		}
+	}
+
+	for _, v := range in.Topology.Vertices {
+		if v.Offline {
+			continue
+		}
+		comp, alive := compOfIntact[v.ID]
+		inActiveComp := alive && activeComps[comp]
+		isProvider := false
+		if inActiveComp {
+			if v.HasCapability(CapResolver) {
+				isProvider = true
+				for _, d := range v.CapabilityDeps[CapResolver] {
+					used[d] = true
+				}
+			}
+			if len(reqAuths) > 0 && v.HasCapability(CapAuthority) {
+				if slices.Contains(v.AuthorityScopes, "global") || anyInSet(v.AuthorityScopes, reqAuths) {
+					isProvider = true
+					for _, d := range v.CapabilityDeps[CapAuthority] {
+						used[d] = true
+					}
+				}
+			}
+			if len(reqReplicas) > 0 && v.HasCapability(CapMemoryReplica) && anyInSet(v.LocalSnapshots, reqReplicas) {
+				isProvider = true
+				for _, d := range v.CapabilityDeps[CapMemoryReplica] {
+					used[d] = true
+				}
+			}
+			for ctrlCap := range reqControls {
+				if v.HasCapability(ctrlCap) {
+					isProvider = true
+					for _, d := range v.CapabilityDeps[ctrlCap] {
+						used[d] = true
+					}
+				}
+			}
+		}
+		for capName := range pktSrcCaps[v.ID] {
+			if v.HasCapability(capName) {
+				isProvider = true
+				for _, d := range v.CapabilityDeps[capName] {
+					used[d] = true
+				}
+			}
+		}
+		if probeTargets[v.ID] || pktNodes[v.ID] || isProvider || (inActiveComp && (len(in.Packets) > 0 || compNeedsRemote[comp])) {
+			for _, d := range v.Dependencies {
+				used[d] = true
+			}
+		}
+	}
+	return filterInSet(depIDs, used)
+}
+
+func filterInSet(items []string, set map[string]bool) []string {
+	var out []string
+	for _, item := range items {
+		if set[item] {
+			out = append(out, item)
+		}
+	}
+	return out
 }
 
 func searchVertexCutForBaseCap(

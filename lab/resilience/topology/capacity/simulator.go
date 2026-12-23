@@ -245,7 +245,7 @@ type simPacket struct {
 
 func validatePacketsAndProbes(packets []PacketSpec, probes []ProbeSpec) (int64, error) {
 	seenPkt := make(map[string]struct{}, len(packets))
-	var maxDeadline int64
+	var maxTickRef int64
 	for _, p := range packets {
 		if err := p.Validate(); err != nil {
 			return 0, err
@@ -254,14 +254,27 @@ func validatePacketsAndProbes(packets []PacketSpec, probes []ProbeSpec) (int64, 
 			return 0, fmt.Errorf("%w: duplicate packet_id %q", ErrInvalidConfig, p.PacketID)
 		}
 		seenPkt[p.PacketID] = struct{}{}
-		if p.DeadlineTick > maxDeadline {
-			maxDeadline = p.DeadlineTick
+		if p.CreatedTick > maxTickRef {
+			maxTickRef = p.CreatedTick
+		}
+		if p.DeadlineTick > maxTickRef {
+			maxTickRef = p.DeadlineTick
 		}
 	}
+	seenProbe := make(map[string]struct{}, len(probes))
+	seenQuestion := make(map[string]struct{}, len(probes))
 	for _, pr := range probes {
 		if !spec.IsValidID(pr.ProbeID) || !spec.IsValidID(pr.QuestionID) || !spec.IsValidID(pr.TargetNode) {
 			return 0, fmt.Errorf("%w: invalid probe identifiers on %q", ErrInvalidConfig, pr.ProbeID)
 		}
+		if _, dup := seenProbe[pr.ProbeID]; dup {
+			return 0, fmt.Errorf("%w: duplicate probe_id %q", ErrInvalidConfig, pr.ProbeID)
+		}
+		seenProbe[pr.ProbeID] = struct{}{}
+		if _, dup := seenQuestion[pr.QuestionID]; dup {
+			return 0, fmt.Errorf("%w: duplicate question_id %q", ErrInvalidConfig, pr.QuestionID)
+		}
+		seenQuestion[pr.QuestionID] = struct{}{}
 		if pr.ScopePin != "" {
 			if !spec.IsValidID(pr.ScopePin) {
 				return 0, fmt.Errorf("%w: probe %q invalid scope_pin %q", ErrInvalidConfig, pr.ProbeID, pr.ScopePin)
@@ -274,6 +287,22 @@ func validatePacketsAndProbes(packets []PacketSpec, probes []ProbeSpec) (int64, 
 		}
 		if pr.ProcessingTicks < 0 {
 			return 0, fmt.Errorf("%w: probe %q processing_ticks=%d must be >= 0", ErrInvalidConfig, pr.ProbeID, pr.ProcessingTicks)
+		}
+		for _, role := range pr.RequiredControls {
+			if _, valid := RoleToCapability(role); !valid {
+				return 0, fmt.Errorf("%w: probe %q invalid required_control %q", ErrInvalidConfig, pr.ProbeID, role)
+			}
+		}
+		if pr.ExpectedAnswer != "" {
+			if !spec.IsValidAnswer(pr.ExpectedAnswer) {
+				return 0, fmt.Errorf("%w: probe %q invalid expected_answer %q", ErrInvalidConfig, pr.ProbeID, pr.ExpectedAnswer)
+			}
+			if pr.AnswerableIntact && pr.ExpectedAnswer == spec.Unknown {
+				return 0, fmt.Errorf("%w: probe %q answerable probe cannot expect %q", ErrInvalidConfig, pr.ProbeID, spec.Unknown)
+			}
+			if !pr.AnswerableIntact && pr.ExpectedAnswer != spec.Unknown {
+				return 0, fmt.Errorf("%w: probe %q unanswerable probe must expect %q, got %q", ErrInvalidConfig, pr.ProbeID, spec.Unknown, pr.ExpectedAnswer)
+			}
 		}
 		for i, set := range pr.AcceptableSupportSets {
 			if len(set) == 0 {
@@ -290,11 +319,11 @@ func validatePacketsAndProbes(packets []PacketSpec, probes []ProbeSpec) (int64, 
 				seenFact[id] = struct{}{}
 			}
 		}
-		if pr.DeadlineTick > maxDeadline {
-			maxDeadline = pr.DeadlineTick
+		if pr.DeadlineTick > maxTickRef {
+			maxTickRef = pr.DeadlineTick
 		}
 	}
-	return maxDeadline, nil
+	return maxTickRef, nil
 }
 
 // SimulateDelivery replays packetized evidence, replica, and control-challenge
@@ -315,14 +344,14 @@ func SimulateDelivery(in SimulationInput) (SimulationResult, error) {
 		return SimulationResult{}, fmt.Errorf("%w: max_ticks=%d must be >= 0", ErrInvalidConfig, in.MaxTicks)
 	}
 
-	maxDeadline, err := validatePacketsAndProbes(in.Packets, in.Probes)
+	maxTickRef, err := validatePacketsAndProbes(in.Packets, in.Probes)
 	if err != nil {
 		return SimulationResult{}, err
 	}
 
 	maxTicks := in.MaxTicks
 	if maxTicks == 0 {
-		maxTicks = max(maxDeadline+20, 64)
+		maxTicks = max(maxTickRef+20, 64)
 	}
 
 	topoAnalysis, err := AnalyzeConnectivity(in.Topology, in.Faults.OfflineVertices, in.Faults.OfflineDependencies, in.Faults.DownLinks)
@@ -989,10 +1018,13 @@ func diagnoseProbe(
 		}
 	}
 
-	// 2. Check required replicas if specified.
+	// 2. Check required replicas if specified (local CapMemoryReplica snapshot takes precedence over PacketReplica).
 	for _, repID := range pr.RequiredReplicas {
-		t, ok := replicaArrival[repID]
-		if !ok && targetOnline {
+		var (
+			t  int64
+			ok bool
+		)
+		if targetOnline {
 			// Check if any vertex in target's component hosts CapMemoryReplica + this snapshot.
 			for vID, v := range vertexMap {
 				if !vertexOnline[vID] || compOf[vID] != targetComp || !capAlive[vID][CapMemoryReplica] {
@@ -1007,6 +1039,9 @@ func diagnoseProbe(
 			}
 		}
 		if !ok {
+			t, ok = replicaArrival[repID]
+		}
+		if !ok {
 			addBlocker(BlockerReplicaUnavailable, repID, "replica_missing", fmt.Sprintf("required replica %q unavailable in component", repID))
 		} else if pr.DeadlineTick <= 0 || !replicaOnTime[repID] || t > pr.DeadlineTick {
 			anyFactExpired = true
@@ -1017,6 +1052,7 @@ func diagnoseProbe(
 	for _, role := range pr.RequiredControls {
 		capName, valid := RoleToCapability(role)
 		if !valid {
+			addBlocker(BlockerControlUnavailable, string(role), "invalid_control", fmt.Sprintf("invalid required control %q", role))
 			continue
 		}
 		if !hasReachableCapability(vertexMap, vertexOnline, capAlive, compOf, targetOnline, targetComp, capName) {
@@ -1072,7 +1108,7 @@ func diagnoseProbe(
 
 	if len(blockers) == 0 {
 		ansVal := pr.ExpectedAnswer
-		if ansVal == "" || !spec.IsValidAnswer(ansVal) || ansVal == spec.Unknown {
+		if ansVal == "" {
 			ansVal = "yes"
 		}
 		cites := slices.Clone(matchedSet)

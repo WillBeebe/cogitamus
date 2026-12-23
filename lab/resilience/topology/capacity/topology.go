@@ -12,6 +12,7 @@ package capacity
 import (
 	"errors"
 	"fmt"
+	"math"
 	"slices"
 	"sort"
 	"strings"
@@ -181,8 +182,8 @@ func (d PhysicalDependency) Validate() error {
 	if !d.Kind.Valid() {
 		return fmt.Errorf("%w: invalid dependency kind %q on %q", ErrInvalidTopology, d.Kind, d.ID)
 	}
-	if d.UnitCost < 0 {
-		return fmt.Errorf("%w: negative unit cost %v on dependency %q", ErrInvalidTopology, d.UnitCost, d.ID)
+	if math.IsNaN(d.UnitCost) || math.IsInf(d.UnitCost, 0) || d.UnitCost < 0 {
+		return fmt.Errorf("%w: invalid unit cost %v on dependency %q", ErrInvalidTopology, d.UnitCost, d.ID)
 	}
 	return nil
 }

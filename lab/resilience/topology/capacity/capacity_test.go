@@ -7,12 +7,14 @@ import (
 	"errors"
 	"go/parser"
 	"go/token"
+	"math"
 	"os"
 	"path/filepath"
 	"slices"
 	"strconv"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/WillBeebe/cogitamus/lab/resilience/replay"
 	"github.com/WillBeebe/cogitamus/lab/resilience/spec"
@@ -1083,5 +1085,231 @@ func TestReworkGen3MinimalCutValidationAndParity(t *testing.T) {
 	}
 	if err := topoBadCapDep.Validate(); !errors.Is(err, ErrInvalidTopology) {
 		t.Fatalf("expected ErrInvalidTopology for undeclared capability dependency, got %v", err)
+	}
+}
+
+func TestReworkGen4Fixes(t *testing.T) {
+	// 1. Defect 1: FindCapabilityMinimalCuts must not blow up 2^|D|-1 on 19-dep DomainSpread Trefoil + X0 snapshot probe.
+	spreadTopo, err := BuildTrefoilRoutedTopology(
+		RoutingSharedLinks,
+		512,
+		1,
+		2048,
+		BuildDomainSpreadControlPlacement(),
+	)
+	if err != nil {
+		t.Fatalf("BuildTrefoilRoutedTopology: %v", err)
+	}
+	start := time.Now()
+	cuts, err := FindCapabilityMinimalCuts(MinimalCutInput{
+		Topology:         spreadTopo,
+		TargetReaderNode: "X0",
+		LocalSnapshots:   map[string][]string{"X0": {"obs-1"}},
+		Probes: []ProbeSpec{{
+			ProbeID:               "p-fast-x0",
+			QuestionID:            "q-fast-x0",
+			TargetNode:            "X0",
+			DeadlineTick:          5,
+			AcceptableSupportSets: [][]string{{"obs-1"}},
+			ExpectedAnswer:        "yes",
+			AnswerableIntact:      true,
+		}},
+	})
+	if err != nil {
+		t.Fatalf("FindCapabilityMinimalCuts(19-dep X0 probe): %v", err)
+	}
+	if elapsed := time.Since(start); elapsed > 2*time.Second {
+		t.Fatalf("FindCapabilityMinimalCuts(19-dep) took too long (%v), possible exponential blowup", elapsed)
+	}
+	var foundSA bool
+	for _, c := range cuts {
+		if c.Capability == CapSupportedAnswer {
+			foundSA = true
+			if c.DependencyCutSize != 0 || c.VertexCutSize != 1 || !slices.Equal(c.VertexCutUnits, []string{"X0"}) || !c.VerifiedMinimal {
+				t.Fatalf("unexpected CapSupportedAnswer cut for X0 snapshot probe: %+v", c)
+			}
+		}
+	}
+	if !foundSA {
+		t.Fatal("missing CapSupportedAnswer in cuts")
+	}
+
+	// 2. Defect 2: fastCanDeliverSupportedAnswer vs SimulateDelivery parity when CapMemoryReplica
+	// in targetComp holds repID in LocalSnapshots AND a PacketReplica for repID expires.
+	topoRep, err := BuildSixSlotTopology("octahedron", 600) // 50 B/tick per link, lat=1
+	if err != nil {
+		t.Fatalf("BuildSixSlotTopology: %v", err)
+	}
+	topoRep.Vertices[0].Capabilities = []Capability{CapResolver, CapAuthority}
+	topoRep.Vertices[0].AuthorityScopes = []string{"room-X"}
+	topoRep.Vertices[1].Capabilities = []Capability{CapPrimaryObserver}
+	topoRep.Vertices[2].Capabilities = []Capability{CapMemoryReplica}
+	topoRep.Vertices[2].LocalSnapshots = []string{"rep-shared"}
+	vMapRep := make(map[string]VertexSpec, len(topoRep.Vertices))
+	for _, v := range topoRep.Vertices {
+		vMapRep[v.ID] = v
+	}
+
+	repIn := MinimalCutInput{
+		Topology:       topoRep,
+		LocalSnapshots: map[string][]string{"S0": {"f-local"}},
+		Packets: []PacketSpec{{
+			PacketID:     "pkt-rep-exp",
+			Kind:         PacketReplica,
+			SourceNode:   "S2",
+			DestNode:     "S0",
+			CreatedTick:  0,
+			DeadlineTick: 2,
+			SizeBytes:    200, // arrives at tick 4 > packet deadline 2
+			ReplicaID:    "rep-shared",
+		}},
+		Probes: []ProbeSpec{{
+			ProbeID:               "p-rep-local",
+			QuestionID:            "q-rep-local",
+			TargetNode:            "S0",
+			DeadlineTick:          10,
+			RequiredAuthorities:   []string{"room-X"},
+			RequiredReplicas:      []string{"rep-shared"},
+			AcceptableSupportSets: [][]string{{"f-local"}},
+			ExpectedAnswer:        "yes",
+			AnswerableIntact:      true,
+		}},
+	}
+	simRep, err := SimulateDelivery(SimulationInput{
+		EpisodeID:      "ep-rep-parity",
+		Topology:       repIn.Topology,
+		Packets:        repIn.Packets,
+		Probes:         repIn.Probes,
+		LocalSnapshots: repIn.LocalSnapshots,
+	})
+	if err != nil {
+		t.Fatalf("SimulateDelivery(rep-parity): %v", err)
+	}
+	fastRepOK := fastCanDeliverSupportedAnswer(repIn, vMapRep, nil, nil)
+	if (simRep.SucceededProbes > 0) != fastRepOK || !fastRepOK {
+		t.Fatalf("parity mismatch on LocalSnapshots+expired PacketReplica: simSucceeded=%d fast=%v diag=%+v",
+			simRep.SucceededProbes, fastRepOK, simRep.ProbeOutcomes[0])
+	}
+
+	// 3a. Auto-MaxTicks:0 must include CreatedTick so CreatedTick=80, DeadlineTick=0 delivers instead of dropping.
+	simLateCreated, err := SimulateDelivery(SimulationInput{
+		EpisodeID: "ep-created-80",
+		Topology:  topoRep,
+		Packets: []PacketSpec{{
+			PacketID:     "pkt-created-80",
+			Kind:         PacketEvidence,
+			SourceNode:   "S1",
+			DestNode:     "S0",
+			CreatedTick:  80,
+			DeadlineTick: 0,
+			SizeBytes:    50,
+			FactID:       "f-80",
+			QuestionID:   "q-80",
+		}},
+		MaxTicks: 0,
+	})
+	if err != nil {
+		t.Fatalf("SimulateDelivery(CreatedTick=80): %v", err)
+	}
+	if simLateCreated.DeliveredPackets != 1 || simLateCreated.DroppedPackets != 0 {
+		t.Fatalf("expected CreatedTick=80 DeadlineTick=0 packet delivered under MaxTicks:0, got %+v", simLateCreated.PacketOutcomes)
+	}
+
+	// 3b. FindCapabilityMinimalCuts must reject invalid or unknown TargetReaderNode.
+	for _, badReader := range []string{"unknown-node", "bad reader id"} {
+		if _, err := FindCapabilityMinimalCuts(MinimalCutInput{
+			Topology:              topoRep,
+			TargetReaderNode:      badReader,
+			ScopeBaseCutsToReader: true,
+		}); !errors.Is(err, ErrInvalidConfig) {
+			t.Fatalf("expected ErrInvalidConfig for TargetReaderNode=%q, got %v", badReader, err)
+		}
+	}
+
+	// 3c. Sibling validations: NaN/Inf UnitCost, duplicate ProbeID/QuestionID, invalid RequiredControls, invalid ExpectedAnswer.
+	for _, badCost := range []float64{math.NaN(), math.Inf(1), math.Inf(-1)} {
+		dep := PhysicalDependency{ID: "dep-bad-cost", Kind: DepService, Domain: "d", UnitCost: badCost}
+		if err := dep.Validate(); !errors.Is(err, ErrInvalidTopology) {
+			t.Fatalf("expected ErrInvalidTopology for UnitCost=%v, got %v", badCost, err)
+		}
+	}
+
+	pOK := ProbeSpec{
+		ProbeID:               "p1",
+		QuestionID:            "q1",
+		TargetNode:            "S0",
+		DeadlineTick:          5,
+		AcceptableSupportSets: [][]string{{"f1"}},
+		ExpectedAnswer:        "yes",
+		AnswerableIntact:      true,
+	}
+	pDupProbe := pOK
+	pDupProbe.QuestionID = "q2"
+	if _, err := SimulateDelivery(SimulationInput{EpisodeID: "ep-dup-p", Topology: topoRep, Probes: []ProbeSpec{pOK, pDupProbe}}); !errors.Is(err, ErrInvalidConfig) {
+		t.Fatalf("expected ErrInvalidConfig for duplicate ProbeID, got %v", err)
+	}
+	pDupQ := pOK
+	pDupQ.ProbeID = "p2"
+	if _, err := SimulateDelivery(SimulationInput{EpisodeID: "ep-dup-q", Topology: topoRep, Probes: []ProbeSpec{pOK, pDupQ}}); !errors.Is(err, ErrInvalidConfig) {
+		t.Fatalf("expected ErrInvalidConfig for duplicate QuestionID, got %v", err)
+	}
+
+	pBadCtrl := pOK
+	pBadCtrl.RequiredControls = []spec.SwitchRole{"Z"}
+	if _, err := SimulateDelivery(SimulationInput{EpisodeID: "ep-bad-ctrl", Topology: topoRep, Probes: []ProbeSpec{pBadCtrl}}); !errors.Is(err, ErrInvalidConfig) {
+		t.Fatalf("expected ErrInvalidConfig for invalid RequiredControls, got %v", err)
+	}
+
+	for _, badAns := range []string{"bogus-answer", spec.Unknown} {
+		pBadAns := pOK
+		pBadAns.ExpectedAnswer = badAns
+		if _, err := SimulateDelivery(SimulationInput{EpisodeID: "ep-bad-ans", Topology: topoRep, Probes: []ProbeSpec{pBadAns}}); !errors.Is(err, ErrInvalidConfig) {
+			t.Fatalf("expected ErrInvalidConfig for ExpectedAnswer=%q on answerable probe, got %v", badAns, err)
+		}
+	}
+	pUnansBad := ProbeSpec{
+		ProbeID:          "p-unans",
+		QuestionID:       "q-unans",
+		TargetNode:       "S0",
+		DeadlineTick:     5,
+		ExpectedAnswer:   "yes",
+		AnswerableIntact: false,
+	}
+	if _, err := SimulateDelivery(SimulationInput{EpisodeID: "ep-unans-bad", Topology: topoRep, Probes: []ProbeSpec{pUnansBad}}); !errors.Is(err, ErrInvalidConfig) {
+		t.Fatalf("expected ErrInvalidConfig for ExpectedAnswer=yes on unanswerable probe, got %v", err)
+	}
+
+	// Direct diagnoseProbe call must not silently ignore invalid RequiredControls or rewrite invalid ExpectedAnswer to "yes".
+	diagBad := diagnoseProbe(
+		pBadCtrl,
+		"ep-diag-bad",
+		SimulationInput{Topology: topoRep, LocalSnapshots: map[string][]string{"S0": {"f1"}}},
+		nil,
+		vMapRep,
+		map[string]bool{"S0": true},
+		map[string]map[Capability]bool{"S0": {CapResolver: true}},
+		map[string]int{"S0": 0},
+		map[string]bool{},
+		map[string]bool{},
+	)
+	if diagBad.Succeeded || diagBad.FirstMissingPrerequisite == nil || diagBad.FirstMissingPrerequisite.Kind != BlockerControlUnavailable {
+		t.Fatalf("direct diagnoseProbe should fail with BlockerControlUnavailable on invalid control, got %+v", diagBad)
+	}
+	pDirectBadAns := pOK
+	pDirectBadAns.ExpectedAnswer = "bogus-answer"
+	diagBadAns := diagnoseProbe(
+		pDirectBadAns,
+		"ep-diag-badans",
+		SimulationInput{Topology: topoRep, LocalSnapshots: map[string][]string{"S0": {"f1"}}},
+		nil,
+		vMapRep,
+		map[string]bool{"S0": true},
+		map[string]map[Capability]bool{"S0": {CapResolver: true}},
+		map[string]int{"S0": 0},
+		map[string]bool{},
+		map[string]bool{},
+	)
+	if diagBadAns.ViewAnswer.Answer == "yes" {
+		t.Fatalf("direct diagnoseProbe must not rewrite invalid ExpectedAnswer to 'yes', got %+v", diagBadAns.ViewAnswer)
 	}
 }
