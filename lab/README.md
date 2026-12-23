@@ -6,6 +6,7 @@ See [reusable lessons and their limits](LESSONS.md) for the shared Go and Fari r
 
 | Experiment | What changes | Evidence |
 |---|---|---|
+| [Living vocabulary](living/README.md) | Compare fixed and shared temporary glyphs across eight streams. | [Pool results](living/POOL.md) · [Text](living/TEXT-HISTORY.md) · [Audio and picture](living/MEDIA-HISTORY.md) |
 | [Cogitamus](lessons/README.md) | Give the listener four examples, shuffle them across worlds or clear them. | [Routing results](lessons/results.json) · [Training log](lessons/train.jsonl) |
 | [Cogito](patch/README.md) | Answer one question before choosing a patch. Exchange the answers between two otherwise identical projects. | [Patch results and example](patch/results.json) |
 | [Cogito and the Fari parser](compiler/README.md) | Hide four precedence rules and allow at most three parser questions per rule. | [Repairs, weights and controls](compiler/results.json) |
