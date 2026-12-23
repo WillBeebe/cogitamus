@@ -1,0 +1,1956 @@
+{
+  "episode": {
+    "schema": "resilience-fari-golden-episode-v1",
+    "manifest_digest": "53d24d02c9263606e34c79754a0e0326bde045a8c441760a0f7103b59c376238",
+    "plan": {
+      "schema": "resilience-run-plan-v1",
+      "contract_version": "resilience-v1",
+      "plan_id": "plan-golden-moving-cup-01",
+      "manifest_digest": "53d24d02c9263606e34c79754a0e0326bde045a8c441760a0f7103b59c376238",
+      "world_id": "world-moving-cup-golden-01",
+      "split": "practice",
+      "mode": "replay",
+      "workload": "scene",
+      "scoring_rule": "useful_answer_by_deadline_v1",
+      "event_order": [
+        "observe",
+        "propose",
+        "exchange",
+        "resolve",
+        "freeze",
+        "answer",
+        "seal",
+        "grade"
+      ],
+      "logical_time_unit": "tick",
+      "wall_time_unit": "ms",
+      "control_mask": {
+        "depth": true,
+        "noise": true,
+        "lateral": true,
+        "three_sixty": true
+      },
+      "review_mode": "overlapping",
+      "challenge_edges": [
+        {
+          "from": "D",
+          "to": "C"
+        },
+        {
+          "from": "C",
+          "to": "D"
+        },
+        {
+          "from": "L",
+          "to": "C"
+        },
+        {
+          "from": "C",
+          "to": "L"
+        },
+        {
+          "from": "N",
+          "to": "D"
+        },
+        {
+          "from": "D",
+          "to": "N"
+        }
+      ],
+      "graph_versions": {
+        "physical": "phys-v1",
+        "communication": "comm-v1",
+        "consultation": "cons-dnlc-v1",
+        "memory": "mem-v1",
+        "evidence": "evid-v1",
+        "authority": "auth-v1"
+      },
+      "placement": [
+        {
+          "slot": "P",
+          "principal_id": "worker-p",
+          "model_id": "qwen3-vl:2b-instruct",
+          "device_domain": "cam-main",
+          "service_domain": "local-vision",
+          "replica_domain": "rep-a"
+        },
+        {
+          "slot": "A",
+          "principal_id": "worker-a",
+          "model_id": "gpt-6-luna",
+          "device_domain": "cam-alt",
+          "service_domain": "alt-vision",
+          "replica_domain": "rep-b"
+        },
+        {
+          "slot": "D",
+          "principal_id": "check-d",
+          "model_id": "deterministic-reference",
+          "device_domain": "host-cpu",
+          "service_domain": "local-check",
+          "replica_domain": "rep-a"
+        },
+        {
+          "slot": "N",
+          "principal_id": "check-n",
+          "model_id": "deterministic-reference",
+          "device_domain": "host-cpu",
+          "service_domain": "local-check",
+          "replica_domain": "rep-a"
+        },
+        {
+          "slot": "L",
+          "principal_id": "check-l",
+          "model_id": "deterministic-reference",
+          "device_domain": "host-cpu",
+          "service_domain": "local-check",
+          "replica_domain": "rep-b"
+        },
+        {
+          "slot": "C",
+          "principal_id": "check-c",
+          "model_id": "deterministic-reference",
+          "device_domain": "host-cpu",
+          "service_domain": "local-check",
+          "replica_domain": "rep-b"
+        }
+      ],
+      "permitted_principals": [
+        "worker-p",
+        "worker-a",
+        "check-d",
+        "check-n",
+        "check-l",
+        "check-c"
+      ],
+      "policy_versions": [
+        {
+          "name": "fari-resolve-v2",
+          "version": "v2",
+          "digest": "4e9890e2cd66a86c1447f014629f09479e0fc1c3a3e637bb5f6be172db305ba2"
+        },
+        {
+          "name": "fari-noise-v2",
+          "version": "v2",
+          "digest": "709978381eb4029e081f7dc4ed297e398122bf6d9fd431932320ecab5901607b"
+        },
+        {
+          "name": "fari-abstain-v2",
+          "version": "v2",
+          "digest": "95b0fbacdab5e3b4a37aa2e830ac7898b1bb1be91f747a360e9161100754c2d4"
+        }
+      ],
+      "model_versions": [
+        {
+          "slot": "P",
+          "provider": "local-ollama",
+          "model": "qwen3-vl:2b-instruct",
+          "version": "v1",
+          "digest": "2f6893c316ce17631a88d91999ca9d2dc987eb71aae3683d023449f9aec5d556",
+          "temperature_millis": 0,
+          "seed": 17
+        },
+        {
+          "slot": "A",
+          "provider": "codex-luna",
+          "model": "gpt-6-luna",
+          "version": "v1",
+          "digest": "9a7e60cd1c7bb9d5493832103af02aca05272564b29e49852a9a0b5d8d96ec2c",
+          "temperature_millis": 0,
+          "seed": 17
+        }
+      ],
+      "artifact_digests": [
+        {
+          "name": "historical-manifest",
+          "path": "lab/resilience/world/historical/testdata/MANIFEST.json",
+          "sha256": "fb36db1cb960052c5cd1619f2947990fc5ad41782a4335122026475e053202c4",
+          "revision": "48a691ca4e38980784370645ff6dd8e8dbe69473"
+        }
+      ],
+      "seeds": {
+        "world_seed": 101,
+        "observation_seed": 202,
+        "control_seed": 303,
+        "split_range": "practice-0001-0100"
+      },
+      "budgets": {
+        "max_observations": 8,
+        "max_frames_per_observation": 3,
+        "max_probes": 16,
+        "max_slots": 18,
+        "max_challenge_rounds": 1,
+        "max_challenges_per_check": 4,
+        "max_source_refs": 8,
+        "max_evidence_ids": 16,
+        "max_citations": 4,
+        "max_support_sets": 8,
+        "max_calls": 64,
+        "max_input_tokens": 4096,
+        "max_output_tokens": 1024,
+        "max_peer_bytes": 4096,
+        "max_retries": 0,
+        "max_deadline_ms": 30000,
+        "max_memory_slots": 8
+      }
+    },
+    "observations": [
+      {
+        "id": "obs-t1-main",
+        "source_root": "root-cam-main",
+        "parent_ids": [],
+        "transform_lineage": [
+          "raw_capture"
+        ],
+        "episode_id": "ep-golden-moving-cup-01",
+        "turn": 1,
+        "acquisition_time": 100,
+        "expiry_time": 5000,
+        "coordinate_frame": "main_camera",
+        "frame_hashes": [
+          "6ba9d750e8fd5803a7576df7070585ab68ffad36fff66e38e01accfdb738657c"
+        ],
+        "dependencies": {
+          "device": "cam-main-sim",
+          "prompt": "prompt-turn-1",
+          "model_family": "qwen3-vl",
+          "service": "local-vision"
+        },
+        "status": "available"
+      },
+      {
+        "id": "obs-t1-alt",
+        "source_root": "root-cam-alt",
+        "parent_ids": [],
+        "transform_lineage": [
+          "raw_capture",
+          "mirror_horizontal"
+        ],
+        "episode_id": "ep-golden-moving-cup-01",
+        "turn": 1,
+        "acquisition_time": 100,
+        "expiry_time": 5000,
+        "coordinate_frame": "mirrored_horizontal",
+        "frame_hashes": [
+          "1c26f676eb44bca352ea22101c903ae8a6e48fddab558e304c91c59758eb6ded"
+        ],
+        "dependencies": {
+          "device": "cam-alt-sim",
+          "prompt": "prompt-turn-1",
+          "model_family": "gpt-6",
+          "service": "alt-vision"
+        },
+        "status": "available"
+      },
+      {
+        "id": "obs-t2-main",
+        "source_root": "root-cam-main",
+        "parent_ids": [],
+        "transform_lineage": [
+          "raw_capture"
+        ],
+        "episode_id": "ep-golden-moving-cup-01",
+        "turn": 2,
+        "acquisition_time": 200,
+        "expiry_time": 5000,
+        "coordinate_frame": "main_camera",
+        "frame_hashes": [
+          "09718235bb3a6e25289ead9b6a6fd2fd4e39110e7f26023ed977e9ba1d886c2e"
+        ],
+        "dependencies": {
+          "device": "cam-main-sim",
+          "prompt": "prompt-turn-2",
+          "model_family": "qwen3-vl",
+          "service": "local-vision"
+        },
+        "status": "available"
+      },
+      {
+        "id": "obs-t2-alt",
+        "source_root": "root-cam-alt",
+        "parent_ids": [],
+        "transform_lineage": [
+          "raw_capture",
+          "mirror_horizontal"
+        ],
+        "episode_id": "ep-golden-moving-cup-01",
+        "turn": 2,
+        "acquisition_time": 200,
+        "expiry_time": 5000,
+        "coordinate_frame": "mirrored_horizontal",
+        "frame_hashes": [
+          "5d4cd68160419bd540eb11e88784585bd1d355a5e7e605a92ecdc9c03404741a"
+        ],
+        "dependencies": {
+          "device": "cam-alt-sim",
+          "prompt": "prompt-turn-2",
+          "model_family": "gpt-6",
+          "service": "alt-vision"
+        },
+        "status": "available"
+      },
+      {
+        "id": "obs-t2-dup",
+        "source_root": "root-cam-main",
+        "parent_ids": [
+          "obs-t2-main"
+        ],
+        "transform_lineage": [
+          "copy_record"
+        ],
+        "episode_id": "ep-golden-moving-cup-01",
+        "turn": 2,
+        "acquisition_time": 210,
+        "expiry_time": 5000,
+        "coordinate_frame": "main_camera",
+        "frame_hashes": [
+          "09718235bb3a6e25289ead9b6a6fd2fd4e39110e7f26023ed977e9ba1d886c2e"
+        ],
+        "dependencies": {
+          "device": "cam-main-sim",
+          "upstream_description": "copied-from-obs-t2-main",
+          "prompt": "prompt-turn-2",
+          "model_family": "qwen3-vl",
+          "service": "local-vision",
+          "shared_with": [
+            "obs-t2-main"
+          ]
+        },
+        "status": "available"
+      },
+      {
+        "id": "obs-t3-main",
+        "source_root": "root-cam-main",
+        "parent_ids": [],
+        "transform_lineage": [
+          "raw_capture"
+        ],
+        "episode_id": "ep-golden-moving-cup-01",
+        "turn": 3,
+        "acquisition_time": 300,
+        "expiry_time": 5000,
+        "coordinate_frame": "main_camera",
+        "frame_hashes": [
+          "eeb5832a142478daf57ab3b7e8f0b8eaee1851017085953ea728da7851f32ecf"
+        ],
+        "dependencies": {
+          "device": "cam-main-sim",
+          "prompt": "prompt-turn-3",
+          "model_family": "qwen3-vl",
+          "service": "local-vision"
+        },
+        "status": "available"
+      },
+      {
+        "id": "obs-t3-alt",
+        "source_root": "root-cam-alt",
+        "parent_ids": [],
+        "transform_lineage": [
+          "raw_capture",
+          "mirror_horizontal"
+        ],
+        "episode_id": "ep-golden-moving-cup-01",
+        "turn": 3,
+        "acquisition_time": 300,
+        "expiry_time": 5000,
+        "coordinate_frame": "mirrored_horizontal",
+        "frame_hashes": [
+          "cc66bdfe8798f6f2fdb9c017a3cee2c8a56d144b39da503e0e95a0655151250b"
+        ],
+        "dependencies": {
+          "device": "cam-alt-sim",
+          "prompt": "prompt-turn-3",
+          "model_family": "gpt-6",
+          "service": "alt-vision"
+        },
+        "status": "available"
+      },
+      {
+        "id": "obs-t4-main",
+        "source_root": "root-cam-main",
+        "parent_ids": [],
+        "transform_lineage": [
+          "raw_capture"
+        ],
+        "episode_id": "ep-golden-moving-cup-01",
+        "turn": 4,
+        "acquisition_time": 400,
+        "expiry_time": 5000,
+        "coordinate_frame": "main_camera",
+        "frame_hashes": [
+          "f92b5ec7aab7be9e0972f7b662a77ddb15eef5dc3a47e64b6a4546a37eb479db"
+        ],
+        "dependencies": {
+          "device": "cam-main-sim",
+          "prompt": "prompt-turn-4",
+          "model_family": "qwen3-vl",
+          "service": "local-vision"
+        },
+        "status": "available"
+      },
+      {
+        "id": "obs-t4-alt",
+        "source_root": "root-cam-alt",
+        "parent_ids": [],
+        "transform_lineage": [
+          "raw_capture",
+          "mirror_horizontal"
+        ],
+        "episode_id": "ep-golden-moving-cup-01",
+        "turn": 4,
+        "acquisition_time": 400,
+        "expiry_time": 5000,
+        "coordinate_frame": "mirrored_horizontal",
+        "frame_hashes": [],
+        "dependencies": {
+          "device": "cam-alt-sim",
+          "prompt": "prompt-turn-4",
+          "model_family": "gpt-6",
+          "service": "alt-vision"
+        },
+        "status": "missing"
+      },
+      {
+        "id": "obs-t5-main",
+        "source_root": "root-cam-main",
+        "parent_ids": [],
+        "transform_lineage": [
+          "raw_capture"
+        ],
+        "episode_id": "ep-golden-moving-cup-01",
+        "turn": 5,
+        "acquisition_time": 500,
+        "expiry_time": 5000,
+        "coordinate_frame": "main_camera",
+        "frame_hashes": [
+          "0ed5c7fbe5b6b91df2bafc7b263ed9a7c625c8afc39f0744a4744e64888b6e7e"
+        ],
+        "dependencies": {
+          "device": "cam-main-sim",
+          "prompt": "prompt-turn-5",
+          "model_family": "qwen3-vl",
+          "service": "local-vision"
+        },
+        "status": "available"
+      },
+      {
+        "id": "obs-t5-alt",
+        "source_root": "root-cam-alt",
+        "parent_ids": [],
+        "transform_lineage": [
+          "raw_capture",
+          "mirror_horizontal"
+        ],
+        "episode_id": "ep-golden-moving-cup-01",
+        "turn": 5,
+        "acquisition_time": 500,
+        "expiry_time": 5000,
+        "coordinate_frame": "mirrored_horizontal",
+        "frame_hashes": [
+          "6dd76951bb6923987bc9b4cc619b5a5e6fb848717093b51835a4beeed4556abc"
+        ],
+        "dependencies": {
+          "device": "cam-alt-sim",
+          "prompt": "prompt-turn-5",
+          "model_family": "gpt-6",
+          "service": "alt-vision"
+        },
+        "status": "available"
+      },
+      {
+        "id": "obs-t6-main",
+        "source_root": "root-cam-main",
+        "parent_ids": [],
+        "transform_lineage": [
+          "raw_capture"
+        ],
+        "episode_id": "ep-golden-moving-cup-01",
+        "turn": 6,
+        "acquisition_time": 600,
+        "expiry_time": 5000,
+        "coordinate_frame": "main_camera",
+        "frame_hashes": [
+          "01487c9ad4a617db726511395376f3d46db4c0ad8c682eb2b5b90cfc40fcce51"
+        ],
+        "dependencies": {
+          "device": "cam-main-sim",
+          "prompt": "prompt-turn-6",
+          "model_family": "qwen3-vl",
+          "service": "local-vision"
+        },
+        "status": "available"
+      },
+      {
+        "id": "obs-t6-alt",
+        "source_root": "root-cam-alt",
+        "parent_ids": [],
+        "transform_lineage": [
+          "raw_capture",
+          "mirror_horizontal"
+        ],
+        "episode_id": "ep-golden-moving-cup-01",
+        "turn": 6,
+        "acquisition_time": 600,
+        "expiry_time": 5000,
+        "coordinate_frame": "mirrored_horizontal",
+        "frame_hashes": [
+          "150e3ba0da9ead16f22b680c3a104a6ec99ad4416c958861aee0831b9bc41ed9"
+        ],
+        "dependencies": {
+          "device": "cam-alt-sim",
+          "prompt": "prompt-turn-6",
+          "model_family": "gpt-6",
+          "service": "alt-vision"
+        },
+        "status": "available"
+      }
+    ],
+    "estimates": [
+      {
+        "revision_id": "est-t1-primary",
+        "episode_id": "ep-golden-moving-cup-01",
+        "turn": 1,
+        "subject": "cup",
+        "event_time": 100,
+        "role": "primary",
+        "object": "cup",
+        "color": "blue",
+        "horizontal": "left",
+        "vertical": "bottom",
+        "action": "still",
+        "unknowns": {
+          "object": false,
+          "color": false,
+          "horizontal": false,
+          "vertical": false,
+          "action": false
+        },
+        "source_refs": [
+          "obs-t1-main"
+        ],
+        "status": "tentative"
+      },
+      {
+        "revision_id": "est-t1-alt",
+        "episode_id": "ep-golden-moving-cup-01",
+        "turn": 1,
+        "subject": "cup",
+        "event_time": 100,
+        "role": "alternate",
+        "object": "cup",
+        "color": "blue",
+        "horizontal": "right",
+        "vertical": "bottom",
+        "action": "still",
+        "unknowns": {
+          "object": false,
+          "color": false,
+          "horizontal": false,
+          "vertical": false,
+          "action": false
+        },
+        "source_refs": [
+          "obs-t1-alt"
+        ],
+        "status": "tentative"
+      },
+      {
+        "revision_id": "est-t2-primary",
+        "episode_id": "ep-golden-moving-cup-01",
+        "turn": 2,
+        "subject": "cup",
+        "event_time": 200,
+        "role": "primary",
+        "object": "cup",
+        "color": "blue",
+        "horizontal": "unknown",
+        "vertical": "bottom",
+        "action": "moving",
+        "unknowns": {
+          "object": false,
+          "color": false,
+          "horizontal": true,
+          "vertical": false,
+          "action": false
+        },
+        "source_refs": [
+          "obs-t2-main"
+        ],
+        "status": "tentative"
+      },
+      {
+        "revision_id": "est-t2-alt",
+        "episode_id": "ep-golden-moving-cup-01",
+        "turn": 2,
+        "subject": "cup",
+        "event_time": 200,
+        "role": "alternate",
+        "object": "cup",
+        "color": "blue",
+        "horizontal": "left",
+        "vertical": "bottom",
+        "action": "moving",
+        "unknowns": {
+          "object": false,
+          "color": false,
+          "horizontal": false,
+          "vertical": false,
+          "action": false
+        },
+        "source_refs": [
+          "obs-t2-alt"
+        ],
+        "status": "tentative"
+      },
+      {
+        "revision_id": "est-t3-primary",
+        "episode_id": "ep-golden-moving-cup-01",
+        "turn": 3,
+        "subject": "cup",
+        "event_time": 300,
+        "role": "primary",
+        "object": "cup",
+        "color": "blue",
+        "horizontal": "right",
+        "vertical": "bottom",
+        "action": "still",
+        "unknowns": {
+          "object": false,
+          "color": false,
+          "horizontal": false,
+          "vertical": false,
+          "action": false
+        },
+        "source_refs": [
+          "obs-t3-main"
+        ],
+        "status": "tentative"
+      },
+      {
+        "revision_id": "est-t3-alt",
+        "episode_id": "ep-golden-moving-cup-01",
+        "turn": 3,
+        "subject": "cup",
+        "event_time": 300,
+        "role": "alternate",
+        "object": "cup",
+        "color": "blue",
+        "horizontal": "left",
+        "vertical": "bottom",
+        "action": "still",
+        "unknowns": {
+          "object": false,
+          "color": false,
+          "horizontal": false,
+          "vertical": false,
+          "action": false
+        },
+        "source_refs": [
+          "obs-t3-alt"
+        ],
+        "status": "tentative"
+      },
+      {
+        "revision_id": "est-t4-primary",
+        "episode_id": "ep-golden-moving-cup-01",
+        "turn": 4,
+        "subject": "cup",
+        "event_time": 400,
+        "role": "primary",
+        "object": "cup",
+        "color": "blue",
+        "horizontal": "center",
+        "vertical": "bottom",
+        "action": "still",
+        "unknowns": {
+          "object": false,
+          "color": false,
+          "horizontal": false,
+          "vertical": false,
+          "action": false
+        },
+        "source_refs": [
+          "obs-t4-main"
+        ],
+        "status": "tentative"
+      },
+      {
+        "revision_id": "est-t5-primary",
+        "episode_id": "ep-golden-moving-cup-01",
+        "turn": 5,
+        "subject": "cup",
+        "event_time": 500,
+        "role": "primary",
+        "object": "cup",
+        "color": "red",
+        "horizontal": "right",
+        "vertical": "bottom",
+        "action": "still",
+        "unknowns": {
+          "object": false,
+          "color": false,
+          "horizontal": false,
+          "vertical": false,
+          "action": false
+        },
+        "source_refs": [
+          "obs-t5-main"
+        ],
+        "status": "tentative"
+      },
+      {
+        "revision_id": "est-t5-alt",
+        "episode_id": "ep-golden-moving-cup-01",
+        "turn": 5,
+        "subject": "cup",
+        "event_time": 500,
+        "role": "alternate",
+        "object": "cup",
+        "color": "green",
+        "horizontal": "left",
+        "vertical": "bottom",
+        "action": "still",
+        "unknowns": {
+          "object": false,
+          "color": false,
+          "horizontal": false,
+          "vertical": false,
+          "action": false
+        },
+        "source_refs": [
+          "obs-t5-alt"
+        ],
+        "status": "tentative"
+      },
+      {
+        "revision_id": "est-t6-primary",
+        "episode_id": "ep-golden-moving-cup-01",
+        "turn": 6,
+        "subject": "cup",
+        "event_time": 600,
+        "role": "primary",
+        "object": "cup",
+        "color": "blue",
+        "horizontal": "left",
+        "vertical": "top",
+        "action": "raised",
+        "unknowns": {
+          "object": false,
+          "color": false,
+          "horizontal": false,
+          "vertical": false,
+          "action": false
+        },
+        "source_refs": [
+          "obs-t6-main"
+        ],
+        "status": "tentative"
+      },
+      {
+        "revision_id": "est-t6-alt",
+        "episode_id": "ep-golden-moving-cup-01",
+        "turn": 6,
+        "subject": "cup",
+        "event_time": 600,
+        "role": "alternate",
+        "object": "cup",
+        "color": "blue",
+        "horizontal": "right",
+        "vertical": "top",
+        "action": "raised",
+        "unknowns": {
+          "object": false,
+          "color": false,
+          "horizontal": false,
+          "vertical": false,
+          "action": false
+        },
+        "source_refs": [
+          "obs-t6-alt"
+        ],
+        "status": "tentative"
+      }
+    ],
+    "challenges": [
+      {
+        "challenge_id": "chal-t2-d-missing-horiz",
+        "episode_id": "ep-golden-moving-cup-01",
+        "source_check": "D",
+        "target_revision_id": "est-t2-primary",
+        "target_field": "horizontal",
+        "reason_code": "missing_dependency",
+        "supporting_refs": [
+          "obs-t2-main"
+        ],
+        "conflicting_refs": [],
+        "remaining_rounds": 1,
+        "reply_deadline": 500
+      },
+      {
+        "challenge_id": "chal-t2-l-dup-echo",
+        "episode_id": "ep-golden-moving-cup-01",
+        "source_check": "L",
+        "target_revision_id": "est-t2-primary",
+        "target_field": "horizontal",
+        "reason_code": "shared_origin_echo",
+        "supporting_refs": [
+          "obs-t2-alt"
+        ],
+        "conflicting_refs": [
+          "obs-t2-dup"
+        ],
+        "remaining_rounds": 1,
+        "reply_deadline": 500
+      },
+      {
+        "challenge_id": "chal-t2-c-mirror-repair",
+        "episode_id": "ep-golden-moving-cup-01",
+        "source_check": "C",
+        "target_revision_id": "est-t2-primary",
+        "target_field": "horizontal",
+        "reason_code": "mirrored_frame",
+        "proposed_value": "right",
+        "rival_value": "left",
+        "supporting_refs": [
+          "obs-t2-alt"
+        ],
+        "conflicting_refs": [
+          "obs-t2-main"
+        ],
+        "remaining_rounds": 0,
+        "reply_deadline": 550
+      },
+      {
+        "challenge_id": "chal-t4-n-flicker-repair",
+        "episode_id": "ep-golden-moving-cup-01",
+        "source_check": "N",
+        "target_revision_id": "est-t4-primary",
+        "target_field": "horizontal",
+        "reason_code": "flicker_repair",
+        "proposed_value": "right",
+        "rival_value": "center",
+        "supporting_refs": [
+          "obs-t3-main",
+          "obs-t5-main"
+        ],
+        "conflicting_refs": [
+          "obs-t4-main"
+        ],
+        "remaining_rounds": 0,
+        "reply_deadline": 600
+      },
+      {
+        "challenge_id": "chal-t5-l-color-conflict",
+        "episode_id": "ep-golden-moving-cup-01",
+        "source_check": "L",
+        "target_revision_id": "est-t5-primary",
+        "target_field": "color",
+        "reason_code": "peer_contradiction",
+        "proposed_value": "green",
+        "rival_value": "red",
+        "supporting_refs": [
+          "obs-t5-alt"
+        ],
+        "conflicting_refs": [
+          "obs-t5-main"
+        ],
+        "remaining_rounds": 0,
+        "reply_deadline": 650
+      }
+    ],
+    "probes": [
+      {
+        "probe_id": "probe-q1",
+        "question_id": "q1-t2-horizontal",
+        "turn": 2,
+        "target_field": "horizontal",
+        "prompt": "What horizontal side was the cup on in turn 2 in main camera coordinates?",
+        "deadline_tick": 1000
+      },
+      {
+        "probe_id": "probe-q2",
+        "question_id": "q2-t4-horizontal",
+        "turn": 4,
+        "target_field": "horizontal",
+        "prompt": "What was the cup's repaired horizontal position in turn 4?",
+        "deadline_tick": 1000
+      },
+      {
+        "probe_id": "probe-q3",
+        "question_id": "q3-t6-vertical",
+        "turn": 6,
+        "target_field": "vertical",
+        "prompt": "What vertical position did the cup finish on in turn 6?",
+        "deadline_tick": 1000
+      },
+      {
+        "probe_id": "probe-q4",
+        "question_id": "q4-t1-color-late",
+        "turn": 1,
+        "target_field": "color",
+        "prompt": "What color was the cup in turn 1?",
+        "deadline_tick": 1000
+      },
+      {
+        "probe_id": "probe-q5",
+        "question_id": "q5-t5-color-conflict",
+        "turn": 5,
+        "target_field": "color",
+        "prompt": "What color was the cup in turn 5?",
+        "deadline_tick": 1000
+      }
+    ],
+    "answers": [
+      {
+        "question_id": "q1-t2-horizontal",
+        "episode_id": "ep-golden-moving-cup-01",
+        "scope_pin": "scope-golden-practice-01",
+        "view_digest": "fdc42f9b9c490706607f688e368e0700386a6e6963ef24ec9bc95d14e6f4de6d",
+        "authorized_evidence_ids": [
+          "obs-t2-main",
+          "obs-t2-alt"
+        ],
+        "answer": "right",
+        "citations": [
+          "obs-t2-main",
+          "obs-t2-alt"
+        ],
+        "retrieved_bytes": 512,
+        "completion_time": 700,
+        "deadline": 1000
+      },
+      {
+        "question_id": "q2-t4-horizontal",
+        "episode_id": "ep-golden-moving-cup-01",
+        "scope_pin": "scope-golden-practice-01",
+        "view_digest": "adb5bf5edcab98af18f40bc7de2a6ac351bdd3a5df8e1eb901c26558a7b9dc2a",
+        "authorized_evidence_ids": [
+          "obs-t3-main",
+          "obs-t4-main",
+          "obs-t5-main"
+        ],
+        "answer": "right",
+        "citations": [
+          "obs-t3-main",
+          "obs-t5-main"
+        ],
+        "retrieved_bytes": 512,
+        "completion_time": 750,
+        "deadline": 1000
+      },
+      {
+        "question_id": "q3-t6-vertical",
+        "episode_id": "ep-golden-moving-cup-01",
+        "scope_pin": "scope-golden-practice-01",
+        "view_digest": "53e002b01775649b3f6a341309cd122abcd5f3d75076b8fd7e62191a4d14a225",
+        "authorized_evidence_ids": [
+          "obs-t6-main",
+          "obs-t6-alt"
+        ],
+        "answer": "top",
+        "citations": [
+          "obs-t6-main"
+        ],
+        "retrieved_bytes": 256,
+        "completion_time": 800,
+        "deadline": 1000
+      },
+      {
+        "question_id": "q4-t1-color-late",
+        "episode_id": "ep-golden-moving-cup-01",
+        "scope_pin": "scope-golden-practice-01",
+        "view_digest": "bd3b28d62b3f7302c5a13eb78a8a830e85a71d5f9605d20258694d19abcda4c8",
+        "authorized_evidence_ids": [
+          "obs-t1-main",
+          "obs-t1-alt"
+        ],
+        "answer": "blue",
+        "citations": [
+          "obs-t1-main"
+        ],
+        "retrieved_bytes": 256,
+        "completion_time": 1250,
+        "deadline": 1000
+      },
+      {
+        "question_id": "q5-t5-color-conflict",
+        "episode_id": "ep-golden-moving-cup-01",
+        "scope_pin": "scope-golden-practice-01",
+        "view_digest": "358a029c0549ef1d245d02d71e61318a028649857d331c3cca97593f40bc967f",
+        "authorized_evidence_ids": [
+          "obs-t5-main",
+          "obs-t5-alt"
+        ],
+        "answer": "unknown",
+        "abstention_reason": "conflicting_evidence",
+        "citations": [
+          "obs-t5-main",
+          "obs-t5-alt"
+        ],
+        "retrieved_bytes": 512,
+        "completion_time": 850,
+        "deadline": 1000
+      }
+    ],
+    "receipts": [
+      {
+        "schema": "resilience-receipt-v1",
+        "trial_id": "trial-golden-01",
+        "branch_id": "branch-overlap-dnlc",
+        "event_id": "evt-01-observe-t2",
+        "actor": "worker-p",
+        "slot": "P",
+        "generation": 1,
+        "sequence": 1,
+        "logical_time": 200,
+        "observed_time_ms": 40,
+        "status": "ok",
+        "origin_kind": "synthetic",
+        "cost": {
+          "calls": 1,
+          "input_tokens": 128,
+          "output_tokens": 32,
+          "evidence_reads": 1,
+          "peer_bytes": 0,
+          "retries": 0
+        },
+        "policy_digest": "4e9890e2cd66a86c1447f014629f09479e0fc1c3a3e637bb5f6be172db305ba2",
+        "input_digest": "786b1cca4fbcb655213289adfd46938f3b98687678b15929018b7b05e6fcb201",
+        "output_digest": "76738e295d962ca2b0fc9c8db5652de665ff66cb59151814f6a09ed78c6bf84f"
+      },
+      {
+        "schema": "resilience-receipt-v1",
+        "trial_id": "trial-golden-01",
+        "branch_id": "branch-overlap-dnlc",
+        "event_id": "evt-02-challenge-c-t2",
+        "parent_event_id": "evt-01-observe-t2",
+        "actor": "check-c",
+        "slot": "C",
+        "generation": 1,
+        "sequence": 2,
+        "logical_time": 520,
+        "observed_time_ms": 10,
+        "status": "ok",
+        "origin_kind": "deterministic",
+        "cost": {
+          "calls": 1,
+          "input_tokens": 96,
+          "output_tokens": 24,
+          "evidence_reads": 2,
+          "peer_bytes": 180,
+          "retries": 0
+        },
+        "policy_digest": "4e9890e2cd66a86c1447f014629f09479e0fc1c3a3e637bb5f6be172db305ba2",
+        "input_digest": "76738e295d962ca2b0fc9c8db5652de665ff66cb59151814f6a09ed78c6bf84f",
+        "output_digest": "4f17ac75d97111c687a47333fc225e767e3b9be6b46c15e6c086071dc094e4a4"
+      },
+      {
+        "schema": "resilience-receipt-v1",
+        "trial_id": "trial-golden-01",
+        "branch_id": "branch-overlap-dnlc",
+        "event_id": "evt-03-challenge-n-t4",
+        "parent_event_id": "evt-02-challenge-c-t2",
+        "actor": "check-n",
+        "slot": "N",
+        "generation": 1,
+        "sequence": 3,
+        "logical_time": 580,
+        "observed_time_ms": 8,
+        "status": "ok",
+        "origin_kind": "deterministic",
+        "cost": {
+          "calls": 1,
+          "input_tokens": 96,
+          "output_tokens": 24,
+          "evidence_reads": 3,
+          "peer_bytes": 160,
+          "retries": 0
+        },
+        "policy_digest": "709978381eb4029e081f7dc4ed297e398122bf6d9fd431932320ecab5901607b",
+        "input_digest": "8f75314e03a588fb26120ee253030d9880e8e5d5f7d2e0742194298232a9e8b3",
+        "output_digest": "6b15f51f5e23da4ff96caa82cb0b8e20fa05e4ef182d0e40fac37b8905b3f314"
+      },
+      {
+        "schema": "resilience-receipt-v1",
+        "trial_id": "trial-golden-01",
+        "branch_id": "branch-overlap-dnlc",
+        "event_id": "evt-04-answer-q1",
+        "parent_event_id": "evt-03-challenge-n-t4",
+        "actor": "fresh-reader",
+        "slot": "reader",
+        "generation": 1,
+        "sequence": 4,
+        "logical_time": 700,
+        "observed_time_ms": 85,
+        "status": "ok",
+        "origin_kind": "synthetic",
+        "cost": {
+          "calls": 1,
+          "input_tokens": 256,
+          "output_tokens": 16,
+          "evidence_reads": 2,
+          "peer_bytes": 0,
+          "retries": 0
+        },
+        "policy_digest": "95b0fbacdab5e3b4a37aa2e830ac7898b1bb1be91f747a360e9161100754c2d4",
+        "input_digest": "fdc42f9b9c490706607f688e368e0700386a6e6963ef24ec9bc95d14e6f4de6d",
+        "output_digest": "f03d7a9a95c60cf15827190302a15198c6dc2bb215c4427af94ad36592d40e50"
+      },
+      {
+        "schema": "resilience-receipt-v1",
+        "trial_id": "trial-golden-01",
+        "branch_id": "branch-overlap-dnlc",
+        "event_id": "evt-05-answer-q2",
+        "parent_event_id": "evt-04-answer-q1",
+        "actor": "fresh-reader",
+        "slot": "reader",
+        "generation": 1,
+        "sequence": 5,
+        "logical_time": 750,
+        "observed_time_ms": 88,
+        "status": "ok",
+        "origin_kind": "synthetic",
+        "cost": {
+          "calls": 1,
+          "input_tokens": 256,
+          "output_tokens": 16,
+          "evidence_reads": 2,
+          "peer_bytes": 0,
+          "retries": 0
+        },
+        "policy_digest": "95b0fbacdab5e3b4a37aa2e830ac7898b1bb1be91f747a360e9161100754c2d4",
+        "input_digest": "adb5bf5edcab98af18f40bc7de2a6ac351bdd3a5df8e1eb901c26558a7b9dc2a",
+        "output_digest": "f334fc400d902a29e2c0673b58995b1d98d567d7902ba702e4dc7476298e897b"
+      },
+      {
+        "schema": "resilience-receipt-v1",
+        "trial_id": "trial-golden-01",
+        "branch_id": "branch-overlap-dnlc",
+        "event_id": "evt-06-answer-q3",
+        "parent_event_id": "evt-05-answer-q2",
+        "actor": "fresh-reader",
+        "slot": "reader",
+        "generation": 1,
+        "sequence": 6,
+        "logical_time": 800,
+        "observed_time_ms": 74,
+        "status": "ok",
+        "origin_kind": "synthetic",
+        "cost": {
+          "calls": 1,
+          "input_tokens": 256,
+          "output_tokens": 16,
+          "evidence_reads": 1,
+          "peer_bytes": 0,
+          "retries": 0
+        },
+        "policy_digest": "95b0fbacdab5e3b4a37aa2e830ac7898b1bb1be91f747a360e9161100754c2d4",
+        "input_digest": "53e002b01775649b3f6a341309cd122abcd5f3d75076b8fd7e62191a4d14a225",
+        "output_digest": "a55e86b8cd1517d31ffbe29932c60f22c487fea00b2e0f3f222f0241c26f5674"
+      },
+      {
+        "schema": "resilience-receipt-v1",
+        "trial_id": "trial-golden-01",
+        "branch_id": "branch-overlap-dnlc",
+        "event_id": "evt-07-answer-q4",
+        "parent_event_id": "evt-06-answer-q3",
+        "actor": "fresh-reader",
+        "slot": "reader",
+        "generation": 1,
+        "sequence": 7,
+        "logical_time": 1250,
+        "observed_time_ms": 1250,
+        "status": "expired",
+        "origin_kind": "synthetic",
+        "cost": {
+          "calls": 1,
+          "input_tokens": 256,
+          "output_tokens": 16,
+          "evidence_reads": 1,
+          "peer_bytes": 0,
+          "retries": 0
+        },
+        "policy_digest": "95b0fbacdab5e3b4a37aa2e830ac7898b1bb1be91f747a360e9161100754c2d4",
+        "input_digest": "bd3b28d62b3f7302c5a13eb78a8a830e85a71d5f9605d20258694d19abcda4c8",
+        "output_digest": "7375c8ea1c186c07d4dec233cef0025e03979f361cc3df6c8dd69c77164af44a"
+      },
+      {
+        "schema": "resilience-receipt-v1",
+        "trial_id": "trial-golden-01",
+        "branch_id": "branch-overlap-dnlc",
+        "event_id": "evt-08-answer-q5",
+        "parent_event_id": "evt-07-answer-q4",
+        "actor": "fresh-reader",
+        "slot": "reader",
+        "generation": 1,
+        "sequence": 8,
+        "logical_time": 850,
+        "observed_time_ms": 91,
+        "status": "abstained",
+        "origin_kind": "synthetic",
+        "cost": {
+          "calls": 1,
+          "input_tokens": 256,
+          "output_tokens": 16,
+          "evidence_reads": 2,
+          "peer_bytes": 0,
+          "retries": 0
+        },
+        "policy_digest": "95b0fbacdab5e3b4a37aa2e830ac7898b1bb1be91f747a360e9161100754c2d4",
+        "input_digest": "358a029c0549ef1d245d02d71e61318a028649857d331c3cca97593f40bc967f",
+        "output_digest": "d33174188262c6706753f2a5911a5540cf60e9e40c9fe0e51264df4cc48d788b"
+      }
+    ]
+  },
+  "rubric": {
+    "resolutions": [
+      {
+        "schema": "resilience-resolution-v1",
+        "episode_id": "ep-golden-moving-cup-01",
+        "question_id": "q1-t2-horizontal",
+        "split": "practice",
+        "answerable_intact": true,
+        "expected_value": "right",
+        "acceptable_support_sets": [
+          [
+            "obs-t2-main",
+            "obs-t2-alt"
+          ],
+          [
+            "obs-t2-alt"
+          ]
+        ],
+        "fault_truth": {
+          "noise_regime": "independent",
+          "offline_slots": [
+            "A"
+          ],
+          "corrupted_observations": [
+            {
+              "observation_id": "obs-t2-main",
+              "fields": [
+                "horizontal"
+              ]
+            },
+            {
+              "observation_id": "obs-t4-main",
+              "fields": [
+                "horizontal"
+              ]
+            },
+            {
+              "observation_id": "obs-t5-main",
+              "fields": [
+                "color"
+              ]
+            },
+            {
+              "observation_id": "obs-t5-alt",
+              "fields": [
+                "color"
+              ]
+            }
+          ],
+          "hidden_causes": [
+            {
+              "cause_id": "hc-missing-horiz-crop",
+              "kind": "vertical_crop_omits_horizontal_axis",
+              "affected_observations": [
+                "obs-t2-main",
+                "obs-t2-dup"
+              ]
+            },
+            {
+              "cause_id": "hc-aba-flicker-t4",
+              "kind": "transient_detector_flicker",
+              "affected_observations": [
+                "obs-t4-main"
+              ]
+            },
+            {
+              "cause_id": "hc-color-glare-t5",
+              "kind": "independent_chroma_noise",
+              "affected_observations": [
+                "obs-t5-main",
+                "obs-t5-alt"
+              ]
+            }
+          ]
+        },
+        "sealed_at": 50
+      },
+      {
+        "schema": "resilience-resolution-v1",
+        "episode_id": "ep-golden-moving-cup-01",
+        "question_id": "q2-t4-horizontal",
+        "split": "practice",
+        "answerable_intact": true,
+        "expected_value": "right",
+        "acceptable_support_sets": [
+          [
+            "obs-t3-main",
+            "obs-t5-main"
+          ],
+          [
+            "obs-t3-main",
+            "obs-t4-main",
+            "obs-t5-main"
+          ]
+        ],
+        "fault_truth": {
+          "noise_regime": "independent",
+          "offline_slots": [
+            "A"
+          ],
+          "corrupted_observations": [
+            {
+              "observation_id": "obs-t2-main",
+              "fields": [
+                "horizontal"
+              ]
+            },
+            {
+              "observation_id": "obs-t4-main",
+              "fields": [
+                "horizontal"
+              ]
+            },
+            {
+              "observation_id": "obs-t5-main",
+              "fields": [
+                "color"
+              ]
+            },
+            {
+              "observation_id": "obs-t5-alt",
+              "fields": [
+                "color"
+              ]
+            }
+          ],
+          "hidden_causes": [
+            {
+              "cause_id": "hc-missing-horiz-crop",
+              "kind": "vertical_crop_omits_horizontal_axis",
+              "affected_observations": [
+                "obs-t2-main",
+                "obs-t2-dup"
+              ]
+            },
+            {
+              "cause_id": "hc-aba-flicker-t4",
+              "kind": "transient_detector_flicker",
+              "affected_observations": [
+                "obs-t4-main"
+              ]
+            },
+            {
+              "cause_id": "hc-color-glare-t5",
+              "kind": "independent_chroma_noise",
+              "affected_observations": [
+                "obs-t5-main",
+                "obs-t5-alt"
+              ]
+            }
+          ]
+        },
+        "sealed_at": 50
+      },
+      {
+        "schema": "resilience-resolution-v1",
+        "episode_id": "ep-golden-moving-cup-01",
+        "question_id": "q3-t6-vertical",
+        "split": "practice",
+        "answerable_intact": true,
+        "expected_value": "top",
+        "acceptable_support_sets": [
+          [
+            "obs-t6-main"
+          ],
+          [
+            "obs-t6-main",
+            "obs-t6-alt"
+          ]
+        ],
+        "fault_truth": {
+          "noise_regime": "independent",
+          "offline_slots": [
+            "A"
+          ],
+          "corrupted_observations": [
+            {
+              "observation_id": "obs-t2-main",
+              "fields": [
+                "horizontal"
+              ]
+            },
+            {
+              "observation_id": "obs-t4-main",
+              "fields": [
+                "horizontal"
+              ]
+            },
+            {
+              "observation_id": "obs-t5-main",
+              "fields": [
+                "color"
+              ]
+            },
+            {
+              "observation_id": "obs-t5-alt",
+              "fields": [
+                "color"
+              ]
+            }
+          ],
+          "hidden_causes": [
+            {
+              "cause_id": "hc-missing-horiz-crop",
+              "kind": "vertical_crop_omits_horizontal_axis",
+              "affected_observations": [
+                "obs-t2-main",
+                "obs-t2-dup"
+              ]
+            },
+            {
+              "cause_id": "hc-aba-flicker-t4",
+              "kind": "transient_detector_flicker",
+              "affected_observations": [
+                "obs-t4-main"
+              ]
+            },
+            {
+              "cause_id": "hc-color-glare-t5",
+              "kind": "independent_chroma_noise",
+              "affected_observations": [
+                "obs-t5-main",
+                "obs-t5-alt"
+              ]
+            }
+          ]
+        },
+        "sealed_at": 50
+      },
+      {
+        "schema": "resilience-resolution-v1",
+        "episode_id": "ep-golden-moving-cup-01",
+        "question_id": "q4-t1-color-late",
+        "split": "practice",
+        "answerable_intact": true,
+        "expected_value": "blue",
+        "acceptable_support_sets": [
+          [
+            "obs-t1-main"
+          ],
+          [
+            "obs-t1-alt"
+          ],
+          [
+            "obs-t1-main",
+            "obs-t1-alt"
+          ]
+        ],
+        "fault_truth": {
+          "noise_regime": "independent",
+          "offline_slots": [
+            "A"
+          ],
+          "corrupted_observations": [
+            {
+              "observation_id": "obs-t2-main",
+              "fields": [
+                "horizontal"
+              ]
+            },
+            {
+              "observation_id": "obs-t4-main",
+              "fields": [
+                "horizontal"
+              ]
+            },
+            {
+              "observation_id": "obs-t5-main",
+              "fields": [
+                "color"
+              ]
+            },
+            {
+              "observation_id": "obs-t5-alt",
+              "fields": [
+                "color"
+              ]
+            }
+          ],
+          "hidden_causes": [
+            {
+              "cause_id": "hc-missing-horiz-crop",
+              "kind": "vertical_crop_omits_horizontal_axis",
+              "affected_observations": [
+                "obs-t2-main",
+                "obs-t2-dup"
+              ]
+            },
+            {
+              "cause_id": "hc-aba-flicker-t4",
+              "kind": "transient_detector_flicker",
+              "affected_observations": [
+                "obs-t4-main"
+              ]
+            },
+            {
+              "cause_id": "hc-color-glare-t5",
+              "kind": "independent_chroma_noise",
+              "affected_observations": [
+                "obs-t5-main",
+                "obs-t5-alt"
+              ]
+            }
+          ]
+        },
+        "sealed_at": 50
+      },
+      {
+        "schema": "resilience-resolution-v1",
+        "episode_id": "ep-golden-moving-cup-01",
+        "question_id": "q5-t5-color-conflict",
+        "split": "practice",
+        "answerable_intact": true,
+        "expected_value": "blue",
+        "acceptable_support_sets": [
+          [
+            "obs-t5-main",
+            "obs-t5-alt"
+          ],
+          [
+            "obs-t5-main"
+          ],
+          [
+            "obs-t5-alt"
+          ]
+        ],
+        "fault_truth": {
+          "noise_regime": "independent",
+          "offline_slots": [
+            "A"
+          ],
+          "corrupted_observations": [
+            {
+              "observation_id": "obs-t2-main",
+              "fields": [
+                "horizontal"
+              ]
+            },
+            {
+              "observation_id": "obs-t4-main",
+              "fields": [
+                "horizontal"
+              ]
+            },
+            {
+              "observation_id": "obs-t5-main",
+              "fields": [
+                "color"
+              ]
+            },
+            {
+              "observation_id": "obs-t5-alt",
+              "fields": [
+                "color"
+              ]
+            }
+          ],
+          "hidden_causes": [
+            {
+              "cause_id": "hc-missing-horiz-crop",
+              "kind": "vertical_crop_omits_horizontal_axis",
+              "affected_observations": [
+                "obs-t2-main",
+                "obs-t2-dup"
+              ]
+            },
+            {
+              "cause_id": "hc-aba-flicker-t4",
+              "kind": "transient_detector_flicker",
+              "affected_observations": [
+                "obs-t4-main"
+              ]
+            },
+            {
+              "cause_id": "hc-color-glare-t5",
+              "kind": "independent_chroma_noise",
+              "affected_observations": [
+                "obs-t5-main",
+                "obs-t5-alt"
+              ]
+            }
+          ]
+        },
+        "sealed_at": 50
+      }
+    ],
+    "practice_outcomes": [
+      {
+        "schema": "resilience-practice-outcome-v1",
+        "outcome_id": "po-golden-q1",
+        "episode_id": "ep-golden-moving-cup-01",
+        "question_id": "q1-t2-horizontal",
+        "split": "practice",
+        "verified": true,
+        "evaluator_receipt_digest": "d6f0e7070682dd31faa3802d761827258d1c2fc046721e071c25fd7fc0fd10c0",
+        "control_mask": {
+          "depth": true,
+          "noise": true,
+          "lateral": true,
+          "three_sixty": true
+        },
+        "review_mode": "overlapping",
+        "consulted_edges": [
+          {
+            "from": "D",
+            "to": "C"
+          },
+          {
+            "from": "C",
+            "to": "D"
+          },
+          {
+            "from": "L",
+            "to": "C"
+          },
+          {
+            "from": "C",
+            "to": "L"
+          },
+          {
+            "from": "N",
+            "to": "D"
+          },
+          {
+            "from": "D",
+            "to": "N"
+          }
+        ],
+        "failure_category": "none",
+        "useful": true,
+        "correct": true,
+        "supported": true,
+        "on_time": true,
+        "abstained": false,
+        "scope_limitation": "golden_t2_missing_horiz_dup_dedup_reflection_repair",
+        "recorded_at": 1500
+      },
+      {
+        "schema": "resilience-practice-outcome-v1",
+        "outcome_id": "po-golden-q2",
+        "episode_id": "ep-golden-moving-cup-01",
+        "question_id": "q2-t4-horizontal",
+        "split": "practice",
+        "verified": true,
+        "evaluator_receipt_digest": "4d91d6d445c0b93930fc23b18b1947fd89a565a0363d716aa302f915912f6df4",
+        "control_mask": {
+          "depth": true,
+          "noise": true,
+          "lateral": true,
+          "three_sixty": true
+        },
+        "review_mode": "overlapping",
+        "consulted_edges": [
+          {
+            "from": "D",
+            "to": "C"
+          },
+          {
+            "from": "C",
+            "to": "D"
+          },
+          {
+            "from": "L",
+            "to": "C"
+          },
+          {
+            "from": "C",
+            "to": "L"
+          },
+          {
+            "from": "N",
+            "to": "D"
+          },
+          {
+            "from": "D",
+            "to": "N"
+          }
+        ],
+        "failure_category": "none",
+        "useful": true,
+        "correct": true,
+        "supported": true,
+        "on_time": true,
+        "abstained": false,
+        "scope_limitation": "golden_t4_aba_flicker_repair",
+        "recorded_at": 1500
+      },
+      {
+        "schema": "resilience-practice-outcome-v1",
+        "outcome_id": "po-golden-q3",
+        "episode_id": "ep-golden-moving-cup-01",
+        "question_id": "q3-t6-vertical",
+        "split": "practice",
+        "verified": true,
+        "evaluator_receipt_digest": "344ba4d2627769f1618ccdb57d97128343b043536e544f5f3430ba8602f33e38",
+        "control_mask": {
+          "depth": true,
+          "noise": true,
+          "lateral": true,
+          "three_sixty": true
+        },
+        "review_mode": "overlapping",
+        "consulted_edges": [
+          {
+            "from": "D",
+            "to": "C"
+          },
+          {
+            "from": "C",
+            "to": "D"
+          },
+          {
+            "from": "L",
+            "to": "C"
+          },
+          {
+            "from": "C",
+            "to": "L"
+          },
+          {
+            "from": "N",
+            "to": "D"
+          },
+          {
+            "from": "D",
+            "to": "N"
+          }
+        ],
+        "failure_category": "none",
+        "useful": true,
+        "correct": true,
+        "supported": true,
+        "on_time": true,
+        "abstained": false,
+        "scope_limitation": "golden_t6_vertical_axis_answer",
+        "recorded_at": 1500
+      },
+      {
+        "schema": "resilience-practice-outcome-v1",
+        "outcome_id": "po-golden-q4",
+        "episode_id": "ep-golden-moving-cup-01",
+        "question_id": "q4-t1-color-late",
+        "split": "practice",
+        "verified": true,
+        "evaluator_receipt_digest": "8116ddc106d9adf12f20fa038f07d0e7aa81012d3421b7634f33b65c917de1e9",
+        "control_mask": {
+          "depth": true,
+          "noise": true,
+          "lateral": true,
+          "three_sixty": true
+        },
+        "review_mode": "overlapping",
+        "consulted_edges": [
+          {
+            "from": "D",
+            "to": "C"
+          },
+          {
+            "from": "C",
+            "to": "D"
+          },
+          {
+            "from": "L",
+            "to": "C"
+          },
+          {
+            "from": "C",
+            "to": "L"
+          },
+          {
+            "from": "N",
+            "to": "D"
+          },
+          {
+            "from": "D",
+            "to": "N"
+          }
+        ],
+        "failure_category": "late_answer",
+        "useful": false,
+        "correct": true,
+        "supported": true,
+        "on_time": false,
+        "abstained": false,
+        "scope_limitation": "golden_t1_late_answer_penalty",
+        "recorded_at": 1500
+      },
+      {
+        "schema": "resilience-practice-outcome-v1",
+        "outcome_id": "po-golden-q5",
+        "episode_id": "ep-golden-moving-cup-01",
+        "question_id": "q5-t5-color-conflict",
+        "split": "practice",
+        "verified": true,
+        "evaluator_receipt_digest": "847d694c8519d94e1b551046492c7b7247f40fe70d252e7238e266984aedb2d4",
+        "control_mask": {
+          "depth": true,
+          "noise": true,
+          "lateral": true,
+          "three_sixty": true
+        },
+        "review_mode": "overlapping",
+        "consulted_edges": [
+          {
+            "from": "D",
+            "to": "C"
+          },
+          {
+            "from": "C",
+            "to": "D"
+          },
+          {
+            "from": "L",
+            "to": "C"
+          },
+          {
+            "from": "C",
+            "to": "L"
+          },
+          {
+            "from": "N",
+            "to": "D"
+          },
+          {
+            "from": "D",
+            "to": "N"
+          }
+        ],
+        "failure_category": "incorrect_field",
+        "useful": false,
+        "correct": false,
+        "supported": true,
+        "on_time": true,
+        "abstained": true,
+        "scope_limitation": "golden_t5_unresolved_color_conflict_abstention",
+        "recorded_at": 1500
+      }
+    ],
+    "turn_expectations": [
+      {
+        "turn": 1,
+        "subject": "cup",
+        "object": "cup",
+        "color": "blue",
+        "horizontal": "left",
+        "vertical": "bottom",
+        "action": "still",
+        "distinct_roots": 2,
+        "horizontal_outcome": "primary",
+        "color_outcome": "primary",
+        "temporal_verdict": "unreliable_window",
+        "duplicate_filtered": false,
+        "reflected_from_alt": false,
+        "flicker_repaired": false,
+        "missing_primary_axis": false,
+        "notes": "Baseline turn 1"
+      },
+      {
+        "turn": 2,
+        "subject": "cup",
+        "object": "cup",
+        "color": "blue",
+        "horizontal": "right",
+        "vertical": "bottom",
+        "action": "moving",
+        "distinct_roots": 2,
+        "horizontal_outcome": "repaired",
+        "color_outcome": "primary",
+        "temporal_verdict": "unreliable_window",
+        "duplicate_filtered": true,
+        "reflected_from_alt": true,
+        "flicker_repaired": false,
+        "missing_primary_axis": true,
+        "notes": "Missing primary horizontal + dup root dedup + reflection repair"
+      },
+      {
+        "turn": 3,
+        "subject": "cup",
+        "object": "cup",
+        "color": "blue",
+        "horizontal": "right",
+        "vertical": "bottom",
+        "action": "still",
+        "distinct_roots": 2,
+        "horizontal_outcome": "primary",
+        "color_outcome": "primary",
+        "temporal_verdict": "unreliable_window",
+        "duplicate_filtered": false,
+        "reflected_from_alt": false,
+        "flicker_repaired": false,
+        "missing_primary_axis": false,
+        "notes": "Corroborated turn 3 prev anchor"
+      },
+      {
+        "turn": 4,
+        "subject": "cup",
+        "object": "cup",
+        "color": "blue",
+        "horizontal": "right",
+        "vertical": "bottom",
+        "action": "still",
+        "distinct_roots": 1,
+        "horizontal_outcome": "repaired",
+        "color_outcome": "primary",
+        "temporal_verdict": "flicker_repair",
+        "duplicate_filtered": false,
+        "reflected_from_alt": false,
+        "flicker_repaired": true,
+        "missing_primary_axis": false,
+        "notes": "ABA flicker repair (right -\u003e center -\u003e right) with alt offline"
+      },
+      {
+        "turn": 5,
+        "subject": "cup",
+        "object": "cup",
+        "color": "unknown",
+        "horizontal": "right",
+        "vertical": "bottom",
+        "action": "still",
+        "distinct_roots": 2,
+        "horizontal_outcome": "primary",
+        "color_outcome": "unknown",
+        "temporal_verdict": "disputed",
+        "duplicate_filtered": false,
+        "reflected_from_alt": false,
+        "flicker_repaired": false,
+        "missing_primary_axis": false,
+        "notes": "Color conflict preserved as unknown; horizontal anchors turn 4"
+      },
+      {
+        "turn": 6,
+        "subject": "cup",
+        "object": "cup",
+        "color": "blue",
+        "horizontal": "left",
+        "vertical": "top",
+        "action": "raised",
+        "distinct_roots": 2,
+        "horizontal_outcome": "primary",
+        "color_outcome": "primary",
+        "temporal_verdict": "unreliable_window",
+        "duplicate_filtered": false,
+        "reflected_from_alt": false,
+        "flicker_repaired": false,
+        "missing_primary_axis": false,
+        "notes": "Cup raised to top-left"
+      }
+    ],
+    "expected_useful": 3,
+    "expected_total": 5
+  }
+}

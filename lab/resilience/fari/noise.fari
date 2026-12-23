@@ -1,0 +1,27 @@
+fari 2
+# Classify a 3-turn tracked window (prev, curr, next) on one subject.
+# Repairs only an A-B-A transient outlier within max_span; preserves
+# sustained A-B-B transitions and flags incomplete or disputed windows.
+input same_subject false
+input window_span 0
+input max_span 2
+input prev_known false
+input curr_known false
+input next_known false
+input prev_eq_curr false
+input prev_eq_next false
+input curr_eq_next false
+verdict = match same_subject | window_span | prev_known | curr_known | next_known | prev_eq_curr | prev_eq_next | curr_eq_next
+    false | _          | _     | _     | _     | _     | _     | _    -> "unreliable_window"
+    _     | 0          | _     | _     | _     | _     | _     | _    -> "unreliable_window"
+    _     | > max_span | _     | _     | _     | _     | _     | _    -> "unreliable_window"
+    _     | _          | false | _     | _     | _     | _     | _    -> "unreliable_window"
+    _     | _          | _     | false | _     | _     | _     | _    -> "unreliable_window"
+    _     | _          | _     | _     | false | _     | _     | _    -> "unreliable_window"
+    _     | _          | _     | _     | _     | true  | true  | _    -> "stable"
+    _     | _          | _     | _     | _     | false | true  | _    -> "flicker_repair"
+    _     | _          | _     | _     | _     | false | false | true -> "sustained_change"
+    _     | _          | _     | _     | _     | _     | _     | _    -> "disputed"
+end
+answer = a <say> $verdict
+serve /noise $answer
