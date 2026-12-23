@@ -21,7 +21,62 @@ var (
 	// ErrEpochNotReady is returned when attempting to send or rotate on a
 	// retired or already-rotated WireSession.
 	ErrEpochNotReady = errors.New("channels: wire session epoch already retired")
+
+	// ErrUnavailableMetadata is returned at bind time when a profile demands
+	// sender-local metadata that the negotiated wire transport does not carry.
+	ErrUnavailableMetadata = errors.New("channels: profile requires metadata unavailable on negotiated wire transport")
+
+	// ErrMissingParentPTS is returned when cross-stream pairing is requested on
+	// delivered frames lacking explicit FlagHasParentPTS (never infer from PTS).
+	ErrMissingParentPTS = errors.New("channels: missing explicit FlagHasParentPTS on delivered frame")
 )
+
+// MetadataRequirements declares remote-receiver metadata expectations validated
+// strictly at bind time (StartWireSession / NewWireReceiverWithMetadata). Any
+// profile requiring metadata unavailable on the negotiated wire protocol is
+// rejected immediately rather than guessing from PTS, contiguous SourceSeq, or
+// truncating 64-bit application revisions into 32-bit Header.Revision.
+type MetadataRequirements struct {
+	RequireRemoteLedgerSeq      bool // unavailable: transport Header.SourceSeq counts committed windows, not skipped sender LedgerSeq
+	RequireCaptureIdentity      bool // unavailable: wire headers carry no capture/InputHandle identity; never infer from PTS
+	RequireAppRevisionInHeader  bool // unavailable: 64-bit application revision must not truncate into 32-bit Header.Revision
+	RequireDialogueFragmentMeta bool // unavailable on raw Dialogue carrier frames (no serialized MessageID/FragmentIndex)
+	RequireParentPTS            bool // requires ProtocolVersion >= EnvelopeVersion2 (FlagHasParentPTS)
+}
+
+// ValidateMetadataRequirements enforces req against agreed at bind time.
+func ValidateMetadataRequirements(agreed codec.AgreedSession, req MetadataRequirements) error {
+	if req.RequireRemoteLedgerSeq {
+		return fmt.Errorf("%w: sender LedgerSeq unavailable (wire SourceSeq counts committed domain windows only)", ErrUnavailableMetadata)
+	}
+	if req.RequireCaptureIdentity {
+		return fmt.Errorf("%w: capture identity unavailable on wire envelopes (never infer missing capture identity from PTS)", ErrUnavailableMetadata)
+	}
+	if req.RequireAppRevisionInHeader {
+		return fmt.Errorf("%w: 64-bit application revision cannot fit in 32-bit transport Header.Revision", ErrUnavailableMetadata)
+	}
+	if req.RequireDialogueFragmentMeta {
+		return fmt.Errorf("%w: application dialogue MessageID/fragment metadata unavailable on raw Dialogue frames", ErrUnavailableMetadata)
+	}
+	if req.RequireParentPTS && agreed.Params.ProtocolVersion < codec.EnvelopeVersion2 {
+		return fmt.Errorf("%w: RequireParentPTS requires EnvelopeVersion >= %d (got %d)", ErrUnavailableMetadata, codec.EnvelopeVersion2, agreed.Params.ProtocolVersion)
+	}
+	return nil
+}
+
+// PairWireResultsByParentPTS checks explicit FlagHasParentPTS alignment between
+// two remotely received wire frames (for example Video/Motion or Audio/Noise).
+// Frames lacking FlagHasParentPTS are rejected with ErrMissingParentPTS and are
+// never paired by raw PTS alone.
+func PairWireResultsByParentPTS(a, b codec.RecvResult) (time.Duration, error) {
+	if !a.HasParentPTS || !b.HasParentPTS {
+		return 0, fmt.Errorf("%w: video/media pair requires explicit HasParentPTS on both frames", ErrMissingParentPTS)
+	}
+	if a.ParentPTS != b.ParentPTS {
+		return 0, fmt.Errorf("%w: parent PTS mismatch %d != %d", ErrUnavailableMetadata, a.ParentPTS, b.ParentPTS)
+	}
+	return time.Duration(a.ParentPTS), nil
+}
 
 // HandshakeParamsFor derives production codec.HandshakeParams directly from a
 // locked Config, resolved effective Features, and starting epoch. This keeps
@@ -53,8 +108,30 @@ func HandshakeParamsFor(cfg Config, effective Features, epoch uint64) codec.Hand
 	return p
 }
 
-// WireEmit carries authenticated wire metadata alongside one exact signed
-// Nexum v3 frame emitted by WireSession's single ordered writer.
+// TextTokenizer identifies a text Codec (name + SHA-256 Pin) at the
+// base/channels composition boundary without importing base/channels/text.
+type TextTokenizer interface {
+	Name() string
+	Pin() string
+}
+
+// HandshakeParamsWithTextTokenizer derives codec.HandshakeParams from cfg,
+// effective features, and epoch with an explicit TextTokenizer binding
+// (separating carrier identity, text Codec.Pin(), and Base lesson).
+func HandshakeParamsWithTextTokenizer(cfg Config, effective Features, epoch uint64, tok TextTokenizer) (codec.HandshakeParams, error) {
+	if tok == nil {
+		return codec.HandshakeParams{}, codec.ErrTextTokenizerRequired
+	}
+	p := HandshakeParamsFor(cfg, effective, epoch)
+	return p.WithTextCodec(tok.Name(), tok.Pin())
+}
+
+// WireEmit carries sender-local emission telemetry alongside one exact signed
+// Nexum v3 frame emitted by WireSession's single ordered writer. Note that
+// LedgerSeq, Meta (CueID, 64-bit Revision, MessageID), and InputHandle capture
+// identity remain sender-local unless encoded into an application payload:
+// wire headers carry only contiguous per-domain WireSourceSeq (Header.SourceSeq),
+// 32-bit epoch Revision, ephemeral transport FragGroup, and HasParentPTS/ParentPTS.
 type WireEmit struct {
 	Kind          uint8 // codec.FrameKindPacket or codec.FrameKindSeal
 	Epoch         uint64
@@ -92,14 +169,16 @@ type WireDisposition struct {
 // WireOptions configures one production WireSession binding a Session (Agent A)
 // with a negotiated single-writer codec.Sender (Agent B).
 type WireOptions struct {
-	Session       SessionOptions
-	Author        nex.Identity
-	Agreed        codec.AgreedSession
-	Queue         codec.DurableQueue
-	QueueFactory  func(epoch uint64) (codec.DurableQueue, error)
-	Budget        int
-	OnWire        WireSink
-	OnDisposition func(ctx context.Context, disp WireDisposition) error
+	Session              SessionOptions
+	Author               nex.Identity
+	Agreed               codec.AgreedSession
+	TextTokenizer        TextTokenizer
+	MetadataRequirements MetadataRequirements
+	Queue                codec.DurableQueue
+	QueueFactory         func(epoch uint64) (codec.DurableQueue, error)
+	Budget               int
+	OnWire               WireSink
+	OnDisposition        func(ctx context.Context, disp WireDisposition) error
 }
 
 // WireMetrics reports counts-only session and wire transport telemetry.
@@ -160,6 +239,16 @@ func StartWireSession(parent context.Context, analyzers [Count]Analyze, opts Wir
 	if err := opts.Agreed.Params.Validate(); err != nil {
 		return nil, err
 	}
+	if opts.TextTokenizer != nil {
+		if err := opts.Agreed.VerifyTextCodec(opts.TextTokenizer.Name(), opts.TextTokenizer.Pin()); err != nil {
+			return nil, err
+		}
+	} else if opts.Agreed.Params.AgreementVersion != codec.AgreementVersionLegacy {
+		return nil, fmt.Errorf("%w: agreed session binds text codec %q; WireOptions.TextTokenizer is required", codec.ErrTextTokenizerRequired, opts.Agreed.Params.TextCodecName)
+	}
+	if err := ValidateMetadataRequirements(opts.Agreed, opts.MetadataRequirements); err != nil {
+		return nil, err
+	}
 	cfg := Production()
 	for i := range Count {
 		if opts.Agreed.Params.DomainMap[i] != cfg.Sources[i].Name {
@@ -209,6 +298,19 @@ func StartWireSession(parent context.Context, analyzers [Count]Analyze, opts Wir
 	}
 	ws.session = sess
 	return ws, nil
+}
+
+// StartTextWireSession enforces an explicit non-nil TextTokenizer binding
+// against opts.Agreed before opening a typed text WireSession.
+func StartTextWireSession(parent context.Context, tok TextTokenizer, analyzers [Count]Analyze, opts WireOptions) (*WireSession, error) {
+	if tok == nil {
+		return nil, codec.ErrTextTokenizerRequired
+	}
+	if opts.TextTokenizer != nil && (opts.TextTokenizer.Name() != tok.Name() || opts.TextTokenizer.Pin() != tok.Pin()) {
+		return nil, fmt.Errorf("%w: WireOptions.TextTokenizer %q (%s) != %q (%s)", codec.ErrTextTokenizerMismatch, opts.TextTokenizer.Name(), opts.TextTokenizer.Pin(), tok.Name(), tok.Pin())
+	}
+	opts.TextTokenizer = tok
+	return StartWireSession(parent, analyzers, opts)
 }
 
 // Session returns the underlying runtime Session.
@@ -265,10 +367,25 @@ func (w *WireSession) Close() { w.session.Close() }
 // Wait waits for Session drain or abort and returns the terminal error.
 func (w *WireSession) Wait() error { return w.session.Wait() }
 
-// Retransmit returns exact pre-signed wire bytes for streamSeq >= fromStreamSeq
-// from the sender's DurableQueue without mutating pool state.
+// Retransmit returns exact pre-signed wire packet bytes for streamSeq >= fromStreamSeq
+// from the sender's DurableQueue without mutating pool state. Retransmit is
+// packet-only and intentionally omits segment seal frames; use ReplayWire or
+// ReplayFromCheckpoint for full recovery across seals.
 func (w *WireSession) Retransmit(fromStreamSeq uint64) ([][]byte, error) {
 	return w.sender.Retransmit(fromStreamSeq)
+}
+
+// ReplayWire replays exact stored wire frames (packets and seals in emission order)
+// starting from cursor without mutating session or pool state.
+func (w *WireSession) ReplayWire(cursor codec.WireCursor, limit int) (codec.WireReplayBatch, error) {
+	return w.sender.ReplayWire(cursor, limit)
+}
+
+// ReplayFromCheckpoint replays exact stored wire frames (packets and seals in
+// emission order) needed by receiver checkpoint cp without mutating session or
+// pool state.
+func (w *WireSession) ReplayFromCheckpoint(cp codec.WireCheckpoint, limit int) (codec.WireReplayBatch, error) {
+	return w.sender.ReplayFromCheckpoint(cp, limit)
 }
 
 // FlushSeal seals any unsealed provisional packets in the active segment and
@@ -549,22 +666,55 @@ func (w *WireSession) commit(ctx context.Context, r Result) error {
 // boundary seal + renegotiation semantics when switching profiles or recovering
 // from a retired/damaged epoch.
 type WireReceiver struct {
-	mu        sync.Mutex
-	authorPub nex.Public
-	agreed    codec.AgreedSession
-	recv      *codec.Receiver
+	mu            sync.Mutex
+	authorPub     nex.Public
+	agreed        codec.AgreedSession
+	textTokenizer TextTokenizer
+	metaReq       MetadataRequirements
+	recv          *codec.Receiver
 }
 
-// NewWireReceiver constructs an isolated WireReceiver trusting authorPub.
+// NewWireReceiver constructs an isolated WireReceiver trusting authorPub for
+// legacy/raw-word agreements. Typed text sessions must use NewTextWireReceiver.
 func NewWireReceiver(authorPub nex.Public, agreed codec.AgreedSession) (*WireReceiver, error) {
+	return NewWireReceiverWithMetadata(authorPub, agreed, nil, MetadataRequirements{})
+}
+
+// NewTextWireReceiver constructs an isolated WireReceiver after verifying that
+// agreed explicitly binds tok (name + Codec.Pin()).
+func NewTextWireReceiver(authorPub nex.Public, agreed codec.AgreedSession, tok TextTokenizer) (*WireReceiver, error) {
+	if tok == nil {
+		return nil, codec.ErrTextTokenizerRequired
+	}
+	return NewWireReceiverWithMetadata(authorPub, agreed, tok, MetadataRequirements{})
+}
+
+// NewWireReceiverWithMetadata binds a WireReceiver while validating agreed
+// against both optional tok and explicit MetadataRequirements at bind time.
+func NewWireReceiverWithMetadata(authorPub nex.Public, agreed codec.AgreedSession, tok TextTokenizer, req MetadataRequirements) (*WireReceiver, error) {
+	if err := agreed.Params.Validate(); err != nil {
+		return nil, err
+	}
+	if tok != nil {
+		if err := agreed.VerifyTextCodec(tok.Name(), tok.Pin()); err != nil {
+			return nil, err
+		}
+	} else if agreed.Params.AgreementVersion != codec.AgreementVersionLegacy {
+		return nil, fmt.Errorf("%w: agreed session binds text codec %q; use NewTextWireReceiver", codec.ErrTextTokenizerRequired, agreed.Params.TextCodecName)
+	}
+	if err := ValidateMetadataRequirements(agreed, req); err != nil {
+		return nil, err
+	}
 	r, err := codec.NewReceiver(authorPub, agreed)
 	if err != nil {
 		return nil, err
 	}
 	return &WireReceiver{
-		authorPub: authorPub,
-		agreed:    agreed,
-		recv:      r,
+		authorPub:     authorPub,
+		agreed:        agreed,
+		textTokenizer: tok,
+		metaReq:       req,
+		recv:          r,
 	}, nil
 }
 
@@ -605,6 +755,15 @@ func (wr *WireReceiver) Retired() bool {
 	return r.Retired()
 }
 
+// Checkpoint returns the active receiver's current verified progress for
+// full-recovery wire replay.
+func (wr *WireReceiver) Checkpoint() codec.WireCheckpoint {
+	wr.mu.Lock()
+	r := wr.recv
+	wr.mu.Unlock()
+	return r.Checkpoint()
+}
+
 // RotateEpoch transitions the receiver to a renegotiated strictly higher epoch
 // and potentially different wire profile, rebuilding from clean empty state.
 // If the current epoch is healthy (not retired) and still has unsealed
@@ -616,6 +775,16 @@ func (wr *WireReceiver) RotateEpoch(agreed codec.AgreedSession) error {
 	}
 	wr.mu.Lock()
 	defer wr.mu.Unlock()
+	if wr.textTokenizer != nil {
+		if err := agreed.VerifyTextCodec(wr.textTokenizer.Name(), wr.textTokenizer.Pin()); err != nil {
+			return err
+		}
+	} else if agreed.Params.AgreementVersion != codec.AgreementVersionLegacy {
+		return fmt.Errorf("%w: agreed session binds text codec %q", codec.ErrTextTokenizerRequired, agreed.Params.TextCodecName)
+	}
+	if err := ValidateMetadataRequirements(agreed, wr.metaReq); err != nil {
+		return err
+	}
 
 	curEpoch := wr.recv.Epoch()
 	if agreed.Params.StartingEpoch <= curEpoch {

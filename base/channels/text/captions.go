@@ -27,8 +27,11 @@ var (
 )
 
 // CaptionCue represents a Channel 2 timed caption revision with explicit
-// identity, StartPTS/EndPTS bounds, monotonic revision, finality, and strict
-// UTF-8 caption text.
+// identity, StartPTS/EndPTS bounds, monotonic 64-bit revision, finality, and
+// strict UTF-8 caption text. Marshaling via MarshalCaptionCue embeds CueID,
+// timing, full 64-bit Revision, and Final directly inside the authenticated
+// application payload (preserved unchanged so wire Header.SourceSeq and 32-bit
+// Header.Revision remain separate transport counters).
 type CaptionCue struct {
 	Domain          channels.Domain
 	CueID           string

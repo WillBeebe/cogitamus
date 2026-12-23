@@ -17,7 +17,22 @@ const (
 
 	// MaxBlockBytes is the hard ceiling on a single encoded packet block in bytes.
 	MaxBlockBytes = 2048
+
+	// minFixedBlockBytes is the minimum byte size of a 1-ID fixed8 block (2B header + 20B word).
+	minFixedBlockBytes = 2 + million.Size
+
+	// minDynamicBlockBytes is the minimum byte size of a 1-ID dynamic block (2B header + 1B low8).
+	minDynamicBlockBytes = 3
 )
+
+func validateIDs(ids []uint32) error {
+	for _, v := range ids {
+		if v >= MillionCount {
+			return ErrInvalidID
+		}
+	}
+	return nil
+}
 
 var (
 	ErrInvalidID          = errors.New("codec: token ID out of range")
@@ -60,6 +75,13 @@ func PacketMode(block []byte) string {
 // (capped at MaxBlockBytes and MaxPacketIDs). When dynamic is false it always
 // uses fixed 8-lane 20-byte million words ("fixed8"); when dynamic is true it
 // picks the shortest canonical layout across the 15 dynamic modes.
+//
+// Policy C (layered): both fixed and dynamic modes validate strictly within the
+// budget-bounded candidate prefix — avoiding O(N^2) scans of an unbounded tail
+// beyond budget, while returning ErrInvalidID whenever an out-of-range ID falls
+// inside the budget rather than silently truncating early. Callers must check
+// consumed when encoding streams; atomic whole-window callers should use
+// PackEnvelope, Pool.Offer, or Sender.SendWindow.
 func EncodePacket(ids []uint32, budget int, dynamic bool) (block []byte, consumed int, err error) {
 	if len(ids) == 0 {
 		return nil, 0, ErrInvalidBlock
@@ -77,24 +99,70 @@ func EncodePacket(ids []uint32, budget int, dynamic bool) (block []byte, consume
 }
 
 func fitDynamicBlock(ids []uint32, budget int) ([]byte, int, error) {
-	limit := min(len(ids), MaxPacketIDs)
-	// Fast check for full prefix first.
-	if b, err := encodeDynamicSlice(ids[:limit]); err == nil && len(b) <= budget {
-		return b, limit, nil
-	} else if err != nil && !errors.Is(err, ErrInvalidID) {
-		return nil, 0, err
+	if budget < minDynamicBlockBytes {
+		return nil, 0, ErrBudgetTooSmall
 	}
-	// Find valid prefix if some later ID was invalid, or binary search largest fitting count.
-	lo, hi := 1, limit
+	limit := min(len(ids), MaxPacketIDs)
+
+	// Exponential search (galloping) bounds scanning and encoding to the
+	// fitting prefix instead of scanning up to MaxPacketIDs on every call.
 	var best []byte
 	bestN := 0
+	prevChecked := 0
+	probe := 1
+	badIdx := -1
+
+	for {
+		for i := prevChecked; i < probe; i++ {
+			if ids[i] >= MillionCount {
+				badIdx = i
+				break
+			}
+		}
+		if badIdx >= 0 {
+			break
+		}
+		b, err := encodeDynamicSlice(ids[:probe])
+		if err != nil {
+			return nil, 0, err
+		}
+		if len(b) <= budget {
+			best = b
+			bestN = probe
+			prevChecked = probe
+			if probe == limit {
+				return best, bestN, nil
+			}
+			probe = min(probe*2, limit)
+			continue
+		}
+		return searchDynamicPrefix(ids, budget, best, bestN, bestN+1, probe-1)
+	}
+
+	if badIdx == 0 {
+		return nil, 0, ErrInvalidID
+	}
+	b, err := encodeDynamicSlice(ids[:badIdx])
+	if err != nil {
+		return nil, 0, err
+	}
+	if len(b) > budget {
+		return searchDynamicPrefix(ids, budget, best, bestN, bestN+1, badIdx-1)
+	}
+	// Valid prefix ids[:badIdx] fits; if budget still has room for any valid ID
+	// at badIdx, reject with ErrInvalidID instead of silently truncating.
+	if canFitOneMoreDynamicID(ids[:badIdx], budget) {
+		return nil, 0, ErrInvalidID
+	}
+	return b, badIdx, nil
+}
+
+func searchDynamicPrefix(ids []uint32, budget int, best []byte, bestN, lo, hi int) ([]byte, int, error) {
 	for lo <= hi {
 		mid := lo + (hi-lo)/2
 		b, err := encodeDynamicSlice(ids[:mid])
 		if err != nil {
-			// Invalid ID inside ids[:mid]; only ID check can fail here.
-			hi = mid - 1
-			continue
+			return nil, 0, err
 		}
 		if len(b) <= budget {
 			best = b
@@ -105,16 +173,37 @@ func fitDynamicBlock(ids []uint32, budget int) ([]byte, int, error) {
 		}
 	}
 	if bestN == 0 {
-		// Propagate ErrInvalidID if the very first token is out of range.
-		if ids[0] >= MillionCount {
-			return nil, 0, ErrInvalidID
-		}
 		return nil, 0, ErrBudgetTooSmall
 	}
 	return best, bestN, nil
 }
 
+func canFitOneMoreDynamicID(prefix []uint32, budget int) bool {
+	if len(prefix) >= MaxPacketIDs {
+		return false
+	}
+	cand := make([]uint32, len(prefix)+1)
+	copy(cand, prefix)
+	// Repeating the last ID minimizes lowW, repeat, and range mode sizes.
+	last := prefix[len(prefix)-1]
+	cand[len(prefix)] = last
+	if b, err := encodeDynamicSlice(cand); err == nil && len(b) <= budget {
+		return true
+	}
+	// Value 0 minimizes mixedT literal size when last >= 2^tail.
+	if last != 0 {
+		cand[len(prefix)] = 0
+		if b, err := encodeDynamicSlice(cand); err == nil && len(b) <= budget {
+			return true
+		}
+	}
+	return false
+}
+
 func encodeFixedBlock(ids []uint32, budget int) ([]byte, int, error) {
+	if budget < minFixedBlockBytes {
+		return nil, 0, ErrBudgetTooSmall
+	}
 	wordsCap := (budget - 2) / million.Size
 	if wordsCap <= 0 {
 		return nil, 0, ErrBudgetTooSmall

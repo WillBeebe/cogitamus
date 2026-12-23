@@ -9,6 +9,7 @@
 package text
 
 import (
+	"context"
 	"crypto/sha256"
 	"crypto/subtle"
 	"encoding/binary"
@@ -23,7 +24,9 @@ import (
 	"unicode/utf8"
 
 	"github.com/WillBeebe/cogitamus/base/channels"
+	"github.com/WillBeebe/cogitamus/base/codec"
 	"github.com/WillBeebe/fari/wire/million"
+	"github.com/WillBeebe/nexum/v3/nex"
 )
 
 const (
@@ -134,6 +137,76 @@ func decodePinHex(pin string) ([]byte, error) {
 		return nil, ErrPinMismatch
 	}
 	return b, nil
+}
+
+// HandshakeParamsFor derives typed text codec.HandshakeParams from cfg,
+// effective features, and epoch with c's Name() and Pin() explicitly bound
+// separately from the wire carrier identity and Base lesson.
+func HandshakeParamsFor(cfg channels.Config, effective channels.Features, epoch uint64, c Codec) (codec.HandshakeParams, error) {
+	if c == nil {
+		return codec.HandshakeParams{}, fmt.Errorf("%w: %w", ErrNilCodec, codec.ErrTextTokenizerRequired)
+	}
+	pin := c.Pin()
+	if strings.TrimSpace(pin) == "" {
+		return codec.HandshakeParams{}, fmt.Errorf("%w: %w", ErrPinMissing, codec.ErrTextTokenizerRequired)
+	}
+	if err := VerifyPin(c, pin); err != nil {
+		return codec.HandshakeParams{}, fmt.Errorf("%w: %w", err, codec.ErrTextTokenizerMismatch)
+	}
+	if pin == codec.LegacyCarrierIdentitySHA256 {
+		return codec.HandshakeParams{}, fmt.Errorf("%w: %w: carrier-only digest cannot bind text codec", ErrPinMismatch, codec.ErrTextTokenizerMismatch)
+	}
+	return channels.HandshakeParamsWithTextTokenizer(cfg, effective, epoch, c)
+}
+
+// BindWireOptions verifies c against opts.Agreed and returns WireOptions bound
+// to c so StartWireSession enforces the exact negotiated text codec pin.
+func BindWireOptions(opts channels.WireOptions, c Codec) (channels.WireOptions, error) {
+	if err := verifyAgreedCodec(opts.Agreed, c); err != nil {
+		return channels.WireOptions{}, err
+	}
+	opts.TextTokenizer = c
+	return opts, nil
+}
+
+// StartTypedWireSession explicitly verifies c and its Codec.Pin() against
+// opts.Agreed before starting a channels.WireSession. Missing, mismatched, or
+// merely carrier-matching pins are rejected prior to session initialization.
+func StartTypedWireSession(parent context.Context, c Codec, analyzers [channels.Count]channels.Analyze, opts channels.WireOptions) (*channels.WireSession, error) {
+	bound, err := BindWireOptions(opts, c)
+	if err != nil {
+		return nil, err
+	}
+	return channels.StartTextWireSession(parent, c, analyzers, bound)
+}
+
+// NewTypedWireReceiver verifies c and its Codec.Pin() against agreed before
+// constructing a channels.WireReceiver.
+func NewTypedWireReceiver(authorPub nex.Public, agreed codec.AgreedSession, c Codec) (*channels.WireReceiver, error) {
+	if err := verifyAgreedCodec(agreed, c); err != nil {
+		return nil, err
+	}
+	return channels.NewTextWireReceiver(authorPub, agreed, c)
+}
+
+func verifyAgreedCodec(agreed codec.AgreedSession, c Codec) error {
+	if c == nil {
+		return fmt.Errorf("%w: %w", ErrNilCodec, codec.ErrTextTokenizerRequired)
+	}
+	pin := c.Pin()
+	if strings.TrimSpace(pin) == "" {
+		return fmt.Errorf("%w: %w", ErrPinMissing, codec.ErrTextTokenizerRequired)
+	}
+	if err := VerifyPin(c, pin); err != nil {
+		return fmt.Errorf("%w: %w", err, codec.ErrTextTokenizerMismatch)
+	}
+	if err := agreed.VerifyTextCodec(c.Name(), pin); err != nil {
+		if errors.Is(err, codec.ErrTextTokenizerRequired) {
+			return fmt.Errorf("%w: %w", ErrPinMissing, err)
+		}
+		return fmt.Errorf("%w: %w", ErrPinMismatch, err)
+	}
+	return nil
 }
 
 // PaddedWindowLen returns the canonical eight-lane padded window length for

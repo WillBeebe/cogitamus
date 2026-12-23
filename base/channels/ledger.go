@@ -298,8 +298,12 @@ func (d Disposition) String() string {
 	}
 }
 
-// RevisionMeta carries message, cue, revision, and fragment metadata bound to
-// an observation until delivery or explicit discard.
+// RevisionMeta carries sender-local application message, cue, 64-bit revision,
+// and fragment metadata bound to an observation until delivery or explicit
+// discard. These counters are strictly separate from transport wire headers
+// (Header.SourceSeq, Header.StreamSeq, Header.Revision uint32, Header.FragGroup):
+// Revision uint64 is never cast into the 32-bit transport header field and only
+// reaches a remote peer when encoded inside an authenticated application payload.
 type RevisionMeta struct {
 	MessageID     string
 	CueID         string
@@ -339,8 +343,11 @@ func (h InputHandle) Bytes() []byte {
 }
 
 // LedgerEntry stores host-owned immutable metadata and input handles for one
-// observation. ArrivalSeq and ArrivedAt record arrival order separately from PTS.
-// HasParentPTS and ParentPTS link paired Audio/Noise and Video/Motion results.
+// observation. EntryKey.Seq (sender-local LedgerSeq), ArrivalSeq, SampleIndex,
+// and Input.ID (capture identity) remain local to the originating peer; wire
+// transport commits a contiguous SourceSeq per delivered window and transmits
+// only HasParentPTS/ParentPTS for explicit cross-stream pairing (never infer
+// missing capture identity from PTS alone).
 type LedgerEntry struct {
 	Key            EntryKey
 	ArrivalSeq     uint64

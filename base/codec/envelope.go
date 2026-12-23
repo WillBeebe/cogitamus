@@ -272,6 +272,10 @@ func maxWireIDsForFlags(flags uint8) int {
 
 // PackEnvelopePrefix packs as many leading ids as fit within budget (clamped to
 // MaxPayloadBytes = 4096) into length-prefixed <=2048 B packet blocks behind h.
+// It validates strictly within the budget-bounded candidate prefix across both
+// fixed and dynamic profiles (never truncating silently before an invalid ID
+// while budget still has room, and never scanning past budget). Callers must
+// check consumed and never mistake a prefix result for a complete window.
 func PackEnvelopePrefix(h Header, ids []uint32, budget int) ([]byte, int, error) {
 	if err := validateHeader(h); err != nil {
 		return nil, 0, err
@@ -324,11 +328,28 @@ func PackEnvelopePrefix(h Header, ids []uint32, budget int) ([]byte, int, error)
 	return out, consumed, nil
 }
 
-// PackEnvelope encodes all of ids into a single canonical v1 or v2 envelope
-// respecting budget and the hard 4096-byte payload ceiling.
+// PackEnvelope validates the entire input slice up front before encoding and
+// packs all of ids into a single canonical v1 or v2 envelope respecting budget
+// and the hard 4096-byte payload ceiling. No partial envelope is ever returned.
 func PackEnvelope(h Header, ids []uint32, budget int) ([]byte, error) {
+	if err := validateHeader(h); err != nil {
+		return nil, err
+	}
 	if budget == 0 {
 		budget = MaxPayloadBytes
+	}
+	if budget > MaxPayloadBytes {
+		return nil, ErrEnvelopeTooLarge
+	}
+	maxIDs := maxWireIDsForFlags(h.Flags)
+	if len(ids) == 0 || len(ids) > maxIDs {
+		return nil, ErrInvalidEnvelope
+	}
+	if err := validateIDs(ids); err != nil {
+		return nil, err
+	}
+	if budget <= h.HeaderBytes() {
+		return nil, ErrBudgetTooSmall
 	}
 	payload, consumed, err := PackEnvelopePrefix(h, ids, budget)
 	if err != nil {

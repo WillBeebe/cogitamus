@@ -285,23 +285,24 @@ func (p *Pool) Direct(plain []uint32) ([]uint32, error) {
 	return out, nil
 }
 
-// Offer encodes plain read-only against budget (0 defaults to MaxPayloadBytes)
-// using both direct IDs (no escaping) and, when live, dynamic Viterbi phrase
-// substitution (FlagPhrases == 1, escaping uncached literals >= EscapeID).
-// Direct strictly wins exact byte ties. Pool state is never mutated by Offer.
+// Offer validates the entire plain window up front and encodes it read-only
+// against budget (0 defaults to MaxPayloadBytes) using both direct IDs (no
+// escaping) and, when live, dynamic Viterbi phrase substitution (FlagPhrases == 1,
+// escaping uncached literals >= EscapeID). Direct strictly wins exact byte ties.
+// Pool state is never mutated by Offer.
 func (p *Pool) Offer(domain uint8, plain []uint32, budget int) (OfferResult, error) {
 	if domain >= DomainCount {
 		return OfferResult{}, ErrInvalidDomain
+	}
+	directIDs, err := p.Direct(plain)
+	if err != nil {
+		return OfferResult{}, err
 	}
 	if budget == 0 {
 		budget = MaxPayloadBytes
 	}
 	if budget <= HeaderSizeV2 || budget > MaxPayloadBytes {
 		return OfferResult{}, ErrBudgetTooSmall
-	}
-	directIDs, err := p.Direct(plain)
-	if err != nil {
-		return OfferResult{}, err
 	}
 	directLen, err := p.measureWireBytes(domain, false, directIDs, budget)
 	if err != nil {
@@ -532,6 +533,12 @@ func (p *Pool) CommitWindow(domain uint8, wireIDs, plain []uint32, phrases bool)
 	}
 	if len(plain) == 0 || len(plain) > MaxWindowIDs || len(wireIDs) == 0 || len(wireIDs) > MaxPhraseIDs {
 		return ErrInvalidWireSeq
+	}
+	if err := validateIDs(plain); err != nil {
+		return err
+	}
+	if err := validateIDs(wireIDs); err != nil {
+		return err
 	}
 	if !isLiveProfile(p.profile) {
 		if phrases {

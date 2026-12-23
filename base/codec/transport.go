@@ -30,6 +30,7 @@ var (
 	ErrDamagedTranscript    = errors.New("codec: damaged Nexum transcript or seal")
 	ErrContinuationMismatch = errors.New("codec: cryptographic seal continuation mismatch")
 	ErrDurableQueue         = errors.New("codec: durable retransmit enqueue failed")
+	ErrReplayPruned         = errors.New("codec: replay continuation pruned; epoch restart required")
 )
 
 // WireFrame is the signed Nexum v3 wire unit carried between Sender and Receiver
@@ -74,9 +75,12 @@ func UnmarshalWireFrame(raw []byte) (WireFrame, error) {
 	return f, nil
 }
 
-// RetransmitRecord stores one exact signed wire frame for deterministic replay
-// and provisional-vs-sealed tracking.
+// RetransmitRecord stores one exact signed wire frame (packet or segment seal)
+// in deterministic emission order for packet retransmission and full-recovery
+// wire replay.
 type RetransmitRecord struct {
+	Kind       uint8  `json:"kind,omitempty"`
+	WireSeq    uint64 `json:"wire_seq,omitempty"`
 	Epoch      uint64 `json:"epoch"`
 	Segment    uint64 `json:"segment"`
 	SegmentSeq uint64 `json:"segment_seq"`
@@ -85,7 +89,39 @@ type RetransmitRecord struct {
 	Sealed     bool   `json:"sealed"`
 }
 
+// WireCursor identifies an epoch-scoped emission position inside a wire log.
+type WireCursor struct {
+	Epoch       uint64
+	NextWireSeq uint64
+}
+
+// WireCheckpoint captures a Receiver's verified progress so a Sender or
+// RetransmitBuffer can replay missing packets and missing segment seals cleanly
+// (including seal-only loss where NextStreamSeq advanced past a packet whose
+// trailing segment seal was lost).
+type WireCheckpoint struct {
+	Epoch            uint64
+	NextStreamSeq    uint64
+	Segment          uint64
+	ProvisionalCount int
+	SealedSeq        uint64
+	HasSealed        bool
+	Retired          bool
+}
+
+// WireReplayBatch returns stored exact wire frames (packets and seals in
+// emission order) along with the cursor for incremental continuation.
+type WireReplayBatch struct {
+	Epoch   uint64
+	Records []RetransmitRecord
+	Next    WireCursor
+	HasMore bool
+}
+
 // DurableQueue abstracts durable exact-byte queueing prior to local pool commit.
+// Get and Since remain strictly packet-only; use WireCursor/WireCheckpoint
+// full-recovery replay APIs on RetransmitBuffer, Sender, or WireSession when
+// seals and continuation boundaries must be replayed.
 type DurableQueue interface {
 	EnqueueBatch(records []RetransmitRecord) error
 	MarkSealed(epoch, upToStreamSeq uint64) error
@@ -94,28 +130,56 @@ type DurableQueue interface {
 	ResetEpoch(epoch uint64) error
 }
 
+type wireReplayQueue interface {
+	ReplayWire(cursor WireCursor, limit int) (WireReplayBatch, error)
+	ReplayFromCheckpoint(cp WireCheckpoint, limit int) (WireReplayBatch, error)
+}
+
+type rollbackQueue interface {
+	RollbackBatch(epoch uint64, count int) error
+}
+
 // RetransmitBuffer is a thread-safe DurableQueue backed by an ordered byte log
-// (optionally fsynced to persistPath when non-empty). When maxRetained > 0,
+// of exact emitted wire frames (packets and segment seals). When maxRetained > 0,
 // oldest sealed records beyond maxRetained are pruned after MarkSealed while
 // unsealed provisional records are never evicted.
 type RetransmitBuffer struct {
-	mu          sync.RWMutex
-	epoch       uint64
-	persistPath string
-	maxRetained int
-	records     []RetransmitRecord
-	index       map[uint64]int
+	mu                  sync.RWMutex
+	epoch               uint64
+	persistPath         string
+	maxRetained         int
+	records             []RetransmitRecord
+	index               map[uint64]int // packet StreamSeq -> records slice index
+	sealIndex           map[uint64]int // seal Segment -> records slice index
+	nextWireSeq         uint64
+	prunedRecords       uint64
+	prunedUpToStreamSeq uint64
+	hasPrunedPacket     bool
+	prunedUpToSegment   uint64
+	hasPrunedSeal       bool
+}
+
+func effectiveFrameKind(kind uint8) uint8 {
+	if kind == 0 {
+		return FrameKindPacket
+	}
+	return kind
 }
 
 // NewRetransmitBuffer constructs a RetransmitBuffer. Pass persistPath="" for
 // in-memory durability or a file path to append-fsync records before commit.
+// Note: non-empty persistPath files are opened with os.O_TRUNC via
+// NewRetransmitBufferWithCap (forward-only epoch audit log, no cross-restart recovery).
 func NewRetransmitBuffer(epoch uint64, persistPath string) (*RetransmitBuffer, error) {
 	return NewRetransmitBufferWithCap(epoch, persistPath, 0)
 }
 
 // NewRetransmitBufferWithCap constructs a RetransmitBuffer that bounds sealed
-// record retention to maxRetained packets (0 disables pruning; unsealed
-// provisional packets are always preserved).
+// record retention to maxRetained records (0 disables pruning; unsealed
+// provisional records are always preserved). When persistPath is non-empty,
+// the file is opened with os.O_CREATE|os.O_RDWR|os.O_TRUNC, truncating any prior
+// contents to initialize a clean forward-only epoch log rather than providing
+// cross-process crash recovery.
 func NewRetransmitBufferWithCap(epoch uint64, persistPath string, maxRetained int) (*RetransmitBuffer, error) {
 	if maxRetained < 0 {
 		maxRetained = 0
@@ -125,20 +189,60 @@ func NewRetransmitBufferWithCap(epoch uint64, persistPath string, maxRetained in
 		persistPath: persistPath,
 		maxRetained: maxRetained,
 		index:       make(map[uint64]int),
+		sealIndex:   make(map[uint64]int),
 	}
 	if persistPath != "" {
-		f, err := os.OpenFile(persistPath, os.O_CREATE|os.O_RDWR|os.O_TRUNC, 0o600)
-		if err != nil {
-			return nil, err
-		}
-		if err := f.Close(); err != nil {
+		if err := writePersistRecords(persistPath, false, nil); err != nil {
 			return nil, err
 		}
 	}
 	return rb, nil
 }
 
-// EnqueueBatch durably appends records before making them visible for retransmit.
+func writePersistRecords(path string, appendMode bool, records []RetransmitRecord) error {
+	flags := os.O_CREATE | os.O_RDWR | os.O_TRUNC
+	if appendMode {
+		flags = os.O_WRONLY | os.O_APPEND
+	}
+	f, err := os.OpenFile(path, flags, 0o600)
+	if err != nil {
+		return err
+	}
+	if len(records) > 0 {
+		enc := json.NewEncoder(f)
+		for _, rec := range records {
+			if err := enc.Encode(rec); err != nil {
+				_ = f.Close()
+				return err
+			}
+		}
+	}
+	if appendMode || len(records) > 0 {
+		if err := f.Sync(); err != nil {
+			_ = f.Close()
+			return err
+		}
+	}
+	return f.Close()
+}
+
+func (rb *RetransmitBuffer) indexRecordLocked(idx int, rec RetransmitRecord) {
+	if rec.Kind == FrameKindSeal {
+		rb.sealIndex[rec.Segment] = idx
+	} else {
+		rb.index[rec.StreamSeq] = idx
+	}
+}
+
+func (rb *RetransmitBuffer) rebuildIndexesLocked() {
+	clear(rb.index)
+	clear(rb.sealIndex)
+	for i, rec := range rb.records {
+		rb.indexRecordLocked(i, rec)
+	}
+}
+
+// EnqueueBatch durably appends records before making them visible for replay.
 func (rb *RetransmitBuffer) EnqueueBatch(records []RetransmitRecord) error {
 	if len(records) == 0 {
 		return nil
@@ -146,41 +250,84 @@ func (rb *RetransmitBuffer) EnqueueBatch(records []RetransmitRecord) error {
 	rb.mu.Lock()
 	defer rb.mu.Unlock()
 
-	for _, rec := range records {
+	seenPkt := make(map[uint64]struct{})
+	seenSeal := make(map[uint64]struct{})
+	prepared := make([]RetransmitRecord, len(records))
+	for i, rec := range records {
 		if rec.Epoch != rb.epoch {
 			return fmt.Errorf("%w: record epoch %d != buffer epoch %d", ErrEpochMismatch, rec.Epoch, rb.epoch)
 		}
-		if _, exists := rb.index[rec.StreamSeq]; exists {
-			return fmt.Errorf("%w: duplicate streamSeq %d in retransmit buffer", ErrDuplicatePacket, rec.StreamSeq)
+		kind := effectiveFrameKind(rec.Kind)
+		switch kind {
+		case FrameKindPacket:
+			if _, exists := rb.index[rec.StreamSeq]; exists {
+				return fmt.Errorf("%w: duplicate streamSeq %d in retransmit buffer", ErrDuplicatePacket, rec.StreamSeq)
+			}
+			if _, dup := seenPkt[rec.StreamSeq]; dup {
+				return fmt.Errorf("%w: duplicate streamSeq %d in batch", ErrDuplicatePacket, rec.StreamSeq)
+			}
+			seenPkt[rec.StreamSeq] = struct{}{}
+		case FrameKindSeal:
+			if _, exists := rb.sealIndex[rec.Segment]; exists {
+				return fmt.Errorf("%w: duplicate seal segment %d in retransmit buffer", ErrDuplicatePacket, rec.Segment)
+			}
+			if _, dup := seenSeal[rec.Segment]; dup {
+				return fmt.Errorf("%w: duplicate seal segment %d in batch", ErrDuplicatePacket, rec.Segment)
+			}
+			seenSeal[rec.Segment] = struct{}{}
+		default:
+			return fmt.Errorf("%w: invalid frame kind %d", ErrInvalidEnvelope, kind)
 		}
+		rec.Kind = kind
+		rec.WireSeq = rb.nextWireSeq + uint64(i)
+		rec.Raw = slices.Clone(rec.Raw)
+		prepared[i] = rec
 	}
 
 	if rb.persistPath != "" {
-		f, err := os.OpenFile(rb.persistPath, os.O_WRONLY|os.O_APPEND, 0o600)
-		if err != nil {
-			return errors.Join(ErrDurableQueue, err)
-		}
-		enc := json.NewEncoder(f)
-		for _, rec := range records {
-			if err := enc.Encode(rec); err != nil {
-				_ = f.Close()
-				return errors.Join(ErrDurableQueue, err)
-			}
-		}
-		if err := f.Sync(); err != nil {
-			_ = f.Close()
-			return errors.Join(ErrDurableQueue, err)
-		}
-		if err := f.Close(); err != nil {
+		if err := writePersistRecords(rb.persistPath, true, prepared); err != nil {
 			return errors.Join(ErrDurableQueue, err)
 		}
 	}
 
-	for _, rec := range records {
-		cloned := rec
-		cloned.Raw = slices.Clone(rec.Raw)
-		rb.index[cloned.StreamSeq] = len(rb.records)
-		rb.records = append(rb.records, cloned)
+	for _, rec := range prepared {
+		rb.indexRecordLocked(len(rb.records), rec)
+		rb.records = append(rb.records, rec)
+		rb.nextWireSeq++
+	}
+	return nil
+}
+
+// RollbackBatch removes count uncommitted tail records from epoch after a failed
+// MarkSealed or pool commit so retries start from a clean durable queue.
+func (rb *RetransmitBuffer) RollbackBatch(epoch uint64, count int) error {
+	if count <= 0 {
+		return nil
+	}
+	rb.mu.Lock()
+	defer rb.mu.Unlock()
+	if epoch != rb.epoch {
+		return ErrEpochMismatch
+	}
+	if count > len(rb.records) {
+		count = len(rb.records)
+	}
+	cut := len(rb.records) - count
+	for _, rec := range rb.records[cut:] {
+		if rec.Kind == FrameKindSeal {
+			delete(rb.sealIndex, rec.Segment)
+		} else {
+			delete(rb.index, rec.StreamSeq)
+		}
+	}
+	rb.records = rb.records[:cut]
+	if rb.nextWireSeq >= uint64(count) {
+		rb.nextWireSeq -= uint64(count)
+	}
+	if rb.persistPath != "" {
+		if err := writePersistRecords(rb.persistPath, false, rb.records); err != nil {
+			return errors.Join(ErrDurableQueue, err)
+		}
 	}
 	return nil
 }
@@ -206,17 +353,30 @@ func (rb *RetransmitBuffer) MarkSealed(epoch, upToStreamSeq uint64) error {
 			drop++
 		}
 		if drop > 0 {
-			rb.records = append([]RetransmitRecord(nil), rb.records[drop:]...)
-			clear(rb.index)
-			for i, rec := range rb.records {
-				rb.index[rec.StreamSeq] = i
+			for _, dropped := range rb.records[:drop] {
+				rb.prunedRecords++
+				if dropped.Kind == FrameKindSeal {
+					if !rb.hasPrunedSeal || dropped.Segment > rb.prunedUpToSegment {
+						rb.prunedUpToSegment = dropped.Segment
+						rb.hasPrunedSeal = true
+					}
+				} else {
+					if !rb.hasPrunedPacket || dropped.StreamSeq > rb.prunedUpToStreamSeq {
+						rb.prunedUpToStreamSeq = dropped.StreamSeq
+						rb.hasPrunedPacket = true
+					}
+				}
 			}
+			rb.records = append([]RetransmitRecord(nil), rb.records[drop:]...)
+			rb.rebuildIndexesLocked()
 		}
 	}
 	return nil
 }
 
-// Get returns a defensive copy of the exact signed wire frame at streamSeq.
+// Get returns a defensive copy of the exact signed wire packet frame at streamSeq.
+// Get is packet-only and never returns segment seal frames; use ReplayWire or
+// ReplayFromCheckpoint for full-recovery replay across seals.
 func (rb *RetransmitBuffer) Get(streamSeq uint64) ([]byte, bool) {
 	rb.mu.RLock()
 	defer rb.mu.RUnlock()
@@ -227,13 +387,18 @@ func (rb *RetransmitBuffer) Get(streamSeq uint64) ([]byte, bool) {
 	return slices.Clone(rb.records[idx].Raw), true
 }
 
-// Since returns exact signed wire bytes for every buffered packet with
-// StreamSeq >= fromStreamSeq in ascending order.
+// Since returns exact signed wire packet bytes for every buffered packet with
+// StreamSeq >= fromStreamSeq in ascending order. Since is packet-only and
+// intentionally omits FrameKindSeal frames; use ReplayWire or
+// ReplayFromCheckpoint for full-recovery replay preserving segment seals.
 func (rb *RetransmitBuffer) Since(fromStreamSeq uint64) ([][]byte, error) {
 	rb.mu.RLock()
 	defer rb.mu.RUnlock()
 	var out [][]byte
 	for _, rec := range rb.records {
+		if rec.Kind != FrameKindPacket {
+			continue
+		}
 		if rec.StreamSeq >= fromStreamSeq {
 			out = append(out, slices.Clone(rec.Raw))
 		}
@@ -241,26 +406,113 @@ func (rb *RetransmitBuffer) Since(fromStreamSeq uint64) ([][]byte, error) {
 	return out, nil
 }
 
-// ResetEpoch clears all buffered packets and binds the queue to a clean epoch.
+// ReplayWire returns stored exact wire frames (packets and seals in emission order)
+// starting at cursor.NextWireSeq (up to limit records when limit > 0). Returns
+// ErrReplayPruned if maxRetained pruning already evicted frames at or after
+// cursor.NextWireSeq (requiring an epoch restart for consumers behind that boundary).
+func (rb *RetransmitBuffer) ReplayWire(cursor WireCursor, limit int) (WireReplayBatch, error) {
+	rb.mu.RLock()
+	defer rb.mu.RUnlock()
+	if cursor.Epoch != rb.epoch {
+		return WireReplayBatch{}, fmt.Errorf("%w: cursor epoch %d != buffer epoch %d", ErrEpochMismatch, cursor.Epoch, rb.epoch)
+	}
+	if cursor.NextWireSeq < rb.prunedRecords {
+		return WireReplayBatch{}, fmt.Errorf("%w: requested wireSeq %d < earliest retained %d", ErrReplayPruned, cursor.NextWireSeq, rb.prunedRecords)
+	}
+	if cursor.NextWireSeq > rb.nextWireSeq {
+		return WireReplayBatch{}, fmt.Errorf("%w: cursor wireSeq %d > log tail %d", ErrOutOfOrderPacket, cursor.NextWireSeq, rb.nextWireSeq)
+	}
+	startIdx := int(cursor.NextWireSeq - rb.prunedRecords)
+	return rb.sliceReplayLocked(startIdx, limit), nil
+}
+
+// ReplayFromCheckpoint returns stored exact wire frames (packets and seals in
+// emission order) needed to advance cp cleanly, including seal-only loss where
+// NextStreamSeq already includes packet k but Segment has not advanced past
+// packet k's seal. Returns ErrReplayPruned if maxRetained pruning removed any
+// packet or seal required to continue from cp.
+func (rb *RetransmitBuffer) ReplayFromCheckpoint(cp WireCheckpoint, limit int) (WireReplayBatch, error) {
+	rb.mu.RLock()
+	defer rb.mu.RUnlock()
+	if cp.Retired {
+		return WireReplayBatch{}, fmt.Errorf("%w: receiver checkpoint epoch %d retired", ErrEpochRetired, cp.Epoch)
+	}
+	if cp.Epoch != rb.epoch {
+		return WireReplayBatch{}, fmt.Errorf("%w: checkpoint epoch %d != buffer epoch %d", ErrEpochMismatch, cp.Epoch, rb.epoch)
+	}
+	if rb.hasPrunedPacket && cp.NextStreamSeq <= rb.prunedUpToStreamSeq {
+		return WireReplayBatch{}, fmt.Errorf("%w: packet streamSeq %d pruned (pruned up to %d)", ErrReplayPruned, cp.NextStreamSeq, rb.prunedUpToStreamSeq)
+	}
+	if rb.hasPrunedSeal && cp.Segment <= rb.prunedUpToSegment {
+		return WireReplayBatch{}, fmt.Errorf("%w: segment %d seal pruned (pruned up to segment %d)", ErrReplayPruned, cp.Segment, rb.prunedUpToSegment)
+	}
+	startIdx := len(rb.records)
+	for i, rec := range rb.records {
+		if recordNeededByCheckpoint(rec, cp) {
+			startIdx = i
+			break
+		}
+	}
+	for i := startIdx; i < len(rb.records); i++ {
+		if !recordNeededByCheckpoint(rb.records[i], cp) {
+			return WireReplayBatch{}, fmt.Errorf("%w: inconsistent receiver checkpoint (nextStreamSeq=%d segment=%d)", ErrOutOfOrderPacket, cp.NextStreamSeq, cp.Segment)
+		}
+	}
+	return rb.sliceReplayLocked(startIdx, limit), nil
+}
+
+func recordNeededByCheckpoint(rec RetransmitRecord, cp WireCheckpoint) bool {
+	if rec.Kind == FrameKindSeal {
+		return rec.Segment >= cp.Segment
+	}
+	return rec.StreamSeq >= cp.NextStreamSeq
+}
+
+func (rb *RetransmitBuffer) sliceReplayLocked(startIdx, limit int) WireReplayBatch {
+	endIdx := len(rb.records)
+	if limit > 0 && startIdx+limit < endIdx {
+		endIdx = startIdx + limit
+	}
+	var out []RetransmitRecord
+	if endIdx > startIdx {
+		out = make([]RetransmitRecord, endIdx-startIdx)
+		for i, rec := range rb.records[startIdx:endIdx] {
+			cloned := rec
+			cloned.Raw = slices.Clone(rec.Raw)
+			out[i] = cloned
+		}
+	}
+	nextSeq := rb.prunedRecords + uint64(endIdx)
+	return WireReplayBatch{
+		Epoch:   rb.epoch,
+		Records: out,
+		Next: WireCursor{
+			Epoch:       rb.epoch,
+			NextWireSeq: nextSeq,
+		},
+		HasMore: endIdx < len(rb.records),
+	}
+}
+
+// ResetEpoch clears all buffered records and binds the queue to a clean epoch.
 func (rb *RetransmitBuffer) ResetEpoch(epoch uint64) error {
 	rb.mu.Lock()
 	defer rb.mu.Unlock()
 	if rb.persistPath != "" {
-		f, err := os.OpenFile(rb.persistPath, os.O_CREATE|os.O_RDWR|os.O_TRUNC, 0o600)
-		if err != nil {
-			return err
-		}
-		if err := f.Sync(); err != nil {
-			_ = f.Close()
-			return err
-		}
-		if err := f.Close(); err != nil {
+		if err := writePersistRecords(rb.persistPath, false, nil); err != nil {
 			return err
 		}
 	}
 	rb.epoch = epoch
 	rb.records = nil
 	rb.index = make(map[uint64]int)
+	rb.sealIndex = make(map[uint64]int)
+	rb.nextWireSeq = 0
+	rb.prunedRecords = 0
+	rb.prunedUpToStreamSeq = 0
+	rb.hasPrunedPacket = false
+	rb.prunedUpToSegment = 0
+	rb.hasPrunedSeal = false
 	return nil
 }
 
@@ -295,6 +547,11 @@ func nonDecreasingUTC(last time.Time) time.Time {
 }
 
 // SendRequest describes one logical window of <=1152 plain IDs to send.
+// Transport assigns SourceSeq contiguously per committed domain window and
+// stamps the 32-bit epoch config Revision; host-local capture identity, skipped
+// LedgerSeq values, and 64-bit application revisions stay out-of-band unless
+// serialized inside the application payload. ParentPTS pairs concurrent
+// observations explicitly when HasParentPTS is true.
 type SendRequest struct {
 	Domain       uint8
 	IDs          []uint32
@@ -427,7 +684,9 @@ func (s *Sender) SealedSeq() (uint64, bool) {
 func (s *Sender) Queue() DurableQueue { return s.queue }
 
 // Retransmit returns exact pre-signed wire packet bytes for streamSeq >= fromSeq
-// without touching or mutating the living pool.
+// without touching or mutating the living pool. Retransmit is packet-only and
+// intentionally omits segment seal frames; use ReplayWire or
+// ReplayFromCheckpoint for full-recovery replay preserving seals.
 func (s *Sender) Retransmit(fromSeq uint64) ([][]byte, error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
@@ -435,6 +694,42 @@ func (s *Sender) Retransmit(fromSeq uint64) ([][]byte, error) {
 		return nil, ErrEpochRetired
 	}
 	return s.queue.Since(fromSeq)
+}
+
+func (s *Sender) replayQueueLocked() (wireReplayQueue, error) {
+	if s.retired {
+		return nil, ErrEpochRetired
+	}
+	rq, ok := s.queue.(wireReplayQueue)
+	if !ok {
+		return nil, fmt.Errorf("%w: queue %T does not support wire replay", ErrDurableQueue, s.queue)
+	}
+	return rq, nil
+}
+
+// ReplayWire replays exact stored wire frames (both packets and seals in
+// emission order) starting from cursor without mutating Sender pool or state.
+func (s *Sender) ReplayWire(cursor WireCursor, limit int) (WireReplayBatch, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	rq, err := s.replayQueueLocked()
+	if err != nil {
+		return WireReplayBatch{}, err
+	}
+	return rq.ReplayWire(cursor, limit)
+}
+
+// ReplayFromCheckpoint replays exact stored wire frames (both packets and
+// seals in emission order) needed by receiver checkpoint cp without mutating
+// Sender pool or state.
+func (s *Sender) ReplayFromCheckpoint(cp WireCheckpoint, limit int) (WireReplayBatch, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	rq, err := s.replayQueueLocked()
+	if err != nil {
+		return WireReplayBatch{}, err
+	}
+	return rq.ReplayFromCheckpoint(cp, limit)
 }
 
 // RetireEpoch marks the current epoch terminal so no further packets can be sent
@@ -580,6 +875,9 @@ func (s *Sender) SendWindow(req SendRequest) (*SendResult, error) {
 	if len(req.IDs) == 0 || len(req.IDs) > s.agreed.Params.MaxWindowIDs {
 		return nil, ErrExpansionExceeded
 	}
+	if err := validateIDs(req.IDs); err != nil {
+		return nil, err
+	}
 	budget := req.Budget
 	if budget == 0 {
 		budget = s.agreed.Params.MaxPayloadBytes
@@ -714,6 +1012,7 @@ func (s *Sender) SendWindow(req SendRequest) (*SendResult, error) {
 			return nil, err
 		}
 		stagedRecords = append(stagedRecords, RetransmitRecord{
+			Kind:       FrameKindPacket,
 			Epoch:      s.epoch,
 			Segment:    s.segment,
 			SegmentSeq: s.segmentSeq,
@@ -747,6 +1046,14 @@ func (s *Sender) SendWindow(req SendRequest) (*SendResult, error) {
 				return nil, err
 			}
 			wireOutputs = append(wireOutputs, rawSeal)
+			stagedRecords = append(stagedRecords, RetransmitRecord{
+				Kind:       FrameKindSeal,
+				Epoch:      s.epoch,
+				Segment:    s.segment,
+				SegmentSeq: s.segmentSeq - 1,
+				StreamSeq:  candStreamSeq - 1,
+				Raw:        rawSeal,
+			})
 			sealMarks = append(sealMarks, candStreamSeq-1)
 			sealsEmitted++
 
@@ -767,8 +1074,14 @@ func (s *Sender) SendWindow(req SendRequest) (*SendResult, error) {
 		rollback()
 		return nil, errors.Join(ErrDurableQueue, err)
 	}
-	for _, upTo := range sealMarks {
-		if err := s.queue.MarkSealed(s.epoch, upTo); err != nil {
+	undoQueued := func() {
+		if rq, ok := s.queue.(rollbackQueue); ok {
+			_ = rq.RollbackBatch(s.epoch, len(stagedRecords))
+		}
+	}
+	if len(sealMarks) > 0 {
+		if err := s.queue.MarkSealed(s.epoch, sealMarks[len(sealMarks)-1]); err != nil {
+			undoQueued()
 			rollback()
 			return nil, errors.Join(ErrDurableQueue, err)
 		}
@@ -776,6 +1089,7 @@ func (s *Sender) SendWindow(req SendRequest) (*SendResult, error) {
 
 	// Stage 3: Commit local living Pool and Sender sequence cursors.
 	if err := s.pool.CommitWindow(req.Domain, offer.WireIDs, req.IDs, offer.Phrases); err != nil {
+		undoQueued()
 		rollback()
 		return nil, err
 	}
@@ -829,12 +1143,26 @@ func (s *Sender) FlushSeal() ([]byte, error) {
 	}
 	raw, err := frame.Marshal()
 	if err != nil {
+		_ = s.rebuildCurrentSegmentBuilder()
 		return nil, err
 	}
-	if err := s.queue.EnqueueBatch(nil); err != nil {
+	sealRec := RetransmitRecord{
+		Kind:       FrameKindSeal,
+		Epoch:      s.epoch,
+		Segment:    s.segment,
+		SegmentSeq: s.segmentSeq - 1,
+		StreamSeq:  lastSeq,
+		Raw:        raw,
+	}
+	if err := s.queue.EnqueueBatch([]RetransmitRecord{sealRec}); err != nil {
+		_ = s.rebuildCurrentSegmentBuilder()
 		return nil, errors.Join(ErrDurableQueue, err)
 	}
 	if err := s.queue.MarkSealed(s.epoch, lastSeq); err != nil {
+		if rq, ok := s.queue.(rollbackQueue); ok {
+			_ = rq.RollbackBatch(s.epoch, 1)
+		}
+		_ = s.rebuildCurrentSegmentBuilder()
 		return nil, errors.Join(ErrDurableQueue, err)
 	}
 
@@ -851,6 +1179,12 @@ func (s *Sender) FlushSeal() ([]byte, error) {
 }
 
 // RecvResult describes one verified packet or segment seal delivered to Receiver.
+// RecvResult describes one verified wire frame outcome delivered purely from
+// authenticated wire bytes and negotiated session state. SourceSeq is the
+// contiguous committed transport window index for Domain (not sender-local
+// skipped LedgerSeq); Revision is the 32-bit session-config revision (distinct
+// from 64-bit application cue/message revisions); HasParentPTS/ParentPTS link
+// explicit pairs without carrying capture identity.
 type RecvResult struct {
 	Kind             uint8
 	WindowComplete   bool
@@ -975,6 +1309,22 @@ func (r *Receiver) SealedSeq() (uint64, bool) {
 	r.mu.Lock()
 	defer r.mu.Unlock()
 	return r.sealedUpTo, r.hasSealed
+}
+
+// Checkpoint returns Receiver's current verified progress for full-recovery
+// wire replay (covering both missing packets and seal-only loss).
+func (r *Receiver) Checkpoint() WireCheckpoint {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	return WireCheckpoint{
+		Epoch:            r.epoch,
+		NextStreamSeq:    r.expectedStreamSeq,
+		Segment:          r.segment,
+		ProvisionalCount: r.provisionalCount,
+		SealedSeq:        r.sealedUpTo,
+		HasSealed:        r.hasSealed,
+		Retired:          r.retired,
+	}
 }
 
 // RestartEpoch performs a clean empty epoch reset with a strictly higher epoch.
@@ -1116,12 +1466,20 @@ func (r *Receiver) receivePacketLocked(frame WireFrame) (*RecvResult, error) {
 
 	// 4. Validate fragmentation rules & simulate read-only expansion (<=1152, zero cross-domain refs).
 	isFrag := h.Flags&FlagFragmented != 0
-	isEnd := !isFrag || (h.Flags&FlagFragmentEnd != 0)
+	hasParent := h.Flags&FlagHasParentPTS != 0
+	hasFragEnd := h.Flags&FlagFragmentEnd != 0
+	isEnd := !isFrag || hasFragEnd
+	if isFrag {
+		if h.FragTotal <= 1 || hasFragEnd != (h.FragIndex+1 == h.FragTotal) {
+			return nil, ErrInvalidEnvelope
+		}
+	}
 	if r.pending.active {
 		if !isFrag || h.Domain != r.pending.domain || isPhrases != r.pending.phrases ||
 			h.SourceSeq != r.pending.sourceSeq ||
 			h.FragGroup != r.pending.fragGroup || h.FragTotal != r.pending.fragTotal ||
-			h.FragIndex != r.pending.nextFrag || h.PTS != r.pending.pts {
+			h.FragIndex != r.pending.nextFrag || h.PTS != r.pending.pts ||
+			hasParent != r.pending.hasParent || h.ParentPTS != r.pending.parentPTS {
 			return nil, ErrInvalidEnvelope
 		}
 	} else {

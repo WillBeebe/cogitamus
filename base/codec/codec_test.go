@@ -764,19 +764,26 @@ func TestTransport64PacketSealsAndContinuationBinding(t *testing.T) {
 		t.Fatalf("expected SealedSeq == 127, got %d (%v)", sealedSeq, ok)
 	}
 
-	// Verify WAL file actually contains 135 persisted durable records.
+	// Verify WAL file actually contains 137 persisted durable records (135 packets + 2 auto seals).
 	walBytes, err := os.ReadFile(walPath)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if bytes.Count(walBytes, []byte("\n")) != 135 {
-		t.Fatalf("expected 135 WAL lines, got %d", bytes.Count(walBytes, []byte("\n")))
+	if bytes.Count(walBytes, []byte("\n")) != 137 {
+		t.Fatalf("expected 137 WAL lines (135 packets + 2 auto seals), got %d", bytes.Count(walBytes, []byte("\n")))
 	}
 
-	// Flush final 7 provisional packets via FlushSeal.
+	// Flush final 7 provisional packets via FlushSeal -> appends final seal (138 WAL lines).
 	finalSealRaw, err := tx.FlushSeal()
 	if err != nil {
 		t.Fatalf("FlushSeal: %v", err)
+	}
+	walBytes, err = os.ReadFile(walPath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if bytes.Count(walBytes, []byte("\n")) != 138 {
+		t.Fatalf("expected 138 WAL lines after FlushSeal, got %d", bytes.Count(walBytes, []byte("\n")))
 	}
 	rr, err := rx.Receive(finalSealRaw)
 	if err != nil || !rr.Sealed || rr.SealedSeq != 134 || rx.ProvisionalCount() != 0 {

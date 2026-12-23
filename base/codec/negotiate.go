@@ -17,6 +17,21 @@ const (
 	// DefaultWordProfile is the pinned Fari million-glyph wire profile.
 	DefaultWordProfile = million.Profile
 
+	// LegacyCarrierIdentitySHA256 is the frozen canonical digest derived strictly
+	// from the eight-lane million-address wire carrier geometry
+	// ("fari/million8/v1|1000000|8|20"). It identifies only the carrier word format,
+	// not a text vocabulary mapping or text.Codec.Pin().
+	LegacyCarrierIdentitySHA256 = "9df83bbe17f5dda4892b9542a77dd083bc038c9d23eb42e3326db64c4046c31a"
+
+	// AgreementVersionLegacy is the unversioned/carrier-only handshake agreement
+	// retained for compatibility with legacy raw-word fixtures.
+	AgreementVersionLegacy uint8 = 0
+
+	// AgreementVersionTypedTextV1 explicitly binds a text Codec identity
+	// (TextCodecName and TextCodecSHA256 = Codec.Pin()) separately from carrier
+	// identity and Base lesson.
+	AgreementVersionTypedTextV1 uint8 = 1
+
 	// DefaultSealInterval is the production Nexum v3 segment seal cadence (64 packets).
 	DefaultSealInterval = 64
 
@@ -25,8 +40,10 @@ const (
 )
 
 var (
-	ErrHandshakeInvalid  = errors.New("codec: invalid handshake parameters")
-	ErrHandshakeMismatch = errors.New("codec: handshake parameter mismatch")
+	ErrHandshakeInvalid      = errors.New("codec: invalid handshake parameters")
+	ErrHandshakeMismatch     = errors.New("codec: handshake parameter mismatch")
+	ErrTextTokenizerRequired = errors.New("codec: typed text tokenizer binding required")
+	ErrTextTokenizerMismatch = errors.New("codec: text tokenizer pin mismatch")
 )
 
 // HandshakeParams defines all version, domain, vocabulary, hash-pin, pool,
@@ -49,6 +66,9 @@ type HandshakeParams struct {
 	MaxPayloadBytes   int
 	MaxBlockBytes     int
 	MaxWindowIDs      int
+	AgreementVersion  uint8
+	TextCodecName     string
+	TextCodecSHA256   string
 }
 
 // AgreedSession is the immutable, hash-pinned result of a successful Negotiate().
@@ -58,17 +78,36 @@ type AgreedSession struct {
 	SessionPin string
 }
 
-// DefaultTokenizerSHA256 returns the canonical SHA-256 hex digest pinning the
-// million.Profile tokenizer specification.
-func DefaultTokenizerSHA256() string {
-	bundle, err := million.BundleDigest(million.Profile)
-	var sum [32]byte
-	if err == nil && bundle != "" {
-		sum = sha256.Sum256([]byte(fmt.Sprintf("%s|%s|%d|%d|%d", million.Profile, bundle, million.Count, million.Lanes, million.Size)))
-	} else {
-		sum = sha256.Sum256([]byte(fmt.Sprintf("%s|%d|%d|%d", million.Profile, million.Count, million.Lanes, million.Size)))
-	}
+// CarrierIdentitySHA256 returns the canonical SHA-256 hex digest identifying
+// only the pinned million.Profile eight-lane word carrier geometry. It matches
+// LegacyCarrierIdentitySHA256 and does not identify a text tokenizer mapping.
+func CarrierIdentitySHA256() string {
+	sum := sha256.Sum256([]byte(fmt.Sprintf("%s|%d|%d|%d", million.Profile, million.Count, million.Lanes, million.Size)))
 	return hex.EncodeToString(sum[:])
+}
+
+// DefaultTokenizerSHA256 returns CarrierIdentitySHA256() (frozen as
+// LegacyCarrierIdentitySHA256) for backward compatibility with existing
+// non-text and historical handshake fixtures. Typed text sessions must bind an
+// explicit text Codec.Pin() via WithTextCodec.
+func DefaultTokenizerSHA256() string {
+	return CarrierIdentitySHA256()
+}
+
+// WithTextCodec returns a copy of p upgraded to AgreementVersionTypedTextV1
+// with an explicit text Codec name and SHA-256 pin bound separately from the
+// carrier identity (TokenizerSHA256 = CarrierIdentitySHA256()) and lesson.
+func (p HandshakeParams) WithTextCodec(name, pin string) (HandshakeParams, error) {
+	out := p
+	out.LessonTokens = slices.Clone(p.LessonTokens)
+	out.AgreementVersion = AgreementVersionTypedTextV1
+	out.TextCodecName = name
+	out.TextCodecSHA256 = pin
+	out.TokenizerSHA256 = CarrierIdentitySHA256()
+	if err := out.Validate(); err != nil {
+		return HandshakeParams{}, err
+	}
+	return out, nil
 }
 
 // ComputeLessonSHA256 returns the canonical lowercase SHA-256 hex digest of a
@@ -213,6 +252,48 @@ func (p HandshakeParams) Validate() error {
 	if p.MaxWindowIDs < 1 || p.MaxWindowIDs > MaxWindowIDs {
 		return fmt.Errorf("%w: max_window_ids %d out of range", ErrHandshakeInvalid, p.MaxWindowIDs)
 	}
+	switch p.AgreementVersion {
+	case AgreementVersionLegacy:
+		if p.TextCodecName != "" || p.TextCodecSHA256 != "" {
+			return fmt.Errorf("%w: text codec binding requires agreement_version %d", ErrHandshakeInvalid, AgreementVersionTypedTextV1)
+		}
+	case AgreementVersionTypedTextV1:
+		trimmedCodec := strings.TrimSpace(p.TextCodecName)
+		if trimmedCodec == "" || trimmedCodec != p.TextCodecName {
+			return fmt.Errorf("%w: empty or untrimmed text_codec_name", ErrHandshakeInvalid)
+		}
+		if !isValidSHA256Hex(p.TextCodecSHA256) {
+			return fmt.Errorf("%w: %w: invalid text_codec_sha256 pin", ErrHandshakeInvalid, ErrTextTokenizerMismatch)
+		}
+		if p.TextCodecSHA256 == LegacyCarrierIdentitySHA256 {
+			return fmt.Errorf("%w: %w: text_codec_sha256 cannot reuse carrier-only identity %s", ErrHandshakeInvalid, ErrTextTokenizerMismatch, LegacyCarrierIdentitySHA256)
+		}
+		if p.TokenizerSHA256 != CarrierIdentitySHA256() {
+			return fmt.Errorf("%w: typed text agreement requires carrier identity %s in tokenizer_sha256", ErrHandshakeInvalid, CarrierIdentitySHA256())
+		}
+	default:
+		return fmt.Errorf("%w: unsupported agreement_version %d", ErrHandshakeInvalid, p.AgreementVersion)
+	}
+	return nil
+}
+
+// VerifyTextCodec verifies that this AgreedSession explicitly binds a typed
+// text codec with the given non-empty name and SHA-256 Codec.Pin() (and rejects
+// carrier-only sessions or carrier-matching digests).
+func (a AgreedSession) VerifyTextCodec(name, pin string) error {
+	if err := a.Params.Validate(); err != nil {
+		return err
+	}
+	if a.Params.AgreementVersion != AgreementVersionTypedTextV1 {
+		return fmt.Errorf("%w: agreed session uses carrier-only agreement_version %d", ErrTextTokenizerRequired, a.Params.AgreementVersion)
+	}
+	trimmed := strings.TrimSpace(name)
+	if trimmed == "" || trimmed != name || !isValidSHA256Hex(pin) || pin == LegacyCarrierIdentitySHA256 {
+		return fmt.Errorf("%w: invalid local text codec identity %q", ErrTextTokenizerMismatch, name)
+	}
+	if a.Params.TextCodecName != name || a.Params.TextCodecSHA256 != pin {
+		return fmt.Errorf("%w: agreed %s (%s) != local %s (%s)", ErrTextTokenizerMismatch, a.Params.TextCodecName, a.Params.TextCodecSHA256, name, pin)
+	}
 	return nil
 }
 
@@ -239,6 +320,17 @@ func Negotiate(local, remote HandshakeParams) (AgreedSession, error) {
 	}
 	if local.TokenizerSHA256 != remote.TokenizerSHA256 {
 		return AgreedSession{}, fmt.Errorf("%w: tokenizer_sha256 mismatch", ErrHandshakeMismatch)
+	}
+	if local.AgreementVersion != remote.AgreementVersion {
+		return AgreedSession{}, fmt.Errorf("%w: %w: agreement_version %d != %d", ErrHandshakeMismatch, ErrTextTokenizerRequired, local.AgreementVersion, remote.AgreementVersion)
+	}
+	if local.AgreementVersion == AgreementVersionTypedTextV1 {
+		if local.TextCodecName != remote.TextCodecName {
+			return AgreedSession{}, fmt.Errorf("%w: %w: text_codec_name %q != %q", ErrHandshakeMismatch, ErrTextTokenizerMismatch, local.TextCodecName, remote.TextCodecName)
+		}
+		if local.TextCodecSHA256 != remote.TextCodecSHA256 {
+			return AgreedSession{}, fmt.Errorf("%w: %w: text_codec_sha256 mismatch", ErrHandshakeMismatch, ErrTextTokenizerMismatch)
+		}
 	}
 	if local.LessonSHA256 != remote.LessonSHA256 {
 		return AgreedSession{}, fmt.Errorf("%w: lesson_sha256 mismatch", ErrHandshakeMismatch)
@@ -297,10 +389,18 @@ func Negotiate(local, remote HandshakeParams) (AgreedSession, error) {
 
 func computeConfigPin(p HandshakeParams) string {
 	h := sha256.New()
-	fmt.Fprintf(h, "cogitamus-codec/v%d|%s|%s|%s|%d|%d|%d|%d|%d|%v|%d|%d|%d|%d|",
-		p.ProtocolVersion, p.WordProfile, p.TokenizerSHA256, p.LessonSHA256,
-		p.Profile, p.PoolSlots, p.PoolWays, p.RepeatGateSize, p.RepeatGateDivisor,
-		p.PhraseWidths, p.SealInterval, p.MaxPayloadBytes, p.MaxBlockBytes, p.MaxWindowIDs)
+	if p.AgreementVersion == AgreementVersionLegacy {
+		fmt.Fprintf(h, "cogitamus-codec/v%d|%s|%s|%s|%d|%d|%d|%d|%d|%v|%d|%d|%d|%d|",
+			p.ProtocolVersion, p.WordProfile, p.TokenizerSHA256, p.LessonSHA256,
+			p.Profile, p.PoolSlots, p.PoolWays, p.RepeatGateSize, p.RepeatGateDivisor,
+			p.PhraseWidths, p.SealInterval, p.MaxPayloadBytes, p.MaxBlockBytes, p.MaxWindowIDs)
+	} else {
+		fmt.Fprintf(h, "cogitamus-codec/v%d/text%d|%s|%s|%s|%s|%s|%d|%d|%d|%d|%d|%v|%d|%d|%d|%d|",
+			p.ProtocolVersion, p.AgreementVersion, p.WordProfile, p.TokenizerSHA256,
+			p.TextCodecName, p.TextCodecSHA256, p.LessonSHA256,
+			p.Profile, p.PoolSlots, p.PoolWays, p.RepeatGateSize, p.RepeatGateDivisor,
+			p.PhraseWidths, p.SealInterval, p.MaxPayloadBytes, p.MaxBlockBytes, p.MaxWindowIDs)
+	}
 	for i, name := range p.DomainMap {
 		fmt.Fprintf(h, "%d=%s;", i, name)
 	}
