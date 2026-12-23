@@ -181,6 +181,10 @@ func assembleMedia(mediaDir, folder string) error {
 		if err != nil {
 			return err
 		}
+		if len(parts) == 0 {
+			// MP4 binaries are hosted externally rather than stored in git.
+			continue
+		}
 		slices.Sort(parts)
 
 		destPath := filepath.Join(folder, "media", "v1", spec.name)

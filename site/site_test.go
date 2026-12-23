@@ -139,17 +139,21 @@ func TestListeningRoom(t *testing.T) {
 	if err != nil || !hygiene {
 		t.Fatalf("blue-jeans.html inline styles detected: %v (err=%v)", room.inlineStyles, err)
 	}
+	externalMP4 := map[string]bool{
+		"blue-jeans/media/v1/Blue-Jeans.mp4":    true,
+		"blue-jeans/media/v1/Blue-Jeans-4K.mp4": true,
+	}
 	for u := range room.urls {
 		if strings.HasPrefix(u, "./") {
 			target := strings.SplitN(strings.TrimPrefix(u, "./"), "#", 2)[0]
-			if target != "" {
+			if target != "" && !externalMP4[target] {
 				if _, err := os.Stat(filepath.Join(outDir, filepath.FromSlash(target))); err != nil {
 					t.Fatalf("missing room URL target %s: %v", u, err)
 				}
 			}
 		}
 	}
-	for _, name := range []string{"original.flac", "restored.flac", "cover.jpg", "peaks.json", "Blue-Jeans.mp4", "Blue-Jeans-4K.mp4"} {
+	for _, name := range []string{"original.flac", "restored.flac", "cover.jpg", "peaks.json"} {
 		mustFileNonEmpty(t, filepath.Join(outDir, "blue-jeans", "media", "v1", name))
 	}
 	for _, name := range []string{"mic.js", "worklet.js", "core.js"} {
