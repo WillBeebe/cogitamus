@@ -1,0 +1,61 @@
+fari 4
+# Pure evidence, media, template, and layout verification policy for Cogitamus site.
+
+type Count = Range<0, 1000000000>
+
+choice EvidenceVerdict
+    EvidenceOK
+    EvidencePinsChanged
+    EvidenceLayoutMismatch
+end
+
+choice MediaVerdict
+    MediaOK
+    MediaUnexpectedOffset
+    MediaChecksumMismatch
+end
+
+record EvidenceInput
+    pins_match            : Bool
+    collective_aligned    : Count
+    collective_layout_sum : Count
+    cogito_honest         : Count
+    cogito_layout_sum     : Count
+end
+
+record RingInput
+    ring_total    : Count
+    low_count     : Count
+    score_low     : Count
+    score_aligned : Count
+    score_reset   : Count
+end
+
+export decision verify_evidence(e: EvidenceInput) -> EvidenceVerdict ! {}
+    return match e.pins_match | e.collective_aligned == e.collective_layout_sum | e.cogito_honest == e.cogito_layout_sum
+        false | _     | _     -> EvidencePinsChanged
+        true  | false | _     -> EvidenceLayoutMismatch
+        true  | true  | false -> EvidenceLayoutMismatch
+        true  | true  | true  -> EvidenceOK
+    end
+end
+
+export decision verify_media(offsets_valid: Bool, checksums_match: Bool) -> MediaVerdict ! {}
+    return match offsets_valid | checksums_match
+        false | _     -> MediaUnexpectedOffset
+        true  | false -> MediaChecksumMismatch
+        true  | true  -> MediaOK
+    end
+end
+
+export refrain template_complete(has_data_scores: Bool, total_groups: Count, has_ticks: Bool) -> Bool ! {}
+    return has_data_scores and total_groups == 2 and has_ticks
+end
+
+export refrain ring_matches_scores(r: RingInput) -> Bool ! {}
+    return r.ring_total == r.score_aligned and r.low_count == r.score_low and (r.score_reset == 0 or r.score_reset == r.low_count)
+end
+
+export refrain page_hygiene_ok(inline_styles: Count, forbidden_hits: Count) -> Bool ! {}
+    return inline_styles == 0 and forbidden_hits == 0
+end

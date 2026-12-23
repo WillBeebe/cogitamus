@@ -1,0 +1,555 @@
+fari 4
+export stylesheet cogitamus_blue_jeans_room
+  rule "*"
+    box_sizing = "border-box"
+  end
+  rule "[hidden]"
+    display = "none" important
+  end
+  rule "body"
+    margin = "0"
+    color = "var(--ink)"
+    font = "1rem/1.5 var(--sans)"
+    background = "#fffcf6"
+  end
+  rule "button, a, input, summary"
+    touch_action = "manipulation"
+  end
+  rule "button, summary"
+    cursor = "pointer"
+  end
+  rule "a"
+    color = "inherit"
+    text_underline_offset = ".2em"
+  end
+  rule "button"
+    font = "inherit"
+    color = "inherit"
+    border = "0"
+    background = "none"
+    padding = "0"
+  end
+  rule "button:disabled"
+    opacity = ".46"
+    cursor = "default"
+  end
+  rule ":focus-visible"
+    outline = "3px solid #1f76ff"
+    outline_offset = "4px"
+  end
+  rule "svg"
+    height = "1.25rem"
+    width = "1.25rem"
+    fill = "none"
+    stroke = "currentColor"
+    stroke_width = "2"
+    stroke_linejoin = "round"
+    stroke_linecap = "round"
+  end
+  rule ".wrap"
+    width = "min(91%, 1280px)"
+    margin = "auto"
+  end
+  rule "header"
+    border_bottom = "1px solid #dedbd6"
+  end
+  rule "nav, .brand, .download, .edition, .heading, .transport, .under, .quality, .mic-controls, footer"
+    display = "flex"
+    align_items = "center"
+  end
+  rule "nav"
+    height = "76px"
+    gap = "28px"
+    font_weight = "600"
+  end
+  rule "nav a"
+    text_decoration = "none"
+  end
+  rule ".brand"
+    margin_right = "auto"
+    gap = "10px"
+    font = "1.44rem var(--display)"
+    letter_spacing = "-.045em"
+  end
+  rule ".download, .mic-controls button"
+    gap = "9px"
+    background = "var(--ink)"
+    color = "white"
+    border = "1px solid var(--ink)"
+    padding = "11px 19px"
+    border_radius = "28px"
+    font_size = ".94rem"
+    font_weight = "600"
+  end
+  rule ".download:hover, .mic-controls button:hover:enabled"
+    background = "var(--acc)"
+  end
+  rule ".miclink:hover, .under a:hover, .notes a:hover, summary:hover"
+    color = "var(--acc)"
+  end
+  rule ".heading"
+    justify_content = "space-between"
+    align_items = "flex-end"
+    margin = "clamp(26px, 3.5vw, 54px) 0 27px"
+  end
+  rule "h1, h2, p"
+    margin = "0"
+  end
+  rule "h1"
+    font = "normal clamp(3.5rem, 6.35vw, 6.5rem)/1 var(--display)"
+    letter_spacing = "-.055em"
+  end
+  rule "h1 span"
+    color = "var(--hot)"
+  end
+  rule ".heading p"
+    font_size = "clamp(1rem, 1.35vw, 1.25rem)"
+    margin_top = "8px"
+    font_weight = "500"
+  end
+  rule ".heading p span"
+    color = "#897d7a"
+    margin = "0 5px"
+  end
+  rule ".edition"
+    font = "500 .82rem var(--mono)"
+    text_transform = "uppercase"
+    letter_spacing = ".11em"
+    gap = "15px"
+    margin_bottom = "4px"
+  end
+  rule ".edition svg"
+    stroke = "var(--hot)"
+    stroke_width = "3"
+    width = "74px"
+    height = "34px"
+  end
+  rule ".room"
+    display = "grid"
+    grid_template_columns = "minmax(0, 2.03fr) minmax(350px, 1fr)"
+    gap = "clamp(25px, 3.6vw, 64px)"
+    align_items = "start"
+  end
+  rule ".player"
+    background = "#191821"
+    color = "white"
+    border_radius = "16px"
+    overflow = "hidden"
+    min_width = "0"
+  end
+  rule ".screen"
+    position = "relative"
+    background = "black"
+    aspect_ratio = "16/9"
+    cursor = "pointer"
+  end
+  rule "video, #scope"
+    width = "100%"
+    height = "100%"
+    display = "block"
+    position = "absolute"
+    inset = "0"
+  end
+  rule "#center"
+    background = "var(--band)"
+    color = "var(--ink)"
+    border_radius = "50%"
+    position = "absolute"
+    top = "50%"
+    left = "50%"
+    transform = "translate(-50%, -50%)"
+    width = "clamp(58px, 6vw, 84px)"
+    aspect_ratio = "1"
+    display = "grid"
+    place_items = "center"
+  end
+  rule "#center:hover"
+    background = "white"
+  end
+  rule "#center svg, #play svg"
+    fill = "currentColor"
+    stroke = "none"
+  end
+  rule "#center svg"
+    width = "49%"
+    height = "49%"
+  end
+  rule "#badge"
+    position = "absolute"
+    top = "16px"
+    left = "16px"
+    border_radius = "6px"
+    padding = "6px 12px"
+    background = "#fff1"
+    color = "white"
+    font = "500 .87rem var(--mono)"
+  end
+  rule "#badge[data-b=\"true\"]"
+    background = "var(--acc)"
+  end
+  rule "#badge[data-b=\"false\"]"
+    background = "#ca3517"
+  end
+  rule ".transport"
+    height = "68px"
+    padding = "0 17px"
+    gap = "12px"
+    font = "500 .83rem var(--mono)"
+    font_variant_numeric = "tabular-nums"
+  end
+  rule ".transport button"
+    display = "grid"
+    place_items = "center"
+    width = "34px"
+    height = "44px"
+  end
+  rule ".transport button:hover"
+    color = "var(--band)"
+  end
+  rule ".transport svg"
+    width = "22px"
+    height = "22px"
+  end
+  rule ".wave"
+    position = "relative"
+    flex = "1"
+    height = "44px"
+    min_width = "0"
+  end
+  rule ".wave canvas, .wave input"
+    width = "100%"
+    height = "100%"
+    position = "absolute"
+    inset = "0"
+    margin = "0"
+  end
+  rule ".wave input"
+    opacity = "0"
+    cursor = "pointer"
+  end
+  rule ".wave:focus-within"
+    outline = "2px solid white"
+  end
+  rule "aside"
+    padding_top = "4px"
+  end
+  rule "h2"
+    font = "normal clamp(1.7rem, 2.25vw, 2.2rem)/1.15 var(--display)"
+    letter_spacing = "-.035em"
+  end
+  rule ".ab"
+    display = "flex"
+    gap = "7px"
+    margin = "20px 0 13px"
+  end
+  rule ".ab button"
+    display = "flex"
+    align_items = "center"
+    justify_content = "center"
+    gap = "9px"
+    font_weight = "650"
+    font_size = "1.04rem"
+    min_height = "62px"
+    flex = "1"
+    border = "1.5px solid #aaa4a3"
+    border_radius = "11px"
+  end
+  rule ".ab button:hover:enabled"
+    border_color = "var(--ink)"
+  end
+  rule "kbd"
+    font = "600 .88rem var(--mono)"
+    border = "1px solid currentColor"
+    border_radius = "5px"
+    padding = "2px 6px"
+  end
+  rule "#original[aria-pressed=true]"
+    background = "var(--hot)"
+    color = "#160e0a"
+    border_color = "transparent"
+  end
+  rule "#restored[aria-pressed=true]"
+    background = "var(--acc)"
+    color = "white"
+    border_color = "transparent"
+  end
+  rule "#hint, details p, .notes p"
+    color = "var(--mut)"
+  end
+  rule "#hint"
+    min_height = "3em"
+  end
+  rule "#moments"
+    margin_top = "20px"
+    border_top = "1px solid #dbd6ce"
+  end
+  rule "#moments button"
+    display = "flex"
+    align_items = "center"
+    gap = "18px"
+    width = "100%"
+    padding = "0 12px"
+    font_weight = "600"
+    min_height = "clamp(48px, 4vw, 60px)"
+    border_bottom = "1px solid #dbd6ce"
+  end
+  rule "#moments span"
+    font = "500 .875rem var(--mono)"
+    color = "var(--mut)"
+  end
+  rule "#moments button[aria-pressed=true]"
+    background = "#ffe9a1"
+  end
+  rule "#moments button:hover"
+    background = "#ffefbf"
+  end
+  rule "#moments button:after"
+    content = "\"\""
+    margin_left = "auto"
+    border_radius = "50%"
+    width = "11px"
+    height = "11px"
+    border = "1.5px solid #ada7a1"
+  end
+  rule "#moments button[aria-pressed=true]:after"
+    background = "var(--ink)"
+    border_color = "var(--ink)"
+  end
+  rule "#status:not(:empty), output"
+    display = "block"
+    padding = "12px 0 0"
+    font = ".875rem/1.5 var(--mono)"
+  end
+  rule ".under"
+    gap = "20px"
+    margin = "19px 0 30px"
+    font_size = ".93rem"
+    font_weight = "600"
+    flex_wrap = "wrap"
+  end
+  rule ".under a"
+    margin_left = "auto"
+  end
+  rule ".quality"
+    border = "1px solid #c6c1bb"
+    border_radius = "50px"
+    padding = "3px"
+  end
+  rule ".quality button"
+    border_radius = "32px"
+    padding = "5px 14px"
+    font_size = ".91rem"
+  end
+  rule ".quality [aria-pressed=true]"
+    background = "var(--ink)"
+    color = "white"
+  end
+  rule "details, .notes, footer"
+    border_top = "1px solid #cec9c5"
+  end
+  rule "details"
+    padding = "24px 0"
+  end
+  rule "summary"
+    font_weight = "600"
+  end
+  rule "details p"
+    max_width = "690px"
+    margin = "12px 0"
+  end
+  rule "input[type=file]"
+    max_width = "100%"
+    font = "inherit"
+  end
+  rule ".notes"
+    display = "grid"
+    grid_template_columns = "1fr 1.6fr"
+    gap = "24px"
+    padding = "44px 0"
+  end
+  rule ".notes p"
+    margin_bottom = "16px"
+    font_size = "1.12rem"
+    line_height = "1.6"
+    max_width = "720px"
+  end
+  rule ".notes a, .jump"
+    font_weight = "600"
+    text_decoration = "underline"
+    text_underline_offset = "3px"
+    color = "var(--acc)"
+  end
+  rule ".mic-controls"
+    gap = "10px"
+    flex_wrap = "wrap"
+  end
+  rule ".mic-controls button+button"
+    color = "var(--ink)"
+    background = "transparent"
+  end
+  rule ".mic-controls button+button:hover:enabled"
+    color = "white"
+  end
+  rule "footer"
+    gap = "12px"
+    justify_content = "space-between"
+    padding = "26px 0"
+    color = "var(--mut)"
+    font_size = ".875rem"
+  end
+  rule ".room:fullscreen"
+    display = "flex"
+    flex_direction = "column"
+    align_items = "center"
+    justify_content = "center"
+    gap = "14px"
+    background = "#0b0b0e"
+    padding = "12px"
+  end
+  rule ".room:fullscreen .player"
+    width = "min(100%, calc((100dvh - 158px)*1.77778))"
+  end
+  rule ".room:fullscreen aside"
+    padding = "0"
+    width = "min(100%, 460px)"
+    color = "#fff"
+  end
+  rule ".room:fullscreen aside>*:not(.ab)"
+    display = "none"
+  end
+  rule ".room:fullscreen .ab"
+    margin = "0"
+  end
+  rule ".room:fullscreen .ab button"
+    min_height = "46px"
+  end
+  media "(max-width: 1050px)"
+    rule ".room"
+      grid_template_columns = "minmax(0, 1.85fr) minmax(310px, 1fr)"
+      gap = "25px"
+    end
+    rule ".ab button"
+      font_size = ".95rem"
+      min_height = "51px"
+    end
+    rule ".ab"
+      margin_top = "12px"
+    end
+    rule "#moments"
+      margin_top = "12px"
+    end
+    rule "#moments button"
+      min_height = "43px"
+    end
+    rule ".transport"
+      gap = "7px"
+    end
+  end
+  media "(max-width: 875px)"
+    rule ".wrap"
+      width = "min(92%, 720px)"
+    end
+    rule ".room, .notes"
+      grid_template_columns = "1fr"
+    end
+    rule ".edition"
+      display = "none"
+    end
+    rule ".heading"
+      margin = "25px 0 20px"
+    end
+    rule ".room"
+      gap = "22px"
+    end
+    rule "#hint"
+      min_height = "0"
+    end
+    rule "#moments button"
+      min_height = "49px"
+    end
+    rule ".ab button"
+      min_height = "56px"
+      font_size = "1.04rem"
+    end
+    rule "nav"
+      height = "64px"
+      gap = "18px"
+    end
+    rule ".under"
+      gap = "12px"
+      margin_bottom = "22px"
+    end
+    rule ".notes"
+      padding = "26px 0"
+      gap = "15px"
+    end
+  end
+  media "(max-width: 540px)"
+    rule ".brand"
+      font_size = "1.13rem"
+      gap = "6px"
+    end
+    rule ".brand img"
+      width = "28px"
+      height = "28px"
+    end
+    rule ".miclink"
+      display = "none"
+    end
+    rule ".download"
+      padding = "9px 12px"
+      font_size = ".85rem"
+      gap = "6px"
+    end
+    rule "h1"
+      font_size = "clamp(2.9rem, 13vw, 4rem)"
+    end
+    rule ".transport"
+      height = "54px"
+      padding = "0 9px"
+      gap = "6px"
+      font_size = ".75rem"
+    end
+    rule ".transport button"
+      width = "27px"
+    end
+    rule ".transport svg"
+      width = "19px"
+    end
+    rule ".heading p"
+      font_size = ".96rem"
+    end
+    rule ".player"
+      border_radius = "10px"
+    end
+    rule ".heading p span"
+      margin = "0 2px"
+    end
+    rule ".under a"
+      width = "100%"
+      margin_left = "0"
+    end
+    rule ".ab button"
+      font_size = ".96rem"
+      gap = "6px"
+    end
+    rule ".room"
+      gap = "17px"
+    end
+    rule "#badge"
+      top = "8px"
+      left = "8px"
+      font_size = ".75rem"
+    end
+    rule ".notes p"
+      font_size = "1.025rem"
+    end
+    rule "footer"
+      display = "block"
+    end
+    rule "footer span"
+      display = "block"
+      margin_top = "8px"
+    end
+  end
+end

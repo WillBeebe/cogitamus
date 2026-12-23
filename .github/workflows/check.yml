@@ -44,12 +44,16 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with:
           persist-credentials: false
+      - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6.5.0
+        with:
+          go-version-file: go.mod
       - name: Build the static replay, run site tests, and check tracked lab pages
         shell: bash
         run: |
           set -euo pipefail
-          python3 -B -m unittest discover -s site
-          python3 site/build.py
+          sh -n site/vercel-build.sh
+          go test -mod=readonly -count=1 ./site/...
+          go run -mod=readonly ./site/cmd/build
           node --check site/site.js
           node --check site/identity.js
           node --check site/ecosystem.js
