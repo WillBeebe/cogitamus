@@ -14,24 +14,47 @@ func TestLockedProfile(t *testing.T) {
 	names := [Count]string{"dialogue", "routing", "captions", "audio", "noise", "video", "motion", "still"}
 	kinds := [Count]string{"Utf8", "Utf8", "Utf8", "PCM", "PCM", "Video", "Video", "Image"}
 	words := [Count]int{0, 0, 0, 1, 1, 144, 1, 144}
+	maxInputs := [Count]int{65536, 16384, 16384, 16384, 16384, 1382400, 1382400, 1382400}
+	policies := [Count]string{"reliable", "reliable", "reliable", "audio_gap", "audio_gap", "video_discard", "video_discard", "still_retry"}
+	goals := [Count]int{11, 11, 11, 11, 11, 25, 11, 25}
+	limits := DefaultInputLimits()
 	for d := range Count {
 		v := c.Sources[d]
-		if !v.Enabled || v.Name != names[d] || v.Input != kinds[d] || v.Words != words[d] {
+		if !v.Enabled || v.Name != names[d] || v.Input != kinds[d] || v.Words != words[d] ||
+			v.MaxInput != maxInputs[d] || v.Backpressure != policies[d] || v.GoalMS != goals[d] {
 			t.Fatal(v)
 		}
+		if limits[d] != maxInputs[d] || ProcessingGoalFor(d) != time.Duration(goals[d])*time.Millisecond {
+			t.Fatalf("wired source %d limits=%d goal=%v", d, limits[d], ProcessingGoalFor(d))
+		}
 	}
-	if c.State != "locked_production_target" || c.Version != 1 || c.Target != (Features{true, true, true, true, true, true, true}) {
-		t.Fatal(c.Target)
+	if c.State != "locked_production_target" || c.Version != 2 || c.Target != (Features{true, true, true, true, true, true, true}) {
+		t.Fatal(c.Version, c.Target)
 	}
 	v := c.Vocabulary
 	if v.Slots != 200000 || v.CrossSource || !v.Forecast || v.Admission != "repeat" || v.Explore != 64 || v.Fingerprints != 16384 || v.Reference != 4 || !slices.Equal(v.Lengths, []int{2, 3, 4, 6, 8}) {
 		t.Fatal(v)
 	}
-	if c.Scheduling.Workers != 1 || c.Scheduling.Burst != 2 || c.Scheduling.GoalMS != 11 || c.Scheduling.MaxInput != 1280*720*3/2 || c.Transport.MaxIDs != 1152 || c.Transport.MaxPayload != 4096 || !c.Transport.Ordered || !c.Transport.Direct || c.Transport.Rotate != 64 || c.Transport.MaxBlock != 2048 {
-		t.Fatal("scheduling or transport drift")
+	if c.Scheduling.Workers != 1 || c.Scheduling.Burst != 2 || c.Scheduling.GoalMS != 11 || c.Scheduling.MaxInput != 1280*720*3/2 ||
+		c.Transport.MaxIDs != 1152 || c.Transport.MaxPayload != 4096 || !c.Transport.Ordered || !c.Transport.Direct ||
+		c.Transport.Rotate != 64 || c.Transport.MaxBlock != 2048 ||
+		c.Transport.EnvelopeVersion != 2 || c.Transport.MinEnvelope != 1 || c.Transport.RetransmitWindow != 128 {
+		t.Fatal("scheduling or transport drift", c.Transport)
 	}
-	if !c.Media.Preserve || c.Media.Fallback != "original" || c.Media.Hop != 512 || c.Media.Rate != 44100 || c.Media.Window != 2048 || c.Media.Width != 1280 || c.Media.Height != 720 {
+	if !c.Media.Preserve || c.Media.Fallback != "original" || c.Media.Hop != 512 || c.Media.Rate != 44100 || c.Media.Window != 2048 ||
+		c.Media.AudioMode != "causal" || c.Media.Width != 1280 || c.Media.Height != 720 {
 		t.Fatal(c.Media)
+	}
+	ag := c.Media.AudioGuards
+	if !ag.RequireQuietRef || ag.MinClipLevel != 0.25 || ag.RailClipLevel != 0.995 || ag.MaxClipRun != 48 ||
+		ag.MaxRepairBoost != 0.5 || ag.MaxOutputPeak != 1.5 || ag.MaxBlockGainDB != 6.0 ||
+		ag.MinSpectralGainDB != -18.0 || ag.MaxGainStepDB != 3.0 || ag.OverSubtraction != 1.5 || ag.TruePeakCeilingDB != -1.0 {
+		t.Fatal(ag)
+	}
+	vg := c.Media.VideoGuards
+	if vg.SpatialStrength != 0.14 || vg.TemporalStrength != 0.25 || vg.MaxPixelDelta != 4 ||
+		vg.MaxMeanLumaBias != 0.5 || !vg.PreserveChroma || vg.SceneCutMovedFrac != 0.4 || vg.SceneCutMAD != 28.0 {
+		t.Fatal(vg)
 	}
 	c.Sources[0].Enabled = false
 	if !Production().Sources[0].Enabled {

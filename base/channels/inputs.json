@@ -1,5 +1,5 @@
 {
-  "version": 1,
+  "version": 2,
   "state": "locked_production_target",
   "observation_word": {
     "profile": "fari/million8/v1",
@@ -8,14 +8,14 @@
     "fixed_bytes": 20
   },
   "sources": [
-    {"domain": 0, "name": "dialogue", "input": "Utf8", "enabled": true, "cadence": "message window", "queue_depth": 16},
-    {"domain": 1, "name": "routing", "input": "Utf8", "enabled": true, "cadence": "machine event window", "queue_depth": 16},
-    {"domain": 2, "name": "captions", "input": "Utf8", "enabled": true, "cadence": "caption revision window", "queue_depth": 16},
-    {"domain": 3, "name": "audio", "input": "PCM", "enabled": true, "cadence": "512 stereo frames at 44100 Hz", "queue_depth": 4, "words": 1},
-    {"domain": 4, "name": "noise", "input": "PCM", "enabled": true, "cadence": "512 stereo frames at 44100 Hz", "queue_depth": 4, "words": 1},
-    {"domain": 5, "name": "video", "input": "Video", "enabled": true, "cadence": "frame", "queue_depth": 2, "words": 144},
-    {"domain": 6, "name": "motion", "input": "Video", "enabled": true, "cadence": "frame", "queue_depth": 2, "words": 1},
-    {"domain": 7, "name": "still", "input": "Image", "enabled": true, "cadence": "image", "queue_depth": 2, "words": 144}
+    {"domain": 0, "name": "dialogue", "input": "Utf8", "enabled": true, "cadence": "message window", "queue_depth": 16, "max_input_bytes": 65536, "backpressure": "reliable", "processing_goal_ms": 11},
+    {"domain": 1, "name": "routing", "input": "Utf8", "enabled": true, "cadence": "machine event window", "queue_depth": 16, "max_input_bytes": 16384, "backpressure": "reliable", "processing_goal_ms": 11},
+    {"domain": 2, "name": "captions", "input": "Utf8", "enabled": true, "cadence": "caption revision window", "queue_depth": 16, "max_input_bytes": 16384, "backpressure": "reliable", "processing_goal_ms": 11},
+    {"domain": 3, "name": "audio", "input": "PCM", "enabled": true, "cadence": "512 stereo frames at 44100 Hz", "queue_depth": 4, "words": 1, "max_input_bytes": 16384, "backpressure": "audio_gap", "processing_goal_ms": 11},
+    {"domain": 4, "name": "noise", "input": "PCM", "enabled": true, "cadence": "512 stereo frames at 44100 Hz", "queue_depth": 4, "words": 1, "max_input_bytes": 16384, "backpressure": "audio_gap", "processing_goal_ms": 11},
+    {"domain": 5, "name": "video", "input": "Video", "enabled": true, "cadence": "frame", "queue_depth": 2, "words": 144, "max_input_bytes": 1382400, "backpressure": "video_discard", "processing_goal_ms": 25},
+    {"domain": 6, "name": "motion", "input": "Video", "enabled": true, "cadence": "frame", "queue_depth": 2, "words": 1, "max_input_bytes": 1382400, "backpressure": "video_discard", "processing_goal_ms": 11},
+    {"domain": 7, "name": "still", "input": "Image", "enabled": true, "cadence": "image", "queue_depth": 2, "words": 144, "max_input_bytes": 1382400, "backpressure": "still_retry", "processing_goal_ms": 25}
   ],
   "production_target": {
     "adaptive_packing": true,
@@ -43,7 +43,10 @@
     "max_window_ids": 1152,
     "direct_fallback": true,
     "ordered_commit": true,
-    "seal_every_packets": 64
+    "seal_every_packets": 64,
+    "envelope_version": 2,
+    "min_envelope_version": 1,
+    "retransmit_window_packets": 128
   },
   "scheduling": {
     "workers_per_source": 1,
@@ -57,7 +60,30 @@
     "audio_sample_rate": 44100,
     "hop_frames": 512,
     "spectral_window_frames": 2048,
+    "audio_analysis_mode": "causal",
     "picture_width": 1280,
-    "picture_height": 720
+    "picture_height": 720,
+    "audio_guards": {
+      "require_verified_quiet_reference": true,
+      "min_clip_level": 0.25,
+      "rail_clip_level": 0.995,
+      "max_clip_run": 48,
+      "max_repair_boost": 0.5,
+      "max_output_peak": 1.5,
+      "max_block_gain_db": 6.0,
+      "min_spectral_gain_db": -18.0,
+      "max_gain_step_db": 3.0,
+      "over_subtraction": 1.5,
+      "true_peak_ceiling_db": -1.0
+    },
+    "video_guards": {
+      "spatial_strength": 0.14,
+      "temporal_strength": 0.25,
+      "max_pixel_delta": 4,
+      "max_mean_luma_bias_codes": 0.5,
+      "preserve_chroma_exact": true,
+      "scene_cut_moved_fraction": 0.4,
+      "scene_cut_mad_codes": 28.0
+    }
   }
 }

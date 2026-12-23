@@ -28,7 +28,11 @@ var (
 // base/channels inputs.json and base/codec negotiation pins strictly aligned.
 func HandshakeParamsFor(cfg Config, effective Features, epoch uint64) codec.HandshakeParams {
 	p := codec.DefaultHandshakeParams()
-	p.ProtocolVersion = codec.EnvelopeVersion2
+	if cfg.Transport.EnvelopeVersion > 0 {
+		p.ProtocolVersion = uint8(cfg.Transport.EnvelopeVersion)
+	} else {
+		p.ProtocolVersion = codec.EnvelopeVersion2
+	}
 	for i := range Count {
 		p.DomainMap[i] = cfg.Sources[i].Name
 	}
@@ -170,11 +174,24 @@ func StartWireSession(parent context.Context, analyzers [Count]Analyze, opts Wir
 	if wantProfile != opts.Agreed.Params.Profile {
 		return nil, fmt.Errorf("%w: effective profile %d != agreed profile %d", codec.ErrProfileMismatch, wantProfile, opts.Agreed.Params.Profile)
 	}
+	if opts.Agreed.Params.ProtocolVersion < uint8(cfg.Transport.MinEnvelope) ||
+		opts.Agreed.Params.ProtocolVersion > uint8(cfg.Transport.EnvelopeVersion) {
+		return nil, fmt.Errorf("%w: protocol version %d outside [%d,%d]", codec.ErrHandshakeMismatch, opts.Agreed.Params.ProtocolVersion, cfg.Transport.MinEnvelope, cfg.Transport.EnvelopeVersion)
+	}
 	if opts.Budget != 0 && (opts.Budget < codec.HeaderSizeV2+24 || opts.Budget > opts.Agreed.Params.MaxPayloadBytes) {
 		return nil, codec.ErrBudgetTooSmall
 	}
 
-	sender, err := codec.NewSender(opts.Author, opts.Agreed, opts.Queue)
+	queue := opts.Queue
+	if queue == nil {
+		var err error
+		queue, err = codec.NewRetransmitBufferWithCap(opts.Agreed.Params.StartingEpoch, "", cfg.Transport.RetransmitWindow)
+		if err != nil {
+			return nil, err
+		}
+	}
+
+	sender, err := codec.NewSender(opts.Author, opts.Agreed, queue)
 	if err != nil {
 		return nil, err
 	}

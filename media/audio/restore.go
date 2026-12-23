@@ -10,6 +10,8 @@ import (
 	"slices"
 	"sync"
 	"sync/atomic"
+
+	"github.com/WillBeebe/cogitamus/base/channels"
 )
 
 const (
@@ -47,24 +49,26 @@ type RestoreConfig struct {
 }
 
 // DefaultRestoreConfig returns the locked production audio restoration defaults
-// (Enabled=true with working off-switch).
+// read directly from channels.Production() (Enabled=true with working off-switch).
 func DefaultRestoreConfig() RestoreConfig {
+	prod := channels.Production()
+	g := prod.Media.AudioGuards
 	return RestoreConfig{
-		Enabled:           true,
+		Enabled:           prod.Target.Restore,
 		ClipRepair:        true,
 		Denoise:           true,
-		SampleRate:        SampleRate,
-		HopFrames:         HopFrames,
-		MinClipLevel:      0.25,
-		RailClipLevel:     0.995,
-		MaxClipRun:        48,
-		MaxRepairBoost:    0.50,
-		MaxOutputPeak:     1.50,
-		MaxBlockGainDB:    6.0,
-		MinSpectralGainDB: -18.0,
-		MaxGainStepDB:     3.0,
-		OverSubtraction:   1.5,
-		TruePeakCeilingDB: -1.0,
+		SampleRate:        prod.Media.Rate,
+		HopFrames:         prod.Media.Hop,
+		MinClipLevel:      g.MinClipLevel,
+		RailClipLevel:     g.RailClipLevel,
+		MaxClipRun:        g.MaxClipRun,
+		MaxRepairBoost:    g.MaxRepairBoost,
+		MaxOutputPeak:     g.MaxOutputPeak,
+		MaxBlockGainDB:    g.MaxBlockGainDB,
+		MinSpectralGainDB: g.MinSpectralGainDB,
+		MaxGainStepDB:     g.MaxGainStepDB,
+		OverSubtraction:   g.OverSubtraction,
+		TruePeakCeilingDB: g.TruePeakCeilingDB,
 	}
 }
 

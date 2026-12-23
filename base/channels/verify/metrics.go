@@ -51,8 +51,19 @@ type LatencySummary struct {
 	OverGoal11MS int     `json:"over_goal_11ms"`
 }
 
-// ComputeLatencySummary computes p50/p95/p99/max in milliseconds from durations.
+// ComputeLatencySummary computes p50/p95/p99/max in milliseconds from durations
+// using channels.Production().Scheduling.GoalMS as the default target ceiling.
 func ComputeLatencySummary(samples []time.Duration) LatencySummary {
+	goal := float64(channels.Production().Scheduling.GoalMS)
+	if goal <= 0 {
+		goal = ProcessingGoalMS
+	}
+	return ComputeLatencySummaryWithGoal(samples, goal)
+}
+
+// ComputeLatencySummaryWithGoal computes p50/p95/p99/max in milliseconds and
+// counts samples exceeding goalMS.
+func ComputeLatencySummaryWithGoal(samples []time.Duration, goalMS float64) LatencySummary {
 	if len(samples) == 0 {
 		return LatencySummary{}
 	}
@@ -73,7 +84,7 @@ func ComputeLatencySummary(samples []time.Duration) LatencySummary {
 	}
 	over := 0
 	for _, d := range sorted {
-		if toMS(d) > ProcessingGoalMS {
+		if toMS(d) > goalMS {
 			over++
 		}
 	}

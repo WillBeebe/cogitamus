@@ -46,16 +46,19 @@ type EnhanceConfig struct {
 	Clock             channels.Clock
 }
 
-// DefaultEnhanceConfig returns locked production defaults with enhancement enabled.
+// DefaultEnhanceConfig returns locked production defaults read directly from
+// channels.Production().
 func DefaultEnhanceConfig() EnhanceConfig {
+	prod := channels.Production()
+	g := prod.Media.VideoGuards
 	return EnhanceConfig{
-		Enabled:           channels.Production().Target.Enhance,
-		SpatialStrength:   DefaultSpatialStrength,
-		TemporalStrength:  DefaultTemporalStrength,
-		MaxPixelDelta:     DefaultMaxPixelDelta,
-		MaxMeanLumaBias:   DefaultMaxMeanLumaBias,
-		SceneCutMovedFrac: DefaultSceneCutMovedFrac,
-		SceneCutMAD:       DefaultSceneCutMAD,
+		Enabled:           prod.Target.Enhance,
+		SpatialStrength:   g.SpatialStrength,
+		TemporalStrength:  g.TemporalStrength,
+		MaxPixelDelta:     g.MaxPixelDelta,
+		MaxMeanLumaBias:   g.MaxMeanLumaBias,
+		SceneCutMovedFrac: g.SceneCutMovedFrac,
+		SceneCutMAD:       g.SceneCutMAD,
 		Clock:             channels.SystemClock{},
 	}
 }

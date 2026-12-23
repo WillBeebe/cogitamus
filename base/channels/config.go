@@ -27,13 +27,42 @@ const (
 )
 
 type Source struct {
-	Domain  Domain `json:"domain"`
-	Name    string `json:"name"`
-	Input   string `json:"input"`
-	Enabled bool   `json:"enabled"`
-	Cadence string `json:"cadence"`
-	Depth   int    `json:"queue_depth"`
-	Words   int    `json:"words,omitempty"`
+	Domain       Domain `json:"domain"`
+	Name         string `json:"name"`
+	Input        string `json:"input"`
+	Enabled      bool   `json:"enabled"`
+	Cadence      string `json:"cadence"`
+	Depth        int    `json:"queue_depth"`
+	Words        int    `json:"words,omitempty"`
+	MaxInput     int    `json:"max_input_bytes"`
+	Backpressure string `json:"backpressure"`
+	GoalMS       int    `json:"processing_goal_ms"`
+}
+
+// AudioGuards locks the production audio restoration safety and bypass bounds.
+type AudioGuards struct {
+	RequireQuietRef   bool    `json:"require_verified_quiet_reference"`
+	MinClipLevel      float64 `json:"min_clip_level"`
+	RailClipLevel     float64 `json:"rail_clip_level"`
+	MaxClipRun        int     `json:"max_clip_run"`
+	MaxRepairBoost    float64 `json:"max_repair_boost"`
+	MaxOutputPeak     float64 `json:"max_output_peak"`
+	MaxBlockGainDB    float64 `json:"max_block_gain_db"`
+	MinSpectralGainDB float64 `json:"min_spectral_gain_db"`
+	MaxGainStepDB     float64 `json:"max_gain_step_db"`
+	OverSubtraction   float64 `json:"over_subtraction"`
+	TruePeakCeilingDB float64 `json:"true_peak_ceiling_db"`
+}
+
+// VideoGuards locks the production causal video enhancement safety and bias bounds.
+type VideoGuards struct {
+	SpatialStrength   float64 `json:"spatial_strength"`
+	TemporalStrength  float64 `json:"temporal_strength"`
+	MaxPixelDelta     int     `json:"max_pixel_delta"`
+	MaxMeanLumaBias   float64 `json:"max_mean_luma_bias_codes"`
+	PreserveChroma    bool    `json:"preserve_chroma_exact"`
+	SceneCutMovedFrac float64 `json:"scene_cut_moved_fraction"`
+	SceneCutMAD       float64 `json:"scene_cut_mad_codes"`
 }
 
 type Features struct {
@@ -69,12 +98,15 @@ type Config struct {
 		Reference    int    `json:"reference_lab_profile"`
 	} `json:"vocabulary"`
 	Transport struct {
-		MaxPayload int  `json:"max_payload_bytes"`
-		MaxBlock   int  `json:"max_block_bytes"`
-		MaxIDs     int  `json:"max_window_ids"`
-		Direct     bool `json:"direct_fallback"`
-		Ordered    bool `json:"ordered_commit"`
-		Rotate     int  `json:"seal_every_packets"`
+		MaxPayload       int  `json:"max_payload_bytes"`
+		MaxBlock         int  `json:"max_block_bytes"`
+		MaxIDs           int  `json:"max_window_ids"`
+		Direct           bool `json:"direct_fallback"`
+		Ordered          bool `json:"ordered_commit"`
+		Rotate           int  `json:"seal_every_packets"`
+		EnvelopeVersion  int  `json:"envelope_version"`
+		MinEnvelope      int  `json:"min_envelope_version"`
+		RetransmitWindow int  `json:"retransmit_window_packets"`
 	} `json:"transport"`
 	Scheduling struct {
 		Workers  int `json:"workers_per_source"`
@@ -83,13 +115,16 @@ type Config struct {
 		MaxInput int `json:"max_input_bytes"`
 	} `json:"scheduling"`
 	Media struct {
-		Preserve bool   `json:"preserve_original"`
-		Fallback string `json:"on_late_or_invalid_edit"`
-		Rate     int    `json:"audio_sample_rate"`
-		Hop      int    `json:"hop_frames"`
-		Window   int    `json:"spectral_window_frames"`
-		Width    int    `json:"picture_width"`
-		Height   int    `json:"picture_height"`
+		Preserve    bool        `json:"preserve_original"`
+		Fallback    string      `json:"on_late_or_invalid_edit"`
+		Rate        int         `json:"audio_sample_rate"`
+		Hop         int         `json:"hop_frames"`
+		Window      int         `json:"spectral_window_frames"`
+		AudioMode   string      `json:"audio_analysis_mode"`
+		Width       int         `json:"picture_width"`
+		Height      int         `json:"picture_height"`
+		AudioGuards AudioGuards `json:"audio_guards"`
+		VideoGuards VideoGuards `json:"video_guards"`
 	} `json:"media"`
 }
 
@@ -105,14 +140,40 @@ func Production() Config {
 	if err := dec.Decode(&c); err != nil {
 		panic(err)
 	}
-	if dec.Decode(new(any)) != io.EOF || len(c.Sources) != int(Count) ||
+	if dec.Decode(new(any)) != io.EOF || c.Version != 2 || len(c.Sources) != int(Count) ||
 		c.Word.Profile != million.Profile || c.Word.Choices != million.Count || c.Word.Positions != million.Lanes || c.Word.Bytes != million.Size {
 		panic("channels: invalid embedded word or source manifest")
 	}
 	for i, s := range c.Sources {
-		if s.Domain != Domain(i) || s.Depth <= 0 || s.Name == "" {
+		if s.Domain != Domain(i) || s.Depth <= 0 || s.Name == "" ||
+			s.MaxInput <= 0 || s.MaxInput > c.Scheduling.MaxInput ||
+			s.GoalMS <= 0 {
 			panic(fmt.Sprintf("channels: invalid embedded source %d", i))
 		}
+		if _, ok := ParseBackpressurePolicy(s.Backpressure); !ok {
+			panic(fmt.Sprintf("channels: invalid embedded source %d backpressure %q", i, s.Backpressure))
+		}
+	}
+	if c.Transport.MinEnvelope < 1 || c.Transport.EnvelopeVersion < c.Transport.MinEnvelope ||
+		c.Transport.RetransmitWindow < c.Transport.Rotate {
+		panic("channels: invalid embedded transport envelope or retransmit bounds")
+	}
+	if c.Media.AudioMode != "causal" && c.Media.AudioMode != "centered" {
+		panic(fmt.Sprintf("channels: invalid embedded audio_analysis_mode %q", c.Media.AudioMode))
+	}
+	ag := c.Media.AudioGuards
+	if !ag.RequireQuietRef || ag.MaxClipRun <= 0 || ag.MaxClipRun > 64 ||
+		ag.MinClipLevel <= 0 || ag.RailClipLevel <= ag.MinClipLevel ||
+		ag.MaxBlockGainDB <= 0 || ag.MaxGainStepDB <= 0 || ag.TruePeakCeilingDB > 0 {
+		panic("channels: invalid embedded audio_guards")
+	}
+	vg := c.Media.VideoGuards
+	if !vg.PreserveChroma || vg.MaxPixelDelta <= 0 || vg.MaxPixelDelta > 16 ||
+		vg.MaxMeanLumaBias <= 0 || vg.MaxMeanLumaBias > 1.0 ||
+		vg.SpatialStrength <= 0 || vg.SpatialStrength > 0.5 ||
+		vg.TemporalStrength < 0 || vg.TemporalStrength > 0.5 ||
+		vg.SceneCutMovedFrac <= 0 || vg.SceneCutMovedFrac > 1.0 || vg.SceneCutMAD <= 0 {
+		panic("channels: invalid embedded video_guards")
 	}
 	return c
 }

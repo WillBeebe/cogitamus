@@ -32,12 +32,16 @@ type Config struct {
 	ListenerModel *base.Model
 }
 
-// DefaultConfig returns the locked production defaults for low-delay causal
-// audio monitoring with audio restoration enabled.
+// DefaultConfig returns the locked production defaults derived directly from
+// channels.Production() (causal audio analysis mode and restoration enabled).
 func DefaultConfig() Config {
 	cfg := channels.Production()
+	mode := spectral.ModeCausal
+	if cfg.Media.AudioMode == "centered" {
+		mode = spectral.ModeCentered
+	}
 	return Config{
-		Mode:       spectral.ModeCausal,
+		Mode:       mode,
 		Restore:    DefaultRestoreConfig(),
 		SampleRate: cfg.Media.Rate,
 		HopFrames:  cfg.Media.Hop,

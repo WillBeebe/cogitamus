@@ -6,6 +6,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/WillBeebe/cogitamus/base/channels"
 	"github.com/WillBeebe/fari/wire/million"
 )
 
@@ -67,11 +68,13 @@ type MotionAnalyzer struct {
 	sceneCutCnt uint64
 }
 
-// NewMotionAnalyzer creates a fresh Channel 6 MotionAnalyzer.
+// NewMotionAnalyzer creates a fresh Channel 6 MotionAnalyzer using scene-cut
+// thresholds from channels.Production().Media.VideoGuards.
 func NewMotionAnalyzer() *MotionAnalyzer {
+	g := channels.Production().Media.VideoGuards
 	return &MotionAnalyzer{
-		cutMoved: DefaultSceneCutMovedFrac,
-		cutMAD:   DefaultSceneCutMAD,
+		cutMoved: g.SceneCutMovedFrac,
+		cutMAD:   g.SceneCutMAD,
 	}
 }
 

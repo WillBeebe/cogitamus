@@ -95,11 +95,14 @@ type DurableQueue interface {
 }
 
 // RetransmitBuffer is a thread-safe DurableQueue backed by an ordered byte log
-// (optionally fsynced to persistPath when non-empty).
+// (optionally fsynced to persistPath when non-empty). When maxRetained > 0,
+// oldest sealed records beyond maxRetained are pruned after MarkSealed while
+// unsealed provisional records are never evicted.
 type RetransmitBuffer struct {
 	mu          sync.RWMutex
 	epoch       uint64
 	persistPath string
+	maxRetained int
 	records     []RetransmitRecord
 	index       map[uint64]int
 }
@@ -107,9 +110,20 @@ type RetransmitBuffer struct {
 // NewRetransmitBuffer constructs a RetransmitBuffer. Pass persistPath="" for
 // in-memory durability or a file path to append-fsync records before commit.
 func NewRetransmitBuffer(epoch uint64, persistPath string) (*RetransmitBuffer, error) {
+	return NewRetransmitBufferWithCap(epoch, persistPath, 0)
+}
+
+// NewRetransmitBufferWithCap constructs a RetransmitBuffer that bounds sealed
+// record retention to maxRetained packets (0 disables pruning; unsealed
+// provisional packets are always preserved).
+func NewRetransmitBufferWithCap(epoch uint64, persistPath string, maxRetained int) (*RetransmitBuffer, error) {
+	if maxRetained < 0 {
+		maxRetained = 0
+	}
 	rb := &RetransmitBuffer{
 		epoch:       epoch,
 		persistPath: persistPath,
+		maxRetained: maxRetained,
 		index:       make(map[uint64]int),
 	}
 	if persistPath != "" {
@@ -171,7 +185,9 @@ func (rb *RetransmitBuffer) EnqueueBatch(records []RetransmitRecord) error {
 	return nil
 }
 
-// MarkSealed marks all buffered frames up to upToStreamSeq (inclusive) as sealed.
+// MarkSealed marks all buffered frames up to upToStreamSeq (inclusive) as sealed
+// and, when maxRetained > 0, prunes oldest sealed records exceeding maxRetained
+// while preserving every unsealed provisional record.
 func (rb *RetransmitBuffer) MarkSealed(epoch, upToStreamSeq uint64) error {
 	rb.mu.Lock()
 	defer rb.mu.Unlock()
@@ -181,6 +197,20 @@ func (rb *RetransmitBuffer) MarkSealed(epoch, upToStreamSeq uint64) error {
 	for i := range rb.records {
 		if rb.records[i].StreamSeq <= upToStreamSeq {
 			rb.records[i].Sealed = true
+		}
+	}
+	if rb.maxRetained > 0 && len(rb.records) > rb.maxRetained {
+		excess := len(rb.records) - rb.maxRetained
+		drop := 0
+		for drop < excess && rb.records[drop].Sealed {
+			drop++
+		}
+		if drop > 0 {
+			rb.records = append([]RetransmitRecord(nil), rb.records[drop:]...)
+			clear(rb.index)
+			for i, rec := range rb.records {
+				rb.index[rec.StreamSeq] = i
+			}
 		}
 	}
 	return nil

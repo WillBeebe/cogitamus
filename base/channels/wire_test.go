@@ -773,3 +773,28 @@ func TestWireSessionRetransmitAndDamagedEpochRecovery(t *testing.T) {
 		t.Fatalf("unexpected recovered receiver state: retired=%v epoch=%d seq=%d", wr.Retired(), wr.Epoch(), wr.Receiver().ExpectedStreamSeq())
 	}
 }
+
+func TestWireSessionManifestEnvelopeBounds(t *testing.T) {
+	cfg := Production()
+	p := HandshakeParamsFor(cfg, cfg.Target, 1)
+	if int(p.ProtocolVersion) != cfg.Transport.EnvelopeVersion {
+		t.Fatalf("ProtocolVersion=%d, want %d", p.ProtocolVersion, cfg.Transport.EnvelopeVersion)
+	}
+	// Verify StartWireSession rejects out-of-range envelope versions cleanly.
+	badAgreed, err := codec.Negotiate(p, p)
+	if err != nil {
+		t.Fatal(err)
+	}
+	badAgreed.Params.ProtocolVersion = uint8(cfg.Transport.EnvelopeVersion + 1)
+	id, err := nex.NewIdentity()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := StartWireSession(t.Context(), edgeWordAnalyzers(), WireOptions{
+		Session: SessionOptions{Epoch: 1},
+		Author:  id,
+		Agreed:  badAgreed,
+	}); err == nil {
+		t.Fatal("expected StartWireSession to reject unsupported envelope version")
+	}
+}

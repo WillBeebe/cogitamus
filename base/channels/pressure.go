@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"sync"
+	"time"
 )
 
 var (
@@ -41,20 +42,32 @@ const (
 	PolicyStillRetry
 )
 
-// PolicyFor returns the production backpressure policy for domain d.
-func PolicyFor(d Domain) BackpressurePolicy {
-	switch d {
-	case Dialogue, Routing, Captions:
-		return PolicyReliable
-	case Audio, Noise:
-		return PolicyAudioGap
-	case Video, Motion:
-		return PolicyVideoDiscard
-	case Still:
-		return PolicyStillRetry
+// ParseBackpressurePolicy converts a manifest backpressure policy string into
+// its BackpressurePolicy enum value.
+func ParseBackpressurePolicy(name string) (BackpressurePolicy, bool) {
+	switch name {
+	case "reliable":
+		return PolicyReliable, true
+	case "audio_gap":
+		return PolicyAudioGap, true
+	case "video_discard":
+		return PolicyVideoDiscard, true
+	case "still_retry":
+		return PolicyStillRetry, true
 	default:
-		return PolicyReliable
+		return PolicyReliable, false
 	}
+}
+
+// PolicyFor returns the production backpressure policy for domain d directly
+// from Production().Sources[d].Backpressure.
+func PolicyFor(d Domain) BackpressurePolicy {
+	if d < Count {
+		if p, ok := ParseBackpressurePolicy(Production().Sources[d].Backpressure); ok {
+			return p
+		}
+	}
+	return PolicyReliable
 }
 
 // IsReliable reports whether domain d must never silently drop or reorder on ErrFull.
@@ -84,28 +97,31 @@ const (
 	DefaultNoiseMaxInput    = 16 * 1024 // 16 KiB stereo PCM hop / spectral window
 )
 
-// DefaultInputLimits returns the per-source input byte limits derived from
-// Production(). Non-frame domains receive strictly smaller caps than MaxInput.
+// DefaultInputLimits returns the per-source input byte limits directly from
+// Production().Sources[d].MaxInput.
 func DefaultInputLimits() [Count]int {
-	maxFrame := Production().Scheduling.MaxInput
-	return [Count]int{
-		Dialogue: min(DefaultDialogueMaxInput, maxFrame),
-		Routing:  min(DefaultRoutingMaxInput, maxFrame),
-		Captions: min(DefaultCaptionsMaxInput, maxFrame),
-		Audio:    min(DefaultAudioMaxInput, maxFrame),
-		Noise:    min(DefaultNoiseMaxInput, maxFrame),
-		Video:    maxFrame,
-		Motion:   maxFrame,
-		Still:    maxFrame,
+	cfg := Production()
+	maxFrame := cfg.Scheduling.MaxInput
+	var limits [Count]int
+	for d := range Count {
+		v := cfg.Sources[d].MaxInput
+		if v <= 0 {
+			v = maxFrame
+		}
+		limits[d] = min(v, maxFrame)
 	}
+	return limits
 }
 
-// ResolveInputLimits merges optional caller per-source caps with defaults,
-// clamping every positive cap to [1, cfg.Scheduling.MaxInput].
+// ResolveInputLimits merges optional caller per-source caps with cfg's
+// per-source manifest limits, clamping every positive cap to [1, cfg.Scheduling.MaxInput].
 func ResolveInputLimits(cfg Config, overrides [Count]int) [Count]int {
 	limits := DefaultInputLimits()
 	ceiling := cfg.Scheduling.MaxInput
 	for d := range Count {
+		if int(d) < len(cfg.Sources) && cfg.Sources[d].MaxInput > 0 {
+			limits[d] = min(cfg.Sources[d].MaxInput, ceiling)
+		}
 		if overrides[d] > 0 {
 			limits[d] = min(overrides[d], ceiling)
 		} else {
@@ -113,6 +129,16 @@ func ResolveInputLimits(cfg Config, overrides [Count]int) [Count]int {
 		}
 	}
 	return limits
+}
+
+// ProcessingGoalFor returns the locked local processing goal for domain d from
+// Production().Sources[d].GoalMS.
+func ProcessingGoalFor(d Domain) time.Duration {
+	cfg := Production()
+	if d < Count && cfg.Sources[d].GoalMS > 0 {
+		return time.Duration(cfg.Sources[d].GoalMS) * time.Millisecond
+	}
+	return time.Duration(cfg.Scheduling.GoalMS) * time.Millisecond
 }
 
 // WireProfileFor maps effective Features to the documented wire profile:

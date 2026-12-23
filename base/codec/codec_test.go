@@ -1523,3 +1523,49 @@ func TestHighIDDirectWindowsAndNonLiveProfiles(t *testing.T) {
 		t.Fatal("tag mismatch after phrase-mode boundary escape round-trip")
 	}
 }
+
+func TestRetransmitBufferRetentionCap(t *testing.T) {
+	rb, err := NewRetransmitBufferWithCap(1, "", 4)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for seq := range uint64(6) {
+		if err := rb.EnqueueBatch([]RetransmitRecord{{Epoch: 1, StreamSeq: seq, Raw: []byte{byte(seq)}}}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	// Mark only seq 0..2 sealed (seq 3..5 remain provisional).
+	if err := rb.MarkSealed(1, 2); err != nil {
+		t.Fatal(err)
+	}
+	// Excess is 6-4 = 2; seq 0 and 1 are sealed and pruned, seq 2..5 stay retained.
+	if _, ok := rb.Get(0); ok {
+		t.Fatal("expected sealed seq 0 to be pruned")
+	}
+	if _, ok := rb.Get(1); ok {
+		t.Fatal("expected sealed seq 1 to be pruned")
+	}
+	for seq := uint64(2); seq < 6; seq++ {
+		raw, ok := rb.Get(seq)
+		if !ok || len(raw) != 1 || raw[0] != byte(seq) {
+			t.Fatalf("expected seq %d retained, got ok=%v raw=%v", seq, ok, raw)
+		}
+	}
+	// Add 4 more unsealed packets (seq 6..9) and mark nothing new sealed -> never evict unsealed.
+	for seq := uint64(6); seq < 10; seq++ {
+		if err := rb.EnqueueBatch([]RetransmitRecord{{Epoch: 1, StreamSeq: seq, Raw: []byte{byte(seq)}}}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := rb.MarkSealed(1, 2); err != nil {
+		t.Fatal(err)
+	}
+	if _, ok := rb.Get(2); ok {
+		t.Fatal("expected sealed seq 2 pruned once total > 4")
+	}
+	for seq := uint64(3); seq < 10; seq++ {
+		if _, ok := rb.Get(seq); !ok {
+			t.Fatalf("unsealed provisional seq %d must never be pruned", seq)
+		}
+	}
+}
