@@ -127,7 +127,10 @@ func RunScaleSuite(ctx context.Context, testdataDir string) (*ScaleReport, error
 		Scales:            make([]ScaleMetrics, 0, len(DefaultScales)),
 	}
 
-	cases := buildEvalCases(connectQueries)
+	cases, err := buildEvalCases(connectQueries)
+	if err != nil {
+		return nil, fmt.Errorf("build eval cases: %w", err)
+	}
 	for _, scale := range DefaultScales {
 		sm, err := runSingleScale(ctx, scale, connectQueries, cases, budget)
 		if err != nil {
@@ -138,10 +141,13 @@ func RunScaleSuite(ctx context.Context, testdataDir string) (*ScaleReport, error
 	return report, nil
 }
 
-func buildEvalCases(connectQueries []ConnectQuery) []evalCase {
+func buildEvalCases(connectQueries []ConnectQuery) ([]evalCase, error) {
 	cases := make([]evalCase, 0, len(connectQueries)+5)
 	// Real queries from testdata/connect/learn/test.json (multi-room two-room joins).
-	for _, q := range connectQueries {
+	for i, q := range connectQueries {
+		if err := q.Validate(); err != nil {
+			return nil, fmt.Errorf("connectQueries[%d]: %w", i, err)
+		}
 		best := q.Parts[0].Value
 		terms := make([]string, 0, len(q.Parts))
 		for pi, p := range q.Parts {
@@ -225,7 +231,7 @@ func buildEvalCases(connectQueries []ConnectQuery) []evalCase {
 			ExpectCites:   1,
 		},
 	)
-	return cases
+	return cases, nil
 }
 
 func runSingleScale(ctx context.Context, scale int, connectQueries []ConnectQuery, cases []evalCase, budget ReaderBudget) (ScaleMetrics, error) {
@@ -305,19 +311,10 @@ func runSingleScale(ctx context.Context, scale int, connectQueries []ConnectQuer
 			maxLatencyMs = qMs
 		}
 
-		// Verify citations against retrieved candidate set.
-		candIDs := make(map[string]struct{}, len(candidates))
-		for _, c := range candidates {
-			candIDs[c.RecordID] = struct{}{}
-		}
-		validForQuery := 0
-		for _, cite := range ans.Citations {
-			totalCites++
-			if _, ok := candIDs[cite]; ok {
-				validCites++
-				validForQuery++
-			}
-		}
+		// Verify deduplicated citations against retrieved candidate set.
+		totalForQuery, validForQuery := countUniqueValidCitations(ans.Citations, candidates)
+		totalCites += totalForQuery
+		validCites += validForQuery
 		if validForQuery >= tc.ExpectCites {
 			expectedHit += tc.ExpectCites
 		} else {
@@ -400,6 +397,25 @@ func runSingleScale(ctx context.Context, scale int, connectQueries []ConnectQuer
 			TotalTokens:  auditStats.TotalTokens,
 		},
 	}, nil
+}
+
+func countUniqueValidCitations(citations []string, candidates []BookRecord) (uniqueTotal, uniqueValid int) {
+	candIDs := make(map[string]struct{}, len(candidates))
+	for _, c := range candidates {
+		candIDs[c.RecordID] = struct{}{}
+	}
+	seen := make(map[string]struct{}, len(citations))
+	for _, cite := range citations {
+		if _, dup := seen[cite]; dup {
+			continue
+		}
+		seen[cite] = struct{}{}
+		uniqueTotal++
+		if _, ok := candIDs[cite]; ok {
+			uniqueValid++
+		}
+	}
+	return uniqueTotal, uniqueValid
 }
 
 // WriteResults writes books_scale.json, report.md, and SHA256SUMS into resultsDir.

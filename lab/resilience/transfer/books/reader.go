@@ -19,6 +19,23 @@ type ReaderBudget struct {
 	MaxCandidates   int `json:"max_candidates"`
 }
 
+// Validate ensures all fixed reader budget limits are strictly positive.
+func (b ReaderBudget) Validate() error {
+	if b.MaxContextBytes <= 0 {
+		return fmt.Errorf("invalid reader budget: max_context_bytes must be > 0, got %d", b.MaxContextBytes)
+	}
+	if b.MaxInputTokens <= 0 {
+		return fmt.Errorf("invalid reader budget: max_input_tokens must be > 0, got %d", b.MaxInputTokens)
+	}
+	if b.MaxOutputTokens <= 0 {
+		return fmt.Errorf("invalid reader budget: max_output_tokens must be > 0, got %d", b.MaxOutputTokens)
+	}
+	if b.MaxCandidates <= 0 {
+		return fmt.Errorf("invalid reader budget: max_candidates must be > 0, got %d", b.MaxCandidates)
+	}
+	return nil
+}
+
 // DefaultReaderBudget returns the fixed budget used across 1 -> 1,000 -> 10,000 books.
 func DefaultReaderBudget() ReaderBudget {
 	return ReaderBudget{
@@ -54,6 +71,9 @@ type ReaderAnswer struct {
 // selects it via ModelRequirement, and wraps it in an AuditedInvoker enforcing
 // the fixed ReaderBudget.
 func NewModelStack(budget ReaderBudget) (*model.ModelDirectory, *model.AuditedInvoker, error) {
+	if err := budget.Validate(); err != nil {
+		return nil, nil, err
+	}
 	card := model.ModelCard{
 		Identity: model.ModelIdentity{
 			ID:      "books-deterministic-reader-v1",
@@ -118,6 +138,9 @@ func NewModelStack(budget ReaderBudget) (*model.ModelDirectory, *model.AuditedIn
 
 // PackBoundedContext serializes payload into JSON while strictly enforcing budget.MaxContextBytes.
 func PackBoundedContext(payload ReaderPromptPayload, budget ReaderBudget) ([]byte, error) {
+	if err := budget.Validate(); err != nil {
+		return nil, err
+	}
 	p := payload
 	if len(p.Records) > budget.MaxCandidates {
 		p.Records = p.Records[:budget.MaxCandidates]
@@ -167,9 +190,13 @@ func evaluatePayload(p ReaderPromptPayload) ReaderAnswer {
 	case "retraction":
 		var cites []string
 		for _, r := range p.Records {
-			if r.Kind == KindRetraction && r.Retracts != "" {
-				cites = append(cites, r.RecordID)
+			if r.Kind != KindRetraction || r.Retracts == "" {
+				continue
 			}
+			if p.Target != "" && !strings.EqualFold(r.Entity, p.Target) {
+				continue
+			}
+			cites = append(cites, r.RecordID)
 		}
 		if len(cites) > 0 {
 			slices.Sort(cites)
@@ -185,6 +212,9 @@ func evaluatePayload(p ReaderPromptPayload) ReaderAnswer {
 	case "contradiction":
 		var editions []BookRecord
 		for _, r := range p.Records {
+			if _, isRet := retractedBy[r.RecordID]; isRet {
+				continue
+			}
 			if r.Kind == KindEdition && strings.EqualFold(r.Entity, p.Target) {
 				editions = append(editions, r)
 			}
@@ -215,6 +245,9 @@ func evaluatePayload(p ReaderPromptPayload) ReaderAnswer {
 
 	case "disambiguate":
 		for _, r := range p.Records {
+			if r.Kind == KindRetraction {
+				continue
+			}
 			if _, isRet := retractedBy[r.RecordID]; isRet {
 				continue
 			}
