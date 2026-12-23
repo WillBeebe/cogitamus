@@ -26,6 +26,55 @@ For an individual assignment, substitute the branch ID in this prompt.
 
 Read [the repository instructions](../../AGENTS.md), [lab guide](../README.md), [reusable lessons](../LESSONS.md), [conversation initiative](../talk/INITIATIVE.md), [two-device experiments](../talk/DEVICES.md) and [living vocabulary](../living/README.md). The [eight-channel handoff](../../base/channels/SWARM.md) is a separate project. Reuse its lessons about bounded queues and independent scheduling without changing its production defaults.
 
+### Private Ada 06 control on Elora
+
+**Already working on a branch?** Read the latest brief without changing your checkout using `git fetch origin main && git show origin/main:lab/ada/SWARM.md`. Keep your changes. The operator installs the control separately over trusted SSH. A Git pull cannot supply it. Check for the completed directory at the start of each wave. Ignore any partial transfer directory.
+
+Run this in a fresh Bash shell on Elora. The subshell leaves your current directory and environment unchanged. Exit 3 means the control is pending. Continue the offline F1, F2, replay, cancellation and scheduling tests below. On any integrity mismatch stop using that copy, keep evidence of the failure and request a clean install. Never regenerate a manifest to make a mismatch pass.
+
+```bash
+(
+  set -euo pipefail
+  umask 077
+  bundle="$HOME/.local/share/ada/controls/ada06-v1"
+  if [[ ! -d "$bundle" ]]; then
+    echo 'Private control pending. Continue the offline track.'
+    exit 3
+  fi
+  cd "$bundle"
+  pin=027c798f352d2323c3342f4c4b0e458f4bf87d099c82b7204be7ba31e5dcef07
+  printf '%s  MANIFEST.sha256\n' "$pin" | sha256sum -c -
+  sha256sum -c MANIFEST.sha256 > /dev/null
+  bash verify.sh --full
+)
+```
+
+After verification, source the environment in the shell for this assignment. This does not start a server. Keep the frozen directory unchanged. The historical benchmark scripts overwrite results beside their source, so create a private work copy for each run.
+
+```bash
+umask 077
+source "$HOME/.local/share/ada/controls/ada06-v1/env.sh"
+mkdir -p "$ADA06_RUNS"
+run=$(mktemp -d "$ADA06_RUNS/trial.XXXXXXXX") &&
+  cp -R "$ADA06_BUNDLE/ada05" "$ADA06_ROOT" "$run/" &&
+  printf 'Private trial copy %s\n' "$run/ada06"
+```
+
+| Input | How to use it |
+|---|---|
+| `$ADA06_ROOT` | Frozen Ada 06 UI, warm and double-warm workers, WASM, dictionary, acoustic bank, WORLD, Go sources and local dependencies, historical backend, harnesses and past measurements. Keep the sibling `ada05/` for baseline imports. |
+| `$ADA06_MODELS` | Qwen3 1.7B in `ada.gguf` and Whisper base.en in `whisper.bin`. Verify against `$ADA06_BUNDLE/MODELS.sha256`. The installer checks existing cache bytes first. Never use a substitute model for the matched control. |
+| `$ADA06_BUNDLE/protocol/` | `cases.csv` and `tree.json` describe the experiment. Use this document as the governing protocol. These files contain no trial recordings. |
+| `$ADA06_RUNS` | Private scratch and local results outside the repository. Record code revision, manifest hash, tool versions, topology, split, seed and arm. Keep the raw evidence private. Export only scrubbed summaries under the reporting rules. |
+
+#### Verification levels
+
+- **Assets.** `bash "$ADA06_BUNDLE/verify.sh" --kit` verifies the non-model control files. Authenticate the manifest with the pin above first. This level does not establish inference readiness.
+- **Smoke.** `--smoke` adds capture and endpoint tests, three paired waveform comparisons, a synthetic split relay, playback acknowledgments and session isolation. Requires Node 20+ with global WebCrypto and DecompressionStream, Python 3.10+ for the archived control and permission to bind loopback. No microphone or hosted account is required.
+- **Preflight.** `--full` adds both model digests, native tool discovery, whisper and ggml metadata and an offline Go/WASM compile in scratch. It starts no model. The archived control used the private Ada 05 tools directory, resident whisper.cpp 1.8.3, a C++17 compiler, pkg-config, whisper-cli and the llama-server b13665 CPU wrapper. Keep the wrapper on PATH because the model child receives a restricted environment. Go 1.26+ is needed for the module. For a matching rebuild start with Go 1.27.4 and matching `wasm_exec.js`, then compare bytes. The embedded WORLD needs no compiler for playback. Zig 0.13.0 is only for rebuilding WORLD. New repository code remains Go and Fari.
+- **Real loopback.** Only the coordinator runs `bash "$ADA06_BUNDLE/verify.sh" --real` after preflight, with the shared inference slot free. This starts a disposable private backend and relay with hosted routes disabled, checks for resident Whisper and successful Qwen warmup, and runs one cold/warm pair through the Node worker. It prints the private results directory and removes its temporary services and address files. Record both rows as same-host diagnostics. These omit SSH, Safari, physical capture and speaker playback. Do not report a two-row comparison as a latency finding.
+- **Scored runs.** Implement the five-arm harness in the checkout. Run the paced dry run before scheduling measured turns. The bundled question and reply support smoke tests only. Supply five approved human pilot clips and thirty additional held-out utterances separately under the [case matrix](#case-matrix). Keep held-out audio sealed until candidate lock. Missing clips block the affected scores. Safari, live microphone, acoustic and listener checks require their own device or operator sessions. Never reuse the live demo's credentials or infer success from a headless check.
+
 ### With only a clean checkout
 
 - Work from the Go module root. Inspect the current tree before creating anything. Use Go for the harness, session state, scheduling, replay, scoring and protocol adapters. Express applicable decisions and message contracts in Fari. Check Go and Fari against the same fixture corpus. Honor the current root instructions on UI assets and dependencies. Do not add Python or alter archived experiments.
