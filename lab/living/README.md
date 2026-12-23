@@ -1,5 +1,7 @@
 # Living vocabulary experiments
 
+The [production defaults and scheduler](../../base/channels/README.md) and [engineering handoff](../../base/channels/SWARM.md) follow these experiments. The historical results below describe the earlier replay.
+
 **[Eight streams, one 200,000-slot pool](POOL.md)** compares seven codecs with the same eight sources. It measures where the capacity goes, what survives a topic change and when packets miss 11 ms. [Aggregate measurements](results) include both the reproducible literal text representation and a control using the earlier million-entry dictionary. Source recordings and private tokenizer weights stay outside this repository.
 
 | Offline notes | Question |

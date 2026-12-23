@@ -1,0 +1,63 @@
+{
+  "version": 1,
+  "state": "locked_production_target",
+  "observation_word": {
+    "profile": "fari/million8/v1",
+    "choices_per_position": 1000000,
+    "positions": 8,
+    "fixed_bytes": 20
+  },
+  "sources": [
+    {"domain": 0, "name": "dialogue", "input": "Utf8", "enabled": true, "cadence": "message window", "queue_depth": 16},
+    {"domain": 1, "name": "routing", "input": "Utf8", "enabled": true, "cadence": "machine event window", "queue_depth": 16},
+    {"domain": 2, "name": "captions", "input": "Utf8", "enabled": true, "cadence": "caption revision window", "queue_depth": 16},
+    {"domain": 3, "name": "audio", "input": "PCM", "enabled": true, "cadence": "512 stereo frames at 44100 Hz", "queue_depth": 4, "words": 1},
+    {"domain": 4, "name": "noise", "input": "PCM", "enabled": true, "cadence": "512 stereo frames at 44100 Hz", "queue_depth": 4, "words": 1},
+    {"domain": 5, "name": "video", "input": "Video", "enabled": true, "cadence": "frame", "queue_depth": 2, "words": 144},
+    {"domain": 6, "name": "motion", "input": "Video", "enabled": true, "cadence": "frame", "queue_depth": 2, "words": 1},
+    {"domain": 7, "name": "still", "input": "Image", "enabled": true, "cadence": "image", "queue_depth": 2, "words": 144}
+  ],
+  "production_target": {
+    "adaptive_packing": true,
+    "living_vocabulary": true,
+    "shared_memory": true,
+    "automatic_redistribution": true,
+    "audio_restoration": true,
+    "video_enhancement": true,
+    "independent_async_scheduling": true
+  },
+  "vocabulary": {
+    "scope": "conversation_direction_epoch",
+    "slots": 200000,
+    "admission": "repeat",
+    "first_sighting_exploration_divisor": 64,
+    "fingerprints_per_source": 16384,
+    "phrase_lengths": [2, 3, 4, 6, 8],
+    "cross_source_references": false,
+    "forecast_reuse": true,
+    "reference_lab_profile": 4
+  },
+  "transport": {
+    "max_payload_bytes": 4096,
+    "max_block_bytes": 2048,
+    "max_window_ids": 1152,
+    "direct_fallback": true,
+    "ordered_commit": true,
+    "seal_every_packets": 64
+  },
+  "scheduling": {
+    "workers_per_source": 1,
+    "urgent_burst": 2,
+    "processing_goal_ms": 11,
+    "max_input_bytes": 1382400
+  },
+  "media": {
+    "preserve_original": true,
+    "on_late_or_invalid_edit": "original",
+    "audio_sample_rate": 44100,
+    "hop_frames": 512,
+    "spectral_window_frames": 2048,
+    "picture_width": 1280,
+    "picture_height": 720
+  }
+}
