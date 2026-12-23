@@ -261,26 +261,27 @@ func evalLateralCheck(cfg SwitchAdapterConfig, req router.CheckRequest) ([]spec.
 	remRounds := passRemainingRounds(req.Pass)
 	peers := filterWithheldPeers(cfg.WithheldPeerChallengeIDs, req.PeerChallenges)
 
-	threeSixty := hasMirroredPeerChallenge(peers) && (cfg.ControlMask == nil || cfg.ControlMask.ThreeSixty)
-	mask := spec.ControlMask{
+	allowThreeSixtyPeer := cfg.ControlMask == nil || cfg.ControlMask.ThreeSixty
+	peerMask := spec.ControlMask{
 		Depth:      true,
 		Noise:      true,
 		Lateral:    true,
-		ThreeSixty: threeSixty,
+		ThreeSixty: allowThreeSixtyPeer,
 	}
-	lateralPeers := filterPeersByMask(peers, mask)
-	plan := syntheticCheckPlan(req.EpisodeID, mask, peerEdgesForMask(cfg.ChallengeEdges, mask), budgets)
+	lateralPeers := filterPeersByMask(peers, peerMask)
+	plan := syntheticCheckPlan(req.EpisodeID, peerMask, peerEdgesForMask(cfg.ChallengeEdges, peerMask), budgets)
 
 	res, err := lateral.Evaluate(lateral.Input{
-		Plan:               plan,
-		Observations:       req.Observations,
-		Primary:            req.Primary.WithSyncedUnknowns(),
-		Alternate:          cloneSyncedPtr(req.Alternate),
-		PeerMessages:       lateralPeers,
-		EvalTime:           cfg.EvaluationTime,
-		ReplyDeadline:      cfg.ReplyDeadline,
-		RemainingRounds:    remRounds,
-		StrictDependencies: cfg.StrictDependencies,
+		Plan:                         plan,
+		Observations:                 req.Observations,
+		Primary:                      req.Primary.WithSyncedUnknowns(),
+		Alternate:                    cloneSyncedPtr(req.Alternate),
+		PeerMessages:                 lateralPeers,
+		EvalTime:                     cfg.EvaluationTime,
+		ReplyDeadline:                cfg.ReplyDeadline,
+		RemainingRounds:              remRounds,
+		StrictDependencies:           cfg.StrictDependencies,
+		RequirePeerMirroredAlignment: true,
 	})
 	if err != nil {
 		return nil, fmt.Errorf("lateral check turn %d pass %d: %w", req.Turn, req.Pass, err)
@@ -557,15 +558,6 @@ func cloneSyncedSlice(in []spec.Estimate) []spec.Estimate {
 		out[i].SourceRefs = slices.Clone(e.SourceRefs)
 	}
 	return out
-}
-
-func hasMirroredPeerChallenge(peers []spec.Challenge) bool {
-	for _, ch := range peers {
-		if ch.SourceCheck == spec.SwitchThreeSixty && ch.ReasonCode == spec.ReasonMirroredFrame {
-			return true
-		}
-	}
-	return false
 }
 
 func filterPeersByMask(peers []spec.Challenge, mask spec.ControlMask) []spec.Challenge {

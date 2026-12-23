@@ -8,6 +8,7 @@ import (
 	"math"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -1039,5 +1040,181 @@ func TestLateralCheckPrivateModeRespectsChallengeIsolation(t *testing.T) {
 		if ch.SourceCheck == spec.SwitchLateral && ch.ReasonCode == spec.ReasonCorroboration && ch.TargetField == spec.FieldHorizontal {
 			t.Fatalf("Lateral check leaked ThreeSixty alignment in ReviewPrivate without peer C challenge: %+v", ch)
 		}
+	}
+}
+
+func TestLateralCheckOverlappingReceivesNonMirroredReferentShiftFromC(t *testing.T) {
+	epID := "ep-lat-c-refshift"
+	obsP1 := spec.Observation{
+		ID:               "obs-rs-p1",
+		SourceRoot:       "root-rs-p",
+		ParentIDs:        []string{},
+		TransformLineage: []string{"raw_capture"},
+		EpisodeID:        epID,
+		Turn:             1,
+		AcquisitionTime:  100,
+		ExpiryTime:       2000,
+		CoordinateFrame:  string(fari.FrameMainCamera),
+		FrameHashes:      []string{spec.SHA256Hex([]byte("rsp1"))},
+		Dependencies:     spec.DependencyLabels{Device: "cam-p", Service: "svc-p"},
+		Status:           spec.ObsAvailable,
+	}
+	obsP2 := spec.Observation{
+		ID:               "obs-rs-p2",
+		SourceRoot:       "root-rs-p",
+		ParentIDs:        []string{},
+		TransformLineage: []string{"raw_capture"},
+		EpisodeID:        epID,
+		Turn:             2,
+		AcquisitionTime:  200,
+		ExpiryTime:       2000,
+		CoordinateFrame:  string(fari.FrameMainCamera),
+		FrameHashes:      []string{spec.SHA256Hex([]byte("rsp2"))},
+		Dependencies:     spec.DependencyLabels{Device: "cam-p", Service: "svc-p"},
+		Status:           spec.ObsAvailable,
+	}
+	obsA2 := spec.Observation{
+		ID:               "obs-rs-a2",
+		SourceRoot:       "root-rs-a",
+		ParentIDs:        []string{},
+		TransformLineage: []string{"raw_capture"},
+		EpisodeID:        epID,
+		Turn:             2,
+		AcquisitionTime:  205,
+		ExpiryTime:       2000,
+		CoordinateFrame:  string(fari.FrameMainCamera),
+		FrameHashes:      []string{spec.SHA256Hex([]byte("rsa2"))},
+		Dependencies:     spec.DependencyLabels{Device: "cam-a", Service: "svc-a"},
+		Status:           spec.ObsAvailable,
+	}
+	priorPrim1 := spec.Estimate{
+		RevisionID: "est-rs-p1",
+		EpisodeID:  epID,
+		Turn:       1,
+		Subject:    "mug",
+		EventTime:  100,
+		Role:       spec.RolePrimary,
+		Object:     "mug",
+		Color:      "red",
+		Horizontal: "left",
+		Vertical:   "bottom",
+		Action:     "still",
+		SourceRefs: []string{obsP1.ID},
+		Status:     spec.StatusTentative,
+	}.WithSyncedUnknowns()
+	prim2 := spec.Estimate{
+		RevisionID: "est-rs-p2",
+		EpisodeID:  epID,
+		Turn:       2,
+		Subject:    "cup",
+		EventTime:  200,
+		Role:       spec.RolePrimary,
+		Object:     "cup",
+		Color:      "red",
+		Horizontal: "left",
+		Vertical:   "bottom",
+		Action:     "still",
+		SourceRefs: []string{obsP2.ID},
+		Status:     spec.StatusTentative,
+	}.WithSyncedUnknowns()
+	alt2 := spec.Estimate{
+		RevisionID: "est-rs-a2",
+		EpisodeID:  epID,
+		Turn:       2,
+		Subject:    "cup",
+		EventTime:  205,
+		Role:       spec.RoleAlternate,
+		Object:     "cup",
+		Color:      "red",
+		Horizontal: "left",
+		Vertical:   "bottom",
+		Action:     "still",
+		SourceRefs: []string{obsA2.ID},
+		Status:     spec.StatusTentative,
+	}.WithSyncedUnknowns()
+
+	mask := spec.ControlMask{Lateral: true, ThreeSixty: true}
+	edges := []spec.ChallengeEdge{
+		{From: spec.SwitchThreeSixty, To: spec.SwitchLateral},
+		{From: spec.SwitchLateral, To: spec.SwitchThreeSixty},
+	}
+	r, err := replay.NewConfiguredRouter(
+		replay.WithControlMask(mask),
+		replay.WithChallengeEdges(edges...),
+		replay.WithEvaluationTime(250),
+	)
+	if err != nil {
+		t.Fatal(err)
+	}
+	obs := []spec.Observation{obsP1, obsP2, obsA2}
+	slots := map[string]spec.SlotID{
+		obsP1.ID: spec.SlotPrimary,
+		obsP2.ID: spec.SlotPrimary,
+		obsA2.ID: spec.SlotAlternate,
+	}
+
+	overRes, err := r.RouteTurn(router.TurnInput{
+		EpisodeID:        epID,
+		Turn:             2,
+		ControlMask:      mask,
+		ReviewMode:       spec.ReviewOverlapping,
+		ChallengeEdges:   edges,
+		Observations:     obs,
+		ObservationSlots: slots,
+		Primary:          &prim2,
+		Alternate:        &alt2,
+		PriorPrimary:     []spec.Estimate{priorPrim1},
+		Budgets:          spec.DefaultBudgets(),
+	})
+	if err != nil {
+		t.Fatalf("RouteTurn(ReviewOverlapping): %v", err)
+	}
+
+	// Verify Pass-1 C emitted ReasonReferentShift (FieldObject) without ReasonMirroredFrame.
+	var refShiftID string
+	for _, ch := range overRes.Pass1Challenges {
+		if ch.SourceCheck == spec.SwitchThreeSixty && ch.ReasonCode == spec.ReasonMirroredFrame {
+			t.Fatalf("unexpected ReasonMirroredFrame on FrameMainCamera observations: %+v", ch)
+		}
+		if ch.SourceCheck == spec.SwitchThreeSixty && ch.ReasonCode == spec.ReasonReferentShift && ch.TargetField == spec.FieldObject {
+			refShiftID = ch.ChallengeID
+		}
+	}
+	if refShiftID == "" {
+		t.Fatalf("expected Pass-1 Switch C ReasonReferentShift on FieldObject, got %+v", overRes.Pass1Challenges)
+	}
+	if !slices.Contains(overRes.DeliveredByRecipient[spec.SwitchLateral], refShiftID) {
+		t.Fatalf("expected C->L delivery of %q, got delivered=%v", refShiftID, overRes.DeliveredByRecipient[spec.SwitchLateral])
+	}
+	for _, ch := range overRes.Pass2Challenges {
+		if ch.SourceCheck == spec.SwitchLateral && ch.ReasonCode == spec.ReasonCorroboration && ch.TargetField == spec.FieldObject {
+			t.Fatalf("expected Pass-2 Lateral to suppress FieldObject ReasonCorroboration after C ReasonReferentShift, got %+v", ch)
+		}
+	}
+
+	// Contrast with ReviewPrivate: C->L is disabled, so Pass-2 Lateral still corroborates FieldObject.
+	privRes, err := r.RouteTurn(router.TurnInput{
+		EpisodeID:        epID,
+		Turn:             2,
+		ControlMask:      mask,
+		ReviewMode:       spec.ReviewPrivate,
+		Observations:     obs,
+		ObservationSlots: slots,
+		Primary:          &prim2,
+		Alternate:        &alt2,
+		PriorPrimary:     []spec.Estimate{priorPrim1},
+		Budgets:          spec.DefaultBudgets(),
+	})
+	if err != nil {
+		t.Fatalf("RouteTurn(ReviewPrivate): %v", err)
+	}
+	foundPrivCorrob := false
+	for _, ch := range privRes.Pass2Challenges {
+		if ch.SourceCheck == spec.SwitchLateral && ch.ReasonCode == spec.ReasonCorroboration && ch.TargetField == spec.FieldObject {
+			foundPrivCorrob = true
+		}
+	}
+	if !foundPrivCorrob {
+		t.Fatalf("expected Pass-2 Lateral FieldObject ReasonCorroboration in ReviewPrivate without C->L edge, got %+v", privRes.Pass2Challenges)
 	}
 }

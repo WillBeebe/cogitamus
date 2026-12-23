@@ -972,3 +972,88 @@ func assertNoForbiddenTags(t *testing.T, typ reflect.Type, forbidden []string) {
 	}
 	walk(typ, "")
 }
+
+func TestLateralRequirePeerMirroredAlignmentPreservesNonMirroredCPeers(t *testing.T) {
+	obsMain := makeObs("obs-main", "root-cam-main", 1, fari.FrameMainCamera, nil, spec.DependencyLabels{
+		Device: "cam-main", Service: "svc-main",
+	})
+	obsMirr := makeObs("obs-mirr", "root-cam-alt", 1, fari.FrameMirroredHorizontal, nil, spec.DependencyLabels{
+		Device: "cam-alt", Service: "svc-alt",
+	})
+	prim := makeEst("est-p1", 1, spec.RolePrimary, "cup", "cup", "blue", "left", "bottom", "still", "obs-main")
+	alt := makeEst("est-a1", 1, spec.RoleAlternate, "cup", "cup", "blue", "right", "bottom", "still", "obs-mirr")
+	plan := basePlan(spec.ControlMask{Lateral: true, ThreeSixty: true}, spec.ReviewOverlapping, []spec.ChallengeEdge{
+		{From: spec.SwitchThreeSixty, To: spec.SwitchLateral},
+		{From: spec.SwitchLateral, To: spec.SwitchThreeSixty},
+	})
+
+	refShift := spec.Challenge{
+		ChallengeID:      "ch-c-refshift-1",
+		EpisodeID:        plan.PlanID,
+		SourceCheck:      spec.SwitchThreeSixty,
+		TargetRevisionID: prim.RevisionID,
+		TargetField:      spec.FieldObject,
+		ReasonCode:       spec.ReasonReferentShift,
+		SupportingRefs:   []string{},
+		ConflictingRefs:  []string{"obs-main"},
+		RemainingRounds:  0,
+		ReplyDeadline:    500,
+	}
+	refShift.EpisodeID = prim.EpisodeID
+
+	// 1. With RequirePeerMirroredAlignment=true and ONLY non-mirrored C->L ReasonReferentShift:
+	//    - FieldObject corroboration MUST be suppressed by C's ReasonReferentShift.
+	//    - FieldHorizontal MUST still fail closed with ReasonAxisMismatch (no mirrored leak).
+	resOnlyShift, err := lateral.Evaluate(lateral.Input{
+		Plan:                         plan,
+		Observations:                 []spec.Observation{obsMain, obsMirr},
+		Primary:                      prim,
+		Alternate:                    &alt,
+		PeerMessages:                 []spec.Challenge{refShift},
+		TargetFields:                 []spec.EstimateField{spec.FieldObject, spec.FieldHorizontal},
+		RequirePeerMirroredAlignment: true,
+	})
+	if err != nil {
+		t.Fatalf("Evaluate(only referent_shift): %v", err)
+	}
+	if _, ok := findChallenge(t, resOnlyShift.Challenges, spec.FieldObject, spec.ReasonCorroboration); ok {
+		t.Fatalf("expected FieldObject corroboration suppressed by C ReasonReferentShift, got %+v", resOnlyShift.Challenges)
+	}
+	if _, ok := findChallenge(t, resOnlyShift.Challenges, spec.FieldHorizontal, spec.ReasonAxisMismatch); !ok {
+		t.Fatalf("expected FieldHorizontal ReasonAxisMismatch without C ReasonMirroredFrame, got %+v", resOnlyShift.Challenges)
+	}
+
+	// 2. Adding C->L ReasonMirroredFrame on FieldHorizontal enables mirrored alignment on FieldHorizontal
+	//    while still honoring ReasonReferentShift on FieldObject.
+	mirrCh := spec.Challenge{
+		ChallengeID:      "ch-c-mirr-1",
+		EpisodeID:        prim.EpisodeID,
+		SourceCheck:      spec.SwitchThreeSixty,
+		TargetRevisionID: prim.RevisionID,
+		TargetField:      spec.FieldHorizontal,
+		ReasonCode:       spec.ReasonMirroredFrame,
+		ProposedValue:    "left",
+		SupportingRefs:   []string{"obs-mirr"},
+		ConflictingRefs:  []string{},
+		RemainingRounds:  0,
+		ReplyDeadline:    500,
+	}
+	resBoth, err := lateral.Evaluate(lateral.Input{
+		Plan:                         plan,
+		Observations:                 []spec.Observation{obsMain, obsMirr},
+		Primary:                      prim,
+		Alternate:                    &alt,
+		PeerMessages:                 []spec.Challenge{refShift, mirrCh},
+		TargetFields:                 []spec.EstimateField{spec.FieldObject, spec.FieldHorizontal},
+		RequirePeerMirroredAlignment: true,
+	})
+	if err != nil {
+		t.Fatalf("Evaluate(referent_shift + mirrored_frame): %v", err)
+	}
+	if _, ok := findChallenge(t, resBoth.Challenges, spec.FieldObject, spec.ReasonCorroboration); ok {
+		t.Fatalf("expected FieldObject corroboration still suppressed, got %+v", resBoth.Challenges)
+	}
+	if _, ok := findChallenge(t, resBoth.Challenges, spec.FieldHorizontal, spec.ReasonCorroboration); !ok {
+		t.Fatalf("expected FieldHorizontal ReasonCorroboration once C ReasonMirroredFrame delivered, got %+v", resBoth.Challenges)
+	}
+}

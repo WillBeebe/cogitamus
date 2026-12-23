@@ -26,8 +26,9 @@ type Input struct {
 	TargetFields       []spec.EstimateField
 	EvalTime           int64
 	ReplyDeadline      int64
-	RemainingRounds    int
-	StrictDependencies bool
+	RemainingRounds              int
+	StrictDependencies           bool
+	RequirePeerMirroredAlignment bool
 }
 
 // FieldAssessment captures Lateral Switch L's root-deduplicated comparison and
@@ -173,8 +174,9 @@ func Evaluate(in Input) (Result, error) {
 			res.Fields = append(res.Fields, fa)
 			continue
 		}
+		allowMirrored := in.Plan.ControlMask.ThreeSixty && (!in.RequirePeerMirroredAlignment || hasPeerMirroredFrameForField(in.PeerMessages, field))
 		fa, ch := assessField(
-			in.Plan,
+			allowMirrored,
 			obsByID,
 			in.Primary,
 			activeAlt,
@@ -451,7 +453,7 @@ func scanTurnDuplicates(
 }
 
 func assessField(
-	plan spec.RunPlan,
+	allowMirrored bool,
 	obsByID map[string]spec.Observation,
 	primary spec.Estimate,
 	alt *spec.Estimate,
@@ -587,7 +589,7 @@ func assessField(
 			AltCompatible: altDirectCompat,
 			Agrees:        false,
 		})
-		if !altDirectCompat && !plan.ControlMask.ThreeSixty {
+		if !altDirectCompat && !allowMirrored {
 			fa.ReasonCode = spec.ReasonAxisMismatch
 			fa.SupportingRefs = disjointRefs(pRefs.validRefs, aRefs.validRefs)
 			fa.ConflictingRefs = slices.Clone(aRefs.validRefs)
@@ -635,7 +637,7 @@ func assessField(
 		// Fari ResolveUnknown; echoed agreement NEVER grants corroboration.
 		primFrame, pFrameOK := observationFrame(obsByID, pRefs.validRefs)
 		altFrame, aFrameOK := observationFrame(obsByID, aRefs.validRefs)
-		alignedPrim, alignedAlt, compat := alignCompareValues(plan.ControlMask, field, primFrame, pFrameOK, pVal, altFrame, aFrameOK, aVal)
+		alignedPrim, alignedAlt, compat := alignCompareValues(allowMirrored, field, primFrame, pFrameOK, pVal, altFrame, aFrameOK, aVal)
 		fa.FrameCompatible = compat
 		fa.AlignedAltValue = alignedAlt
 
@@ -656,7 +658,7 @@ func assessField(
 	// clusters. Compare values respecting coordinate frames.
 	primFrame, pFrameOK := observationFrame(obsByID, pRefs.validRefs)
 	altFrame, aFrameOK := observationFrame(obsByID, aRefs.validRefs)
-	alignedPrim, alignedAlt, compat := alignCompareValues(plan.ControlMask, field, primFrame, pFrameOK, pVal, altFrame, aFrameOK, aVal)
+	alignedPrim, alignedAlt, compat := alignCompareValues(allowMirrored, field, primFrame, pFrameOK, pVal, altFrame, aFrameOK, aVal)
 	fa.FrameCompatible = compat
 	fa.AlignedAltValue = alignedAlt
 
@@ -749,6 +751,16 @@ func findPeerReferentShift(msgs []spec.Challenge) (found bool, targetField spec.
 	return false, "", spec.Challenge{}
 }
 
+func hasPeerMirroredFrameForField(msgs []spec.Challenge, field spec.EstimateField) bool {
+	for _, m := range msgs {
+		if m.SourceCheck == spec.SwitchThreeSixty && m.ReasonCode == spec.ReasonMirroredFrame &&
+			(m.TargetField == "" || m.TargetField == field) {
+			return true
+		}
+	}
+	return false
+}
+
 func altFieldValue(alt *spec.Estimate, field spec.EstimateField) string {
 	if alt == nil {
 		return spec.Unknown
@@ -757,7 +769,7 @@ func altFieldValue(alt *spec.Estimate, field spec.EstimateField) string {
 }
 
 func alignCompareValues(
-	mask spec.ControlMask,
+	allowMirrored bool,
 	field spec.EstimateField,
 	primFrame fari.CoordinateFrame, pFrameOK bool, pVal string,
 	altFrame fari.CoordinateFrame, aFrameOK bool, aVal string,
@@ -776,7 +788,7 @@ func alignCompareValues(
 		if fari.IsFrameCompatibleWithMain(primFrame, field) && fari.IsFrameCompatibleWithMain(altFrame, field) {
 			return pVal, aVal, true
 		}
-		if !mask.ThreeSixty {
+		if !allowMirrored {
 			return pVal, "", false
 		}
 		ap := fari.AlignHorizontalToMain(primFrame, pVal)
@@ -792,7 +804,7 @@ func alignCompareValues(
 		if fari.IsFrameCompatibleWithMain(primFrame, field) && fari.IsFrameCompatibleWithMain(altFrame, field) {
 			return pVal, aVal, true
 		}
-		if !mask.ThreeSixty {
+		if !allowMirrored {
 			return pVal, "", false
 		}
 		ap := fari.AlignVerticalToMain(primFrame, pVal)
