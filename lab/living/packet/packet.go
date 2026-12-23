@@ -1,5 +1,7 @@
 // Package packet carries Fari glyphs as either exact million.Word payloads
 // or an experimental self-describing bitstream. It owns no session state.
+// Fixed-word encoding/decoding, layout names, and shared bounds delegate to
+// base/codec while preserving the historical 15-mode lab dynamic bitstream.
 package packet
 
 import (
@@ -7,20 +9,20 @@ import (
 	"errors"
 	"math/bits"
 
+	"github.com/WillBeebe/cogitamus/base/codec"
 	"github.com/WillBeebe/fari/wire/million"
 )
 
 const (
-	maxCount  = 4095
-	maxBytes  = 2048
-	baseCount = million.Count
+	maxCount  = codec.MaxPacketIDs
+	maxBytes  = codec.MaxBlockBytes
+	baseCount = codec.MillionCount
 )
 
 var (
 	errSize = errors.New("packet: invalid size or count")
 	errID   = errors.New("packet: reserved ID")
 	errCode = errors.New("packet: malformed code or padding")
-	modes   = [16]string{"fixed8", "raw20", "low8", "low10", "low12", "low14", "low16", "low18", "mixed12", "mixed14", "mixed16", "repeat128-12", "repeat128-14", "repeat128-16", "repeat512-14", "range"}
 	tail    = [16]int{8: 12, 9: 14, 10: 16, 11: 12, 12: 14, 13: 16, 14: 14}
 )
 
@@ -32,7 +34,7 @@ func Mode(blob []byte) string {
 	if len(blob) < 2 {
 		return "invalid"
 	}
-	return modes[blob[0]>>4]
+	return codec.PacketMode(blob)
 }
 
 // mixed returns a complete code and its size. Low values are frequent in
@@ -70,21 +72,7 @@ func Encode(ids []uint32, limit int, dynamic bool) ([]byte, int, error) {
 		return nil, 0, nil
 	}
 	if !dynamic {
-		n := min(len(ids), million.Lanes*((limit-2)/million.Size))
-		buf := make([]byte, 2, 2+((n+7)/8)*million.Size)
-		binary.BigEndian.PutUint16(buf, uint16(n))
-		for i := 0; i < n; i += million.Lanes {
-			var w million.Word
-			for j, x := range ids[i:min(i+million.Lanes, n)] {
-				w[j] = million.ID(x)
-			}
-			block, err := w.Pack()
-			if err != nil {
-				return nil, 0, err
-			}
-			buf = append(buf, block[:]...)
-		}
-		return buf, n, nil
+		return codec.EncodePacket(ids, limit, false)
 	}
 	var last [4096]uint16 // position + 1, with exact-ID check on collisions
 	var back [maxCount]uint16
@@ -259,28 +247,10 @@ func Decode(blob []byte) ([]uint32, error) {
 	if n == 0 {
 		return nil, errSize
 	}
-	body := blob[2:]
 	if mode == 0 {
-		if len(body) != (n+7)/8*million.Size {
-			return nil, errSize
-		}
-		out := make([]uint32, 0, n)
-		for len(body) > 0 {
-			w, err := million.Unpack(body[:million.Size])
-			if err != nil {
-				return nil, err
-			}
-			for _, x := range w {
-				if len(out) < n {
-					out = append(out, uint32(x))
-				} else if x != 0 {
-					return nil, errCode
-				}
-			}
-			body = body[million.Size:]
-		}
-		return out, nil
+		return codec.DecodePacket(blob)
 	}
+	body := blob[2:]
 	b := reader{data: body}
 	var base, high uint32
 	low := uint32(baseCount)

@@ -1,6 +1,7 @@
 // Package poolwire frames one living-vocabulary observation for a Nexum
-// payload. The caller verifies transport authenticity, sequence, state,
-// domain assignment and the decoded observation's expected shape.
+// payload. Fixed-word v1 payloads, envelope bounds, and profile/domain rules
+// delegate to base/codec, while dynamic v1 blocks preserve the historical
+// lab/living/packet bitstream pinned by lab/living/evidence snapshots.
 package poolwire
 
 import (
@@ -8,17 +9,18 @@ import (
 	"encoding/binary"
 	"errors"
 
+	"github.com/WillBeebe/cogitamus/base/codec"
 	"github.com/WillBeebe/cogitamus/lab/living/packet"
 )
 
 const (
-	version    = 0x10
+	version    = codec.EnvelopeVersion1 << 4
 	phrases    = 0x08
-	headerSize = 10
-	blockLimit = 2048
-	byteLimit  = 4096
-	maxDirect  = 1152
-	maxPhrases = 2304
+	headerSize = codec.HeaderSizeV1
+	blockLimit = codec.MaxBlockBytes
+	byteLimit  = codec.MaxPayloadBytes
+	maxDirect  = codec.MaxWindowIDs
+	maxPhrases = codec.MaxPhraseIDs
 )
 
 // ErrBudget signals that the encoded payload would exceed 4,096 bytes.
@@ -42,13 +44,29 @@ type Header struct {
 }
 
 func (h Header) valid() bool {
-	return h.Domain < 8 && h.Profile <= 6 && (!h.Phrases || h.Profile >= 2)
+	return h.Domain < codec.DomainCount && h.Profile <= codec.MaxProfile && (!h.Phrases || h.Profile >= codec.ProfileEqual)
 }
+
 func (h Header) validLength(n int) bool {
 	if h.Phrases {
 		return n > 0 && n <= maxPhrases
 	}
 	return n > 0 && n <= maxDirect && n%8 == 0
+}
+
+func (h Header) toCodec() codec.Header {
+	var flags uint8
+	if h.Phrases {
+		flags |= codec.FlagPhrases
+	}
+	return codec.Header{
+		Version:   codec.EnvelopeVersion1,
+		Domain:    h.Domain,
+		Profile:   h.Profile,
+		Flags:     flags,
+		StreamSeq: uint64(h.Sequence),
+		StateTag:  h.State,
+	}
 }
 
 // Pack serializes version, flags, domain, profile, sequence and state, then
@@ -60,6 +78,16 @@ func Pack(h Header, ids []uint32) ([]byte, error) {
 	if !h.validLength(len(ids)) {
 		return nil, errShape
 	}
+	if h.Profile == codec.ProfileFixed {
+		out, err := codec.PackEnvelope(h.toCodec(), ids, byteLimit)
+		if err != nil {
+			if errors.Is(err, codec.ErrEnvelopeTooLarge) || errors.Is(err, codec.ErrBudgetTooSmall) {
+				return nil, ErrBudget
+			}
+			return nil, err
+		}
+		return out, nil
+	}
 	out := make([]byte, headerSize, min(byteLimit, headerSize+16+(len(ids)*5+1)/2))
 	out[0] = version | h.Domain
 	if h.Phrases {
@@ -69,7 +97,7 @@ func Pack(h Header, ids []uint32) ([]byte, error) {
 	binary.BigEndian.PutUint32(out[2:6], h.Sequence)
 	binary.BigEndian.PutUint32(out[6:10], h.State)
 	for len(ids) > 0 {
-		block, n, err := packet.Encode(ids, blockLimit, h.Profile != 0)
+		block, n, err := packet.Encode(ids, blockLimit, true)
 		if err != nil {
 			return nil, err
 		}
@@ -99,6 +127,19 @@ func Unpack(data []byte) (Header, []uint32, error) {
 	if !h.valid() {
 		return Header{}, nil, errHeader
 	}
+	if h.Profile == codec.ProfileFixed {
+		env, err := codec.UnpackEnvelope(data)
+		if err != nil {
+			if errors.Is(err, codec.ErrEnvelopeTooLarge) {
+				return Header{}, nil, ErrBudget
+			}
+			return Header{}, nil, err
+		}
+		if env.Header.Version != codec.EnvelopeVersion1 || !h.validLength(len(env.IDs)) {
+			return Header{}, nil, errShape
+		}
+		return h, env.IDs, nil
+	}
 	maxIDs := maxDirect
 	if h.Phrases {
 		maxIDs = maxPhrases
@@ -115,7 +156,7 @@ func Unpack(data []byte) (Header, []uint32, error) {
 		}
 		block := rest[:size]
 		rest = rest[size:]
-		if (block[0]>>4 == 0) != (h.Profile == 0) {
+		if block[0]>>4 == 0 {
 			return Header{}, nil, errBlock
 		}
 		n := int(binary.BigEndian.Uint16(block) & 0xfff)
