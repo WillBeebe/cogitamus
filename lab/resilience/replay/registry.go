@@ -216,8 +216,16 @@ func evalNoiseCheck(cfg SwitchAdapterConfig, req router.CheckRequest) ([]spec.Ch
 
 	nc := cfg.NoiseConfig
 	if nc.MaxTurnSpan == 0 {
-		nc = noise.DefaultConfig()
+		nc.MaxTurnSpan = noise.DefaultMaxTurnSpan
 	}
+	if nc.MaxFlickerMs == 0 {
+		nc.MaxFlickerMs = noise.DefaultMaxFlickerMs
+	}
+	if nc.FlickerReason == "" {
+		nc.FlickerReason = spec.ReasonFlickerRepair
+	}
+	nc.Fields = slices.Clone(nc.Fields)
+	nc.Roles = slices.Clone(nc.Roles)
 	if role == spec.RoleAlternate && len(nc.Roles) == 0 {
 		nc.Roles = []spec.EstimateRole{spec.RoleAlternate}
 	}
@@ -287,7 +295,7 @@ func evalLateralCheck(cfg SwitchAdapterConfig, req router.CheckRequest) ([]spec.
 }
 
 func evalViewpointCheck(cfg SwitchAdapterConfig, req router.CheckRequest) ([]spec.Challenge, error) {
-	if req.Primary == nil {
+	if req.Primary == nil && req.Alternate == nil {
 		return nil, nil
 	}
 
@@ -298,7 +306,7 @@ func evalViewpointCheck(cfg SwitchAdapterConfig, req router.CheckRequest) ([]spe
 	mask := spec.ControlMask{Depth: true, Noise: true, Lateral: true, ThreeSixty: true}
 	edges := peerEdgesForMask(cfg.ChallengeEdges, mask)
 	plan := syntheticCheckPlan(req.EpisodeID, mask, edges, budgets)
-	primary := req.Primary.WithSyncedUnknowns()
+	primaryPtr := cloneSyncedPtr(req.Primary)
 
 	res, err := viewpoint.Evaluate(viewpoint.Input{
 		Plan:                     &plan,
@@ -308,7 +316,7 @@ func evalViewpointCheck(cfg SwitchAdapterConfig, req router.CheckRequest) ([]spe
 		Pass:                     int(req.Pass),
 		EpisodeID:                req.EpisodeID,
 		Turn:                     req.Turn,
-		Primary:                  &primary,
+		Primary:                  primaryPtr,
 		Alternate:                cloneSyncedPtr(req.Alternate),
 		PriorPrimary:             cloneSyncedSlice(req.PriorPrimary),
 		PriorAlternate:           cloneSyncedSlice(req.PriorAlternate),
@@ -328,12 +336,12 @@ func evalViewpointCheck(cfg SwitchAdapterConfig, req router.CheckRequest) ([]spe
 	}
 
 	filtered := res.Challenges
-	if cfg.PeerDiagnosisForMissingField {
+	if cfg.PeerDiagnosisForMissingField && primaryPtr != nil {
 		kept := make([]spec.Challenge, 0, len(filtered))
 		for _, ch := range filtered {
 			if ch.ReasonCode == spec.ReasonMirroredFrame &&
-				primaryFieldIsUnknown(&primary, ch.TargetField) &&
-				!hasPeerReasonForField(peers, primary.RevisionID, ch.TargetField, spec.ReasonMissingDependency) {
+				primaryFieldIsUnknown(primaryPtr, ch.TargetField) &&
+				!hasPeerReasonForField(peers, primaryPtr.RevisionID, ch.TargetField, spec.ReasonMissingDependency) {
 				continue
 			}
 			kept = append(kept, ch)

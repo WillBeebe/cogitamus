@@ -10,6 +10,7 @@ import (
 	"github.com/WillBeebe/cogitamus/lab/resilience/eval/grader"
 	"github.com/WillBeebe/cogitamus/lab/resilience/eval/stats"
 	"github.com/WillBeebe/cogitamus/lab/resilience/fari"
+	"github.com/WillBeebe/cogitamus/lab/resilience/sealed"
 	"github.com/WillBeebe/cogitamus/lab/resilience/spec"
 	"github.com/WillBeebe/cogitamus/lab/resilience/world/synth"
 )
@@ -21,6 +22,7 @@ type EpisodeSpec struct {
 	Plan             spec.RunPlan
 	Observations     []spec.Observation
 	Estimates        []spec.Estimate
+	ViewReadings     []synth.ViewReading
 	SeededChallenges []spec.Challenge
 	OfflineSchedule  router.OfflineSchedule
 	ObservationSlots map[string]spec.SlotID
@@ -139,8 +141,19 @@ func EpisodeFromSynthWorld(pub synth.PublicWorld, inj *faults.InjectionResult) (
 	obs := slices.Clone(pub.Observations)
 	obsSlots := make(map[string]spec.SlotID, len(obs))
 	damagedByObs := make(map[string]faults.DamagedObservation)
-	var offlineSlots []spec.SlotID
-	offlineSeen := make(map[spec.SlotID]bool)
+	minOfflineTurn := make(map[spec.SlotID]int)
+	recordOfflineTurn := func(slot spec.SlotID, turn int) {
+		if !slot.IsNeighborhoodSlot() {
+			return
+		}
+		if turn < 1 {
+			turn = 1
+		}
+		if prev, ok := minOfflineTurn[slot]; !ok || turn < prev {
+			minOfflineTurn[slot] = turn
+		}
+	}
+	scheduleNoise := make(map[string]map[spec.EstimateField]string)
 
 	if inj != nil {
 		obs = inj.WorkerObservations()
@@ -149,14 +162,31 @@ func EpisodeFromSynthWorld(pub synth.PublicWorld, inj *faults.InjectionResult) (
 			if d.Slot != "" {
 				obsSlots[d.Observation.ID] = d.Slot
 			}
-			if d.Offline && d.Slot.IsNeighborhoodSlot() && !offlineSeen[d.Slot] {
-				offlineSeen[d.Slot] = true
-				offlineSlots = append(offlineSlots, d.Slot)
+			if d.Offline {
+				recordOfflineTurn(d.Slot, d.Observation.Turn)
+			}
+		}
+		for _, ev := range inj.Schedule.Events {
+			switch ev.Kind {
+			case faults.KindWorkerLoss:
+				startTurn := int(ev.StartTick)
+				if startTurn < 1 {
+					startTurn = faults.DefaultOutageStartTurn
+				}
+				recordOfflineTurn(spec.SlotID(ev.TargetSlot), startTurn)
+			case faults.KindObservationNoise:
+				recordScheduleNoiseEvent(scheduleNoise, ev)
+			}
+		}
+		for _, slot := range inj.Truth.OfflineSlots {
+			if _, ok := minOfflineTurn[slot]; !ok {
+				recordOfflineTurn(slot, faults.DefaultOutageStartTurn)
 			}
 		}
 	}
 
 	estimates := make([]spec.Estimate, 0, len(pub.Views))
+	viewReadings := make([]synth.ViewReading, 0, len(pub.Views))
 	for _, vr := range pub.Views {
 		role := spec.RolePrimary
 		slot := spec.SlotPrimary
@@ -170,27 +200,50 @@ func EpisodeFromSynthWorld(pub synth.PublicWorld, inj *faults.InjectionResult) (
 
 		obj, col, horiz, vert, act := vr.Object, vr.Color, vr.Horizontal, vr.Vertical, vr.Action
 		status := spec.StatusTentative
+		offline := false
 		if d, hasDmg := damagedByObs[vr.ObservationID]; hasDmg {
 			if d.Offline {
+				offline = true
 				status = spec.StatusAbstained
 				obj, col, horiz, vert, act = spec.Unknown, spec.Unknown, spec.Unknown, spec.Unknown, spec.Unknown
-			} else if d.Corrupted && len(d.Fields) > 0 {
-				if v, ok := d.Fields[spec.FieldObject]; ok {
+			} else if d.Corrupted {
+				fields := d.Fields
+				if len(fields) == 0 {
+					fields = scheduleNoise[vr.ObservationID]
+				}
+				if v, ok := fields[spec.FieldObject]; ok {
 					obj = v
 				}
-				if v, ok := d.Fields[spec.FieldColor]; ok {
+				if v, ok := fields[spec.FieldColor]; ok {
 					col = v
 				}
-				if v, ok := d.Fields[spec.FieldHorizontal]; ok {
+				if v, ok := fields[spec.FieldHorizontal]; ok {
 					horiz = v
 				}
-				if v, ok := d.Fields[spec.FieldVertical]; ok {
+				if v, ok := fields[spec.FieldVertical]; ok {
 					vert = v
 				}
-				if v, ok := d.Fields[spec.FieldAction]; ok {
+				if v, ok := fields[spec.FieldAction]; ok {
 					act = v
 				}
 			}
+		}
+		if !offline {
+			if fromTurn, slotOff := minOfflineTurn[slot]; slotOff && (fromTurn <= 1 || vr.Turn >= fromTurn) {
+				offline = true
+				status = spec.StatusAbstained
+				obj, col, horiz, vert, act = spec.Unknown, spec.Unknown, spec.Unknown, spec.Unknown, spec.Unknown
+			}
+		}
+
+		if !offline {
+			vrCopy := vr
+			vrCopy.Object = obj
+			vrCopy.Color = col
+			vrCopy.Horizontal = horiz
+			vrCopy.Vertical = vert
+			vrCopy.Action = act
+			viewReadings = append(viewReadings, vrCopy)
 		}
 
 		est := spec.Estimate{
@@ -211,11 +264,19 @@ func EpisodeFromSynthWorld(pub synth.PublicWorld, inj *faults.InjectionResult) (
 		estimates = append(estimates, est)
 	}
 
+	var rules []router.SlotOfflineRule
+	for _, slot := range router.NeighborhoodSlots() {
+		if fromTurn, ok := minOfflineTurn[slot]; ok {
+			rules = append(rules, router.SlotOfflineRule{
+				Slot:     slot,
+				FromTurn: fromTurn,
+			})
+		}
+	}
 	var schedule router.OfflineSchedule
-	if len(offlineSlots) > 0 {
-		var err error
-		schedule, err = router.NewOfflineScheduleFromSlots(1, offlineSlots...)
-		if err != nil {
+	if len(rules) > 0 {
+		schedule = router.OfflineSchedule{Rules: rules}
+		if err := schedule.Validate(); err != nil {
 			return EpisodeSpec{}, fmt.Errorf("build offline schedule: %w", err)
 		}
 	}
@@ -237,6 +298,7 @@ func EpisodeFromSynthWorld(pub synth.PublicWorld, inj *faults.InjectionResult) (
 		Plan:             pub.Plan,
 		Observations:     obs,
 		Estimates:        estimates,
+		ViewReadings:     viewReadings,
 		OfflineSchedule:  schedule,
 		ObservationSlots: obsSlots,
 		Probes:           probes,
@@ -764,111 +826,6 @@ func EvaluateNegativeControls(opts ...AdapterOption) (NegativeControlsReport, er
 	}, nil
 }
 
-// AnswerProbes runs the deterministic blinded fresh reader over routed turn
-// resolutions and observations, using fari.DecideAbstain without touching ground truth.
-func AnswerProbes(ep EpisodeSpec, execRes router.EpisodeResult) ([]spec.ViewAnswer, error) {
-	turnByNum := make(map[int]router.TurnResult, len(execRes.Turns))
-	for _, tr := range execRes.Turns {
-		turnByNum[tr.Turn] = tr
-	}
-	availObs := make(map[string]spec.Observation, len(ep.Observations))
-	for _, obs := range ep.Observations {
-		if obs.Status == spec.ObsAvailable {
-			availObs[obs.ID] = obs
-		}
-	}
-
-	// Preserve probe input order normalized by QuestionID so output is deterministic.
-	probes := slices.Clone(ep.Probes)
-	slices.SortStableFunc(probes, func(a, b fari.PublicProbe) int {
-		if a.Turn != b.Turn {
-			if a.Turn < b.Turn {
-				return -1
-			}
-			return 1
-		}
-		return strings.Compare(a.QuestionID, b.QuestionID)
-	})
-
-	answers := make([]spec.ViewAnswer, 0, len(probes))
-	for _, p := range probes {
-		tr, hasTurn := turnByNum[p.Turn]
-		if !hasTurn {
-			viewDig, err := spec.CanonicalDigest(struct {
-				QuestionID string `json:"question_id"`
-				Turn       int    `json:"turn"`
-			}{QuestionID: p.QuestionID, Turn: p.Turn})
-			if err != nil {
-				return nil, err
-			}
-			ans := spec.ViewAnswer{
-				QuestionID:            p.QuestionID,
-				EpisodeID:             ep.EpisodeID,
-				ScopePin:              fmt.Sprintf("turn-%d-%s", p.Turn, p.TargetField),
-				ViewDigest:            viewDig,
-				AuthorizedEvidenceIDs: []string{},
-				Answer:                spec.Unknown,
-				AbstentionReason:      spec.AbstainNotObserved,
-				Citations:             []string{},
-				RetrievedBytes:        0,
-				CompletionTime:        10,
-				Deadline:              maxInt64(p.DeadlineTick, 1),
-			}
-			answers = append(answers, ans)
-			continue
-		}
-
-		rf := findResolvedField(tr.Resolution.Fields, p.TargetField)
-		authIDs := collectAvailableRefs(availObs, rf.UsedRefs, tr.Resolution.Resolved.SourceRefs)
-		val := rf.Value
-		hasConflict := rf.ConflictDetected && !rf.ConflictResolved
-		observed := val != "" && val != spec.Unknown && spec.IsValidAnswer(val) && rf.Outcome != fari.ResolveUnknown && len(authIDs) > 0
-
-		abstainReason := fari.DecideAbstain(fari.AbstainRouteInput{
-			InScope:      true,
-			Observed:     observed,
-			SupportCount: uint64(len(authIDs)),
-			Conflicting:  hasConflict,
-			Sufficient:   observed && !hasConflict,
-		})
-
-		answerStr := val
-		var citations []string
-		if abstainReason != "" {
-			answerStr = spec.Unknown
-			citations = []string{}
-		} else {
-			maxCite := spec.DefaultBudgets().MaxCitations
-			if maxCite > 0 && len(authIDs) > maxCite {
-				citations = slices.Clone(authIDs[:maxCite])
-			} else {
-				citations = slices.Clone(authIDs)
-			}
-		}
-
-		deadline := maxInt64(p.DeadlineTick, 1)
-		compTime := minInt64(int64(p.Turn)*50+10, deadline)
-		ans := spec.ViewAnswer{
-			QuestionID:            p.QuestionID,
-			EpisodeID:             ep.EpisodeID,
-			ScopePin:              fmt.Sprintf("turn-%d-%s", p.Turn, p.TargetField),
-			ViewDigest:            tr.Resolution.ViewDigest,
-			AuthorizedEvidenceIDs: authIDs,
-			Answer:                answerStr,
-			AbstentionReason:      abstainReason,
-			Citations:             citations,
-			RetrievedBytes:        len(authIDs) * 64,
-			CompletionTime:        compTime,
-			Deadline:              deadline,
-		}
-		if err := ans.Validate(); err != nil {
-			return nil, fmt.Errorf("validate answer for probe %s: %w", p.QuestionID, err)
-		}
-		answers = append(answers, ans)
-	}
-	return answers, nil
-}
-
 func commitBranchExecution(
 	ep EpisodeSpec,
 	cond router.LogicalCondition,
@@ -1358,4 +1315,30 @@ func minInt64(a, b int64) int64 {
 		return a
 	}
 	return b
+}
+
+func recordScheduleNoiseEvent(out map[string]map[spec.EstimateField]string, ev sealed.FaultEvent) {
+	field := spec.EstimateField(ev.Params["field"])
+	target := ev.Params["target"]
+	if !field.Valid() || target == "" {
+		return
+	}
+	var ids []string
+	if id := ev.Params["observation_id"]; id != "" {
+		ids = append(ids, id)
+	}
+	if list := ev.Params["observations"]; list != "" {
+		for _, part := range strings.Split(list, ",") {
+			part = strings.TrimSpace(part)
+			if part != "" {
+				ids = append(ids, part)
+			}
+		}
+	}
+	for _, id := range ids {
+		if out[id] == nil {
+			out[id] = make(map[spec.EstimateField]string)
+		}
+		out[id][field] = target
+	}
 }

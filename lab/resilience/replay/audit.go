@@ -194,6 +194,7 @@ func VerifyWorkerPermutationInvariance(pub synth.PublicWorld, resolutions []spec
 	}
 	slices.Reverse(permEp.Observations)
 	slices.Reverse(permEp.Estimates)
+	slices.Reverse(permEp.ViewReadings)
 	slices.Reverse(permEp.Probes)
 
 	conds, _ := router.EnumerateLogicalConditions()
@@ -269,11 +270,27 @@ func EvaluateSynthPanel(worlds []synth.GeneratedWorld, regime spec.NoiseRegime, 
 			return SynthEvaluationReport{}, err
 		}
 		cfg := faults.ConfigFromRunPlan(w.Public.Plan, regime, offlineSlots)
-		slotByKey := make(map[string]spec.SlotID, len(w.Public.Observations))
-		for id, slot := range epHealthy.ObservationSlots {
-			slotByKey[id] = slot
+		viewByObs := make(map[string]synth.ViewReading, len(w.Public.Views))
+		for _, vr := range w.Public.Views {
+			viewByObs[vr.ObservationID] = vr
 		}
-		inj, err := faults.InjectObservations(cfg, w.Public.Observations, slotByKey)
+		inputs := make([]faults.ObservationInput, len(w.Public.Observations))
+		for i, obs := range w.Public.Observations {
+			vr := viewByObs[obs.ID]
+			inputs[i] = faults.ObservationInput{
+				Observation: obs,
+				Slot:        epHealthy.ObservationSlots[obs.ID],
+				SourceID:    obs.SourceRoot,
+				Fields: map[spec.EstimateField]string{
+					spec.FieldObject:     vr.Object,
+					spec.FieldColor:      vr.Color,
+					spec.FieldHorizontal: vr.Horizontal,
+					spec.FieldVertical:   vr.Vertical,
+					spec.FieldAction:     vr.Action,
+				},
+			}
+		}
+		inj, err := faults.Inject(cfg, inputs)
 		if err != nil {
 			return SynthEvaluationReport{}, fmt.Errorf("inject faults world %d: %w", wIdx, err)
 		}
@@ -297,11 +314,11 @@ func EvaluateSynthPanel(worlds []synth.GeneratedWorld, regime spec.NoiseRegime, 
 				return SynthEvaluationReport{}, err
 			}
 			if cond.ReviewMode == spec.ReviewPrivate {
-				cleanPriv[idx] = hBr.GradeReport.UsefulRate * 100.0
-				dmgPriv[idx] = dBr.GradeReport.UsefulRate * 100.0
+				cleanPriv[idx] = hBr.GradeReport.UsefulRate
+				dmgPriv[idx] = dBr.GradeReport.UsefulRate
 			} else {
-				cleanOver[idx] = hBr.GradeReport.UsefulRate * 100.0
-				dmgOver[idx] = dBr.GradeReport.UsefulRate * 100.0
+				cleanOver[idx] = hBr.GradeReport.UsefulRate
+				dmgOver[idx] = dBr.GradeReport.UsefulRate
 			}
 			if cond.ReviewMode == spec.ReviewOverlapping && cond.Mask.Depth && cond.Mask.Noise && cond.Mask.Lateral && cond.Mask.ThreeSixty {
 				hDNLC = *hBr.GradeReport
@@ -318,11 +335,7 @@ func EvaluateSynthPanel(worlds []synth.GeneratedWorld, regime spec.NoiseRegime, 
 			}
 			firstTwinComp = tc
 
-			var unitScores [stats.MaskCount]float64
-			for i := 0; i < stats.MaskCount; i++ {
-				unitScores[i] = dmgOver[i] / 100.0
-			}
-			decomp, err := grader.ComputeDecomposition(unitScores)
+			decomp, err := grader.ComputeDecomposition(dmgOver)
 			if err != nil {
 				return SynthEvaluationReport{}, err
 			}
@@ -423,24 +436,14 @@ func ReplayHistoricalArchive(testdataDir string, studyID historical.StudyID, opt
 	}
 	var prim, alt *spec.Estimate
 	turn := 1
-	var estKeys []string
-	for k := range h.Estimates {
-		estKeys = append(estKeys, k)
+	if qwenEsts, ok := h.Estimates["qwen"]; ok && len(qwenEsts) > 0 {
+		e := qwenEsts[0].Estimate.WithSyncedUnknowns()
+		e.Role = spec.RolePrimary
+		turn = e.Turn
+		prim = &e
 	}
-	slices.Sort(estKeys)
-	if len(estKeys) > 0 {
-		for _, re := range h.Estimates[estKeys[0]] {
-			e := re.Estimate.WithSyncedUnknowns()
-			e.Role = spec.RolePrimary
-			if prim == nil {
-				turn = e.Turn
-				prim = &e
-				break
-			}
-		}
-	}
-	if len(estKeys) > 1 {
-		for _, re := range h.Estimates[estKeys[1]] {
+	if lunaEsts, ok := h.Estimates["luna"]; ok {
+		for _, re := range lunaEsts {
 			if re.Estimate.Turn == turn {
 				e := re.Estimate.WithSyncedUnknowns()
 				e.Role = spec.RoleAlternate
@@ -450,7 +453,9 @@ func ReplayHistoricalArchive(testdataDir string, studyID historical.StudyID, opt
 		}
 	}
 	if alt != nil && len(alt.SourceRefs) > 0 {
-		obsSlots[alt.SourceRefs[0]] = spec.SlotAlternate
+		if prim == nil || !slices.Contains(prim.SourceRefs, alt.SourceRefs[0]) {
+			obsSlots[alt.SourceRefs[0]] = spec.SlotAlternate
+		}
 	}
 
 	routedTurn, err := r.RouteTurn(router.TurnInput{

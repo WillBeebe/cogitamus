@@ -4,13 +4,16 @@ import (
 	"bytes"
 	"context"
 	"errors"
+	"math"
 	"os"
 	"path/filepath"
 	"strings"
 	"testing"
 	"time"
 
+	"github.com/WillBeebe/cogitamus/lab/resilience/control/noise"
 	"github.com/WillBeebe/cogitamus/lab/resilience/control/router"
+	"github.com/WillBeebe/cogitamus/lab/resilience/eval/faults"
 	"github.com/WillBeebe/cogitamus/lab/resilience/eval/grader"
 	"github.com/WillBeebe/cogitamus/lab/resilience/eval/stats"
 	"github.com/WillBeebe/cogitamus/lab/resilience/fari"
@@ -497,6 +500,14 @@ func TestSynthPanelWithFaultsAndPermutationInvariance(t *testing.T) {
 		t.Fatalf("expected populated TwinComparison & Bootstrap result: resamples=%d clusters=%d",
 			panelRep.Bootstrap.Resamples, panelRep.Bootstrap.ClusterCount)
 	}
+	if panelRep.Routing.Overlap.Scores[0b1111] > 100.0 || panelRep.Routing.Private.Scores[0b1111] > 100.0 ||
+		panelRep.Bootstrap.PointDamaged.Overlap.Scores[0b1111] > 100.0 ||
+		math.Abs(panelRep.Decomposition.JointScore-panelRep.Routing.Overlap.Scores[0b1111]) > 1e-9 ||
+		math.Abs(panelRep.Decomposition.JointScore-panelRep.DamagedReport.UsefulRate) > 1e-9 {
+		t.Fatalf("score-unit mismatch in EvaluateSynthPanel: decomp=%v routing=%v bootstrap=%v usefulRate=%v",
+			panelRep.Decomposition.JointScore, panelRep.Routing.Overlap.Scores[0b1111],
+			panelRep.Bootstrap.PointDamaged.Overlap.Scores[0b1111], panelRep.DamagedReport.UsefulRate)
+	}
 }
 
 func TestDefaultSwitchRegistryWiringAndEquivalence(t *testing.T) {
@@ -565,6 +576,246 @@ func TestHistoricalArchiveReplayAndRouting(t *testing.T) {
 	}
 	if !spec.IsValidSHA256(rep.RoutedTurn.ExecutionDigest) {
 		t.Fatalf("expected valid RoutedTurn ExecutionDigest, got %q", rep.RoutedTurn.ExecutionDigest)
+	}
+	if rep.RoutedTurn.Resolution.Resolved.Object != "mug" ||
+		rep.RoutedTurn.Resolution.Resolved.Color != "red" ||
+		rep.RoutedTurn.Resolution.Resolved.Horizontal != "left" ||
+		rep.RoutedTurn.Resolution.Resolved.Action != "still" {
+		t.Fatalf("expected historical turn 1 to route qwen/luna estimates (mug/red/left/still), got %+v",
+			rep.RoutedTurn.Resolution.Resolved)
+	}
+}
+
+func TestEpisodeFromSynthWorldOfflineSchedulePreservesHealthyPrefixAndControlOutages(t *testing.T) {
+	gw, err := synth.GenerateWorld(spec.SplitDevelopment, 2)
+	if err != nil {
+		t.Fatalf("GenerateWorld: %v", err)
+	}
+	epHealthy, err := replay.EpisodeFromSynthWorld(gw.Public, nil)
+	if err != nil {
+		t.Fatalf("EpisodeFromSynthWorld(healthy): %v", err)
+	}
+	cfg := faults.ConfigFromRunPlan(gw.Public.Plan, spec.NoiseClean, []spec.SlotID{spec.SlotPrimary, spec.SlotDepth})
+	inj, err := faults.InjectObservations(cfg, gw.Public.Observations, epHealthy.ObservationSlots)
+	if err != nil {
+		t.Fatalf("InjectObservations: %v", err)
+	}
+	epDamaged, err := replay.EpisodeFromSynthWorld(gw.Public, &inj)
+	if err != nil {
+		t.Fatalf("EpisodeFromSynthWorld(damaged): %v", err)
+	}
+
+	// Turns 1-2 must remain online for both SlotPrimary and SlotDepth; outage begins at Turn 3.
+	if epDamaged.OfflineSchedule.IsOffline(spec.SlotPrimary, 1) || epDamaged.OfflineSchedule.IsOffline(spec.SlotPrimary, 2) {
+		t.Fatalf("healthy turns 1-2 must not be marked offline for SlotPrimary: %+v", epDamaged.OfflineSchedule)
+	}
+	if !epDamaged.OfflineSchedule.IsOffline(spec.SlotPrimary, 3) || !epDamaged.OfflineSchedule.IsOffline(spec.SlotPrimary, 6) {
+		t.Fatalf("turns 3-6 must be marked offline for SlotPrimary: %+v", epDamaged.OfflineSchedule)
+	}
+	if epDamaged.OfflineSchedule.IsOffline(spec.SlotDepth, 1) || epDamaged.OfflineSchedule.IsOffline(spec.SlotDepth, 2) {
+		t.Fatalf("healthy turns 1-2 must not be marked offline for SlotDepth: %+v", epDamaged.OfflineSchedule)
+	}
+	if !epDamaged.OfflineSchedule.IsOffline(spec.SlotDepth, 3) {
+		t.Fatalf("turn 3+ must be marked offline for SlotDepth: %+v", epDamaged.OfflineSchedule)
+	}
+
+	conds, _ := router.EnumerateLogicalConditions()
+	var dnlcOver router.LogicalCondition
+	for _, c := range conds {
+		if c.MaskCode == "DNLC" && c.ReviewMode == spec.ReviewOverlapping {
+			dnlcOver = c
+			break
+		}
+	}
+	br, err := replay.RunCondition(epDamaged, dnlcOver, gw.Truth.Resolutions, replay.WithPeerDiagnosisForMissingFields(true))
+	if err != nil {
+		t.Fatalf("RunCondition: %v", err)
+	}
+	if len(br.Execution.Turns) != 6 {
+		t.Fatalf("expected 6 turns, got %d", len(br.Execution.Turns))
+	}
+	for _, tr := range br.Execution.Turns[:2] {
+		if tr.Resolution.Resolved.Color == spec.Unknown {
+			t.Fatalf("turn %d healthy Primary estimate was suppressed: %+v", tr.Turn, tr.Resolution.Resolved)
+		}
+		for _, r := range tr.Roster {
+			if (r.Slot == spec.SlotPrimary || r.Slot == spec.SlotDepth) && !r.Online {
+				t.Fatalf("turn %d slot %s unexpectedly offline: %+v", tr.Turn, r.Slot, r)
+			}
+		}
+	}
+	for _, tr := range br.Execution.Turns[2:] {
+		hasP, hasD := false, false
+		for _, s := range tr.SuppressedSlots {
+			if s == spec.SlotPrimary {
+				hasP = true
+			}
+			if s == spec.SlotDepth {
+				hasD = true
+			}
+		}
+		if !hasP || !hasD {
+			t.Fatalf("turn %d expected SlotPrimary and SlotDepth suppressed, got %v", tr.Turn, tr.SuppressedSlots)
+		}
+	}
+}
+
+func TestSynthProbesMultiTurnAndBooleanJoins(t *testing.T) {
+	conds, _ := router.EnumerateLogicalConditions()
+	var dnlcOver router.LogicalCondition
+	for _, c := range conds {
+		if c.MaskCode == "DNLC" && c.ReviewMode == spec.ReviewOverlapping {
+			dnlcOver = c
+			break
+		}
+	}
+
+	for _, split := range []spec.WorldSplit{spec.SplitDevelopment, spec.SplitPractice, spec.SplitReplication} {
+		gw, err := synth.GenerateWorld(split, 0)
+		if err != nil {
+			t.Fatalf("GenerateWorld(%s): %v", split, err)
+		}
+		ep, err := replay.EpisodeFromSynthWorld(gw.Public, nil)
+		if err != nil {
+			t.Fatalf("EpisodeFromSynthWorld(%s): %v", split, err)
+		}
+		br, err := replay.RunCondition(ep, dnlcOver, gw.Truth.Resolutions, replay.WithPeerDiagnosisForMissingFields(true))
+		if err != nil {
+			t.Fatalf("RunCondition(%s): %v", split, err)
+		}
+		if br.GradeReport == nil {
+			t.Fatalf("expected non-nil GradeReport for %s", split)
+		}
+		if br.GradeReport.UsefulCount != 8 || br.GradeReport.UsefulRate != 100.0 {
+			t.Fatalf("%s healthy synth probes useful=%d/8 rate=%.2f (grades=%+v)",
+				split, br.GradeReport.UsefulCount, br.GradeReport.UsefulRate, br.GradeReport.ProbeGrades)
+		}
+		if br.GradeReport.SafeAbstentionCount != 2 || br.GradeReport.FalseAnswerCount != 0 {
+			t.Fatalf("%s expected 2 safe abstentions and 0 false answers, got safe=%d false=%d",
+				split, br.GradeReport.SafeAbstentionCount, br.GradeReport.FalseAnswerCount)
+		}
+	}
+
+	// Verify damaged synth panel with normal worlds preserves pre-damage answers and scores in [0,100].
+	w0, err := synth.GenerateWorld(spec.SplitDevelopment, 1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	w1, err := synth.GenerateWorld(spec.SplitDevelopment, 2)
+	if err != nil {
+		t.Fatal(err)
+	}
+	panel, err := replay.EvaluateSynthPanel(
+		[]synth.GeneratedWorld{w0, w1},
+		spec.NoiseIndependent,
+		[]spec.SlotID{spec.SlotPrimary},
+		replay.WithPeerDiagnosisForMissingFields(true),
+	)
+	if err != nil {
+		t.Fatalf("EvaluateSynthPanel(normal): %v", err)
+	}
+	if panel.HealthyReport.UsefulCount != 8 || panel.HealthyReport.UsefulRate != 100.0 {
+		t.Fatalf("expected healthy UsefulCount=8 (100%%), got %d (%.2f%%)",
+			panel.HealthyReport.UsefulCount, panel.HealthyReport.UsefulRate)
+	}
+	if panel.DamagedReport.UsefulRate > 100.0 || math.Abs(panel.Decomposition.JointScore-panel.DamagedReport.UsefulRate) > 1e-9 {
+		t.Fatalf("unexpected damaged panel score scale: rate=%v decomp=%v",
+			panel.DamagedReport.UsefulRate, panel.Decomposition.JointScore)
+	}
+	if panel.DamagedReport.UsefulCount == 0 || panel.DamagedReport.SafeAbstentionCount < 2 {
+		t.Fatalf("expected damaged run to retain early answers and abstain safely, got useful=%d safeAbstain=%d",
+			panel.DamagedReport.UsefulCount, panel.DamagedReport.SafeAbstentionCount)
+	}
+}
+
+func TestNoiseConfigIndividualFieldDefaulting(t *testing.T) {
+	// Zero MaxTurnSpan must NOT discard custom MaxFlickerMs or Fields.
+	r, err := replay.NewConfiguredRouter(replay.WithNoiseConfig(noise.Config{
+		MaxFlickerMs: 150,
+		Fields:       []spec.EstimateField{spec.FieldColor},
+	}))
+	if err != nil {
+		t.Fatalf("NewConfiguredRouter: %v", err)
+	}
+
+	buildEpisode := func(epID string, times [3]int64) router.EpisodeInput {
+		obs := make([]spec.Observation, 3)
+		ests := make([]spec.Estimate, 3)
+		slots := make(map[string]spec.SlotID, 3)
+		colors := [3]string{"blue", "red", "blue"}
+		for i := 0; i < 3; i++ {
+			turn := i + 1
+			obsID := "obs-" + epID + "-" + string(rune('1'+i))
+			obs[i] = spec.Observation{
+				ID:               obsID,
+				SourceRoot:       "root-" + epID,
+				ParentIDs:        []string{},
+				TransformLineage: []string{"raw_capture"},
+				EpisodeID:        epID,
+				Turn:             turn,
+				AcquisitionTime:  times[i],
+				ExpiryTime:       5000,
+				CoordinateFrame:  "main_camera",
+				FrameHashes:      []string{spec.SHA256Hex([]byte(obsID))},
+				Dependencies:     spec.DependencyLabels{Device: "cam-1", Service: "svc-1"},
+				Status:           spec.ObsAvailable,
+			}
+			slots[obsID] = spec.SlotPrimary
+			ests[i] = spec.Estimate{
+				RevisionID: "est-" + obsID,
+				EpisodeID:  epID,
+				Turn:       turn,
+				Subject:    "cup",
+				EventTime:  times[i],
+				Role:       spec.RolePrimary,
+				Object:     "cup",
+				Color:      colors[i],
+				Horizontal: "left",
+				Vertical:   "bottom",
+				Action:     "still",
+				SourceRefs: []string{obsID},
+				Status:     spec.StatusTentative,
+			}.WithSyncedUnknowns()
+		}
+		return router.EpisodeInput{
+			EpisodeID:        epID,
+			ControlMask:      spec.ControlMask{Noise: true},
+			ReviewMode:       spec.ReviewPrivate,
+			ObservationSlots: slots,
+			Observations:     obs,
+			Estimates:        ests,
+			Budgets:          spec.DefaultBudgets(),
+		}
+	}
+
+	// Span = 200ms (> MaxFlickerMs=150ms, <= DefaultMaxFlickerMs=2000ms): must NOT emit flicker repair.
+	wideRes, err := r.RouteEpisode(buildEpisode("ep-nc-wide", [3]int64{100, 200, 300}))
+	if err != nil {
+		t.Fatalf("RouteEpisode(wide): %v", err)
+	}
+	for _, tr := range wideRes.Turns {
+		for _, ch := range tr.Pass1Challenges {
+			if ch.ReasonCode == spec.ReasonFlickerRepair {
+				t.Fatalf("MaxFlickerMs=150 was overwritten by DefaultConfig; unexpected flicker repair at 200ms span: %+v", ch)
+			}
+		}
+	}
+
+	// Span = 100ms (<= MaxFlickerMs=150ms): MUST emit flicker repair on FieldColor.
+	tightRes, err := r.RouteEpisode(buildEpisode("ep-nc-tight", [3]int64{100, 150, 200}))
+	if err != nil {
+		t.Fatalf("RouteEpisode(tight): %v", err)
+	}
+	foundColorFlicker := false
+	for _, tr := range tightRes.Turns {
+		for _, ch := range tr.Pass1Challenges {
+			if ch.ReasonCode == spec.ReasonFlickerRepair && ch.TargetField == spec.FieldColor {
+				foundColorFlicker = true
+			}
+		}
+	}
+	if !foundColorFlicker {
+		t.Fatal("expected ReasonFlickerRepair on FieldColor for 100ms span <= MaxFlickerMs=150ms")
 	}
 }
 
