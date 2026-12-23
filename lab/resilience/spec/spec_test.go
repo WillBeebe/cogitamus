@@ -138,6 +138,42 @@ func TestManifestAndHistoricalPin(t *testing.T) {
 	if err := spec.VerifyManifest(badBoundary); !errors.Is(err, spec.ErrManifestMismatch) {
 		t.Fatalf("expected ErrManifestMismatch on boundary weakening, got %v", err)
 	}
+
+	// VerifyRepoManifests bounds file reads with io.LimitReader and rejects oversized manifests.
+	tmpRoot := t.TempDir()
+	specDir := filepath.Join(tmpRoot, filepath.Dir(spec.SpecManifestRelPath))
+	histDir := filepath.Join(tmpRoot, filepath.Dir(spec.HistoricalManifestPath))
+	if err := os.MkdirAll(specDir, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.MkdirAll(histDir, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	oversizedSpec := bytes.Repeat([]byte(" "), spec.MaxContractBytes+1)
+	if err := os.WriteFile(filepath.Join(tmpRoot, spec.SpecManifestRelPath), oversizedSpec, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if err := spec.VerifyRepoManifests(tmpRoot); !errors.Is(err, spec.ErrManifestMismatch) || !errors.Is(err, spec.ErrBudgetExceeded) {
+		t.Fatalf("expected ErrManifestMismatch + ErrBudgetExceeded on oversized spec manifest, got %v", err)
+	}
+
+	specBytes, err := os.ReadFile(filepath.Join(repoRoot, spec.SpecManifestRelPath))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(tmpRoot, spec.SpecManifestRelPath), specBytes, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	oversizedHist := bytes.Repeat([]byte(" "), 256*1024+1)
+	if err := os.WriteFile(filepath.Join(tmpRoot, spec.HistoricalManifestPath), oversizedHist, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if err := spec.VerifyRepoManifests(tmpRoot); !errors.Is(err, spec.ErrManifestMismatch) || !errors.Is(err, spec.ErrBudgetExceeded) {
+		t.Fatalf("expected ErrManifestMismatch + ErrBudgetExceeded on oversized historical manifest, got %v", err)
+	}
+	if err := spec.VerifyHistoricalManifestBytes(oversizedHist); !errors.Is(err, spec.ErrManifestMismatch) || !errors.Is(err, spec.ErrBudgetExceeded) {
+		t.Fatalf("expected ErrManifestMismatch + ErrBudgetExceeded in VerifyHistoricalManifestBytes, got %v", err)
+	}
 }
 
 func TestDerivedRootsAndObservationIsolation(t *testing.T) {
@@ -555,6 +591,64 @@ func TestDecodeCanonicalStrictness(t *testing.T) {
 	huge := bytes.Repeat([]byte(" "), spec.MaxContractBytes+1)
 	if err := spec.DecodeCanonical(huge, &dst); !errors.Is(err, spec.ErrBudgetExceeded) {
 		t.Fatalf("expected ErrBudgetExceeded for oversized input, got %v", err)
+	}
+
+	// JSON null payload rejected even when dst is pre-populated with a valid contract.
+	prePopulated := ep.Answers[0]
+	if err := spec.DecodeValidated([]byte("null"), &prePopulated); !errors.Is(err, spec.ErrInvalidContract) {
+		t.Fatalf("expected ErrInvalidContract for DecodeValidated(null) on pre-populated dst, got %v", err)
+	}
+	if err := spec.DecodeCanonical([]byte("null"), &prePopulated); !errors.Is(err, spec.ErrInvalidContract) {
+		t.Fatalf("expected ErrInvalidContract for DecodeCanonical(null) on pre-populated dst, got %v", err)
+	}
+
+	// Empty JSON object cannot inherit pre-populated fields on dst.
+	if err := spec.DecodeValidated([]byte("{}"), &prePopulated); !errors.Is(err, spec.ErrInvalidID) {
+		t.Fatalf("expected ErrInvalidID for DecodeValidated({}) on pre-populated dst, got %v", err)
+	}
+
+	// Null sub-object on pre-populated dst cannot reuse prior valid fields.
+	planRaw, err := ep.Plan.CanonicalJSON()
+	if err != nil {
+		t.Fatal(err)
+	}
+	nullBudgetsRaw := injectJSONField(t, planRaw, "budgets", nil)
+	prePopPlan := ep.Plan
+	if err := spec.DecodeValidated(nullBudgetsRaw, &prePopPlan); !errors.Is(err, spec.ErrBudgetExceeded) {
+		t.Fatalf("expected ErrBudgetExceeded when decoding null budgets onto pre-populated RunPlan, got %v", err)
+	}
+
+	// Invalid destination pointers rejected cleanly without panicking.
+	if err := spec.DecodeValidated(raw, nil); !errors.Is(err, spec.ErrInvalidContract) {
+		t.Fatalf("expected ErrInvalidContract for nil dst, got %v", err)
+	}
+	if err := spec.DecodeValidated(raw, (*spec.ViewAnswer)(nil)); !errors.Is(err, spec.ErrInvalidContract) {
+		t.Fatalf("expected ErrInvalidContract for typed nil dst, got %v", err)
+	}
+	if err := spec.DecodeValidated(raw, spec.ViewAnswer{}); !errors.Is(err, spec.ErrInvalidContract) {
+		t.Fatalf("expected ErrInvalidContract for non-pointer dst, got %v", err)
+	}
+
+	// CanonicalJSON and CanonicalDigest reject nil and typed-nil pointers without panicking.
+	if _, err := spec.CanonicalJSON(nil); !errors.Is(err, spec.ErrInvalidContract) {
+		t.Fatalf("expected ErrInvalidContract for CanonicalJSON(nil), got %v", err)
+	}
+	if _, err := spec.CanonicalJSON((*spec.RunPlan)(nil)); !errors.Is(err, spec.ErrInvalidContract) {
+		t.Fatalf("expected ErrInvalidContract for CanonicalJSON((*RunPlan)(nil)), got %v", err)
+	}
+	if _, err := spec.CanonicalDigest((*spec.RunPlan)(nil)); !errors.Is(err, spec.ErrInvalidContract) {
+		t.Fatalf("expected ErrInvalidContract for CanonicalDigest((*RunPlan)(nil)), got %v", err)
+	}
+	var nilPlanPtr *spec.RunPlan
+	if _, err := spec.CanonicalJSON(&nilPlanPtr); !errors.Is(err, spec.ErrInvalidContract) {
+		t.Fatalf("expected ErrInvalidContract for CanonicalJSON(&nilPlanPtr), got %v", err)
+	}
+	ptrRaw, err := spec.CanonicalJSON(&ep.Plan)
+	if err != nil {
+		t.Fatalf("CanonicalJSON(&ep.Plan) failed: %v", err)
+	}
+	if !bytes.Equal(ptrRaw, planRaw) {
+		t.Fatalf("CanonicalJSON(&ep.Plan) mismatch vs ep.Plan.CanonicalJSON()")
 	}
 }
 

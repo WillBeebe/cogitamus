@@ -8,6 +8,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"reflect"
 	"strings"
 )
 
@@ -25,22 +26,46 @@ type canonicalNormalizer interface {
 	normalizedAny() any
 }
 
+func validateAny(v any) (reflect.Value, any, error) {
+	if v == nil {
+		return reflect.Value{}, nil, fmt.Errorf("%w: nil value", ErrInvalidContract)
+	}
+	rv := reflect.ValueOf(v)
+	deepestNonNil := v
+	for rv.Kind() == reflect.Pointer {
+		if rv.IsNil() {
+			return reflect.Value{}, nil, fmt.Errorf("%w: nil pointer", ErrInvalidContract)
+		}
+		deepestNonNil = rv.Interface()
+		rv = rv.Elem()
+	}
+	if val, ok := deepestNonNil.(validator); ok {
+		if err := val.Validate(); err != nil {
+			return reflect.Value{}, nil, err
+		}
+	} else if val, ok := rv.Interface().(validator); ok {
+		if err := val.Validate(); err != nil {
+			return reflect.Value{}, nil, err
+		}
+	}
+	return rv, deepestNonNil, nil
+}
+
 // CanonicalJSON validates v (when it implements Validate() error) and returns
 // deterministic, compact JSON with lexicographically sorted object keys and
 // unescaped HTML characters.
 func CanonicalJSON(v any) ([]byte, error) {
-	if v == nil {
-		return nil, fmt.Errorf("%w: nil value", ErrInvalidContract)
+	rv, deepestNonNil, err := validateAny(v)
+	if err != nil {
+		return nil, err
 	}
-	if val, ok := v.(validator); ok {
-		if err := val.Validate(); err != nil {
-			return nil, err
-		}
+	target := rv.Interface()
+	if norm, ok := target.(canonicalNormalizer); ok {
+		target = norm.normalizedAny()
+	} else if norm, ok := deepestNonNil.(canonicalNormalizer); ok {
+		target = norm.normalizedAny()
 	}
-	if norm, ok := v.(canonicalNormalizer); ok {
-		v = norm.normalizedAny()
-	}
-	raw, err := json.Marshal(v)
+	raw, err := json.Marshal(target)
 	if err != nil {
 		return nil, err
 	}
@@ -76,6 +101,10 @@ func DecodeValidated(raw []byte, dst any) error {
 }
 
 func decodeJSON(raw []byte, dst any, requireCanonical bool) error {
+	rv := reflect.ValueOf(dst)
+	if !rv.IsValid() || rv.Kind() != reflect.Pointer || rv.IsNil() {
+		return fmt.Errorf("%w: destination must be a non-nil pointer", ErrInvalidContract)
+	}
 	if len(raw) == 0 {
 		return fmt.Errorf("%w: empty payload", ErrNonCanonical)
 	}
@@ -85,6 +114,9 @@ func decodeJSON(raw []byte, dst any, requireCanonical bool) error {
 	parsed, err := parseStrictJSON(raw, true)
 	if err != nil {
 		return err
+	}
+	if parsed == nil {
+		return fmt.Errorf("%w: null JSON payload", ErrInvalidContract)
 	}
 	if requireCanonical {
 		canonical, err := encodeSortedJSON(parsed)
@@ -96,6 +128,7 @@ func decodeJSON(raw []byte, dst any, requireCanonical bool) error {
 		}
 	}
 
+	rv.Elem().SetZero()
 	dec := json.NewDecoder(bytes.NewReader(raw))
 	dec.DisallowUnknownFields()
 	if err := dec.Decode(dst); err != nil {
@@ -104,10 +137,8 @@ func decodeJSON(raw []byte, dst any, requireCanonical bool) error {
 	if err := checkTrailingEOF(dec); err != nil {
 		return err
 	}
-	if val, ok := dst.(validator); ok {
-		if err := val.Validate(); err != nil {
-			return err
-		}
+	if _, _, err := validateAny(dst); err != nil {
+		return err
 	}
 	if requireCanonical {
 		reEncoded, err := CanonicalJSON(dst)

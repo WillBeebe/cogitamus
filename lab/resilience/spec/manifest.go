@@ -5,6 +5,7 @@ import (
 	_ "embed"
 	"encoding/json"
 	"fmt"
+	"io"
 	"io/fs"
 	"os"
 	"slices"
@@ -21,6 +22,8 @@ const (
 	CogitamusBaseRev          = "4a4c4a7aab8d8a06e057187269287ca8ede66d28"
 	CogitamusHistoricalCommit = "48a691ca4e38980784370645ff6dd8e8dbe69473"
 	SpecManifestRelPath       = "lab/resilience/spec/manifest.json"
+
+	maxHistoricalManifestBytes = 256 * 1024
 )
 
 //go:embed manifest.json
@@ -271,6 +274,9 @@ func VerifyEmbeddedManifest() error {
 // lab/resilience/world/historical/testdata/MANIFEST.json against the pinned
 // SHA-256 digest and source metadata.
 func VerifyHistoricalManifestBytes(raw []byte) error {
+	if len(raw) > maxHistoricalManifestBytes {
+		return fmt.Errorf("%w: historical MANIFEST.json exceeds %d bytes: %w", ErrManifestMismatch, maxHistoricalManifestBytes, ErrBudgetExceeded)
+	}
 	gotSHA := SHA256Hex(raw)
 	if gotSHA != HistoricalManifestSHA256 {
 		return fmt.Errorf("%w: historical MANIFEST.json sha256 %s != %s", ErrManifestMismatch, gotSHA, HistoricalManifestSHA256)
@@ -295,15 +301,39 @@ func VerifyHistoricalManifestBytes(raw []byte) error {
 	return nil
 }
 
+func readBoundedFSFile(fsys fs.FS, relPath string, limit int64) ([]byte, error) {
+	f, err := fsys.Open(relPath)
+	if err != nil {
+		return nil, err
+	}
+	defer f.Close()
+	if info, err := f.Stat(); err == nil {
+		if !info.Mode().IsRegular() {
+			return nil, fmt.Errorf("%s is not a regular file", relPath)
+		}
+		if info.Size() > limit {
+			return nil, fmt.Errorf("%w: %s size %d exceeds %d bytes", ErrBudgetExceeded, relPath, info.Size(), limit)
+		}
+	}
+	raw, err := io.ReadAll(io.LimitReader(f, limit+1))
+	if err != nil {
+		return nil, err
+	}
+	if int64(len(raw)) > limit {
+		return nil, fmt.Errorf("%w: %s exceeds %d bytes", ErrBudgetExceeded, relPath, limit)
+	}
+	return raw, nil
+}
+
 // VerifyRepoManifests verifies both checked-in manifests under repoRoot.
 func VerifyRepoManifests(repoRoot string) error {
 	if repoRoot == "" {
 		return fmt.Errorf("%w: empty repoRoot", ErrInvalidInputPath)
 	}
 	fsys := os.DirFS(repoRoot)
-	specRaw, err := fs.ReadFile(fsys, SpecManifestRelPath)
+	specRaw, err := readBoundedFSFile(fsys, SpecManifestRelPath, MaxContractBytes)
 	if err != nil {
-		return fmt.Errorf("%w: read %s: %v", ErrManifestMismatch, SpecManifestRelPath, err)
+		return fmt.Errorf("%w: read %s: %w", ErrManifestMismatch, SpecManifestRelPath, err)
 	}
 	var m Manifest
 	if err := DecodeValidated(specRaw, &m); err != nil {
@@ -312,9 +342,9 @@ func VerifyRepoManifests(repoRoot string) error {
 	if err := VerifyManifest(m); err != nil {
 		return err
 	}
-	histRaw, err := fs.ReadFile(fsys, HistoricalManifestPath)
+	histRaw, err := readBoundedFSFile(fsys, HistoricalManifestPath, maxHistoricalManifestBytes)
 	if err != nil {
-		return fmt.Errorf("%w: read %s: %v", ErrManifestMismatch, HistoricalManifestPath, err)
+		return fmt.Errorf("%w: read %s: %w", ErrManifestMismatch, HistoricalManifestPath, err)
 	}
 	return VerifyHistoricalManifestBytes(histRaw)
 }
