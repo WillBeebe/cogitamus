@@ -174,6 +174,45 @@ func TestManifestAndHistoricalPin(t *testing.T) {
 	if err := spec.VerifyHistoricalManifestBytes(oversizedHist); !errors.Is(err, spec.ErrManifestMismatch) || !errors.Is(err, spec.ErrBudgetExceeded) {
 		t.Fatalf("expected ErrManifestMismatch + ErrBudgetExceeded in VerifyHistoricalManifestBytes, got %v", err)
 	}
+
+	// VerifyRepoManifests rejects empty root and symlinked manifest files via os.OpenRoot + Lstat.
+	if err := spec.VerifyRepoManifests(""); !errors.Is(err, spec.ErrInvalidInputPath) {
+		t.Fatalf("expected ErrInvalidInputPath for empty repoRoot, got %v", err)
+	}
+	symRoot := t.TempDir()
+	if err := os.MkdirAll(filepath.Join(symRoot, filepath.Dir(spec.SpecManifestRelPath)), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.MkdirAll(filepath.Join(symRoot, filepath.Dir(spec.HistoricalManifestPath)), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	targetSpec := filepath.Join(symRoot, "real-manifest.json")
+	if err := os.WriteFile(targetSpec, specBytes, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	symSpecPath := filepath.Join(symRoot, spec.SpecManifestRelPath)
+	if err := os.Symlink(targetSpec, symSpecPath); err != nil {
+		t.Fatal(err)
+	}
+	if err := spec.VerifyRepoManifests(symRoot); !errors.Is(err, spec.ErrManifestMismatch) {
+		t.Fatalf("expected ErrManifestMismatch for symlinked spec manifest, got %v", err)
+	}
+	if err := os.Remove(symSpecPath); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(symSpecPath, specBytes, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	targetHist := filepath.Join(symRoot, "real-historical.json")
+	if err := os.WriteFile(targetHist, histBytes, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Symlink(targetHist, filepath.Join(symRoot, spec.HistoricalManifestPath)); err != nil {
+		t.Fatal(err)
+	}
+	if err := spec.VerifyRepoManifests(symRoot); !errors.Is(err, spec.ErrManifestMismatch) {
+		t.Fatalf("expected ErrManifestMismatch for symlinked historical manifest, got %v", err)
+	}
 }
 
 func TestDerivedRootsAndObservationIsolation(t *testing.T) {

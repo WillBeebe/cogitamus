@@ -6,7 +6,6 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
-	"io/fs"
 	"os"
 	"slices"
 )
@@ -301,20 +300,22 @@ func VerifyHistoricalManifestBytes(raw []byte) error {
 	return nil
 }
 
-func readBoundedFSFile(fsys fs.FS, relPath string, limit int64) ([]byte, error) {
-	f, err := fsys.Open(relPath)
+func readBoundedRootFile(root *os.Root, relPath string, limit int64) ([]byte, error) {
+	info, err := root.Lstat(relPath)
+	if err != nil {
+		return nil, err
+	}
+	if !info.Mode().IsRegular() {
+		return nil, fmt.Errorf("%s is not a regular file", relPath)
+	}
+	if info.Size() > limit {
+		return nil, fmt.Errorf("%w: %s size %d exceeds %d bytes", ErrBudgetExceeded, relPath, info.Size(), limit)
+	}
+	f, err := root.Open(relPath)
 	if err != nil {
 		return nil, err
 	}
 	defer f.Close()
-	if info, err := f.Stat(); err == nil {
-		if !info.Mode().IsRegular() {
-			return nil, fmt.Errorf("%s is not a regular file", relPath)
-		}
-		if info.Size() > limit {
-			return nil, fmt.Errorf("%w: %s size %d exceeds %d bytes", ErrBudgetExceeded, relPath, info.Size(), limit)
-		}
-	}
 	raw, err := io.ReadAll(io.LimitReader(f, limit+1))
 	if err != nil {
 		return nil, err
@@ -330,8 +331,12 @@ func VerifyRepoManifests(repoRoot string) error {
 	if repoRoot == "" {
 		return fmt.Errorf("%w: empty repoRoot", ErrInvalidInputPath)
 	}
-	fsys := os.DirFS(repoRoot)
-	specRaw, err := readBoundedFSFile(fsys, SpecManifestRelPath, MaxContractBytes)
+	root, err := os.OpenRoot(repoRoot)
+	if err != nil {
+		return fmt.Errorf("%w: open root %q: %w", ErrManifestMismatch, repoRoot, err)
+	}
+	defer root.Close()
+	specRaw, err := readBoundedRootFile(root, SpecManifestRelPath, MaxContractBytes)
 	if err != nil {
 		return fmt.Errorf("%w: read %s: %w", ErrManifestMismatch, SpecManifestRelPath, err)
 	}
@@ -342,7 +347,7 @@ func VerifyRepoManifests(repoRoot string) error {
 	if err := VerifyManifest(m); err != nil {
 		return err
 	}
-	histRaw, err := readBoundedFSFile(fsys, HistoricalManifestPath, maxHistoricalManifestBytes)
+	histRaw, err := readBoundedRootFile(root, HistoricalManifestPath, maxHistoricalManifestBytes)
 	if err != nil {
 		return fmt.Errorf("%w: read %s: %w", ErrManifestMismatch, HistoricalManifestPath, err)
 	}
