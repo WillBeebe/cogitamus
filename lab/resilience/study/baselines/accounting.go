@@ -261,9 +261,7 @@ func InjectWorldFaults(
 	corruptionRate float64,
 ) (faults.InjectionResult, error) {
 	fCfg := faults.ConfigFromRunPlan(w.Public.Plan, regime, offlineSlots)
-	if corruptionRate > 0 {
-		fCfg.CorruptionRate = corruptionRate
-	}
+	fCfg.CorruptionRate = corruptionRate
 	viewByObs := make(map[string]synth.ViewReading, len(w.Public.Views))
 	for _, vr := range w.Public.Views {
 		viewByObs[vr.ObservationID] = vr

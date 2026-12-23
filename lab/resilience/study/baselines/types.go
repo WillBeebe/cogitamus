@@ -1,14 +1,19 @@
 package baselines
 
 import (
+	"errors"
 	"fmt"
 	"maps"
+	"math"
 	"slices"
 
 	"github.com/WillBeebe/cogitamus/lab/resilience/eval/faults"
 	"github.com/WillBeebe/cogitamus/lab/resilience/eval/grader"
 	"github.com/WillBeebe/cogitamus/lab/resilience/spec"
 )
+
+// ErrInvalidConfig reports an invalid StudyConfig or baseline configuration.
+var ErrInvalidConfig = errors.New("baselines: invalid config")
 
 const (
 	// SchemaVersion pins the canonical JSON report schema for Pkg 05 baselines.
@@ -282,8 +287,11 @@ func (c StudyConfig) normalize() (StudyConfig, error) {
 	if !out.Split.Valid() {
 		return StudyConfig{}, fmt.Errorf("%w: invalid split %q", spec.ErrInvalidSplit, out.Split)
 	}
-	if out.WorldCount <= 0 {
+	if out.WorldCount == 0 {
 		out.WorldCount = 4
+	}
+	if out.WorldCount < 0 {
+		return StudyConfig{}, fmt.Errorf("%w (%w): world_count %d must be >= 0", ErrInvalidConfig, spec.ErrInvalidContract, out.WorldCount)
 	}
 	if out.WorldCount > 32 {
 		return StudyConfig{}, fmt.Errorf("%w: world_count %d exceeds 32", spec.ErrBudgetExceeded, out.WorldCount)
@@ -292,19 +300,27 @@ func (c StudyConfig) normalize() (StudyConfig, error) {
 		out.NoiseRegime = spec.NoiseIndependent
 	}
 	if !out.NoiseRegime.Valid() {
-		return StudyConfig{}, fmt.Errorf("%w: invalid noise regime %q", spec.ErrInvalidContract, out.NoiseRegime)
+		return StudyConfig{}, fmt.Errorf("%w (%w): invalid noise regime %q", ErrInvalidConfig, spec.ErrInvalidContract, out.NoiseRegime)
 	}
-	if out.CorruptionRate == 0 && out.NoiseRegime != spec.NoiseClean {
+	if math.IsNaN(out.CorruptionRate) || math.IsInf(out.CorruptionRate, 0) || out.CorruptionRate < 0 || out.CorruptionRate > 1 {
+		return StudyConfig{}, fmt.Errorf("%w (%w): corruption_rate %v outside [0..1]", ErrInvalidConfig, spec.ErrInvalidContract, out.CorruptionRate)
+	}
+	if out.NoiseRegime == spec.NoiseClean {
+		out.CorruptionRate = 0
+	} else if out.CorruptionRate == 0 {
 		out.CorruptionRate = faults.DefaultCorruptionRate
 	}
 	if out.ProbeSeed == "" {
 		out.ProbeSeed = DefaultBaselineDomainKey
 	}
-	if out.EnsembleReplicates <= 0 {
+	if out.EnsembleReplicates == 0 {
 		out.EnsembleReplicates = 5
 	}
+	if out.EnsembleReplicates < 0 {
+		return StudyConfig{}, fmt.Errorf("%w (%w): ensemble_replicates %d must be >= 0", ErrInvalidConfig, spec.ErrInvalidContract, out.EnsembleReplicates)
+	}
 	if out.EnsembleReplicates < 3 {
-		return StudyConfig{}, fmt.Errorf("%w: ensemble_replicates %d must be >= 3", spec.ErrInvalidContract, out.EnsembleReplicates)
+		return StudyConfig{}, fmt.Errorf("%w (%w): ensemble_replicates %d must be >= 3", ErrInvalidConfig, spec.ErrInvalidContract, out.EnsembleReplicates)
 	}
 	if out.OfflineSlots == nil {
 		out.OfflineSlots = []spec.SlotID{spec.SlotPrimary}

@@ -6,9 +6,11 @@ import (
 	"encoding/csv"
 	"encoding/json"
 	"errors"
+	"math"
 	"strings"
 	"testing"
 
+	"github.com/WillBeebe/cogitamus/lab/resilience/eval/faults"
 	"github.com/WillBeebe/cogitamus/lab/resilience/model"
 	"github.com/WillBeebe/cogitamus/lab/resilience/replay"
 	"github.com/WillBeebe/cogitamus/lab/resilience/spec"
@@ -155,6 +157,9 @@ func TestSpendSavingsAndEchoVote(t *testing.T) {
 	}
 	if !rep.StrongerModelComparison.StrongerModelComparison || rep.StrongerModelComparison.StrongerModelLabel != "stronger-reader-comparison-named" {
 		t.Fatalf("expected segregated named stronger-model comparison flag/label, got %+v", rep.StrongerModelComparison)
+	}
+	if gotInvID := rep.StrongerModelComparison.Metadata["invoker_model_id"]; gotInvID != "stronger-reader-comparison-named" {
+		t.Fatalf("expected AuditedInvoker model_id %q, got %q", "stronger-reader-comparison-named", gotInvID)
 	}
 	if !(rep.JointDNLCOverlap.Metrics.UsefulRate >= rep.SingleReaderReconsider.Metrics.UsefulRate) {
 		t.Fatalf("expected joint DNLC Overlap (%.2f%%) >= single reader reconsideration (%.2f%%)",
@@ -412,5 +417,217 @@ func TestRunAllBaselinesAndDeterministicExports(t *testing.T) {
 		if !strings.Contains(m1, want) {
 			t.Fatalf("ExportMarkdown missing section/marker %q", want)
 		}
+	}
+}
+
+func TestStudyConfigValidationAndInjectWorldFaults(t *testing.T) {
+	// Zero-value config defaults cleanly.
+	zeroNorm, err := (StudyConfig{}).normalize()
+	if err != nil {
+		t.Fatalf("zero StudyConfig normalize: %v", err)
+	}
+	if zeroNorm.WorldCount != 4 || zeroNorm.EnsembleReplicates != 5 || zeroNorm.CorruptionRate != faults.DefaultCorruptionRate {
+		t.Fatalf("unexpected zero defaults: %+v", zeroNorm)
+	}
+
+	// Clean regime normalizes CorruptionRate to 0 after validating range.
+	cleanNorm, err := (StudyConfig{NoiseRegime: spec.NoiseClean, CorruptionRate: 0.25}).normalize()
+	if err != nil {
+		t.Fatalf("clean StudyConfig normalize: %v", err)
+	}
+	if cleanNorm.CorruptionRate != 0 {
+		t.Fatalf("expected NoiseClean CorruptionRate=0, got %v", cleanNorm.CorruptionRate)
+	}
+
+	// Negative counts and invalid CorruptionRate must fail closed instead of coercing.
+	badConfigs := []struct {
+		name string
+		cfg  StudyConfig
+	}{
+		{"negative_world_count", StudyConfig{WorldCount: -1}},
+		{"negative_replicates", StudyConfig{EnsembleReplicates: -2}},
+		{"too_few_replicates", StudyConfig{EnsembleReplicates: 2}},
+		{"negative_corruption", StudyConfig{CorruptionRate: -0.5}},
+		{"over_one_corruption", StudyConfig{CorruptionRate: 1.2}},
+		{"nan_corruption", StudyConfig{CorruptionRate: math.NaN()}},
+		{"inf_corruption", StudyConfig{CorruptionRate: math.Inf(1)}},
+		{"combined_negative", StudyConfig{WorldCount: -1, CorruptionRate: -0.5}},
+	}
+	for _, tc := range badConfigs {
+		if _, err := tc.cfg.normalize(); !errors.Is(err, ErrInvalidConfig) {
+			t.Fatalf("%s: expected ErrInvalidConfig, got %v", tc.name, err)
+		}
+	}
+	if _, err := BuildMatchedWorlds(StudyConfig{WorldCount: -1, CorruptionRate: -0.5}); !errors.Is(err, ErrInvalidConfig) {
+		t.Fatalf("BuildMatchedWorlds negative config: expected ErrInvalidConfig, got %v", err)
+	}
+
+	// InjectWorldFaults must propagate invalid rates (including negative/NaN) rather than falling back to 0.20.
+	bundles, err := BuildMatchedWorlds(StudyConfig{WorldCount: 1})
+	if err != nil {
+		t.Fatalf("BuildMatchedWorlds(1): %v", err)
+	}
+	b := bundles[0]
+	for _, badRate := range []float64{-0.5, 1.5, math.NaN(), math.Inf(1)} {
+		if _, err := InjectWorldFaults(b.World, b.HealthyEp, spec.NoiseIndependent, nil, badRate); !errors.Is(err, faults.ErrInvalidConfig) {
+			t.Fatalf("InjectWorldFaults(NoiseIndependent, %v): expected faults.ErrInvalidConfig, got %v", badRate, err)
+		}
+		if _, err := InjectWorldFaults(b.World, b.HealthyEp, spec.NoiseClean, nil, badRate); !errors.Is(err, faults.ErrInvalidConfig) {
+			t.Fatalf("InjectWorldFaults(NoiseClean, %v): expected faults.ErrInvalidConfig, got %v", badRate, err)
+		}
+	}
+	// Rate 0 under NoiseIndependent defaults to faults.DefaultCorruptionRate inside eval/faults.
+	injDef, err := InjectWorldFaults(b.World, b.HealthyEp, spec.NoiseIndependent, nil, 0)
+	if err != nil {
+		t.Fatalf("InjectWorldFaults(NoiseIndependent, 0): %v", err)
+	}
+	if len(injDef.Truth.CorruptedObservations) == 0 {
+		t.Fatalf("expected default corruption rate under NoiseIndependent when rate=0")
+	}
+}
+
+func TestEnsembleObserverLedgerParity(t *testing.T) {
+	cfg := DefaultStudyConfig()
+	cfg.WorldCount = 1
+	cfg.EnsembleReplicates = 3
+
+	rep, err := RunSpendSavings(SpendSavingsConfig{
+		StudyConfig:      cfg,
+		UseDamagedWorlds: true,
+	})
+	if err != nil {
+		t.Fatalf("RunSpendSavings: %v", err)
+	}
+
+	bundles, err := BuildMatchedWorlds(cfg)
+	if err != nil {
+		t.Fatalf("BuildMatchedWorlds: %v", err)
+	}
+	nonePrivCond, err := findLogicalCondition(spec.ControlMask{}, spec.ReviewPrivate)
+	if err != nil {
+		t.Fatalf("findLogicalCondition: %v", err)
+	}
+	brEmpty, err := replay.RunCondition(bundles[0].DamagedEp, nonePrivCond, bundles[0].World.Truth.Resolutions)
+	if err != nil {
+		t.Fatalf("RunCondition: %v", err)
+	}
+	obsOnly := LedgerFromEpisode(bundles[0].DamagedEp, brEmpty.Execution, nil)
+
+	// Observer-only accounting must match LedgerFromEpisode(ep, emptyExec, nil):
+	// 96 + EvidenceReads*48 input tokens per observer call (not hardcoded 96/32).
+	if obsOnly.InputTokens <= obsOnly.ObserverCalls*96 {
+		t.Fatalf("expected observer-only input tokens > ObserverCalls*96, got %d vs %d", obsOnly.InputTokens, obsOnly.ObserverCalls*96)
+	}
+
+	// Compare EmptyPrivate observer portion vs RepeatedReaderNaive observer portion directly.
+	ensObsIn := rep.RepeatedReaderNaive.Cost.InputTokens
+	ensReads := rep.RepeatedReaderNaive.Cost.EvidenceReads
+	if ensReads < obsOnly.EvidenceReads {
+		t.Fatalf("ensemble evidence reads %d < observer-only evidence reads %d", ensReads, obsOnly.EvidenceReads)
+	}
+	if ensObsIn <= obsOnly.ObserverCalls*96 {
+		t.Fatalf("ensemble input tokens %d did not reflect observer LedgerFromEpisode accounting", ensObsIn)
+	}
+	if rep.RepeatedReaderNaive.Cost.ObserverCalls != obsOnly.ObserverCalls {
+		t.Fatalf("observer calls mismatch: %d vs %d", rep.RepeatedReaderNaive.Cost.ObserverCalls, obsOnly.ObserverCalls)
+	}
+
+	// Run ensemble with zero remaining calls budget: ensLedger must equal obsOnly byte-for-byte.
+	tightBudget := CostBudget{
+		MaxCalls:        obsOnly.TotalCalls,
+		MaxInputTokens:  obsOnly.InputTokens,
+		MaxOutputTokens: obsOnly.OutputTokens,
+		MaxTotalTokens:  obsOnly.TotalTokens,
+	}
+	_, _, zeroCallEnsLedger, err := runRepeatedReaderEnsemble(
+		bundles[0].DamagedEp, brEmpty.Execution, LedgerFromEpisode(bundles[0].DamagedEp, brEmpty.Execution, brEmpty.Answers),
+		tightBudget, 3, cfg.ProbeSeed,
+	)
+	if err != nil {
+		t.Fatalf("runRepeatedReaderEnsemble(tight): %v", err)
+	}
+	if zeroCallEnsLedger != obsOnly {
+		t.Fatalf("expected zero-call ensemble ledger %+v == obsOnly %+v", zeroCallEnsLedger, obsOnly)
+	}
+}
+
+func TestAuditedLoopBudgetGuardsAndStrongerModelWiring(t *testing.T) {
+	cfg := DefaultStudyConfig()
+	cfg.WorldCount = 1
+	bundles, err := BuildMatchedWorlds(cfg)
+	if err != nil {
+		t.Fatalf("BuildMatchedWorlds: %v", err)
+	}
+	b := bundles[0]
+	nonePrivCond, err := findLogicalCondition(spec.ControlMask{}, spec.ReviewPrivate)
+	if err != nil {
+		t.Fatalf("findLogicalCondition: %v", err)
+	}
+	brEmpty, err := replay.RunCondition(b.DamagedEp, nonePrivCond, b.World.Truth.Resolutions)
+	if err != nil {
+		t.Fatalf("RunCondition: %v", err)
+	}
+	lEmpty := LedgerFromEpisode(b.DamagedEp, brEmpty.Execution, brEmpty.Answers)
+	obsOnly := LedgerFromEpisode(b.DamagedEp, brEmpty.Execution, nil)
+
+	// Repro case: remOutputTokens=50, remTotalTokens=1000 must NEVER overrun CostBudget.Within.
+	for _, remOut := range []int{0, 10, 50, 110, 160} {
+		recBudget := CostBudget{
+			MaxCalls:        lEmpty.TotalCalls + 20,
+			MaxInputTokens:  lEmpty.InputTokens + 1000,
+			MaxOutputTokens: lEmpty.OutputTokens + remOut,
+			MaxTotalTokens:  lEmpty.TotalTokens + 1000,
+		}
+		_, recL, err := runSingleReaderReconsider(b.DamagedEp, brEmpty.Execution, lEmpty, recBudget, "qwen3-vl:2b-instruct", "qwen3-vl")
+		if err != nil {
+			t.Fatalf("runSingleReaderReconsider(remOut=%d): %v", remOut, err)
+		}
+		if err := recBudget.Within(recL); err != nil {
+			t.Fatalf("reconsider overran budget (remOut=%d): %v (ledger=%+v, budget=%+v)", remOut, err, recL, recBudget)
+		}
+
+		ensBudget := CostBudget{
+			MaxCalls:        obsOnly.TotalCalls + 20,
+			MaxInputTokens:  obsOnly.InputTokens + 1000,
+			MaxOutputTokens: obsOnly.OutputTokens + remOut,
+			MaxTotalTokens:  obsOnly.TotalTokens + 1000,
+		}
+		_, _, ensL, err := runRepeatedReaderEnsemble(b.DamagedEp, brEmpty.Execution, lEmpty, ensBudget, 3, cfg.ProbeSeed)
+		if err != nil {
+			t.Fatalf("runRepeatedReaderEnsemble(remOut=%d): %v", remOut, err)
+		}
+		if err := ensBudget.Within(ensL); err != nil {
+			t.Fatalf("ensemble overran budget (remOut=%d): %v (ledger=%+v, budget=%+v)", remOut, err, ensL, ensBudget)
+		}
+	}
+
+	// Tight remaining InputTokens must also stay strictly within budget.
+	tightInBudget := CostBudget{
+		MaxCalls:        obsOnly.TotalCalls + 20,
+		MaxInputTokens:  obsOnly.InputTokens + 20,
+		MaxOutputTokens: obsOnly.OutputTokens + 1000,
+		MaxTotalTokens:  obsOnly.TotalTokens + 1000,
+	}
+	_, _, ensInL, err := runRepeatedReaderEnsemble(b.DamagedEp, brEmpty.Execution, lEmpty, tightInBudget, 3, cfg.ProbeSeed)
+	if err != nil {
+		t.Fatalf("runRepeatedReaderEnsemble(tightIn): %v", err)
+	}
+	if err := tightInBudget.Within(ensInL); err != nil {
+		t.Fatalf("ensemble overran tight input budget: %v", err)
+	}
+
+	// StrongerModelLabel must be wired into AuditedInvoker's ModelCard.
+	generousBudget := CostBudget{
+		MaxCalls:        lEmpty.TotalCalls + 20,
+		MaxInputTokens:  lEmpty.InputTokens + 4096,
+		MaxOutputTokens: lEmpty.OutputTokens + 4096,
+		MaxTotalTokens:  lEmpty.TotalTokens + 8192,
+	}
+	_, _, inv, err := runSingleReaderReconsiderAudited(b.DamagedEp, brEmpty.Execution, lEmpty, generousBudget, "custom-stronger-v9", "stronger-comparison")
+	if err != nil {
+		t.Fatalf("runSingleReaderReconsiderAudited: %v", err)
+	}
+	if inv.Card().Identity.ID != "custom-stronger-v9" {
+		t.Fatalf("expected stronger model ID %q on AuditedInvoker, got %q", "custom-stronger-v9", inv.Card().Identity.ID)
 	}
 }

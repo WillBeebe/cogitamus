@@ -17,6 +17,11 @@ import (
 	"github.com/WillBeebe/cogitamus/lab/resilience/spec"
 )
 
+const (
+	reconsiderOutputTokenReserve = 96
+	ensembleOutputTokenReserve   = 80
+)
+
 // SpendSavingsConfig configures the protocol.md §2 Spend-the-savings baseline.
 type SpendSavingsConfig struct {
 	StudyConfig
@@ -92,6 +97,7 @@ func RunSpendSavings(cfg SpendSavingsConfig) (SpendSavingsReport, error) {
 		emptyReports, dnlcReports, recReports, naiveReports, originReports, strongerReports []grader.EpisodeReport
 		emptyLedger, dnlcLedger, recLedger, naiveLedger, originLedger, strongerLedger       AccountingLedger
 		aggJointBudget                                                                      CostBudget
+		strongerInvokerID                                                                   string
 	)
 
 	// Run Moving Cup golden fixture alongside synthetic worlds if damaged worlds requested,
@@ -127,7 +133,7 @@ func RunSpendSavings(cfg SpendSavingsConfig) (SpendSavingsReport, error) {
 		}
 		aggJointBudget = sumCostBudget(aggJointBudget, worldBudget)
 
-		recAns, recL, err := runSingleReaderReconsider(ep, brEmpty.Execution, lEmpty, worldBudget, normCfg.ProbeSeed)
+		recAns, recL, err := runSingleReaderReconsider(ep, brEmpty.Execution, lEmpty, worldBudget, "qwen3-vl:2b-instruct", "qwen3-vl")
 		if err != nil {
 			return SpendSavingsReport{}, fmt.Errorf("single reader reconsider %s: %w", ep.EpisodeID, err)
 		}
@@ -150,10 +156,11 @@ func RunSpendSavings(cfg SpendSavingsConfig) (SpendSavingsReport, error) {
 		}
 
 		if normCfg.IncludeStrongerArm {
-			strAns, strL, err := runStrongerModelComparison(ep, brEmpty.Execution, lEmpty, worldBudget, normCfg.StrongerModelLabel)
+			strAns, strL, strInvID, err := runStrongerModelComparison(ep, brEmpty.Execution, lEmpty, worldBudget, normCfg.StrongerModelLabel)
 			if err != nil {
 				return SpendSavingsReport{}, fmt.Errorf("stronger model arm %s: %w", ep.EpisodeID, err)
 			}
+			strongerInvokerID = strInvID
 			strRep, err := gradeEpisode(ep, strAns, resolutions)
 			if err != nil {
 				return SpendSavingsReport{}, err
@@ -277,10 +284,95 @@ func RunSpendSavings(cfg SpendSavingsConfig) (SpendSavingsReport, error) {
 			Cost:                    strongerLedger,
 			Budget:                  &aggJointBudget,
 			WithinBudget:            aggJointBudget.Within(strongerLedger) == nil,
+			Metadata: map[string]string{
+				"invoker_model_id": strongerInvokerID,
+			},
 		}
 	}
 
 	return rep, nil
+}
+
+type remainingBudget struct {
+	hasCalls  bool
+	calls     int
+	hasIn     bool
+	inTokens  int
+	hasOut    bool
+	outTokens int
+	hasTotal  bool
+	totTokens int
+}
+
+func computeRemainingBudget(budget CostBudget, used AccountingLedger) remainingBudget {
+	u := used.Finalize()
+	var rem remainingBudget
+	if budget.MaxCalls > 0 {
+		rem.hasCalls = true
+		rem.calls = budget.MaxCalls - u.TotalCalls
+	}
+	if budget.MaxInputTokens > 0 {
+		rem.hasIn = true
+		rem.inTokens = budget.MaxInputTokens - u.InputTokens
+	}
+	if budget.MaxOutputTokens > 0 {
+		rem.hasOut = true
+		rem.outTokens = budget.MaxOutputTokens - u.OutputTokens
+	}
+	if budget.MaxTotalTokens > 0 {
+		rem.hasTotal = true
+		rem.totTokens = budget.MaxTotalTokens - u.TotalTokens
+	}
+	return rem
+}
+
+func (r remainingBudget) exhausted() bool {
+	return (r.hasCalls && r.calls <= 0) ||
+		(r.hasIn && r.inTokens <= 0) ||
+		(r.hasOut && r.outTokens <= 0) ||
+		(r.hasTotal && r.totTokens <= 0)
+}
+
+func (r remainingBudget) auditBudget() CostBudget {
+	return CostBudget{
+		MaxCalls:        max(0, r.calls),
+		MaxInputTokens:  max(0, r.inTokens),
+		MaxOutputTokens: max(0, r.outTokens),
+		MaxTotalTokens:  max(0, r.totTokens),
+	}
+}
+
+func (r remainingBudget) nextInvocationOutputCap(stats model.AuditStats, prompt string, capOut, outReserve int) (int, bool) {
+	estIn := max(1, (len(prompt)+3)/4)
+	if r.hasCalls && stats.Calls >= r.calls {
+		return 0, false
+	}
+	if r.hasIn && stats.InputTokens+estIn > r.inTokens {
+		return 0, false
+	}
+	availOut := capOut
+	if r.hasOut {
+		remOut := r.outTokens - stats.OutputTokens
+		if remOut < outReserve {
+			return 0, false
+		}
+		if remOut < availOut {
+			availOut = remOut
+		}
+	}
+	if r.hasTotal {
+		remTot := r.totTokens - stats.TotalTokens - estIn
+		if remTot < outReserve {
+			return 0, false
+		}
+		if remTot < availOut {
+			availOut = remTot
+		}
+	}
+	if availOut <= 0 {
+		return 0, false
+	}
+	return availOut, true
 }
 
 func runSingleReaderReconsider(
@@ -288,27 +380,40 @@ func runSingleReaderReconsider(
 	emptyExec router.EpisodeResult,
 	baseEmptyLedger AccountingLedger,
 	budget CostBudget,
-	seed string,
+	modelID string,
+	modelFamily string,
 ) ([]spec.ViewAnswer, AccountingLedger, error) {
+	ans, ledger, _, err := runSingleReaderReconsiderAudited(ep, emptyExec, baseEmptyLedger, budget, modelID, modelFamily)
+	return ans, ledger, err
+}
+
+func runSingleReaderReconsiderAudited(
+	ep replay.EpisodeSpec,
+	emptyExec router.EpisodeResult,
+	baseEmptyLedger AccountingLedger,
+	budget CostBudget,
+	modelID string,
+	modelFamily string,
+) ([]spec.ViewAnswer, AccountingLedger, *model.AuditedInvoker, error) {
 	// Pass 1 answers come from standard blinded reader over empty-mask execution.
 	pass1Answers, err := replay.AnswerProbes(ep, emptyExec)
 	if err != nil {
-		return nil, AccountingLedger{}, err
+		return nil, AccountingLedger{}, nil, err
+	}
+
+	if strings.TrimSpace(modelID) == "" {
+		modelID = "qwen3-vl:2b-instruct"
+	}
+	if strings.TrimSpace(modelFamily) == "" {
+		modelFamily = "qwen3-vl"
 	}
 
 	// Remaining call and token budget after observers + Pass 1 reader.
-	remCalls := max(0, budget.MaxCalls-baseEmptyLedger.TotalCalls)
-	remTotalTokens := max(0, budget.MaxTotalTokens-baseEmptyLedger.TotalTokens)
-	remInputTokens := max(0, budget.MaxInputTokens-baseEmptyLedger.InputTokens)
-	remOutputTokens := max(0, budget.MaxOutputTokens-baseEmptyLedger.OutputTokens)
+	rem := computeRemainingBudget(budget, baseEmptyLedger)
+	out := slices.Clone(pass1Answers)
 
-	// Reconsider through real model.AuditedInvoker so call/token limits are fail-closed.
-	invBudget := CostBudget{
-		MaxCalls:        max(1, remCalls),
-		MaxInputTokens:  max(128, remInputTokens),
-		MaxOutputTokens: max(64, remOutputTokens),
-		MaxTotalTokens:  max(256, remTotalTokens),
-	}
+	// Reconsider through real model.AuditedInvoker with exact remaining caps.
+	invBudget := rem.auditBudget()
 
 	availObs := availableObsMap(ep)
 	obsByTurn := availableObsByTurn(ep, availObs)
@@ -321,7 +426,7 @@ func runSingleReaderReconsider(
 		probeMap[p.QuestionID] = p
 	}
 
-	invoker, err := NewAuditedReaderInvoker("qwen3-vl:2b-instruct", "qwen3-vl", invBudget,
+	invoker, err := NewAuditedReaderInvoker(modelID, modelFamily, invBudget,
 		func(_ context.Context, inv model.Invocation) (model.AttestedReply, error) {
 			qid := inv.Metadata["question_id"]
 			p := probeMap[qid]
@@ -336,36 +441,36 @@ func runSingleReaderReconsider(
 			}, nil
 		})
 	if err != nil {
-		return nil, AccountingLedger{}, err
+		return nil, AccountingLedger{}, nil, err
+	}
+	if rem.exhausted() {
+		return out, baseEmptyLedger.Finalize(), invoker, nil
 	}
 
-	out := slices.Clone(pass1Answers)
 	extraRetrieved := 0
 	extraReads := 0
-	_ = seed
 
 	// Spend remaining call budget on up to 2 reconsideration passes for abstained/uncertain probes.
-	for pass := 1; pass <= 2; pass++ {
+	budgetExhausted := false
+	for pass := 1; pass <= 2 && !budgetExhausted; pass++ {
 		for i := range out {
 			ans := out[i]
-			if ans.AbstentionReason == "" && pass == 1 {
-				continue
-			}
 			if ans.AbstentionReason == "" {
 				continue
-			}
-			stats := invoker.Stats()
-			if stats.Calls >= remCalls || stats.TotalTokens+160 > remTotalTokens {
-				break
 			}
 			p, ok := probeMap[ans.QuestionID]
 			if !ok {
 				continue
 			}
 			ctxSummary := formatAdmittedContextPrompt(p, availObs, obsByTurn)
+			maxOut, ok := rem.nextInvocationOutputCap(invoker.Stats(), ctxSummary, 256, reconsiderOutputTokenReserve)
+			if !ok {
+				budgetExhausted = true
+				break
+			}
 			inv := model.Invocation{
 				Prompt:          ctxSummary,
-				MaxOutputTokens: min(256, max(32, remOutputTokens-stats.OutputTokens)),
+				MaxOutputTokens: maxOut,
 				RequireJSON:     true,
 				Metadata: map[string]string{
 					"question_id": p.QuestionID,
@@ -374,7 +479,7 @@ func runSingleReaderReconsider(
 			}
 			reply, invErr := invoker.Invoke(context.Background(), inv)
 			if invErr != nil {
-				break
+				return nil, AccountingLedger{}, invoker, invErr
 			}
 			var cand struct {
 				Answer  string   `json:"answer"`
@@ -384,7 +489,7 @@ func runSingleReaderReconsider(
 				Digest  string   `json:"view_digest"`
 			}
 			if uErr := json.Unmarshal(reply.ParsedJSON, &cand); uErr != nil {
-				continue
+				return nil, AccountingLedger{}, invoker, fmt.Errorf("decode reconsider reply for %s: %w", p.QuestionID, uErr)
 			}
 			if cand.Abstain == "" && cand.Answer != "" && cand.Answer != spec.Unknown && len(cand.Cites) > 0 {
 				updated := ans
@@ -406,27 +511,15 @@ func runSingleReaderReconsider(
 	}
 
 	// Keep observer + Pass-1 reader ledger plus AuditedInvoker reconsideration calls.
-	recLedger := AccountingLedger{
-		ObserverCalls:     baseEmptyLedger.ObserverCalls,
-		ControlCalls:      baseEmptyLedger.ControlCalls,
-		ReaderCalls:       baseEmptyLedger.ReaderCalls,
-		InputTokens:       baseEmptyLedger.InputTokens,
-		OutputTokens:      baseEmptyLedger.OutputTokens,
-		EvidenceReads:     baseEmptyLedger.EvidenceReads,
-		RetrievedBytes:    baseEmptyLedger.RetrievedBytes,
-		InboundPeerBytes:  baseEmptyLedger.InboundPeerBytes,
-		OutboundPeerBytes: baseEmptyLedger.OutboundPeerBytes,
-		PeerBytes:         baseEmptyLedger.PeerBytes,
-		LogicalTicks:      baseEmptyLedger.LogicalTicks,
-	}.Add(LedgerFromAuditStats(invoker.Stats(), extraRetrieved, extraReads, false))
-	recLedger.SimulatedWallMS = int64(recLedger.TotalCalls) * simulatedCallLatencyMS
-	return out, recLedger, nil
+	recLedger := baseEmptyLedger.Finalize().Add(LedgerFromAuditStats(invoker.Stats(), extraRetrieved, extraReads, false))
+	recLedger.SimulatedWallMS = int64(recLedger.TotalCalls)*simulatedCallLatencyMS + int64(recLedger.QueuedMessages)*simulatedPeerQueueTickMS
+	return out, recLedger, invoker, nil
 }
 
 func runRepeatedReaderEnsemble(
 	ep replay.EpisodeSpec,
 	emptyExec router.EpisodeResult,
-	baseEmptyLedger AccountingLedger,
+	_ AccountingLedger,
 	budget CostBudget,
 	replicates int,
 	seed string,
@@ -436,23 +529,24 @@ func runRepeatedReaderEnsemble(
 		return nil, nil, AccountingLedger{}, err
 	}
 
-	remCalls := max(0, budget.MaxCalls-baseEmptyLedger.ObserverCalls)
-	remTotalTokens := max(0, budget.MaxTotalTokens-baseEmptyLedger.ObserverCalls*120)
-	remInputTokens := max(0, budget.MaxInputTokens-baseEmptyLedger.ObserverCalls*96)
-	remOutputTokens := max(0, budget.MaxOutputTokens-baseEmptyLedger.ObserverCalls*32)
+	// Derive observer-only ledger directly from LedgerFromEpisode (no reader calls)
+	// so observer input/output tokens and evidence reads match EmptyPrivate/DNLC/Reconsider.
+	obsLedger := LedgerFromEpisode(ep, emptyExec, nil)
+	rem := computeRemainingBudget(budget, obsLedger)
+	if rem.exhausted() {
+		return slices.Clone(pass1Answers), slices.Clone(pass1Answers), obsLedger, nil
+	}
 
-	maxRepsByCalls := max(1, remCalls/max(1, len(ep.Probes)))
-	effReps := min(replicates, maxRepsByCalls)
+	effReps := replicates
+	if rem.hasCalls {
+		maxRepsByCalls := max(1, rem.calls/max(1, len(ep.Probes)))
+		effReps = min(replicates, maxRepsByCalls)
+	}
 	if effReps < 1 {
 		effReps = 1
 	}
 
-	invBudget := CostBudget{
-		MaxCalls:        max(1, remCalls),
-		MaxInputTokens:  max(256, remInputTokens),
-		MaxOutputTokens: max(128, remOutputTokens),
-		MaxTotalTokens:  max(512, remTotalTokens),
-	}
+	invBudget := rem.auditBudget()
 
 	availObs := availableObsMap(ep)
 	obsByTurn := availableObsByTurn(ep, availObs)
@@ -519,16 +613,19 @@ func runRepeatedReaderEnsemble(
 	candsByQ := make(map[string][]ensembleCandidate, len(pass1Answers))
 	retrievedBytes := 0
 	evReads := 0
-	for repIdx := range effReps {
+	budgetExhausted := false
+	for repIdx := 0; repIdx < effReps && !budgetExhausted; repIdx++ {
 		for _, p1 := range pass1Answers {
-			stats := invoker.Stats()
-			if stats.Calls >= remCalls || stats.TotalTokens+96 > remTotalTokens {
+			p := probeMap[p1.QuestionID]
+			prompt := formatAdmittedContextPrompt(p, availObs, obsByTurn)
+			maxOut, ok := rem.nextInvocationOutputCap(invoker.Stats(), prompt, 128, ensembleOutputTokenReserve)
+			if !ok {
+				budgetExhausted = true
 				break
 			}
-			p := probeMap[p1.QuestionID]
 			reply, invErr := invoker.Invoke(context.Background(), model.Invocation{
-				Prompt:          formatAdmittedContextPrompt(p, availObs, obsByTurn),
-				MaxOutputTokens: min(128, max(32, remOutputTokens-stats.OutputTokens)),
+				Prompt:          prompt,
+				MaxOutputTokens: maxOut,
 				RequireJSON:     true,
 				Metadata: map[string]string{
 					"question_id": p1.QuestionID,
@@ -536,11 +633,11 @@ func runRepeatedReaderEnsemble(
 				},
 			})
 			if invErr != nil {
-				break
+				return nil, nil, AccountingLedger{}, invErr
 			}
 			var w wireVote
-			if json.Unmarshal(reply.ParsedJSON, &w) != nil {
-				continue
+			if uErr := json.Unmarshal(reply.ParsedJSON, &w); uErr != nil {
+				return nil, nil, AccountingLedger{}, fmt.Errorf("decode ensemble reply for %s: %w", p1.QuestionID, uErr)
 			}
 			candsByQ[p1.QuestionID] = append(candsByQ[p1.QuestionID], ensembleCandidate{
 				questionID: p1.QuestionID,
@@ -569,14 +666,8 @@ func runRepeatedReaderEnsemble(
 		originAnswers = append(originAnswers, tallyIndependentOriginVote(ep, p, p1, cands))
 	}
 
-	ensLedger := AccountingLedger{
-		ObserverCalls: baseEmptyLedger.ObserverCalls,
-		InputTokens:   baseEmptyLedger.ObserverCalls * 96,
-		OutputTokens:  baseEmptyLedger.ObserverCalls * 32,
-		EvidenceReads: baseEmptyLedger.ObserverCalls,
-		LogicalTicks:  baseEmptyLedger.LogicalTicks,
-	}.Add(LedgerFromAuditStats(invoker.Stats(), retrievedBytes, evReads, true))
-	ensLedger.SimulatedWallMS = int64(ensLedger.TotalCalls) * simulatedCallLatencyMS
+	ensLedger := obsLedger.Add(LedgerFromAuditStats(invoker.Stats(), retrievedBytes, evReads, true))
+	ensLedger.SimulatedWallMS = int64(ensLedger.TotalCalls)*simulatedCallLatencyMS + int64(ensLedger.QueuedMessages)*simulatedPeerQueueTickMS
 	return naiveAnswers, originAnswers, ensLedger, nil
 }
 
@@ -586,12 +677,15 @@ func runStrongerModelComparison(
 	baseEmptyLedger AccountingLedger,
 	budget CostBudget,
 	strongerLabel string,
-) ([]spec.ViewAnswer, AccountingLedger, error) {
-	ans, ledger, err := runSingleReaderReconsider(ep, emptyExec, baseEmptyLedger, budget, "stronger:"+strongerLabel)
-	if err != nil {
-		return nil, AccountingLedger{}, err
+) ([]spec.ViewAnswer, AccountingLedger, string, error) {
+	if strings.TrimSpace(strongerLabel) == "" {
+		strongerLabel = "stronger-comparison-reader-v1"
 	}
-	return ans, ledger, nil
+	ans, ledger, invoker, err := runSingleReaderReconsiderAudited(ep, emptyExec, baseEmptyLedger, budget, strongerLabel, "stronger-comparison")
+	if err != nil {
+		return nil, AccountingLedger{}, "", err
+	}
+	return ans, ledger, invoker.Card().Identity.ID, nil
 }
 
 // evaluateCopiedOriginVoteComparison creates a controlled echo test over the
