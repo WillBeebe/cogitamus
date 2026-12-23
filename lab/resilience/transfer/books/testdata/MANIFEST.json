@@ -1,0 +1,9 @@
+{
+  "schema": "cogitamus/resilience/transfer/books-fixture-manifest/v1",
+  "source_repo": "Catena/memoria",
+  "source_rev": "976a8608c854c69241d1e5c9379972cc8aee5a7a",
+  "files": [
+    {"path": "connect/learn/test.json", "bytes": 15556, "sha256": "6cf70a114d33a916c87d06b1ba2e117157f8f51119ff826dfe9f5008c243c690"},
+    {"path": "corpus/README.md", "bytes": 3161, "sha256": "737d87558bed9a78cddf18125c0eb3377d710ae3aec66b4de1cbe9f5ccc1542f"}
+  ]
+}
