@@ -1,0 +1,828 @@
+{
+  "schema": "resilience-historical-manifest-v1",
+  "sources": {
+    "nectere": {
+      "rev": "71fd71f002fd8cc89ae3ff1b34bd14685baa98ca",
+      "prefix": "cmd/nectere-live"
+    },
+    "memoria": {
+      "rev": "176e181f2d20395505c665d6825602545fd80859",
+      "prefix": "scene"
+    }
+  },
+  "file_count": 116,
+  "files": [
+    {
+      "path": "memoria-scene/README.md",
+      "bytes": 836,
+      "sha256": "d0270ea5cb97a9af1d7deae59f711aa3e989d3b85b9fd176576c2330fbf184fc",
+      "source_repo": "memoria",
+      "source_path": "scene/README.md"
+    },
+    {
+      "path": "memoria-scene/session.go",
+      "bytes": 3036,
+      "sha256": "019e86b0b88f3df27fae141fe59b813441b0a2f662e775f05cdba4e2c8e4bc44",
+      "source_repo": "memoria",
+      "source_path": "scene/session.go"
+    },
+    {
+      "path": "memoria-scene/session_test.go",
+      "bytes": 1149,
+      "sha256": "e3cd48b988a265a436365266d1a5108bc843788d63d5bb0e9a01e667f56f6e58",
+      "source_repo": "memoria",
+      "source_path": "scene/session_test.go"
+    },
+    {
+      "path": "nectere-live/README.md",
+      "bytes": 7834,
+      "sha256": "d2a50fb40d3956b46b79a472f6b115359812d19c415832af31deea09ae4ffffc",
+      "source_repo": "nectere",
+      "source_path": "cmd/nectere-live/README.md"
+    },
+    {
+      "path": "nectere-live/transfer-study.md",
+      "bytes": 8468,
+      "sha256": "c2abb0e7bd6f4800232b546fd9b1cb5194a6aa31ca952d9b96c3dc735a8e4d90",
+      "source_repo": "nectere",
+      "source_path": "cmd/nectere-live/transfer-study.md"
+    },
+    {
+      "path": "visual-memory-transfer/enrollment.json",
+      "bytes": 21928,
+      "sha256": "2562394b4b2a785b4511a988b189b893d39302e8bf5cdc261d68639279b30811",
+      "source_repo": "nectere",
+      "source_path": "cmd/nectere-live/testdata/visual-memory-transfer/enrollment.json"
+    },
+    {
+      "path": "visual-memory-transfer/fixture.json",
+      "bytes": 31725,
+      "sha256": "99b170df00e9b3a5a1c3abbfe7ec5302d1b091ff792d2be859ba7a8ee1e4ed32",
+      "source_repo": "nectere",
+      "source_path": "cmd/nectere-live/testdata/visual-memory-transfer/fixture.json"
+    },
+    {
+      "path": "visual-memory-transfer/frames/h1-v1-f1.jpg",
+      "bytes": 14350,
+      "sha256": "aa734c62c23c3f6d7894a6a666d4768c0d5c41cf884eca6ec6991140a7a77f50",
+      "source_repo": "nectere",
+      "source_path": "cmd/nectere-live/testdata/visual-memory-transfer/frames/h1-v1-f1.jpg"
+    },
+    {
+      "path": "visual-memory-transfer/frames/h1-v1-f2.jpg",
+      "bytes": 14350,
+      "sha256": "aa734c62c23c3f6d7894a6a666d4768c0d5c41cf884eca6ec6991140a7a77f50",
+      "source_repo": "nectere",
+      "source_path": "cmd/nectere-live/testdata/visual-memory-transfer/frames/h1-v1-f2.jpg"
+    },
+    {
+      "path": "visual-memory-transfer/frames/h1-v1-f3.jpg",
+      "bytes": 14350,
+      "sha256": "aa734c62c23c3f6d7894a6a666d4768c0d5c41cf884eca6ec6991140a7a77f50",
+      "source_repo": "nectere",
+      "source_path": "cmd/nectere-live/testdata/visual-memory-transfer/frames/h1-v1-f3.jpg"
+    },
+    {
+      "path": "visual-memory-transfer/frames/h1-v2-f1.jpg",
+      "bytes": 14256,
+      "sha256": "81820e51191638fd36e0bf851cd8861f7454bea33980de0ba5ce37eb7a8878df",
+      "source_repo": "nectere",
+      "source_path": "cmd/nectere-live/testdata/visual-memory-transfer/frames/h1-v2-f1.jpg"
+    },
+    {
+      "path": "visual-memory-transfer/frames/h1-v2-f2.jpg",
+      "bytes": 14196,
+      "sha256": "46dd7d28c973bd1919b860a7602ad2b0f17519b54088364cb2437a2598c23da5",
+      "source_repo": "nectere",
+      "source_path": "cmd/nectere-live/testdata/visual-memory-transfer/frames/h1-v2-f2.jpg"
+    },
+    {
+      "path": "visual-memory-transfer/frames/h1-v2-f3.jpg",
+      "bytes": 14221,
+      "sha256": "14f291ed9be3e674347eab1873f56e326719d27fb0f23ca9426a8e326b78cdd7",
+      "source_repo": "nectere",
+      "source_path": "cmd/nectere-live/testdata/visual-memory-transfer/frames/h1-v2-f3.jpg"
+    },
+    {
+      "path": "visual-memory-transfer/frames/h1-v3-f1.jpg",
+      "bytes": 14286,
+      "sha256": "9a33355b360904ceed590dfb6ccd720da40da6ad4c455a3a9410ce84d7562b51",
+      "source_repo": "nectere",
+      "source_path": "cmd/nectere-live/testdata/visual-memory-transfer/frames/h1-v3-f1.jpg"
+    },
+    {
+      "path": "visual-memory-transfer/frames/h1-v3-f2.jpg",
+      "bytes": 14286,
+      "sha256": "9a33355b360904ceed590dfb6ccd720da40da6ad4c455a3a9410ce84d7562b51",
+      "source_repo": "nectere",
+      "source_path": "cmd/nectere-live/testdata/visual-memory-transfer/frames/h1-v3-f2.jpg"
+    },
+    {
+      "path": "visual-memory-transfer/frames/h1-v3-f3.jpg",
+      "bytes": 14286,
+      "sha256": "9a33355b360904ceed590dfb6ccd720da40da6ad4c455a3a9410ce84d7562b51",
+      "source_repo": "nectere",
+      "source_path": "cmd/nectere-live/testdata/visual-memory-transfer/frames/h1-v3-f3.jpg"
+    },
+    {
+      "path": "visual-memory-transfer/frames/h1-v4-f1.jpg",
+      "bytes": 15199,
+      "sha256": "ab03fff1a066cc395f5d16571f14d4d13b2305d9c6b469c9102956b3ab529a6f",
+      "source_repo": "nectere",
+      "source_path": "cmd/nectere-live/testdata/visual-memory-transfer/frames/h1-v4-f1.jpg"
+    },
+    {
+      "path": "visual-memory-transfer/frames/h1-v4-f2.jpg",
+      "bytes": 15456,
+      "sha256": "d5b88d83b9ad9ce2ac3aab79bc50b6e52f847de5e5f2594079683a96c65b50d5",
+      "source_repo": "nectere",
+      "source_path": "cmd/nectere-live/testdata/visual-memory-transfer/frames/h1-v4-f2.jpg"
+    },
+    {
+      "path": "visual-memory-transfer/frames/h1-v4-f3.jpg",
+      "bytes": 15222,
+      "sha256": "4079cfa8e66299f2f6791ccfa350eae1954264564a8d833dc0fe564304a7d6b9",
+      "source_repo": "nectere",
+      "source_path": "cmd/nectere-live/testdata/visual-memory-transfer/frames/h1-v4-f3.jpg"
+    },
+    {
+      "path": "visual-memory-transfer/frames/h1-v5-f1.jpg",
+      "bytes": 13296,
+      "sha256": "b8691b5f08ca025204bdcf7d760aafb3fa54d16ec14837d356b81b7fe7a3bcd6",
+      "source_repo": "nectere",
+      "source_path": "cmd/nectere-live/testdata/visual-memory-transfer/frames/h1-v5-f1.jpg"
+    },
+    {
+      "path": "visual-memory-transfer/frames/h1-v5-f2.jpg",
+      "bytes": 13296,
+      "sha256": "b8691b5f08ca025204bdcf7d760aafb3fa54d16ec14837d356b81b7fe7a3bcd6",
+      "source_repo": "nectere",
+      "source_path": "cmd/nectere-live/testdata/visual-memory-transfer/frames/h1-v5-f2.jpg"
+    },
+    {
+      "path": "visual-memory-transfer/frames/h1-v5-f3.jpg",
+      "bytes": 13296,
+      "sha256": "b8691b5f08ca025204bdcf7d760aafb3fa54d16ec14837d356b81b7fe7a3bcd6",
+      "source_repo": "nectere",
+      "source_path": "cmd/nectere-live/testdata/visual-memory-transfer/frames/h1-v5-f3.jpg"
+    },
+    {
+      "path": "visual-memory-transfer/frames/h1-v6-f1.jpg",
+      "bytes": 14058,
+      "sha256": "7c599d891bcedd3a024fc383d3b1110c67b94d4c99b10e30077150bdf450e8b6",
+      "source_repo": "nectere",
+      "source_path": "cmd/nectere-live/testdata/visual-memory-transfer/frames/h1-v6-f1.jpg"
+    },
+    {
+      "path": "visual-memory-transfer/frames/h1-v6-f2.jpg",
+      "bytes": 14058,
+      "sha256": "7c599d891bcedd3a024fc383d3b1110c67b94d4c99b10e30077150bdf450e8b6",
+      "source_repo": "nectere",
+      "source_path": "cmd/nectere-live/testdata/visual-memory-transfer/frames/h1-v6-f2.jpg"
+    },
+    {
+      "path": "visual-memory-transfer/frames/h1-v6-f3.jpg",
+      "bytes": 14058,
+      "sha256": "7c599d891bcedd3a024fc383d3b1110c67b94d4c99b10e30077150bdf450e8b6",
+      "source_repo": "nectere",
+      "source_path": "cmd/nectere-live/testdata/visual-memory-transfer/frames/h1-v6-f3.jpg"
+    },
+    {
+      "path": "visual-memory-transfer/frames/h2-v1-f1.jpg",
+      "bytes": 12981,
+      "sha256": "adc6d8fe532f5b4c7e2fc9729246053b4ef8702895ea6aa2cbb32c87613409fc",
+      "source_repo": "nectere",
+      "source_path": "cmd/nectere-live/testdata/visual-memory-transfer/frames/h2-v1-f1.jpg"
+    },
+    {
+      "path": "visual-memory-transfer/frames/h2-v1-f2.jpg",
+      "bytes": 12981,
+      "sha256": "adc6d8fe532f5b4c7e2fc9729246053b4ef8702895ea6aa2cbb32c87613409fc",
+      "source_repo": "nectere",
+      "source_path": "cmd/nectere-live/testdata/visual-memory-transfer/frames/h2-v1-f2.jpg"
+    },
+    {
+      "path": "visual-memory-transfer/frames/h2-v1-f3.jpg",
+      "bytes": 12981,
+      "sha256": "adc6d8fe532f5b4c7e2fc9729246053b4ef8702895ea6aa2cbb32c87613409fc",
+      "source_repo": "nectere",
+      "source_path": "cmd/nectere-live/testdata/visual-memory-transfer/frames/h2-v1-f3.jpg"
+    },
+    {
+      "path": "visual-memory-transfer/frames/h2-v2-f1.jpg",
+      "bytes": 15199,
+      "sha256": "ab03fff1a066cc395f5d16571f14d4d13b2305d9c6b469c9102956b3ab529a6f",
+      "source_repo": "nectere",
+      "source_path": "cmd/nectere-live/testdata/visual-memory-transfer/frames/h2-v2-f1.jpg"
+    },
+    {
+      "path": "visual-memory-transfer/frames/h2-v2-f2.jpg",
+      "bytes": 15456,
+      "sha256": "d5b88d83b9ad9ce2ac3aab79bc50b6e52f847de5e5f2594079683a96c65b50d5",
+      "source_repo": "nectere",
+      "source_path": "cmd/nectere-live/testdata/visual-memory-transfer/frames/h2-v2-f2.jpg"
+    },
+    {
+      "path": "visual-memory-transfer/frames/h2-v2-f3.jpg",
+      "bytes": 15222,
+      "sha256": "4079cfa8e66299f2f6791ccfa350eae1954264564a8d833dc0fe564304a7d6b9",
+      "source_repo": "nectere",
+      "source_path": "cmd/nectere-live/testdata/visual-memory-transfer/frames/h2-v2-f3.jpg"
+    },
+    {
+      "path": "visual-memory-transfer/frames/h2-v3-f1.jpg",
+      "bytes": 13264,
+      "sha256": "f170115004a9fb86a313c458effc6105fe495990143a282d3014e6df9c14d2da",
+      "source_repo": "nectere",
+      "source_path": "cmd/nectere-live/testdata/visual-memory-transfer/frames/h2-v3-f1.jpg"
+    },
+    {
+      "path": "visual-memory-transfer/frames/h2-v3-f2.jpg",
+      "bytes": 13264,
+      "sha256": "f170115004a9fb86a313c458effc6105fe495990143a282d3014e6df9c14d2da",
+      "source_repo": "nectere",
+      "source_path": "cmd/nectere-live/testdata/visual-memory-transfer/frames/h2-v3-f2.jpg"
+    },
+    {
+      "path": "visual-memory-transfer/frames/h2-v3-f3.jpg",
+      "bytes": 13264,
+      "sha256": "f170115004a9fb86a313c458effc6105fe495990143a282d3014e6df9c14d2da",
+      "source_repo": "nectere",
+      "source_path": "cmd/nectere-live/testdata/visual-memory-transfer/frames/h2-v3-f3.jpg"
+    },
+    {
+      "path": "visual-memory-transfer/frames/h2-v4-f1.jpg",
+      "bytes": 14612,
+      "sha256": "97f439d3eb17e1cf63e4b6e7234a29dfcbcf86e06b4d2251324c7232b02472f4",
+      "source_repo": "nectere",
+      "source_path": "cmd/nectere-live/testdata/visual-memory-transfer/frames/h2-v4-f1.jpg"
+    },
+    {
+      "path": "visual-memory-transfer/frames/h2-v4-f2.jpg",
+      "bytes": 14851,
+      "sha256": "eeb3b3c11dba6827b92b1dc1a402a020c1c668c1906a18064266704f550a6b2b",
+      "source_repo": "nectere",
+      "source_path": "cmd/nectere-live/testdata/visual-memory-transfer/frames/h2-v4-f2.jpg"
+    },
+    {
+      "path": "visual-memory-transfer/frames/h2-v4-f3.jpg",
+      "bytes": 14572,
+      "sha256": "eaf9c3a330288568ce9eccdbf74c86da6fe3a5a12ce1baf753b85fc8debe91a0",
+      "source_repo": "nectere",
+      "source_path": "cmd/nectere-live/testdata/visual-memory-transfer/frames/h2-v4-f3.jpg"
+    },
+    {
+      "path": "visual-memory-transfer/frames/h2-v5-f1.jpg",
+      "bytes": 14718,
+      "sha256": "6bcc8f09a51ba2b9e94eb1f9bae594930e14be74201621233dfbb9945bf547b3",
+      "source_repo": "nectere",
+      "source_path": "cmd/nectere-live/testdata/visual-memory-transfer/frames/h2-v5-f1.jpg"
+    },
+    {
+      "path": "visual-memory-transfer/frames/h2-v5-f2.jpg",
+      "bytes": 14718,
+      "sha256": "6bcc8f09a51ba2b9e94eb1f9bae594930e14be74201621233dfbb9945bf547b3",
+      "source_repo": "nectere",
+      "source_path": "cmd/nectere-live/testdata/visual-memory-transfer/frames/h2-v5-f2.jpg"
+    },
+    {
+      "path": "visual-memory-transfer/frames/h2-v5-f3.jpg",
+      "bytes": 14718,
+      "sha256": "6bcc8f09a51ba2b9e94eb1f9bae594930e14be74201621233dfbb9945bf547b3",
+      "source_repo": "nectere",
+      "source_path": "cmd/nectere-live/testdata/visual-memory-transfer/frames/h2-v5-f3.jpg"
+    },
+    {
+      "path": "visual-memory-transfer/frames/h2-v6-f1.jpg",
+      "bytes": 13462,
+      "sha256": "06239cf96c6a484be3a9bc07804e7bb7ad2c6b0de3ee92f7734380248a6f8ea6",
+      "source_repo": "nectere",
+      "source_path": "cmd/nectere-live/testdata/visual-memory-transfer/frames/h2-v6-f1.jpg"
+    },
+    {
+      "path": "visual-memory-transfer/frames/h2-v6-f2.jpg",
+      "bytes": 13462,
+      "sha256": "06239cf96c6a484be3a9bc07804e7bb7ad2c6b0de3ee92f7734380248a6f8ea6",
+      "source_repo": "nectere",
+      "source_path": "cmd/nectere-live/testdata/visual-memory-transfer/frames/h2-v6-f2.jpg"
+    },
+    {
+      "path": "visual-memory-transfer/frames/h2-v6-f3.jpg",
+      "bytes": 13462,
+      "sha256": "06239cf96c6a484be3a9bc07804e7bb7ad2c6b0de3ee92f7734380248a6f8ea6",
+      "source_repo": "nectere",
+      "source_path": "cmd/nectere-live/testdata/visual-memory-transfer/frames/h2-v6-f3.jpg"
+    },
+    {
+      "path": "visual-memory-transfer/frames/h3-v1-f1.jpg",
+      "bytes": 15114,
+      "sha256": "eaa03a4361df8475245757104efd8221c543a9f7b5c6e84213aeb1bdc1de47ed",
+      "source_repo": "nectere",
+      "source_path": "cmd/nectere-live/testdata/visual-memory-transfer/frames/h3-v1-f1.jpg"
+    },
+    {
+      "path": "visual-memory-transfer/frames/h3-v1-f2.jpg",
+      "bytes": 15114,
+      "sha256": "eaa03a4361df8475245757104efd8221c543a9f7b5c6e84213aeb1bdc1de47ed",
+      "source_repo": "nectere",
+      "source_path": "cmd/nectere-live/testdata/visual-memory-transfer/frames/h3-v1-f2.jpg"
+    },
+    {
+      "path": "visual-memory-transfer/frames/h3-v1-f3.jpg",
+      "bytes": 15114,
+      "sha256": "eaa03a4361df8475245757104efd8221c543a9f7b5c6e84213aeb1bdc1de47ed",
+      "source_repo": "nectere",
+      "source_path": "cmd/nectere-live/testdata/visual-memory-transfer/frames/h3-v1-f3.jpg"
+    },
+    {
+      "path": "visual-memory-transfer/frames/h3-v2-f1.jpg",
+      "bytes": 14612,
+      "sha256": "97f439d3eb17e1cf63e4b6e7234a29dfcbcf86e06b4d2251324c7232b02472f4",
+      "source_repo": "nectere",
+      "source_path": "cmd/nectere-live/testdata/visual-memory-transfer/frames/h3-v2-f1.jpg"
+    },
+    {
+      "path": "visual-memory-transfer/frames/h3-v2-f2.jpg",
+      "bytes": 14851,
+      "sha256": "eeb3b3c11dba6827b92b1dc1a402a020c1c668c1906a18064266704f550a6b2b",
+      "source_repo": "nectere",
+      "source_path": "cmd/nectere-live/testdata/visual-memory-transfer/frames/h3-v2-f2.jpg"
+    },
+    {
+      "path": "visual-memory-transfer/frames/h3-v2-f3.jpg",
+      "bytes": 14572,
+      "sha256": "eaf9c3a330288568ce9eccdbf74c86da6fe3a5a12ce1baf753b85fc8debe91a0",
+      "source_repo": "nectere",
+      "source_path": "cmd/nectere-live/testdata/visual-memory-transfer/frames/h3-v2-f3.jpg"
+    },
+    {
+      "path": "visual-memory-transfer/frames/h3-v3-f1.jpg",
+      "bytes": 14692,
+      "sha256": "c1491861be7e73f2aaf2a22da58c66a133efb79e5b886a29d3bcfe14a5374bc8",
+      "source_repo": "nectere",
+      "source_path": "cmd/nectere-live/testdata/visual-memory-transfer/frames/h3-v3-f1.jpg"
+    },
+    {
+      "path": "visual-memory-transfer/frames/h3-v3-f2.jpg",
+      "bytes": 14692,
+      "sha256": "c1491861be7e73f2aaf2a22da58c66a133efb79e5b886a29d3bcfe14a5374bc8",
+      "source_repo": "nectere",
+      "source_path": "cmd/nectere-live/testdata/visual-memory-transfer/frames/h3-v3-f2.jpg"
+    },
+    {
+      "path": "visual-memory-transfer/frames/h3-v3-f3.jpg",
+      "bytes": 14692,
+      "sha256": "c1491861be7e73f2aaf2a22da58c66a133efb79e5b886a29d3bcfe14a5374bc8",
+      "source_repo": "nectere",
+      "source_path": "cmd/nectere-live/testdata/visual-memory-transfer/frames/h3-v3-f3.jpg"
+    },
+    {
+      "path": "visual-memory-transfer/frames/h3-v4-f1.jpg",
+      "bytes": 14021,
+      "sha256": "1afae56ab133170a4012118861b98926c06a9961ee787a42510fafb59bf61bdd",
+      "source_repo": "nectere",
+      "source_path": "cmd/nectere-live/testdata/visual-memory-transfer/frames/h3-v4-f1.jpg"
+    },
+    {
+      "path": "visual-memory-transfer/frames/h3-v4-f2.jpg",
+      "bytes": 13942,
+      "sha256": "dd962dbbcb7cd839b82c5196f20cc1c87c8810e15f0389b5532926e74ce30b6b",
+      "source_repo": "nectere",
+      "source_path": "cmd/nectere-live/testdata/visual-memory-transfer/frames/h3-v4-f2.jpg"
+    },
+    {
+      "path": "visual-memory-transfer/frames/h3-v4-f3.jpg",
+      "bytes": 14013,
+      "sha256": "e1c83c5c5a43039302e25229b242bdb8a6b945eefac943870e70f24f4c01ac46",
+      "source_repo": "nectere",
+      "source_path": "cmd/nectere-live/testdata/visual-memory-transfer/frames/h3-v4-f3.jpg"
+    },
+    {
+      "path": "visual-memory-transfer/frames/h3-v5-f1.jpg",
+      "bytes": 13861,
+      "sha256": "0097e4ffc263660d601f9c814d2ddbbd4dbee7bbd0c9e870e3899dab537f6797",
+      "source_repo": "nectere",
+      "source_path": "cmd/nectere-live/testdata/visual-memory-transfer/frames/h3-v5-f1.jpg"
+    },
+    {
+      "path": "visual-memory-transfer/frames/h3-v5-f2.jpg",
+      "bytes": 13861,
+      "sha256": "0097e4ffc263660d601f9c814d2ddbbd4dbee7bbd0c9e870e3899dab537f6797",
+      "source_repo": "nectere",
+      "source_path": "cmd/nectere-live/testdata/visual-memory-transfer/frames/h3-v5-f2.jpg"
+    },
+    {
+      "path": "visual-memory-transfer/frames/h3-v5-f3.jpg",
+      "bytes": 13861,
+      "sha256": "0097e4ffc263660d601f9c814d2ddbbd4dbee7bbd0c9e870e3899dab537f6797",
+      "source_repo": "nectere",
+      "source_path": "cmd/nectere-live/testdata/visual-memory-transfer/frames/h3-v5-f3.jpg"
+    },
+    {
+      "path": "visual-memory-transfer/frames/h3-v6-f1.jpg",
+      "bytes": 13184,
+      "sha256": "e588136e780da047618f013da90f8c0dc324daec544402befd991ef763269b00",
+      "source_repo": "nectere",
+      "source_path": "cmd/nectere-live/testdata/visual-memory-transfer/frames/h3-v6-f1.jpg"
+    },
+    {
+      "path": "visual-memory-transfer/frames/h3-v6-f2.jpg",
+      "bytes": 13184,
+      "sha256": "e588136e780da047618f013da90f8c0dc324daec544402befd991ef763269b00",
+      "source_repo": "nectere",
+      "source_path": "cmd/nectere-live/testdata/visual-memory-transfer/frames/h3-v6-f2.jpg"
+    },
+    {
+      "path": "visual-memory-transfer/frames/h3-v6-f3.jpg",
+      "bytes": 13184,
+      "sha256": "e588136e780da047618f013da90f8c0dc324daec544402befd991ef763269b00",
+      "source_repo": "nectere",
+      "source_path": "cmd/nectere-live/testdata/visual-memory-transfer/frames/h3-v6-f3.jpg"
+    },
+    {
+      "path": "visual-memory-transfer/frames/h4-v1-f1.jpg",
+      "bytes": 14202,
+      "sha256": "6e7e7dc15b2a37896f80190171e475d8f5b7fb5176628694f1d9fbf30715521c",
+      "source_repo": "nectere",
+      "source_path": "cmd/nectere-live/testdata/visual-memory-transfer/frames/h4-v1-f1.jpg"
+    },
+    {
+      "path": "visual-memory-transfer/frames/h4-v1-f2.jpg",
+      "bytes": 14202,
+      "sha256": "6e7e7dc15b2a37896f80190171e475d8f5b7fb5176628694f1d9fbf30715521c",
+      "source_repo": "nectere",
+      "source_path": "cmd/nectere-live/testdata/visual-memory-transfer/frames/h4-v1-f2.jpg"
+    },
+    {
+      "path": "visual-memory-transfer/frames/h4-v1-f3.jpg",
+      "bytes": 14202,
+      "sha256": "6e7e7dc15b2a37896f80190171e475d8f5b7fb5176628694f1d9fbf30715521c",
+      "source_repo": "nectere",
+      "source_path": "cmd/nectere-live/testdata/visual-memory-transfer/frames/h4-v1-f3.jpg"
+    },
+    {
+      "path": "visual-memory-transfer/frames/h4-v2-f1.jpg",
+      "bytes": 14021,
+      "sha256": "1afae56ab133170a4012118861b98926c06a9961ee787a42510fafb59bf61bdd",
+      "source_repo": "nectere",
+      "source_path": "cmd/nectere-live/testdata/visual-memory-transfer/frames/h4-v2-f1.jpg"
+    },
+    {
+      "path": "visual-memory-transfer/frames/h4-v2-f2.jpg",
+      "bytes": 13942,
+      "sha256": "dd962dbbcb7cd839b82c5196f20cc1c87c8810e15f0389b5532926e74ce30b6b",
+      "source_repo": "nectere",
+      "source_path": "cmd/nectere-live/testdata/visual-memory-transfer/frames/h4-v2-f2.jpg"
+    },
+    {
+      "path": "visual-memory-transfer/frames/h4-v2-f3.jpg",
+      "bytes": 14013,
+      "sha256": "e1c83c5c5a43039302e25229b242bdb8a6b945eefac943870e70f24f4c01ac46",
+      "source_repo": "nectere",
+      "source_path": "cmd/nectere-live/testdata/visual-memory-transfer/frames/h4-v2-f3.jpg"
+    },
+    {
+      "path": "visual-memory-transfer/frames/h4-v3-f1.jpg",
+      "bytes": 13917,
+      "sha256": "6c6a992dd64ba7ba438eec1009f5f33c2d36e1b35aa93b07f06e1991105f406b",
+      "source_repo": "nectere",
+      "source_path": "cmd/nectere-live/testdata/visual-memory-transfer/frames/h4-v3-f1.jpg"
+    },
+    {
+      "path": "visual-memory-transfer/frames/h4-v3-f2.jpg",
+      "bytes": 13917,
+      "sha256": "6c6a992dd64ba7ba438eec1009f5f33c2d36e1b35aa93b07f06e1991105f406b",
+      "source_repo": "nectere",
+      "source_path": "cmd/nectere-live/testdata/visual-memory-transfer/frames/h4-v3-f2.jpg"
+    },
+    {
+      "path": "visual-memory-transfer/frames/h4-v3-f3.jpg",
+      "bytes": 13917,
+      "sha256": "6c6a992dd64ba7ba438eec1009f5f33c2d36e1b35aa93b07f06e1991105f406b",
+      "source_repo": "nectere",
+      "source_path": "cmd/nectere-live/testdata/visual-memory-transfer/frames/h4-v3-f3.jpg"
+    },
+    {
+      "path": "visual-memory-transfer/frames/h4-v4-f1.jpg",
+      "bytes": 13165,
+      "sha256": "a3b7035a7f539f0b61292408f712a212e64e6f782d39ce9995490fe629c54568",
+      "source_repo": "nectere",
+      "source_path": "cmd/nectere-live/testdata/visual-memory-transfer/frames/h4-v4-f1.jpg"
+    },
+    {
+      "path": "visual-memory-transfer/frames/h4-v4-f2.jpg",
+      "bytes": 13059,
+      "sha256": "882cc4885399b6bed39c0bf41100098de3a0dd3f16ee0a5016da5aededd79f2e",
+      "source_repo": "nectere",
+      "source_path": "cmd/nectere-live/testdata/visual-memory-transfer/frames/h4-v4-f2.jpg"
+    },
+    {
+      "path": "visual-memory-transfer/frames/h4-v4-f3.jpg",
+      "bytes": 13182,
+      "sha256": "0dc19151427489c61486945a28ea0ab02d7b22d42c7d46c1b1435a8fe3d40aa0",
+      "source_repo": "nectere",
+      "source_path": "cmd/nectere-live/testdata/visual-memory-transfer/frames/h4-v4-f3.jpg"
+    },
+    {
+      "path": "visual-memory-transfer/frames/h4-v5-f1.jpg",
+      "bytes": 13277,
+      "sha256": "401b616320033c2538b8f24f97bd8dcdc7eb03455c73f1d1684a85ac326e0a44",
+      "source_repo": "nectere",
+      "source_path": "cmd/nectere-live/testdata/visual-memory-transfer/frames/h4-v5-f1.jpg"
+    },
+    {
+      "path": "visual-memory-transfer/frames/h4-v5-f2.jpg",
+      "bytes": 13277,
+      "sha256": "401b616320033c2538b8f24f97bd8dcdc7eb03455c73f1d1684a85ac326e0a44",
+      "source_repo": "nectere",
+      "source_path": "cmd/nectere-live/testdata/visual-memory-transfer/frames/h4-v5-f2.jpg"
+    },
+    {
+      "path": "visual-memory-transfer/frames/h4-v5-f3.jpg",
+      "bytes": 13277,
+      "sha256": "401b616320033c2538b8f24f97bd8dcdc7eb03455c73f1d1684a85ac326e0a44",
+      "source_repo": "nectere",
+      "source_path": "cmd/nectere-live/testdata/visual-memory-transfer/frames/h4-v5-f3.jpg"
+    },
+    {
+      "path": "visual-memory-transfer/frames/h4-v6-f1.jpg",
+      "bytes": 14980,
+      "sha256": "e3702d49c38bce7fa28bc96e6872ae25a3b6bb9f3ce6b5a32ce3436d49848143",
+      "source_repo": "nectere",
+      "source_path": "cmd/nectere-live/testdata/visual-memory-transfer/frames/h4-v6-f1.jpg"
+    },
+    {
+      "path": "visual-memory-transfer/frames/h4-v6-f2.jpg",
+      "bytes": 14980,
+      "sha256": "e3702d49c38bce7fa28bc96e6872ae25a3b6bb9f3ce6b5a32ce3436d49848143",
+      "source_repo": "nectere",
+      "source_path": "cmd/nectere-live/testdata/visual-memory-transfer/frames/h4-v6-f2.jpg"
+    },
+    {
+      "path": "visual-memory-transfer/frames/h4-v6-f3.jpg",
+      "bytes": 14980,
+      "sha256": "e3702d49c38bce7fa28bc96e6872ae25a3b6bb9f3ce6b5a32ce3436d49848143",
+      "source_repo": "nectere",
+      "source_path": "cmd/nectere-live/testdata/visual-memory-transfer/frames/h4-v6-f3.jpg"
+    },
+    {
+      "path": "visual-memory-transfer/frames/h5-v1-f1.jpg",
+      "bytes": 13423,
+      "sha256": "a045696e99b083a99ca9a21668dc807cb23ff88da48bc6b5cab5f8cd67f2a199",
+      "source_repo": "nectere",
+      "source_path": "cmd/nectere-live/testdata/visual-memory-transfer/frames/h5-v1-f1.jpg"
+    },
+    {
+      "path": "visual-memory-transfer/frames/h5-v1-f2.jpg",
+      "bytes": 13423,
+      "sha256": "a045696e99b083a99ca9a21668dc807cb23ff88da48bc6b5cab5f8cd67f2a199",
+      "source_repo": "nectere",
+      "source_path": "cmd/nectere-live/testdata/visual-memory-transfer/frames/h5-v1-f2.jpg"
+    },
+    {
+      "path": "visual-memory-transfer/frames/h5-v1-f3.jpg",
+      "bytes": 13423,
+      "sha256": "a045696e99b083a99ca9a21668dc807cb23ff88da48bc6b5cab5f8cd67f2a199",
+      "source_repo": "nectere",
+      "source_path": "cmd/nectere-live/testdata/visual-memory-transfer/frames/h5-v1-f3.jpg"
+    },
+    {
+      "path": "visual-memory-transfer/frames/h5-v2-f1.jpg",
+      "bytes": 13165,
+      "sha256": "a3b7035a7f539f0b61292408f712a212e64e6f782d39ce9995490fe629c54568",
+      "source_repo": "nectere",
+      "source_path": "cmd/nectere-live/testdata/visual-memory-transfer/frames/h5-v2-f1.jpg"
+    },
+    {
+      "path": "visual-memory-transfer/frames/h5-v2-f2.jpg",
+      "bytes": 13059,
+      "sha256": "882cc4885399b6bed39c0bf41100098de3a0dd3f16ee0a5016da5aededd79f2e",
+      "source_repo": "nectere",
+      "source_path": "cmd/nectere-live/testdata/visual-memory-transfer/frames/h5-v2-f2.jpg"
+    },
+    {
+      "path": "visual-memory-transfer/frames/h5-v2-f3.jpg",
+      "bytes": 13182,
+      "sha256": "0dc19151427489c61486945a28ea0ab02d7b22d42c7d46c1b1435a8fe3d40aa0",
+      "source_repo": "nectere",
+      "source_path": "cmd/nectere-live/testdata/visual-memory-transfer/frames/h5-v2-f3.jpg"
+    },
+    {
+      "path": "visual-memory-transfer/frames/h5-v3-f1.jpg",
+      "bytes": 13209,
+      "sha256": "7b7e2465796bba4ec24d2f758646362155e26be255d652979432446149471dc8",
+      "source_repo": "nectere",
+      "source_path": "cmd/nectere-live/testdata/visual-memory-transfer/frames/h5-v3-f1.jpg"
+    },
+    {
+      "path": "visual-memory-transfer/frames/h5-v3-f2.jpg",
+      "bytes": 13209,
+      "sha256": "7b7e2465796bba4ec24d2f758646362155e26be255d652979432446149471dc8",
+      "source_repo": "nectere",
+      "source_path": "cmd/nectere-live/testdata/visual-memory-transfer/frames/h5-v3-f2.jpg"
+    },
+    {
+      "path": "visual-memory-transfer/frames/h5-v3-f3.jpg",
+      "bytes": 13209,
+      "sha256": "7b7e2465796bba4ec24d2f758646362155e26be255d652979432446149471dc8",
+      "source_repo": "nectere",
+      "source_path": "cmd/nectere-live/testdata/visual-memory-transfer/frames/h5-v3-f3.jpg"
+    },
+    {
+      "path": "visual-memory-transfer/frames/h5-v4-f1.jpg",
+      "bytes": 15718,
+      "sha256": "9b26924b5261880202c12d03d0e4ddc79e3d010003d93a1badae92028d2d7868",
+      "source_repo": "nectere",
+      "source_path": "cmd/nectere-live/testdata/visual-memory-transfer/frames/h5-v4-f1.jpg"
+    },
+    {
+      "path": "visual-memory-transfer/frames/h5-v4-f2.jpg",
+      "bytes": 15754,
+      "sha256": "d4c85bb755093cd9bfff138efde09b394714b3180b507bc233659f475a4bd193",
+      "source_repo": "nectere",
+      "source_path": "cmd/nectere-live/testdata/visual-memory-transfer/frames/h5-v4-f2.jpg"
+    },
+    {
+      "path": "visual-memory-transfer/frames/h5-v4-f3.jpg",
+      "bytes": 15717,
+      "sha256": "a74a5cd506a5ffbe9b30aeb35c87a3eff2eced260e10605c553d72a05a7d2f22",
+      "source_repo": "nectere",
+      "source_path": "cmd/nectere-live/testdata/visual-memory-transfer/frames/h5-v4-f3.jpg"
+    },
+    {
+      "path": "visual-memory-transfer/frames/h5-v5-f1.jpg",
+      "bytes": 12828,
+      "sha256": "249f68b790bce87345a4d4df0ffb6f169d36417059d9f51c657b50e34d3b7e79",
+      "source_repo": "nectere",
+      "source_path": "cmd/nectere-live/testdata/visual-memory-transfer/frames/h5-v5-f1.jpg"
+    },
+    {
+      "path": "visual-memory-transfer/frames/h5-v5-f2.jpg",
+      "bytes": 12828,
+      "sha256": "249f68b790bce87345a4d4df0ffb6f169d36417059d9f51c657b50e34d3b7e79",
+      "source_repo": "nectere",
+      "source_path": "cmd/nectere-live/testdata/visual-memory-transfer/frames/h5-v5-f2.jpg"
+    },
+    {
+      "path": "visual-memory-transfer/frames/h5-v5-f3.jpg",
+      "bytes": 12828,
+      "sha256": "249f68b790bce87345a4d4df0ffb6f169d36417059d9f51c657b50e34d3b7e79",
+      "source_repo": "nectere",
+      "source_path": "cmd/nectere-live/testdata/visual-memory-transfer/frames/h5-v5-f3.jpg"
+    },
+    {
+      "path": "visual-memory-transfer/frames/h5-v6-f1.jpg",
+      "bytes": 14295,
+      "sha256": "1135e8ec618e45ecad0f2225a2f667956d168fe1738b54a909b540ee515ea3a1",
+      "source_repo": "nectere",
+      "source_path": "cmd/nectere-live/testdata/visual-memory-transfer/frames/h5-v6-f1.jpg"
+    },
+    {
+      "path": "visual-memory-transfer/frames/h5-v6-f2.jpg",
+      "bytes": 14295,
+      "sha256": "1135e8ec618e45ecad0f2225a2f667956d168fe1738b54a909b540ee515ea3a1",
+      "source_repo": "nectere",
+      "source_path": "cmd/nectere-live/testdata/visual-memory-transfer/frames/h5-v6-f2.jpg"
+    },
+    {
+      "path": "visual-memory-transfer/frames/h5-v6-f3.jpg",
+      "bytes": 14295,
+      "sha256": "1135e8ec618e45ecad0f2225a2f667956d168fe1738b54a909b540ee515ea3a1",
+      "source_repo": "nectere",
+      "source_path": "cmd/nectere-live/testdata/visual-memory-transfer/frames/h5-v6-f3.jpg"
+    },
+    {
+      "path": "visual-memory-transfer/horizontal/enrollment.json",
+      "bytes": 22333,
+      "sha256": "b70bb20036e25dc3a7964c20ed5429e7c889c7bc1ce81759301cec394437ccab",
+      "source_repo": "nectere",
+      "source_path": "cmd/nectere-live/testdata/visual-memory-transfer/horizontal/enrollment.json"
+    },
+    {
+      "path": "visual-memory-transfer/horizontal/fixture.json",
+      "bytes": 32985,
+      "sha256": "31f0b53a0dce871832cd2edfda41e212350e80bdb8af099ce9b4467a4376de89",
+      "source_repo": "nectere",
+      "source_path": "cmd/nectere-live/testdata/visual-memory-transfer/horizontal/fixture.json"
+    },
+    {
+      "path": "visual-memory-transfer/horizontal/memories.json",
+      "bytes": 14924,
+      "sha256": "3c8924639a686283a4e835289b0f024817cd546c87144ad58be3053b7c011e5f",
+      "source_repo": "nectere",
+      "source_path": "cmd/nectere-live/testdata/visual-memory-transfer/horizontal/memories.json"
+    },
+    {
+      "path": "visual-memory-transfer/horizontal/recall.json",
+      "bytes": 55965,
+      "sha256": "a36da42912b13abdfcf7cb6cdee8d9f4133fc48913d7db0effc83ddfd6ea1532",
+      "source_repo": "nectere",
+      "source_path": "cmd/nectere-live/testdata/visual-memory-transfer/horizontal/recall.json"
+    },
+    {
+      "path": "visual-memory-transfer/horizontal/report.html",
+      "bytes": 71031,
+      "sha256": "1a66b484ffbaf4f92f8dd8e3943ebb843009ea1dbb297e5eece1e3f97bc6dd49",
+      "source_repo": "nectere",
+      "source_path": "cmd/nectere-live/testdata/visual-memory-transfer/horizontal/report.html"
+    },
+    {
+      "path": "visual-memory-transfer/horizontal/results.json",
+      "bytes": 1240,
+      "sha256": "0a96b48754078c3c589db70031ad6391d59701a418d1515837384b9d033729c6",
+      "source_repo": "nectere",
+      "source_path": "cmd/nectere-live/testdata/visual-memory-transfer/horizontal/results.json"
+    },
+    {
+      "path": "visual-memory-transfer/luna-join-recall.json",
+      "bytes": 13047,
+      "sha256": "0aac956e9af9cd91efedb95e196d15376ed27eb1bee1ba351ae79d05b579e30e",
+      "source_repo": "nectere",
+      "source_path": "cmd/nectere-live/testdata/visual-memory-transfer/luna-join-recall.json"
+    },
+    {
+      "path": "visual-memory-transfer/luna-join-results.json",
+      "bytes": 744,
+      "sha256": "ffd3c5eace918bf0d96faf4498b43f3fc785d03b6b16f338ba64f55b17b1a08c",
+      "source_repo": "nectere",
+      "source_path": "cmd/nectere-live/testdata/visual-memory-transfer/luna-join-results.json"
+    },
+    {
+      "path": "visual-memory-transfer/memories.json",
+      "bytes": 14936,
+      "sha256": "ec47740d7a29aa18cf1d38c6e9e3a9a154b35779a1ccb8a2e847aaa2806b59eb",
+      "source_repo": "nectere",
+      "source_path": "cmd/nectere-live/testdata/visual-memory-transfer/memories.json"
+    },
+    {
+      "path": "visual-memory-transfer/recall.json",
+      "bytes": 55928,
+      "sha256": "0fdcf84c2aff521ed9487b86c1e25dfc28b01523da2852c0770fdae785942c1c",
+      "source_repo": "nectere",
+      "source_path": "cmd/nectere-live/testdata/visual-memory-transfer/recall.json"
+    },
+    {
+      "path": "visual-memory-transfer/report.html",
+      "bytes": 71373,
+      "sha256": "2669732749e30e3bab213564a0d4ce2ef3905f9ef1246bf31207cc8cdbb14b24",
+      "source_repo": "nectere",
+      "source_path": "cmd/nectere-live/testdata/visual-memory-transfer/report.html"
+    },
+    {
+      "path": "visual-memory-transfer/results.json",
+      "bytes": 1240,
+      "sha256": "874453f70e8fe290e09ca0b8320c3ecf40a8c09aeb6bff0f925e0f4568d90589",
+      "source_repo": "nectere",
+      "source_path": "cmd/nectere-live/testdata/visual-memory-transfer/results.json"
+    },
+    {
+      "path": "visual-memory-transfer/review/enrollment.json",
+      "bytes": 28085,
+      "sha256": "e9cc6634d7d1bbd0b03e241b12daf9976aa3df50358517f10f08969616848d0f",
+      "source_repo": "nectere",
+      "source_path": "cmd/nectere-live/testdata/visual-memory-transfer/review/enrollment.json"
+    },
+    {
+      "path": "visual-memory-transfer/review/fixture.json",
+      "bytes": 31995,
+      "sha256": "3316d1da65d7ecaf864f9d1dbb195214381dfafb2ff7d9a221a3ce0b49762d40",
+      "source_repo": "nectere",
+      "source_path": "cmd/nectere-live/testdata/visual-memory-transfer/review/fixture.json"
+    },
+    {
+      "path": "visual-memory-transfer/review/memories.json",
+      "bytes": 14923,
+      "sha256": "923c9df8620e4b6790817b57f616975f3b109907e6cbe1f1c73b02b915357415",
+      "source_repo": "nectere",
+      "source_path": "cmd/nectere-live/testdata/visual-memory-transfer/review/memories.json"
+    },
+    {
+      "path": "visual-memory-transfer/review/recall.json",
+      "bytes": 55942,
+      "sha256": "cc031a5983de42027bf7a33a608b04c0c7b06ec779b901b523f535652731dcc6",
+      "source_repo": "nectere",
+      "source_path": "cmd/nectere-live/testdata/visual-memory-transfer/review/recall.json"
+    },
+    {
+      "path": "visual-memory-transfer/review/report.html",
+      "bytes": 79610,
+      "sha256": "9ed02301de56e412ca389c8399ffe5c06ec2bbfca9d78ba50cbda0efafeaa03f",
+      "source_repo": "nectere",
+      "source_path": "cmd/nectere-live/testdata/visual-memory-transfer/review/report.html"
+    },
+    {
+      "path": "visual-memory-transfer/review/results.json",
+      "bytes": 1240,
+      "sha256": "a901b63a75b54ae9d09b4e49681ddb74ea1da08226ddcc3c11630631113216f7",
+      "source_repo": "nectere",
+      "source_path": "cmd/nectere-live/testdata/visual-memory-transfer/review/results.json"
+    },
+    {
+      "path": "visual-memory-transfer/review/review-receipts.json",
+      "bytes": 40509,
+      "sha256": "8d460715734cbe0241c46f363ab03833639aa9842671663ab4477cdd889d502a",
+      "source_repo": "nectere",
+      "source_path": "cmd/nectere-live/testdata/visual-memory-transfer/review/review-receipts.json"
+    }
+  ]
+}
