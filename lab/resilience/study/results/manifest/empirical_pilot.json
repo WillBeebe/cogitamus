@@ -1,0 +1,5278 @@
+{
+  "schema": "resilience-study-manifest-empirical-v1",
+  "world_count": 12,
+  "raw_empirical_uncertainty": {
+    "bootstrap": {
+      "resamples": 10000,
+      "seed_digest": "cc84e8aaf32199daf6b58f151240258bfaad98dd4e2862b040c903a08a297ff7",
+      "cluster_count": 12,
+      "strata": [
+        "stratum-selection-alternate-camera",
+        "stratum-selection-mirrored-horizontal",
+        "stratum-selection-rotated-180"
+      ],
+      "alpha": 0.05,
+      "family_size": 5,
+      "bonferroni_alpha": 0.01,
+      "point_damaged": {
+        "private": {
+          "scores": [
+            72.22222222222221,
+            72.22222222222221,
+            71.96180555555556,
+            71.96180555555556,
+            83.76736111111109,
+            83.76736111111109,
+            83.07291666666666,
+            83.07291666666666,
+            85.59027777777777,
+            85.59027777777777,
+            84.89583333333333,
+            84.89583333333333,
+            88.36805555555556,
+            88.36805555555556,
+            87.67361111111113,
+            87.67361111111113
+          ],
+          "effects": [
+            72.22222222222221,
+            0,
+            -0.2604166666666572,
+            0,
+            11.545138888888872,
+            0,
+            -0.43402777777777146,
+            0,
+            13.368055555555557,
+            0,
+            -0.4340277777777857,
+            0,
+            -8.767361111111086,
+            0,
+            0.4340277777777857,
+            0
+          ],
+          "reconstructed": [
+            72.22222222222221,
+            72.22222222222221,
+            71.96180555555556,
+            71.96180555555556,
+            83.76736111111109,
+            83.76736111111109,
+            83.07291666666666,
+            83.07291666666666,
+            85.59027777777777,
+            85.59027777777777,
+            84.89583333333333,
+            84.89583333333333,
+            88.36805555555556,
+            88.36805555555556,
+            87.67361111111113,
+            87.67361111111113
+          ],
+          "terms": [
+            {
+              "index": 0,
+              "mask": {
+                "depth": false,
+                "noise": false,
+                "lateral": false,
+                "three_sixty": false
+              },
+              "code": "none",
+              "order": 0,
+              "score": 72.22222222222221,
+              "effect": 72.22222222222221,
+              "reconstructed": 72.22222222222221
+            },
+            {
+              "index": 1,
+              "mask": {
+                "depth": true,
+                "noise": false,
+                "lateral": false,
+                "three_sixty": false
+              },
+              "code": "D",
+              "order": 1,
+              "score": 72.22222222222221,
+              "effect": 0,
+              "reconstructed": 72.22222222222221
+            },
+            {
+              "index": 2,
+              "mask": {
+                "depth": false,
+                "noise": true,
+                "lateral": false,
+                "three_sixty": false
+              },
+              "code": "N",
+              "order": 1,
+              "score": 71.96180555555556,
+              "effect": -0.2604166666666572,
+              "reconstructed": 71.96180555555556
+            },
+            {
+              "index": 3,
+              "mask": {
+                "depth": true,
+                "noise": true,
+                "lateral": false,
+                "three_sixty": false
+              },
+              "code": "DN",
+              "order": 2,
+              "score": 71.96180555555556,
+              "effect": 0,
+              "reconstructed": 71.96180555555556
+            },
+            {
+              "index": 4,
+              "mask": {
+                "depth": false,
+                "noise": false,
+                "lateral": true,
+                "three_sixty": false
+              },
+              "code": "L",
+              "order": 1,
+              "score": 83.76736111111109,
+              "effect": 11.545138888888872,
+              "reconstructed": 83.76736111111109
+            },
+            {
+              "index": 5,
+              "mask": {
+                "depth": true,
+                "noise": false,
+                "lateral": true,
+                "three_sixty": false
+              },
+              "code": "DL",
+              "order": 2,
+              "score": 83.76736111111109,
+              "effect": 0,
+              "reconstructed": 83.76736111111109
+            },
+            {
+              "index": 6,
+              "mask": {
+                "depth": false,
+                "noise": true,
+                "lateral": true,
+                "three_sixty": false
+              },
+              "code": "NL",
+              "order": 2,
+              "score": 83.07291666666666,
+              "effect": -0.43402777777777146,
+              "reconstructed": 83.07291666666666
+            },
+            {
+              "index": 7,
+              "mask": {
+                "depth": true,
+                "noise": true,
+                "lateral": true,
+                "three_sixty": false
+              },
+              "code": "DNL",
+              "order": 3,
+              "score": 83.07291666666666,
+              "effect": 0,
+              "reconstructed": 83.07291666666666
+            },
+            {
+              "index": 8,
+              "mask": {
+                "depth": false,
+                "noise": false,
+                "lateral": false,
+                "three_sixty": true
+              },
+              "code": "C",
+              "order": 1,
+              "score": 85.59027777777777,
+              "effect": 13.368055555555557,
+              "reconstructed": 85.59027777777777
+            },
+            {
+              "index": 9,
+              "mask": {
+                "depth": true,
+                "noise": false,
+                "lateral": false,
+                "three_sixty": true
+              },
+              "code": "DC",
+              "order": 2,
+              "score": 85.59027777777777,
+              "effect": 0,
+              "reconstructed": 85.59027777777777
+            },
+            {
+              "index": 10,
+              "mask": {
+                "depth": false,
+                "noise": true,
+                "lateral": false,
+                "three_sixty": true
+              },
+              "code": "NC",
+              "order": 2,
+              "score": 84.89583333333333,
+              "effect": -0.4340277777777857,
+              "reconstructed": 84.89583333333333
+            },
+            {
+              "index": 11,
+              "mask": {
+                "depth": true,
+                "noise": true,
+                "lateral": false,
+                "three_sixty": true
+              },
+              "code": "DNC",
+              "order": 3,
+              "score": 84.89583333333333,
+              "effect": 0,
+              "reconstructed": 84.89583333333333
+            },
+            {
+              "index": 12,
+              "mask": {
+                "depth": false,
+                "noise": false,
+                "lateral": true,
+                "three_sixty": true
+              },
+              "code": "LC",
+              "order": 2,
+              "score": 88.36805555555556,
+              "effect": -8.767361111111086,
+              "reconstructed": 88.36805555555556
+            },
+            {
+              "index": 13,
+              "mask": {
+                "depth": true,
+                "noise": false,
+                "lateral": true,
+                "three_sixty": true
+              },
+              "code": "DLC",
+              "order": 3,
+              "score": 88.36805555555556,
+              "effect": 0,
+              "reconstructed": 88.36805555555556
+            },
+            {
+              "index": 14,
+              "mask": {
+                "depth": false,
+                "noise": true,
+                "lateral": true,
+                "three_sixty": true
+              },
+              "code": "NLC",
+              "order": 3,
+              "score": 87.67361111111113,
+              "effect": 0.4340277777777857,
+              "reconstructed": 87.67361111111113
+            },
+            {
+              "index": 15,
+              "mask": {
+                "depth": true,
+                "noise": true,
+                "lateral": true,
+                "three_sixty": true
+              },
+              "code": "DNLC",
+              "order": 4,
+              "score": 87.67361111111113,
+              "effect": 0,
+              "reconstructed": 87.67361111111113
+            }
+          ],
+          "baseline": 72.22222222222221,
+          "singletons": [
+            {
+              "index": 1,
+              "mask": {
+                "depth": true,
+                "noise": false,
+                "lateral": false,
+                "three_sixty": false
+              },
+              "code": "D",
+              "order": 1,
+              "score": 72.22222222222221,
+              "effect": 0,
+              "reconstructed": 72.22222222222221
+            },
+            {
+              "index": 2,
+              "mask": {
+                "depth": false,
+                "noise": true,
+                "lateral": false,
+                "three_sixty": false
+              },
+              "code": "N",
+              "order": 1,
+              "score": 71.96180555555556,
+              "effect": -0.2604166666666572,
+              "reconstructed": 71.96180555555556
+            },
+            {
+              "index": 4,
+              "mask": {
+                "depth": false,
+                "noise": false,
+                "lateral": true,
+                "three_sixty": false
+              },
+              "code": "L",
+              "order": 1,
+              "score": 83.76736111111109,
+              "effect": 11.545138888888872,
+              "reconstructed": 83.76736111111109
+            },
+            {
+              "index": 8,
+              "mask": {
+                "depth": false,
+                "noise": false,
+                "lateral": false,
+                "three_sixty": true
+              },
+              "code": "C",
+              "order": 1,
+              "score": 85.59027777777777,
+              "effect": 13.368055555555557,
+              "reconstructed": 85.59027777777777
+            }
+          ],
+          "pairs": [
+            {
+              "index": 3,
+              "mask": {
+                "depth": true,
+                "noise": true,
+                "lateral": false,
+                "three_sixty": false
+              },
+              "code": "DN",
+              "order": 2,
+              "score": 71.96180555555556,
+              "effect": 0,
+              "reconstructed": 71.96180555555556
+            },
+            {
+              "index": 5,
+              "mask": {
+                "depth": true,
+                "noise": false,
+                "lateral": true,
+                "three_sixty": false
+              },
+              "code": "DL",
+              "order": 2,
+              "score": 83.76736111111109,
+              "effect": 0,
+              "reconstructed": 83.76736111111109
+            },
+            {
+              "index": 9,
+              "mask": {
+                "depth": true,
+                "noise": false,
+                "lateral": false,
+                "three_sixty": true
+              },
+              "code": "DC",
+              "order": 2,
+              "score": 85.59027777777777,
+              "effect": 0,
+              "reconstructed": 85.59027777777777
+            },
+            {
+              "index": 6,
+              "mask": {
+                "depth": false,
+                "noise": true,
+                "lateral": true,
+                "three_sixty": false
+              },
+              "code": "NL",
+              "order": 2,
+              "score": 83.07291666666666,
+              "effect": -0.43402777777777146,
+              "reconstructed": 83.07291666666666
+            },
+            {
+              "index": 10,
+              "mask": {
+                "depth": false,
+                "noise": true,
+                "lateral": false,
+                "three_sixty": true
+              },
+              "code": "NC",
+              "order": 2,
+              "score": 84.89583333333333,
+              "effect": -0.4340277777777857,
+              "reconstructed": 84.89583333333333
+            },
+            {
+              "index": 12,
+              "mask": {
+                "depth": false,
+                "noise": false,
+                "lateral": true,
+                "three_sixty": true
+              },
+              "code": "LC",
+              "order": 2,
+              "score": 88.36805555555556,
+              "effect": -8.767361111111086,
+              "reconstructed": 88.36805555555556
+            }
+          ],
+          "triples": [
+            {
+              "index": 7,
+              "mask": {
+                "depth": true,
+                "noise": true,
+                "lateral": true,
+                "three_sixty": false
+              },
+              "code": "DNL",
+              "order": 3,
+              "score": 83.07291666666666,
+              "effect": 0,
+              "reconstructed": 83.07291666666666
+            },
+            {
+              "index": 11,
+              "mask": {
+                "depth": true,
+                "noise": true,
+                "lateral": false,
+                "three_sixty": true
+              },
+              "code": "DNC",
+              "order": 3,
+              "score": 84.89583333333333,
+              "effect": 0,
+              "reconstructed": 84.89583333333333
+            },
+            {
+              "index": 13,
+              "mask": {
+                "depth": true,
+                "noise": false,
+                "lateral": true,
+                "three_sixty": true
+              },
+              "code": "DLC",
+              "order": 3,
+              "score": 88.36805555555556,
+              "effect": 0,
+              "reconstructed": 88.36805555555556
+            },
+            {
+              "index": 14,
+              "mask": {
+                "depth": false,
+                "noise": true,
+                "lateral": true,
+                "three_sixty": true
+              },
+              "code": "NLC",
+              "order": 3,
+              "score": 87.67361111111113,
+              "effect": 0.4340277777777857,
+              "reconstructed": 87.67361111111113
+            }
+          ],
+          "four_way": {
+            "index": 15,
+            "mask": {
+              "depth": true,
+              "noise": true,
+              "lateral": true,
+              "three_sixty": true
+            },
+            "code": "DNLC",
+            "order": 4,
+            "score": 87.67361111111113,
+            "effect": 0,
+            "reconstructed": 87.67361111111113
+          },
+          "additive_prediction": 96.87499999999999,
+          "additive_ceiling_exceeded": false,
+          "ceiling_headroom": 3.125000000000014,
+          "surplus": -9.201388888888857,
+          "higher_order_sum": -9.201388888888857,
+          "leave_one_out": [
+            0,
+            -0.6944444444444287,
+            2.7777777777778,
+            4.600694444444471
+          ],
+          "max_reconstruction_error": 0
+        },
+        "overlap": {
+          "scores": [
+            72.22222222222221,
+            72.22222222222221,
+            71.96180555555556,
+            71.96180555555556,
+            83.76736111111109,
+            83.76736111111109,
+            83.07291666666666,
+            83.50694444444443,
+            85.59027777777777,
+            89.2361111111111,
+            84.89583333333333,
+            88.97569444444444,
+            88.36805555555556,
+            92.01388888888889,
+            87.67361111111113,
+            91.75347222222223
+          ],
+          "effects": [
+            72.22222222222221,
+            0,
+            -0.2604166666666572,
+            0,
+            11.545138888888872,
+            0,
+            -0.43402777777777146,
+            0.43402777777777146,
+            13.368055555555557,
+            3.6458333333333286,
+            -0.4340277777777857,
+            0.4340277777777857,
+            -8.767361111111086,
+            0,
+            0.4340277777777857,
+            -0.4340277777777857
+          ],
+          "reconstructed": [
+            72.22222222222221,
+            72.22222222222221,
+            71.96180555555556,
+            71.96180555555556,
+            83.76736111111109,
+            83.76736111111109,
+            83.07291666666666,
+            83.50694444444443,
+            85.59027777777777,
+            89.2361111111111,
+            84.89583333333333,
+            88.97569444444444,
+            88.36805555555556,
+            92.01388888888889,
+            87.67361111111113,
+            91.75347222222223
+          ],
+          "terms": [
+            {
+              "index": 0,
+              "mask": {
+                "depth": false,
+                "noise": false,
+                "lateral": false,
+                "three_sixty": false
+              },
+              "code": "none",
+              "order": 0,
+              "score": 72.22222222222221,
+              "effect": 72.22222222222221,
+              "reconstructed": 72.22222222222221
+            },
+            {
+              "index": 1,
+              "mask": {
+                "depth": true,
+                "noise": false,
+                "lateral": false,
+                "three_sixty": false
+              },
+              "code": "D",
+              "order": 1,
+              "score": 72.22222222222221,
+              "effect": 0,
+              "reconstructed": 72.22222222222221
+            },
+            {
+              "index": 2,
+              "mask": {
+                "depth": false,
+                "noise": true,
+                "lateral": false,
+                "three_sixty": false
+              },
+              "code": "N",
+              "order": 1,
+              "score": 71.96180555555556,
+              "effect": -0.2604166666666572,
+              "reconstructed": 71.96180555555556
+            },
+            {
+              "index": 3,
+              "mask": {
+                "depth": true,
+                "noise": true,
+                "lateral": false,
+                "three_sixty": false
+              },
+              "code": "DN",
+              "order": 2,
+              "score": 71.96180555555556,
+              "effect": 0,
+              "reconstructed": 71.96180555555556
+            },
+            {
+              "index": 4,
+              "mask": {
+                "depth": false,
+                "noise": false,
+                "lateral": true,
+                "three_sixty": false
+              },
+              "code": "L",
+              "order": 1,
+              "score": 83.76736111111109,
+              "effect": 11.545138888888872,
+              "reconstructed": 83.76736111111109
+            },
+            {
+              "index": 5,
+              "mask": {
+                "depth": true,
+                "noise": false,
+                "lateral": true,
+                "three_sixty": false
+              },
+              "code": "DL",
+              "order": 2,
+              "score": 83.76736111111109,
+              "effect": 0,
+              "reconstructed": 83.76736111111109
+            },
+            {
+              "index": 6,
+              "mask": {
+                "depth": false,
+                "noise": true,
+                "lateral": true,
+                "three_sixty": false
+              },
+              "code": "NL",
+              "order": 2,
+              "score": 83.07291666666666,
+              "effect": -0.43402777777777146,
+              "reconstructed": 83.07291666666666
+            },
+            {
+              "index": 7,
+              "mask": {
+                "depth": true,
+                "noise": true,
+                "lateral": true,
+                "three_sixty": false
+              },
+              "code": "DNL",
+              "order": 3,
+              "score": 83.50694444444443,
+              "effect": 0.43402777777777146,
+              "reconstructed": 83.50694444444443
+            },
+            {
+              "index": 8,
+              "mask": {
+                "depth": false,
+                "noise": false,
+                "lateral": false,
+                "three_sixty": true
+              },
+              "code": "C",
+              "order": 1,
+              "score": 85.59027777777777,
+              "effect": 13.368055555555557,
+              "reconstructed": 85.59027777777777
+            },
+            {
+              "index": 9,
+              "mask": {
+                "depth": true,
+                "noise": false,
+                "lateral": false,
+                "three_sixty": true
+              },
+              "code": "DC",
+              "order": 2,
+              "score": 89.2361111111111,
+              "effect": 3.6458333333333286,
+              "reconstructed": 89.2361111111111
+            },
+            {
+              "index": 10,
+              "mask": {
+                "depth": false,
+                "noise": true,
+                "lateral": false,
+                "three_sixty": true
+              },
+              "code": "NC",
+              "order": 2,
+              "score": 84.89583333333333,
+              "effect": -0.4340277777777857,
+              "reconstructed": 84.89583333333333
+            },
+            {
+              "index": 11,
+              "mask": {
+                "depth": true,
+                "noise": true,
+                "lateral": false,
+                "three_sixty": true
+              },
+              "code": "DNC",
+              "order": 3,
+              "score": 88.97569444444444,
+              "effect": 0.4340277777777857,
+              "reconstructed": 88.97569444444444
+            },
+            {
+              "index": 12,
+              "mask": {
+                "depth": false,
+                "noise": false,
+                "lateral": true,
+                "three_sixty": true
+              },
+              "code": "LC",
+              "order": 2,
+              "score": 88.36805555555556,
+              "effect": -8.767361111111086,
+              "reconstructed": 88.36805555555556
+            },
+            {
+              "index": 13,
+              "mask": {
+                "depth": true,
+                "noise": false,
+                "lateral": true,
+                "three_sixty": true
+              },
+              "code": "DLC",
+              "order": 3,
+              "score": 92.01388888888889,
+              "effect": 0,
+              "reconstructed": 92.01388888888889
+            },
+            {
+              "index": 14,
+              "mask": {
+                "depth": false,
+                "noise": true,
+                "lateral": true,
+                "three_sixty": true
+              },
+              "code": "NLC",
+              "order": 3,
+              "score": 87.67361111111113,
+              "effect": 0.4340277777777857,
+              "reconstructed": 87.67361111111113
+            },
+            {
+              "index": 15,
+              "mask": {
+                "depth": true,
+                "noise": true,
+                "lateral": true,
+                "three_sixty": true
+              },
+              "code": "DNLC",
+              "order": 4,
+              "score": 91.75347222222223,
+              "effect": -0.4340277777777857,
+              "reconstructed": 91.75347222222223
+            }
+          ],
+          "baseline": 72.22222222222221,
+          "singletons": [
+            {
+              "index": 1,
+              "mask": {
+                "depth": true,
+                "noise": false,
+                "lateral": false,
+                "three_sixty": false
+              },
+              "code": "D",
+              "order": 1,
+              "score": 72.22222222222221,
+              "effect": 0,
+              "reconstructed": 72.22222222222221
+            },
+            {
+              "index": 2,
+              "mask": {
+                "depth": false,
+                "noise": true,
+                "lateral": false,
+                "three_sixty": false
+              },
+              "code": "N",
+              "order": 1,
+              "score": 71.96180555555556,
+              "effect": -0.2604166666666572,
+              "reconstructed": 71.96180555555556
+            },
+            {
+              "index": 4,
+              "mask": {
+                "depth": false,
+                "noise": false,
+                "lateral": true,
+                "three_sixty": false
+              },
+              "code": "L",
+              "order": 1,
+              "score": 83.76736111111109,
+              "effect": 11.545138888888872,
+              "reconstructed": 83.76736111111109
+            },
+            {
+              "index": 8,
+              "mask": {
+                "depth": false,
+                "noise": false,
+                "lateral": false,
+                "three_sixty": true
+              },
+              "code": "C",
+              "order": 1,
+              "score": 85.59027777777777,
+              "effect": 13.368055555555557,
+              "reconstructed": 85.59027777777777
+            }
+          ],
+          "pairs": [
+            {
+              "index": 3,
+              "mask": {
+                "depth": true,
+                "noise": true,
+                "lateral": false,
+                "three_sixty": false
+              },
+              "code": "DN",
+              "order": 2,
+              "score": 71.96180555555556,
+              "effect": 0,
+              "reconstructed": 71.96180555555556
+            },
+            {
+              "index": 5,
+              "mask": {
+                "depth": true,
+                "noise": false,
+                "lateral": true,
+                "three_sixty": false
+              },
+              "code": "DL",
+              "order": 2,
+              "score": 83.76736111111109,
+              "effect": 0,
+              "reconstructed": 83.76736111111109
+            },
+            {
+              "index": 9,
+              "mask": {
+                "depth": true,
+                "noise": false,
+                "lateral": false,
+                "three_sixty": true
+              },
+              "code": "DC",
+              "order": 2,
+              "score": 89.2361111111111,
+              "effect": 3.6458333333333286,
+              "reconstructed": 89.2361111111111
+            },
+            {
+              "index": 6,
+              "mask": {
+                "depth": false,
+                "noise": true,
+                "lateral": true,
+                "three_sixty": false
+              },
+              "code": "NL",
+              "order": 2,
+              "score": 83.07291666666666,
+              "effect": -0.43402777777777146,
+              "reconstructed": 83.07291666666666
+            },
+            {
+              "index": 10,
+              "mask": {
+                "depth": false,
+                "noise": true,
+                "lateral": false,
+                "three_sixty": true
+              },
+              "code": "NC",
+              "order": 2,
+              "score": 84.89583333333333,
+              "effect": -0.4340277777777857,
+              "reconstructed": 84.89583333333333
+            },
+            {
+              "index": 12,
+              "mask": {
+                "depth": false,
+                "noise": false,
+                "lateral": true,
+                "three_sixty": true
+              },
+              "code": "LC",
+              "order": 2,
+              "score": 88.36805555555556,
+              "effect": -8.767361111111086,
+              "reconstructed": 88.36805555555556
+            }
+          ],
+          "triples": [
+            {
+              "index": 7,
+              "mask": {
+                "depth": true,
+                "noise": true,
+                "lateral": true,
+                "three_sixty": false
+              },
+              "code": "DNL",
+              "order": 3,
+              "score": 83.50694444444443,
+              "effect": 0.43402777777777146,
+              "reconstructed": 83.50694444444443
+            },
+            {
+              "index": 11,
+              "mask": {
+                "depth": true,
+                "noise": true,
+                "lateral": false,
+                "three_sixty": true
+              },
+              "code": "DNC",
+              "order": 3,
+              "score": 88.97569444444444,
+              "effect": 0.4340277777777857,
+              "reconstructed": 88.97569444444444
+            },
+            {
+              "index": 13,
+              "mask": {
+                "depth": true,
+                "noise": false,
+                "lateral": true,
+                "three_sixty": true
+              },
+              "code": "DLC",
+              "order": 3,
+              "score": 92.01388888888889,
+              "effect": 0,
+              "reconstructed": 92.01388888888889
+            },
+            {
+              "index": 14,
+              "mask": {
+                "depth": false,
+                "noise": true,
+                "lateral": true,
+                "three_sixty": true
+              },
+              "code": "NLC",
+              "order": 3,
+              "score": 87.67361111111113,
+              "effect": 0.4340277777777857,
+              "reconstructed": 87.67361111111113
+            }
+          ],
+          "four_way": {
+            "index": 15,
+            "mask": {
+              "depth": true,
+              "noise": true,
+              "lateral": true,
+              "three_sixty": true
+            },
+            "code": "DNLC",
+            "order": 4,
+            "score": 91.75347222222223,
+            "effect": -0.4340277777777857,
+            "reconstructed": 91.75347222222223
+          },
+          "additive_prediction": 96.87499999999999,
+          "additive_ceiling_exceeded": false,
+          "ceiling_headroom": 3.125000000000014,
+          "surplus": -5.121527777777757,
+          "higher_order_sum": -5.121527777777757,
+          "leave_one_out": [
+            4.0798611111111,
+            -0.2604166666666572,
+            2.7777777777777857,
+            8.2465277777778
+          ],
+          "max_reconstruction_error": 0
+        },
+        "overlap_gain": 4.0798611111111,
+        "baseline_discrepancy": 0,
+        "singleton_discrepancies": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "additive_discrepancy": 0,
+        "surplus_difference": 4.0798611111111,
+        "surplus_vs_gain_discrepancy": 0,
+        "mask_differences": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0.43402777777777146,
+          0,
+          3.6458333333333286,
+          0,
+          4.079861111111114,
+          0,
+          3.6458333333333286,
+          0,
+          4.0798611111111
+        ],
+        "effect_differences": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0.43402777777777146,
+          0,
+          3.6458333333333286,
+          0,
+          0.4340277777777857,
+          0,
+          0,
+          0,
+          -0.4340277777777857
+        ]
+      },
+      "point_clean": {
+        "private": {
+          "scores": [
+            77.08333333333331,
+            77.08333333333331,
+            74.99999999999999,
+            74.99999999999999,
+            95.83333333333333,
+            95.83333333333333,
+            93.75,
+            93.75,
+            95.83333333333333,
+            95.83333333333333,
+            93.75,
+            93.75,
+            95.83333333333333,
+            95.83333333333333,
+            93.75,
+            93.75
+          ],
+          "effects": [
+            77.08333333333331,
+            0,
+            -2.0833333333333286,
+            0,
+            18.750000000000014,
+            0,
+            0,
+            0,
+            18.750000000000014,
+            0,
+            0,
+            0,
+            -18.750000000000014,
+            0,
+            0,
+            0
+          ],
+          "reconstructed": [
+            77.08333333333331,
+            77.08333333333331,
+            74.99999999999999,
+            74.99999999999999,
+            95.83333333333333,
+            95.83333333333333,
+            93.75,
+            93.75,
+            95.83333333333333,
+            95.83333333333333,
+            93.75,
+            93.75,
+            95.83333333333333,
+            95.83333333333333,
+            93.75,
+            93.75
+          ],
+          "terms": [
+            {
+              "index": 0,
+              "mask": {
+                "depth": false,
+                "noise": false,
+                "lateral": false,
+                "three_sixty": false
+              },
+              "code": "none",
+              "order": 0,
+              "score": 77.08333333333331,
+              "effect": 77.08333333333331,
+              "reconstructed": 77.08333333333331
+            },
+            {
+              "index": 1,
+              "mask": {
+                "depth": true,
+                "noise": false,
+                "lateral": false,
+                "three_sixty": false
+              },
+              "code": "D",
+              "order": 1,
+              "score": 77.08333333333331,
+              "effect": 0,
+              "reconstructed": 77.08333333333331
+            },
+            {
+              "index": 2,
+              "mask": {
+                "depth": false,
+                "noise": true,
+                "lateral": false,
+                "three_sixty": false
+              },
+              "code": "N",
+              "order": 1,
+              "score": 74.99999999999999,
+              "effect": -2.0833333333333286,
+              "reconstructed": 74.99999999999999
+            },
+            {
+              "index": 3,
+              "mask": {
+                "depth": true,
+                "noise": true,
+                "lateral": false,
+                "three_sixty": false
+              },
+              "code": "DN",
+              "order": 2,
+              "score": 74.99999999999999,
+              "effect": 0,
+              "reconstructed": 74.99999999999999
+            },
+            {
+              "index": 4,
+              "mask": {
+                "depth": false,
+                "noise": false,
+                "lateral": true,
+                "three_sixty": false
+              },
+              "code": "L",
+              "order": 1,
+              "score": 95.83333333333333,
+              "effect": 18.750000000000014,
+              "reconstructed": 95.83333333333333
+            },
+            {
+              "index": 5,
+              "mask": {
+                "depth": true,
+                "noise": false,
+                "lateral": true,
+                "three_sixty": false
+              },
+              "code": "DL",
+              "order": 2,
+              "score": 95.83333333333333,
+              "effect": 0,
+              "reconstructed": 95.83333333333333
+            },
+            {
+              "index": 6,
+              "mask": {
+                "depth": false,
+                "noise": true,
+                "lateral": true,
+                "three_sixty": false
+              },
+              "code": "NL",
+              "order": 2,
+              "score": 93.75,
+              "effect": 0,
+              "reconstructed": 93.75
+            },
+            {
+              "index": 7,
+              "mask": {
+                "depth": true,
+                "noise": true,
+                "lateral": true,
+                "three_sixty": false
+              },
+              "code": "DNL",
+              "order": 3,
+              "score": 93.75,
+              "effect": 0,
+              "reconstructed": 93.75
+            },
+            {
+              "index": 8,
+              "mask": {
+                "depth": false,
+                "noise": false,
+                "lateral": false,
+                "three_sixty": true
+              },
+              "code": "C",
+              "order": 1,
+              "score": 95.83333333333333,
+              "effect": 18.750000000000014,
+              "reconstructed": 95.83333333333333
+            },
+            {
+              "index": 9,
+              "mask": {
+                "depth": true,
+                "noise": false,
+                "lateral": false,
+                "three_sixty": true
+              },
+              "code": "DC",
+              "order": 2,
+              "score": 95.83333333333333,
+              "effect": 0,
+              "reconstructed": 95.83333333333333
+            },
+            {
+              "index": 10,
+              "mask": {
+                "depth": false,
+                "noise": true,
+                "lateral": false,
+                "three_sixty": true
+              },
+              "code": "NC",
+              "order": 2,
+              "score": 93.75,
+              "effect": 0,
+              "reconstructed": 93.75
+            },
+            {
+              "index": 11,
+              "mask": {
+                "depth": true,
+                "noise": true,
+                "lateral": false,
+                "three_sixty": true
+              },
+              "code": "DNC",
+              "order": 3,
+              "score": 93.75,
+              "effect": 0,
+              "reconstructed": 93.75
+            },
+            {
+              "index": 12,
+              "mask": {
+                "depth": false,
+                "noise": false,
+                "lateral": true,
+                "three_sixty": true
+              },
+              "code": "LC",
+              "order": 2,
+              "score": 95.83333333333333,
+              "effect": -18.750000000000014,
+              "reconstructed": 95.83333333333333
+            },
+            {
+              "index": 13,
+              "mask": {
+                "depth": true,
+                "noise": false,
+                "lateral": true,
+                "three_sixty": true
+              },
+              "code": "DLC",
+              "order": 3,
+              "score": 95.83333333333333,
+              "effect": 0,
+              "reconstructed": 95.83333333333333
+            },
+            {
+              "index": 14,
+              "mask": {
+                "depth": false,
+                "noise": true,
+                "lateral": true,
+                "three_sixty": true
+              },
+              "code": "NLC",
+              "order": 3,
+              "score": 93.75,
+              "effect": 0,
+              "reconstructed": 93.75
+            },
+            {
+              "index": 15,
+              "mask": {
+                "depth": true,
+                "noise": true,
+                "lateral": true,
+                "three_sixty": true
+              },
+              "code": "DNLC",
+              "order": 4,
+              "score": 93.75,
+              "effect": 0,
+              "reconstructed": 93.75
+            }
+          ],
+          "baseline": 77.08333333333331,
+          "singletons": [
+            {
+              "index": 1,
+              "mask": {
+                "depth": true,
+                "noise": false,
+                "lateral": false,
+                "three_sixty": false
+              },
+              "code": "D",
+              "order": 1,
+              "score": 77.08333333333331,
+              "effect": 0,
+              "reconstructed": 77.08333333333331
+            },
+            {
+              "index": 2,
+              "mask": {
+                "depth": false,
+                "noise": true,
+                "lateral": false,
+                "three_sixty": false
+              },
+              "code": "N",
+              "order": 1,
+              "score": 74.99999999999999,
+              "effect": -2.0833333333333286,
+              "reconstructed": 74.99999999999999
+            },
+            {
+              "index": 4,
+              "mask": {
+                "depth": false,
+                "noise": false,
+                "lateral": true,
+                "three_sixty": false
+              },
+              "code": "L",
+              "order": 1,
+              "score": 95.83333333333333,
+              "effect": 18.750000000000014,
+              "reconstructed": 95.83333333333333
+            },
+            {
+              "index": 8,
+              "mask": {
+                "depth": false,
+                "noise": false,
+                "lateral": false,
+                "three_sixty": true
+              },
+              "code": "C",
+              "order": 1,
+              "score": 95.83333333333333,
+              "effect": 18.750000000000014,
+              "reconstructed": 95.83333333333333
+            }
+          ],
+          "pairs": [
+            {
+              "index": 3,
+              "mask": {
+                "depth": true,
+                "noise": true,
+                "lateral": false,
+                "three_sixty": false
+              },
+              "code": "DN",
+              "order": 2,
+              "score": 74.99999999999999,
+              "effect": 0,
+              "reconstructed": 74.99999999999999
+            },
+            {
+              "index": 5,
+              "mask": {
+                "depth": true,
+                "noise": false,
+                "lateral": true,
+                "three_sixty": false
+              },
+              "code": "DL",
+              "order": 2,
+              "score": 95.83333333333333,
+              "effect": 0,
+              "reconstructed": 95.83333333333333
+            },
+            {
+              "index": 9,
+              "mask": {
+                "depth": true,
+                "noise": false,
+                "lateral": false,
+                "three_sixty": true
+              },
+              "code": "DC",
+              "order": 2,
+              "score": 95.83333333333333,
+              "effect": 0,
+              "reconstructed": 95.83333333333333
+            },
+            {
+              "index": 6,
+              "mask": {
+                "depth": false,
+                "noise": true,
+                "lateral": true,
+                "three_sixty": false
+              },
+              "code": "NL",
+              "order": 2,
+              "score": 93.75,
+              "effect": 0,
+              "reconstructed": 93.75
+            },
+            {
+              "index": 10,
+              "mask": {
+                "depth": false,
+                "noise": true,
+                "lateral": false,
+                "three_sixty": true
+              },
+              "code": "NC",
+              "order": 2,
+              "score": 93.75,
+              "effect": 0,
+              "reconstructed": 93.75
+            },
+            {
+              "index": 12,
+              "mask": {
+                "depth": false,
+                "noise": false,
+                "lateral": true,
+                "three_sixty": true
+              },
+              "code": "LC",
+              "order": 2,
+              "score": 95.83333333333333,
+              "effect": -18.750000000000014,
+              "reconstructed": 95.83333333333333
+            }
+          ],
+          "triples": [
+            {
+              "index": 7,
+              "mask": {
+                "depth": true,
+                "noise": true,
+                "lateral": true,
+                "three_sixty": false
+              },
+              "code": "DNL",
+              "order": 3,
+              "score": 93.75,
+              "effect": 0,
+              "reconstructed": 93.75
+            },
+            {
+              "index": 11,
+              "mask": {
+                "depth": true,
+                "noise": true,
+                "lateral": false,
+                "three_sixty": true
+              },
+              "code": "DNC",
+              "order": 3,
+              "score": 93.75,
+              "effect": 0,
+              "reconstructed": 93.75
+            },
+            {
+              "index": 13,
+              "mask": {
+                "depth": true,
+                "noise": false,
+                "lateral": true,
+                "three_sixty": true
+              },
+              "code": "DLC",
+              "order": 3,
+              "score": 95.83333333333333,
+              "effect": 0,
+              "reconstructed": 95.83333333333333
+            },
+            {
+              "index": 14,
+              "mask": {
+                "depth": false,
+                "noise": true,
+                "lateral": true,
+                "three_sixty": true
+              },
+              "code": "NLC",
+              "order": 3,
+              "score": 93.75,
+              "effect": 0,
+              "reconstructed": 93.75
+            }
+          ],
+          "four_way": {
+            "index": 15,
+            "mask": {
+              "depth": true,
+              "noise": true,
+              "lateral": true,
+              "three_sixty": true
+            },
+            "code": "DNLC",
+            "order": 4,
+            "score": 93.75,
+            "effect": 0,
+            "reconstructed": 93.75
+          },
+          "additive_prediction": 112.50000000000001,
+          "additive_ceiling_exceeded": true,
+          "ceiling_headroom": -12.500000000000014,
+          "surplus": -18.750000000000014,
+          "higher_order_sum": -18.750000000000014,
+          "leave_one_out": [
+            0,
+            -2.0833333333333286,
+            0,
+            0
+          ],
+          "max_reconstruction_error": 0
+        },
+        "overlap": {
+          "scores": [
+            77.08333333333331,
+            77.08333333333331,
+            74.99999999999999,
+            76.04166666666664,
+            95.83333333333333,
+            95.83333333333333,
+            93.75,
+            94.79166666666666,
+            95.83333333333333,
+            99.99999999999996,
+            93.75,
+            98.95833333333329,
+            95.83333333333333,
+            99.99999999999996,
+            93.75,
+            98.95833333333329
+          ],
+          "effects": [
+            77.08333333333331,
+            0,
+            -2.0833333333333286,
+            1.0416666666666572,
+            18.750000000000014,
+            0,
+            0,
+            0,
+            18.750000000000014,
+            4.166666666666629,
+            0,
+            0,
+            -18.750000000000014,
+            0,
+            0,
+            0
+          ],
+          "reconstructed": [
+            77.08333333333331,
+            77.08333333333331,
+            74.99999999999999,
+            76.04166666666664,
+            95.83333333333333,
+            95.83333333333333,
+            93.75,
+            94.79166666666666,
+            95.83333333333333,
+            99.99999999999996,
+            93.75,
+            98.95833333333329,
+            95.83333333333333,
+            99.99999999999996,
+            93.75,
+            98.95833333333329
+          ],
+          "terms": [
+            {
+              "index": 0,
+              "mask": {
+                "depth": false,
+                "noise": false,
+                "lateral": false,
+                "three_sixty": false
+              },
+              "code": "none",
+              "order": 0,
+              "score": 77.08333333333331,
+              "effect": 77.08333333333331,
+              "reconstructed": 77.08333333333331
+            },
+            {
+              "index": 1,
+              "mask": {
+                "depth": true,
+                "noise": false,
+                "lateral": false,
+                "three_sixty": false
+              },
+              "code": "D",
+              "order": 1,
+              "score": 77.08333333333331,
+              "effect": 0,
+              "reconstructed": 77.08333333333331
+            },
+            {
+              "index": 2,
+              "mask": {
+                "depth": false,
+                "noise": true,
+                "lateral": false,
+                "three_sixty": false
+              },
+              "code": "N",
+              "order": 1,
+              "score": 74.99999999999999,
+              "effect": -2.0833333333333286,
+              "reconstructed": 74.99999999999999
+            },
+            {
+              "index": 3,
+              "mask": {
+                "depth": true,
+                "noise": true,
+                "lateral": false,
+                "three_sixty": false
+              },
+              "code": "DN",
+              "order": 2,
+              "score": 76.04166666666664,
+              "effect": 1.0416666666666572,
+              "reconstructed": 76.04166666666664
+            },
+            {
+              "index": 4,
+              "mask": {
+                "depth": false,
+                "noise": false,
+                "lateral": true,
+                "three_sixty": false
+              },
+              "code": "L",
+              "order": 1,
+              "score": 95.83333333333333,
+              "effect": 18.750000000000014,
+              "reconstructed": 95.83333333333333
+            },
+            {
+              "index": 5,
+              "mask": {
+                "depth": true,
+                "noise": false,
+                "lateral": true,
+                "three_sixty": false
+              },
+              "code": "DL",
+              "order": 2,
+              "score": 95.83333333333333,
+              "effect": 0,
+              "reconstructed": 95.83333333333333
+            },
+            {
+              "index": 6,
+              "mask": {
+                "depth": false,
+                "noise": true,
+                "lateral": true,
+                "three_sixty": false
+              },
+              "code": "NL",
+              "order": 2,
+              "score": 93.75,
+              "effect": 0,
+              "reconstructed": 93.75
+            },
+            {
+              "index": 7,
+              "mask": {
+                "depth": true,
+                "noise": true,
+                "lateral": true,
+                "three_sixty": false
+              },
+              "code": "DNL",
+              "order": 3,
+              "score": 94.79166666666666,
+              "effect": 0,
+              "reconstructed": 94.79166666666666
+            },
+            {
+              "index": 8,
+              "mask": {
+                "depth": false,
+                "noise": false,
+                "lateral": false,
+                "three_sixty": true
+              },
+              "code": "C",
+              "order": 1,
+              "score": 95.83333333333333,
+              "effect": 18.750000000000014,
+              "reconstructed": 95.83333333333333
+            },
+            {
+              "index": 9,
+              "mask": {
+                "depth": true,
+                "noise": false,
+                "lateral": false,
+                "three_sixty": true
+              },
+              "code": "DC",
+              "order": 2,
+              "score": 99.99999999999996,
+              "effect": 4.166666666666629,
+              "reconstructed": 99.99999999999996
+            },
+            {
+              "index": 10,
+              "mask": {
+                "depth": false,
+                "noise": true,
+                "lateral": false,
+                "three_sixty": true
+              },
+              "code": "NC",
+              "order": 2,
+              "score": 93.75,
+              "effect": 0,
+              "reconstructed": 93.75
+            },
+            {
+              "index": 11,
+              "mask": {
+                "depth": true,
+                "noise": true,
+                "lateral": false,
+                "three_sixty": true
+              },
+              "code": "DNC",
+              "order": 3,
+              "score": 98.95833333333329,
+              "effect": 0,
+              "reconstructed": 98.95833333333329
+            },
+            {
+              "index": 12,
+              "mask": {
+                "depth": false,
+                "noise": false,
+                "lateral": true,
+                "three_sixty": true
+              },
+              "code": "LC",
+              "order": 2,
+              "score": 95.83333333333333,
+              "effect": -18.750000000000014,
+              "reconstructed": 95.83333333333333
+            },
+            {
+              "index": 13,
+              "mask": {
+                "depth": true,
+                "noise": false,
+                "lateral": true,
+                "three_sixty": true
+              },
+              "code": "DLC",
+              "order": 3,
+              "score": 99.99999999999996,
+              "effect": 0,
+              "reconstructed": 99.99999999999996
+            },
+            {
+              "index": 14,
+              "mask": {
+                "depth": false,
+                "noise": true,
+                "lateral": true,
+                "three_sixty": true
+              },
+              "code": "NLC",
+              "order": 3,
+              "score": 93.75,
+              "effect": 0,
+              "reconstructed": 93.75
+            },
+            {
+              "index": 15,
+              "mask": {
+                "depth": true,
+                "noise": true,
+                "lateral": true,
+                "three_sixty": true
+              },
+              "code": "DNLC",
+              "order": 4,
+              "score": 98.95833333333329,
+              "effect": 0,
+              "reconstructed": 98.95833333333329
+            }
+          ],
+          "baseline": 77.08333333333331,
+          "singletons": [
+            {
+              "index": 1,
+              "mask": {
+                "depth": true,
+                "noise": false,
+                "lateral": false,
+                "three_sixty": false
+              },
+              "code": "D",
+              "order": 1,
+              "score": 77.08333333333331,
+              "effect": 0,
+              "reconstructed": 77.08333333333331
+            },
+            {
+              "index": 2,
+              "mask": {
+                "depth": false,
+                "noise": true,
+                "lateral": false,
+                "three_sixty": false
+              },
+              "code": "N",
+              "order": 1,
+              "score": 74.99999999999999,
+              "effect": -2.0833333333333286,
+              "reconstructed": 74.99999999999999
+            },
+            {
+              "index": 4,
+              "mask": {
+                "depth": false,
+                "noise": false,
+                "lateral": true,
+                "three_sixty": false
+              },
+              "code": "L",
+              "order": 1,
+              "score": 95.83333333333333,
+              "effect": 18.750000000000014,
+              "reconstructed": 95.83333333333333
+            },
+            {
+              "index": 8,
+              "mask": {
+                "depth": false,
+                "noise": false,
+                "lateral": false,
+                "three_sixty": true
+              },
+              "code": "C",
+              "order": 1,
+              "score": 95.83333333333333,
+              "effect": 18.750000000000014,
+              "reconstructed": 95.83333333333333
+            }
+          ],
+          "pairs": [
+            {
+              "index": 3,
+              "mask": {
+                "depth": true,
+                "noise": true,
+                "lateral": false,
+                "three_sixty": false
+              },
+              "code": "DN",
+              "order": 2,
+              "score": 76.04166666666664,
+              "effect": 1.0416666666666572,
+              "reconstructed": 76.04166666666664
+            },
+            {
+              "index": 5,
+              "mask": {
+                "depth": true,
+                "noise": false,
+                "lateral": true,
+                "three_sixty": false
+              },
+              "code": "DL",
+              "order": 2,
+              "score": 95.83333333333333,
+              "effect": 0,
+              "reconstructed": 95.83333333333333
+            },
+            {
+              "index": 9,
+              "mask": {
+                "depth": true,
+                "noise": false,
+                "lateral": false,
+                "three_sixty": true
+              },
+              "code": "DC",
+              "order": 2,
+              "score": 99.99999999999996,
+              "effect": 4.166666666666629,
+              "reconstructed": 99.99999999999996
+            },
+            {
+              "index": 6,
+              "mask": {
+                "depth": false,
+                "noise": true,
+                "lateral": true,
+                "three_sixty": false
+              },
+              "code": "NL",
+              "order": 2,
+              "score": 93.75,
+              "effect": 0,
+              "reconstructed": 93.75
+            },
+            {
+              "index": 10,
+              "mask": {
+                "depth": false,
+                "noise": true,
+                "lateral": false,
+                "three_sixty": true
+              },
+              "code": "NC",
+              "order": 2,
+              "score": 93.75,
+              "effect": 0,
+              "reconstructed": 93.75
+            },
+            {
+              "index": 12,
+              "mask": {
+                "depth": false,
+                "noise": false,
+                "lateral": true,
+                "three_sixty": true
+              },
+              "code": "LC",
+              "order": 2,
+              "score": 95.83333333333333,
+              "effect": -18.750000000000014,
+              "reconstructed": 95.83333333333333
+            }
+          ],
+          "triples": [
+            {
+              "index": 7,
+              "mask": {
+                "depth": true,
+                "noise": true,
+                "lateral": true,
+                "three_sixty": false
+              },
+              "code": "DNL",
+              "order": 3,
+              "score": 94.79166666666666,
+              "effect": 0,
+              "reconstructed": 94.79166666666666
+            },
+            {
+              "index": 11,
+              "mask": {
+                "depth": true,
+                "noise": true,
+                "lateral": false,
+                "three_sixty": true
+              },
+              "code": "DNC",
+              "order": 3,
+              "score": 98.95833333333329,
+              "effect": 0,
+              "reconstructed": 98.95833333333329
+            },
+            {
+              "index": 13,
+              "mask": {
+                "depth": true,
+                "noise": false,
+                "lateral": true,
+                "three_sixty": true
+              },
+              "code": "DLC",
+              "order": 3,
+              "score": 99.99999999999996,
+              "effect": 0,
+              "reconstructed": 99.99999999999996
+            },
+            {
+              "index": 14,
+              "mask": {
+                "depth": false,
+                "noise": true,
+                "lateral": true,
+                "three_sixty": true
+              },
+              "code": "NLC",
+              "order": 3,
+              "score": 93.75,
+              "effect": 0,
+              "reconstructed": 93.75
+            }
+          ],
+          "four_way": {
+            "index": 15,
+            "mask": {
+              "depth": true,
+              "noise": true,
+              "lateral": true,
+              "three_sixty": true
+            },
+            "code": "DNLC",
+            "order": 4,
+            "score": 98.95833333333329,
+            "effect": 0,
+            "reconstructed": 98.95833333333329
+          },
+          "additive_prediction": 112.50000000000001,
+          "additive_ceiling_exceeded": true,
+          "ceiling_headroom": -12.500000000000014,
+          "surplus": -13.541666666666728,
+          "higher_order_sum": -13.541666666666728,
+          "leave_one_out": [
+            5.208333333333286,
+            -1.0416666666666714,
+            0,
+            4.166666666666629
+          ],
+          "max_reconstruction_error": 0
+        },
+        "overlap_gain": 5.208333333333286,
+        "baseline_discrepancy": 0,
+        "singleton_discrepancies": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "additive_discrepancy": 0,
+        "surplus_difference": 5.208333333333286,
+        "surplus_vs_gain_discrepancy": 0,
+        "mask_differences": [
+          0,
+          0,
+          0,
+          1.0416666666666572,
+          0,
+          0,
+          0,
+          1.0416666666666572,
+          0,
+          4.166666666666629,
+          0,
+          5.208333333333286,
+          0,
+          4.166666666666629,
+          0,
+          5.208333333333286
+        ],
+        "effect_differences": [
+          0,
+          0,
+          0,
+          1.0416666666666572,
+          0,
+          0,
+          0,
+          0,
+          0,
+          4.166666666666629,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "point_damage_advantage": {
+        "clean": {
+          "private": {
+            "scores": [
+              77.08333333333331,
+              77.08333333333331,
+              74.99999999999999,
+              74.99999999999999,
+              95.83333333333333,
+              95.83333333333333,
+              93.75,
+              93.75,
+              95.83333333333333,
+              95.83333333333333,
+              93.75,
+              93.75,
+              95.83333333333333,
+              95.83333333333333,
+              93.75,
+              93.75
+            ],
+            "effects": [
+              77.08333333333331,
+              0,
+              -2.0833333333333286,
+              0,
+              18.750000000000014,
+              0,
+              0,
+              0,
+              18.750000000000014,
+              0,
+              0,
+              0,
+              -18.750000000000014,
+              0,
+              0,
+              0
+            ],
+            "reconstructed": [
+              77.08333333333331,
+              77.08333333333331,
+              74.99999999999999,
+              74.99999999999999,
+              95.83333333333333,
+              95.83333333333333,
+              93.75,
+              93.75,
+              95.83333333333333,
+              95.83333333333333,
+              93.75,
+              93.75,
+              95.83333333333333,
+              95.83333333333333,
+              93.75,
+              93.75
+            ],
+            "terms": [
+              {
+                "index": 0,
+                "mask": {
+                  "depth": false,
+                  "noise": false,
+                  "lateral": false,
+                  "three_sixty": false
+                },
+                "code": "none",
+                "order": 0,
+                "score": 77.08333333333331,
+                "effect": 77.08333333333331,
+                "reconstructed": 77.08333333333331
+              },
+              {
+                "index": 1,
+                "mask": {
+                  "depth": true,
+                  "noise": false,
+                  "lateral": false,
+                  "three_sixty": false
+                },
+                "code": "D",
+                "order": 1,
+                "score": 77.08333333333331,
+                "effect": 0,
+                "reconstructed": 77.08333333333331
+              },
+              {
+                "index": 2,
+                "mask": {
+                  "depth": false,
+                  "noise": true,
+                  "lateral": false,
+                  "three_sixty": false
+                },
+                "code": "N",
+                "order": 1,
+                "score": 74.99999999999999,
+                "effect": -2.0833333333333286,
+                "reconstructed": 74.99999999999999
+              },
+              {
+                "index": 3,
+                "mask": {
+                  "depth": true,
+                  "noise": true,
+                  "lateral": false,
+                  "three_sixty": false
+                },
+                "code": "DN",
+                "order": 2,
+                "score": 74.99999999999999,
+                "effect": 0,
+                "reconstructed": 74.99999999999999
+              },
+              {
+                "index": 4,
+                "mask": {
+                  "depth": false,
+                  "noise": false,
+                  "lateral": true,
+                  "three_sixty": false
+                },
+                "code": "L",
+                "order": 1,
+                "score": 95.83333333333333,
+                "effect": 18.750000000000014,
+                "reconstructed": 95.83333333333333
+              },
+              {
+                "index": 5,
+                "mask": {
+                  "depth": true,
+                  "noise": false,
+                  "lateral": true,
+                  "three_sixty": false
+                },
+                "code": "DL",
+                "order": 2,
+                "score": 95.83333333333333,
+                "effect": 0,
+                "reconstructed": 95.83333333333333
+              },
+              {
+                "index": 6,
+                "mask": {
+                  "depth": false,
+                  "noise": true,
+                  "lateral": true,
+                  "three_sixty": false
+                },
+                "code": "NL",
+                "order": 2,
+                "score": 93.75,
+                "effect": 0,
+                "reconstructed": 93.75
+              },
+              {
+                "index": 7,
+                "mask": {
+                  "depth": true,
+                  "noise": true,
+                  "lateral": true,
+                  "three_sixty": false
+                },
+                "code": "DNL",
+                "order": 3,
+                "score": 93.75,
+                "effect": 0,
+                "reconstructed": 93.75
+              },
+              {
+                "index": 8,
+                "mask": {
+                  "depth": false,
+                  "noise": false,
+                  "lateral": false,
+                  "three_sixty": true
+                },
+                "code": "C",
+                "order": 1,
+                "score": 95.83333333333333,
+                "effect": 18.750000000000014,
+                "reconstructed": 95.83333333333333
+              },
+              {
+                "index": 9,
+                "mask": {
+                  "depth": true,
+                  "noise": false,
+                  "lateral": false,
+                  "three_sixty": true
+                },
+                "code": "DC",
+                "order": 2,
+                "score": 95.83333333333333,
+                "effect": 0,
+                "reconstructed": 95.83333333333333
+              },
+              {
+                "index": 10,
+                "mask": {
+                  "depth": false,
+                  "noise": true,
+                  "lateral": false,
+                  "three_sixty": true
+                },
+                "code": "NC",
+                "order": 2,
+                "score": 93.75,
+                "effect": 0,
+                "reconstructed": 93.75
+              },
+              {
+                "index": 11,
+                "mask": {
+                  "depth": true,
+                  "noise": true,
+                  "lateral": false,
+                  "three_sixty": true
+                },
+                "code": "DNC",
+                "order": 3,
+                "score": 93.75,
+                "effect": 0,
+                "reconstructed": 93.75
+              },
+              {
+                "index": 12,
+                "mask": {
+                  "depth": false,
+                  "noise": false,
+                  "lateral": true,
+                  "three_sixty": true
+                },
+                "code": "LC",
+                "order": 2,
+                "score": 95.83333333333333,
+                "effect": -18.750000000000014,
+                "reconstructed": 95.83333333333333
+              },
+              {
+                "index": 13,
+                "mask": {
+                  "depth": true,
+                  "noise": false,
+                  "lateral": true,
+                  "three_sixty": true
+                },
+                "code": "DLC",
+                "order": 3,
+                "score": 95.83333333333333,
+                "effect": 0,
+                "reconstructed": 95.83333333333333
+              },
+              {
+                "index": 14,
+                "mask": {
+                  "depth": false,
+                  "noise": true,
+                  "lateral": true,
+                  "three_sixty": true
+                },
+                "code": "NLC",
+                "order": 3,
+                "score": 93.75,
+                "effect": 0,
+                "reconstructed": 93.75
+              },
+              {
+                "index": 15,
+                "mask": {
+                  "depth": true,
+                  "noise": true,
+                  "lateral": true,
+                  "three_sixty": true
+                },
+                "code": "DNLC",
+                "order": 4,
+                "score": 93.75,
+                "effect": 0,
+                "reconstructed": 93.75
+              }
+            ],
+            "baseline": 77.08333333333331,
+            "singletons": [
+              {
+                "index": 1,
+                "mask": {
+                  "depth": true,
+                  "noise": false,
+                  "lateral": false,
+                  "three_sixty": false
+                },
+                "code": "D",
+                "order": 1,
+                "score": 77.08333333333331,
+                "effect": 0,
+                "reconstructed": 77.08333333333331
+              },
+              {
+                "index": 2,
+                "mask": {
+                  "depth": false,
+                  "noise": true,
+                  "lateral": false,
+                  "three_sixty": false
+                },
+                "code": "N",
+                "order": 1,
+                "score": 74.99999999999999,
+                "effect": -2.0833333333333286,
+                "reconstructed": 74.99999999999999
+              },
+              {
+                "index": 4,
+                "mask": {
+                  "depth": false,
+                  "noise": false,
+                  "lateral": true,
+                  "three_sixty": false
+                },
+                "code": "L",
+                "order": 1,
+                "score": 95.83333333333333,
+                "effect": 18.750000000000014,
+                "reconstructed": 95.83333333333333
+              },
+              {
+                "index": 8,
+                "mask": {
+                  "depth": false,
+                  "noise": false,
+                  "lateral": false,
+                  "three_sixty": true
+                },
+                "code": "C",
+                "order": 1,
+                "score": 95.83333333333333,
+                "effect": 18.750000000000014,
+                "reconstructed": 95.83333333333333
+              }
+            ],
+            "pairs": [
+              {
+                "index": 3,
+                "mask": {
+                  "depth": true,
+                  "noise": true,
+                  "lateral": false,
+                  "three_sixty": false
+                },
+                "code": "DN",
+                "order": 2,
+                "score": 74.99999999999999,
+                "effect": 0,
+                "reconstructed": 74.99999999999999
+              },
+              {
+                "index": 5,
+                "mask": {
+                  "depth": true,
+                  "noise": false,
+                  "lateral": true,
+                  "three_sixty": false
+                },
+                "code": "DL",
+                "order": 2,
+                "score": 95.83333333333333,
+                "effect": 0,
+                "reconstructed": 95.83333333333333
+              },
+              {
+                "index": 9,
+                "mask": {
+                  "depth": true,
+                  "noise": false,
+                  "lateral": false,
+                  "three_sixty": true
+                },
+                "code": "DC",
+                "order": 2,
+                "score": 95.83333333333333,
+                "effect": 0,
+                "reconstructed": 95.83333333333333
+              },
+              {
+                "index": 6,
+                "mask": {
+                  "depth": false,
+                  "noise": true,
+                  "lateral": true,
+                  "three_sixty": false
+                },
+                "code": "NL",
+                "order": 2,
+                "score": 93.75,
+                "effect": 0,
+                "reconstructed": 93.75
+              },
+              {
+                "index": 10,
+                "mask": {
+                  "depth": false,
+                  "noise": true,
+                  "lateral": false,
+                  "three_sixty": true
+                },
+                "code": "NC",
+                "order": 2,
+                "score": 93.75,
+                "effect": 0,
+                "reconstructed": 93.75
+              },
+              {
+                "index": 12,
+                "mask": {
+                  "depth": false,
+                  "noise": false,
+                  "lateral": true,
+                  "three_sixty": true
+                },
+                "code": "LC",
+                "order": 2,
+                "score": 95.83333333333333,
+                "effect": -18.750000000000014,
+                "reconstructed": 95.83333333333333
+              }
+            ],
+            "triples": [
+              {
+                "index": 7,
+                "mask": {
+                  "depth": true,
+                  "noise": true,
+                  "lateral": true,
+                  "three_sixty": false
+                },
+                "code": "DNL",
+                "order": 3,
+                "score": 93.75,
+                "effect": 0,
+                "reconstructed": 93.75
+              },
+              {
+                "index": 11,
+                "mask": {
+                  "depth": true,
+                  "noise": true,
+                  "lateral": false,
+                  "three_sixty": true
+                },
+                "code": "DNC",
+                "order": 3,
+                "score": 93.75,
+                "effect": 0,
+                "reconstructed": 93.75
+              },
+              {
+                "index": 13,
+                "mask": {
+                  "depth": true,
+                  "noise": false,
+                  "lateral": true,
+                  "three_sixty": true
+                },
+                "code": "DLC",
+                "order": 3,
+                "score": 95.83333333333333,
+                "effect": 0,
+                "reconstructed": 95.83333333333333
+              },
+              {
+                "index": 14,
+                "mask": {
+                  "depth": false,
+                  "noise": true,
+                  "lateral": true,
+                  "three_sixty": true
+                },
+                "code": "NLC",
+                "order": 3,
+                "score": 93.75,
+                "effect": 0,
+                "reconstructed": 93.75
+              }
+            ],
+            "four_way": {
+              "index": 15,
+              "mask": {
+                "depth": true,
+                "noise": true,
+                "lateral": true,
+                "three_sixty": true
+              },
+              "code": "DNLC",
+              "order": 4,
+              "score": 93.75,
+              "effect": 0,
+              "reconstructed": 93.75
+            },
+            "additive_prediction": 112.50000000000001,
+            "additive_ceiling_exceeded": true,
+            "ceiling_headroom": -12.500000000000014,
+            "surplus": -18.750000000000014,
+            "higher_order_sum": -18.750000000000014,
+            "leave_one_out": [
+              0,
+              -2.0833333333333286,
+              0,
+              0
+            ],
+            "max_reconstruction_error": 0
+          },
+          "overlap": {
+            "scores": [
+              77.08333333333331,
+              77.08333333333331,
+              74.99999999999999,
+              76.04166666666664,
+              95.83333333333333,
+              95.83333333333333,
+              93.75,
+              94.79166666666666,
+              95.83333333333333,
+              99.99999999999996,
+              93.75,
+              98.95833333333329,
+              95.83333333333333,
+              99.99999999999996,
+              93.75,
+              98.95833333333329
+            ],
+            "effects": [
+              77.08333333333331,
+              0,
+              -2.0833333333333286,
+              1.0416666666666572,
+              18.750000000000014,
+              0,
+              0,
+              0,
+              18.750000000000014,
+              4.166666666666629,
+              0,
+              0,
+              -18.750000000000014,
+              0,
+              0,
+              0
+            ],
+            "reconstructed": [
+              77.08333333333331,
+              77.08333333333331,
+              74.99999999999999,
+              76.04166666666664,
+              95.83333333333333,
+              95.83333333333333,
+              93.75,
+              94.79166666666666,
+              95.83333333333333,
+              99.99999999999996,
+              93.75,
+              98.95833333333329,
+              95.83333333333333,
+              99.99999999999996,
+              93.75,
+              98.95833333333329
+            ],
+            "terms": [
+              {
+                "index": 0,
+                "mask": {
+                  "depth": false,
+                  "noise": false,
+                  "lateral": false,
+                  "three_sixty": false
+                },
+                "code": "none",
+                "order": 0,
+                "score": 77.08333333333331,
+                "effect": 77.08333333333331,
+                "reconstructed": 77.08333333333331
+              },
+              {
+                "index": 1,
+                "mask": {
+                  "depth": true,
+                  "noise": false,
+                  "lateral": false,
+                  "three_sixty": false
+                },
+                "code": "D",
+                "order": 1,
+                "score": 77.08333333333331,
+                "effect": 0,
+                "reconstructed": 77.08333333333331
+              },
+              {
+                "index": 2,
+                "mask": {
+                  "depth": false,
+                  "noise": true,
+                  "lateral": false,
+                  "three_sixty": false
+                },
+                "code": "N",
+                "order": 1,
+                "score": 74.99999999999999,
+                "effect": -2.0833333333333286,
+                "reconstructed": 74.99999999999999
+              },
+              {
+                "index": 3,
+                "mask": {
+                  "depth": true,
+                  "noise": true,
+                  "lateral": false,
+                  "three_sixty": false
+                },
+                "code": "DN",
+                "order": 2,
+                "score": 76.04166666666664,
+                "effect": 1.0416666666666572,
+                "reconstructed": 76.04166666666664
+              },
+              {
+                "index": 4,
+                "mask": {
+                  "depth": false,
+                  "noise": false,
+                  "lateral": true,
+                  "three_sixty": false
+                },
+                "code": "L",
+                "order": 1,
+                "score": 95.83333333333333,
+                "effect": 18.750000000000014,
+                "reconstructed": 95.83333333333333
+              },
+              {
+                "index": 5,
+                "mask": {
+                  "depth": true,
+                  "noise": false,
+                  "lateral": true,
+                  "three_sixty": false
+                },
+                "code": "DL",
+                "order": 2,
+                "score": 95.83333333333333,
+                "effect": 0,
+                "reconstructed": 95.83333333333333
+              },
+              {
+                "index": 6,
+                "mask": {
+                  "depth": false,
+                  "noise": true,
+                  "lateral": true,
+                  "three_sixty": false
+                },
+                "code": "NL",
+                "order": 2,
+                "score": 93.75,
+                "effect": 0,
+                "reconstructed": 93.75
+              },
+              {
+                "index": 7,
+                "mask": {
+                  "depth": true,
+                  "noise": true,
+                  "lateral": true,
+                  "three_sixty": false
+                },
+                "code": "DNL",
+                "order": 3,
+                "score": 94.79166666666666,
+                "effect": 0,
+                "reconstructed": 94.79166666666666
+              },
+              {
+                "index": 8,
+                "mask": {
+                  "depth": false,
+                  "noise": false,
+                  "lateral": false,
+                  "three_sixty": true
+                },
+                "code": "C",
+                "order": 1,
+                "score": 95.83333333333333,
+                "effect": 18.750000000000014,
+                "reconstructed": 95.83333333333333
+              },
+              {
+                "index": 9,
+                "mask": {
+                  "depth": true,
+                  "noise": false,
+                  "lateral": false,
+                  "three_sixty": true
+                },
+                "code": "DC",
+                "order": 2,
+                "score": 99.99999999999996,
+                "effect": 4.166666666666629,
+                "reconstructed": 99.99999999999996
+              },
+              {
+                "index": 10,
+                "mask": {
+                  "depth": false,
+                  "noise": true,
+                  "lateral": false,
+                  "three_sixty": true
+                },
+                "code": "NC",
+                "order": 2,
+                "score": 93.75,
+                "effect": 0,
+                "reconstructed": 93.75
+              },
+              {
+                "index": 11,
+                "mask": {
+                  "depth": true,
+                  "noise": true,
+                  "lateral": false,
+                  "three_sixty": true
+                },
+                "code": "DNC",
+                "order": 3,
+                "score": 98.95833333333329,
+                "effect": 0,
+                "reconstructed": 98.95833333333329
+              },
+              {
+                "index": 12,
+                "mask": {
+                  "depth": false,
+                  "noise": false,
+                  "lateral": true,
+                  "three_sixty": true
+                },
+                "code": "LC",
+                "order": 2,
+                "score": 95.83333333333333,
+                "effect": -18.750000000000014,
+                "reconstructed": 95.83333333333333
+              },
+              {
+                "index": 13,
+                "mask": {
+                  "depth": true,
+                  "noise": false,
+                  "lateral": true,
+                  "three_sixty": true
+                },
+                "code": "DLC",
+                "order": 3,
+                "score": 99.99999999999996,
+                "effect": 0,
+                "reconstructed": 99.99999999999996
+              },
+              {
+                "index": 14,
+                "mask": {
+                  "depth": false,
+                  "noise": true,
+                  "lateral": true,
+                  "three_sixty": true
+                },
+                "code": "NLC",
+                "order": 3,
+                "score": 93.75,
+                "effect": 0,
+                "reconstructed": 93.75
+              },
+              {
+                "index": 15,
+                "mask": {
+                  "depth": true,
+                  "noise": true,
+                  "lateral": true,
+                  "three_sixty": true
+                },
+                "code": "DNLC",
+                "order": 4,
+                "score": 98.95833333333329,
+                "effect": 0,
+                "reconstructed": 98.95833333333329
+              }
+            ],
+            "baseline": 77.08333333333331,
+            "singletons": [
+              {
+                "index": 1,
+                "mask": {
+                  "depth": true,
+                  "noise": false,
+                  "lateral": false,
+                  "three_sixty": false
+                },
+                "code": "D",
+                "order": 1,
+                "score": 77.08333333333331,
+                "effect": 0,
+                "reconstructed": 77.08333333333331
+              },
+              {
+                "index": 2,
+                "mask": {
+                  "depth": false,
+                  "noise": true,
+                  "lateral": false,
+                  "three_sixty": false
+                },
+                "code": "N",
+                "order": 1,
+                "score": 74.99999999999999,
+                "effect": -2.0833333333333286,
+                "reconstructed": 74.99999999999999
+              },
+              {
+                "index": 4,
+                "mask": {
+                  "depth": false,
+                  "noise": false,
+                  "lateral": true,
+                  "three_sixty": false
+                },
+                "code": "L",
+                "order": 1,
+                "score": 95.83333333333333,
+                "effect": 18.750000000000014,
+                "reconstructed": 95.83333333333333
+              },
+              {
+                "index": 8,
+                "mask": {
+                  "depth": false,
+                  "noise": false,
+                  "lateral": false,
+                  "three_sixty": true
+                },
+                "code": "C",
+                "order": 1,
+                "score": 95.83333333333333,
+                "effect": 18.750000000000014,
+                "reconstructed": 95.83333333333333
+              }
+            ],
+            "pairs": [
+              {
+                "index": 3,
+                "mask": {
+                  "depth": true,
+                  "noise": true,
+                  "lateral": false,
+                  "three_sixty": false
+                },
+                "code": "DN",
+                "order": 2,
+                "score": 76.04166666666664,
+                "effect": 1.0416666666666572,
+                "reconstructed": 76.04166666666664
+              },
+              {
+                "index": 5,
+                "mask": {
+                  "depth": true,
+                  "noise": false,
+                  "lateral": true,
+                  "three_sixty": false
+                },
+                "code": "DL",
+                "order": 2,
+                "score": 95.83333333333333,
+                "effect": 0,
+                "reconstructed": 95.83333333333333
+              },
+              {
+                "index": 9,
+                "mask": {
+                  "depth": true,
+                  "noise": false,
+                  "lateral": false,
+                  "three_sixty": true
+                },
+                "code": "DC",
+                "order": 2,
+                "score": 99.99999999999996,
+                "effect": 4.166666666666629,
+                "reconstructed": 99.99999999999996
+              },
+              {
+                "index": 6,
+                "mask": {
+                  "depth": false,
+                  "noise": true,
+                  "lateral": true,
+                  "three_sixty": false
+                },
+                "code": "NL",
+                "order": 2,
+                "score": 93.75,
+                "effect": 0,
+                "reconstructed": 93.75
+              },
+              {
+                "index": 10,
+                "mask": {
+                  "depth": false,
+                  "noise": true,
+                  "lateral": false,
+                  "three_sixty": true
+                },
+                "code": "NC",
+                "order": 2,
+                "score": 93.75,
+                "effect": 0,
+                "reconstructed": 93.75
+              },
+              {
+                "index": 12,
+                "mask": {
+                  "depth": false,
+                  "noise": false,
+                  "lateral": true,
+                  "three_sixty": true
+                },
+                "code": "LC",
+                "order": 2,
+                "score": 95.83333333333333,
+                "effect": -18.750000000000014,
+                "reconstructed": 95.83333333333333
+              }
+            ],
+            "triples": [
+              {
+                "index": 7,
+                "mask": {
+                  "depth": true,
+                  "noise": true,
+                  "lateral": true,
+                  "three_sixty": false
+                },
+                "code": "DNL",
+                "order": 3,
+                "score": 94.79166666666666,
+                "effect": 0,
+                "reconstructed": 94.79166666666666
+              },
+              {
+                "index": 11,
+                "mask": {
+                  "depth": true,
+                  "noise": true,
+                  "lateral": false,
+                  "three_sixty": true
+                },
+                "code": "DNC",
+                "order": 3,
+                "score": 98.95833333333329,
+                "effect": 0,
+                "reconstructed": 98.95833333333329
+              },
+              {
+                "index": 13,
+                "mask": {
+                  "depth": true,
+                  "noise": false,
+                  "lateral": true,
+                  "three_sixty": true
+                },
+                "code": "DLC",
+                "order": 3,
+                "score": 99.99999999999996,
+                "effect": 0,
+                "reconstructed": 99.99999999999996
+              },
+              {
+                "index": 14,
+                "mask": {
+                  "depth": false,
+                  "noise": true,
+                  "lateral": true,
+                  "three_sixty": true
+                },
+                "code": "NLC",
+                "order": 3,
+                "score": 93.75,
+                "effect": 0,
+                "reconstructed": 93.75
+              }
+            ],
+            "four_way": {
+              "index": 15,
+              "mask": {
+                "depth": true,
+                "noise": true,
+                "lateral": true,
+                "three_sixty": true
+              },
+              "code": "DNLC",
+              "order": 4,
+              "score": 98.95833333333329,
+              "effect": 0,
+              "reconstructed": 98.95833333333329
+            },
+            "additive_prediction": 112.50000000000001,
+            "additive_ceiling_exceeded": true,
+            "ceiling_headroom": -12.500000000000014,
+            "surplus": -13.541666666666728,
+            "higher_order_sum": -13.541666666666728,
+            "leave_one_out": [
+              5.208333333333286,
+              -1.0416666666666714,
+              0,
+              4.166666666666629
+            ],
+            "max_reconstruction_error": 0
+          },
+          "overlap_gain": 5.208333333333286,
+          "baseline_discrepancy": 0,
+          "singleton_discrepancies": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "additive_discrepancy": 0,
+          "surplus_difference": 5.208333333333286,
+          "surplus_vs_gain_discrepancy": 0,
+          "mask_differences": [
+            0,
+            0,
+            0,
+            1.0416666666666572,
+            0,
+            0,
+            0,
+            1.0416666666666572,
+            0,
+            4.166666666666629,
+            0,
+            5.208333333333286,
+            0,
+            4.166666666666629,
+            0,
+            5.208333333333286
+          ],
+          "effect_differences": [
+            0,
+            0,
+            0,
+            1.0416666666666572,
+            0,
+            0,
+            0,
+            0,
+            0,
+            4.166666666666629,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "damaged": {
+          "private": {
+            "scores": [
+              72.22222222222221,
+              72.22222222222221,
+              71.96180555555556,
+              71.96180555555556,
+              83.76736111111109,
+              83.76736111111109,
+              83.07291666666666,
+              83.07291666666666,
+              85.59027777777777,
+              85.59027777777777,
+              84.89583333333333,
+              84.89583333333333,
+              88.36805555555556,
+              88.36805555555556,
+              87.67361111111113,
+              87.67361111111113
+            ],
+            "effects": [
+              72.22222222222221,
+              0,
+              -0.2604166666666572,
+              0,
+              11.545138888888872,
+              0,
+              -0.43402777777777146,
+              0,
+              13.368055555555557,
+              0,
+              -0.4340277777777857,
+              0,
+              -8.767361111111086,
+              0,
+              0.4340277777777857,
+              0
+            ],
+            "reconstructed": [
+              72.22222222222221,
+              72.22222222222221,
+              71.96180555555556,
+              71.96180555555556,
+              83.76736111111109,
+              83.76736111111109,
+              83.07291666666666,
+              83.07291666666666,
+              85.59027777777777,
+              85.59027777777777,
+              84.89583333333333,
+              84.89583333333333,
+              88.36805555555556,
+              88.36805555555556,
+              87.67361111111113,
+              87.67361111111113
+            ],
+            "terms": [
+              {
+                "index": 0,
+                "mask": {
+                  "depth": false,
+                  "noise": false,
+                  "lateral": false,
+                  "three_sixty": false
+                },
+                "code": "none",
+                "order": 0,
+                "score": 72.22222222222221,
+                "effect": 72.22222222222221,
+                "reconstructed": 72.22222222222221
+              },
+              {
+                "index": 1,
+                "mask": {
+                  "depth": true,
+                  "noise": false,
+                  "lateral": false,
+                  "three_sixty": false
+                },
+                "code": "D",
+                "order": 1,
+                "score": 72.22222222222221,
+                "effect": 0,
+                "reconstructed": 72.22222222222221
+              },
+              {
+                "index": 2,
+                "mask": {
+                  "depth": false,
+                  "noise": true,
+                  "lateral": false,
+                  "three_sixty": false
+                },
+                "code": "N",
+                "order": 1,
+                "score": 71.96180555555556,
+                "effect": -0.2604166666666572,
+                "reconstructed": 71.96180555555556
+              },
+              {
+                "index": 3,
+                "mask": {
+                  "depth": true,
+                  "noise": true,
+                  "lateral": false,
+                  "three_sixty": false
+                },
+                "code": "DN",
+                "order": 2,
+                "score": 71.96180555555556,
+                "effect": 0,
+                "reconstructed": 71.96180555555556
+              },
+              {
+                "index": 4,
+                "mask": {
+                  "depth": false,
+                  "noise": false,
+                  "lateral": true,
+                  "three_sixty": false
+                },
+                "code": "L",
+                "order": 1,
+                "score": 83.76736111111109,
+                "effect": 11.545138888888872,
+                "reconstructed": 83.76736111111109
+              },
+              {
+                "index": 5,
+                "mask": {
+                  "depth": true,
+                  "noise": false,
+                  "lateral": true,
+                  "three_sixty": false
+                },
+                "code": "DL",
+                "order": 2,
+                "score": 83.76736111111109,
+                "effect": 0,
+                "reconstructed": 83.76736111111109
+              },
+              {
+                "index": 6,
+                "mask": {
+                  "depth": false,
+                  "noise": true,
+                  "lateral": true,
+                  "three_sixty": false
+                },
+                "code": "NL",
+                "order": 2,
+                "score": 83.07291666666666,
+                "effect": -0.43402777777777146,
+                "reconstructed": 83.07291666666666
+              },
+              {
+                "index": 7,
+                "mask": {
+                  "depth": true,
+                  "noise": true,
+                  "lateral": true,
+                  "three_sixty": false
+                },
+                "code": "DNL",
+                "order": 3,
+                "score": 83.07291666666666,
+                "effect": 0,
+                "reconstructed": 83.07291666666666
+              },
+              {
+                "index": 8,
+                "mask": {
+                  "depth": false,
+                  "noise": false,
+                  "lateral": false,
+                  "three_sixty": true
+                },
+                "code": "C",
+                "order": 1,
+                "score": 85.59027777777777,
+                "effect": 13.368055555555557,
+                "reconstructed": 85.59027777777777
+              },
+              {
+                "index": 9,
+                "mask": {
+                  "depth": true,
+                  "noise": false,
+                  "lateral": false,
+                  "three_sixty": true
+                },
+                "code": "DC",
+                "order": 2,
+                "score": 85.59027777777777,
+                "effect": 0,
+                "reconstructed": 85.59027777777777
+              },
+              {
+                "index": 10,
+                "mask": {
+                  "depth": false,
+                  "noise": true,
+                  "lateral": false,
+                  "three_sixty": true
+                },
+                "code": "NC",
+                "order": 2,
+                "score": 84.89583333333333,
+                "effect": -0.4340277777777857,
+                "reconstructed": 84.89583333333333
+              },
+              {
+                "index": 11,
+                "mask": {
+                  "depth": true,
+                  "noise": true,
+                  "lateral": false,
+                  "three_sixty": true
+                },
+                "code": "DNC",
+                "order": 3,
+                "score": 84.89583333333333,
+                "effect": 0,
+                "reconstructed": 84.89583333333333
+              },
+              {
+                "index": 12,
+                "mask": {
+                  "depth": false,
+                  "noise": false,
+                  "lateral": true,
+                  "three_sixty": true
+                },
+                "code": "LC",
+                "order": 2,
+                "score": 88.36805555555556,
+                "effect": -8.767361111111086,
+                "reconstructed": 88.36805555555556
+              },
+              {
+                "index": 13,
+                "mask": {
+                  "depth": true,
+                  "noise": false,
+                  "lateral": true,
+                  "three_sixty": true
+                },
+                "code": "DLC",
+                "order": 3,
+                "score": 88.36805555555556,
+                "effect": 0,
+                "reconstructed": 88.36805555555556
+              },
+              {
+                "index": 14,
+                "mask": {
+                  "depth": false,
+                  "noise": true,
+                  "lateral": true,
+                  "three_sixty": true
+                },
+                "code": "NLC",
+                "order": 3,
+                "score": 87.67361111111113,
+                "effect": 0.4340277777777857,
+                "reconstructed": 87.67361111111113
+              },
+              {
+                "index": 15,
+                "mask": {
+                  "depth": true,
+                  "noise": true,
+                  "lateral": true,
+                  "three_sixty": true
+                },
+                "code": "DNLC",
+                "order": 4,
+                "score": 87.67361111111113,
+                "effect": 0,
+                "reconstructed": 87.67361111111113
+              }
+            ],
+            "baseline": 72.22222222222221,
+            "singletons": [
+              {
+                "index": 1,
+                "mask": {
+                  "depth": true,
+                  "noise": false,
+                  "lateral": false,
+                  "three_sixty": false
+                },
+                "code": "D",
+                "order": 1,
+                "score": 72.22222222222221,
+                "effect": 0,
+                "reconstructed": 72.22222222222221
+              },
+              {
+                "index": 2,
+                "mask": {
+                  "depth": false,
+                  "noise": true,
+                  "lateral": false,
+                  "three_sixty": false
+                },
+                "code": "N",
+                "order": 1,
+                "score": 71.96180555555556,
+                "effect": -0.2604166666666572,
+                "reconstructed": 71.96180555555556
+              },
+              {
+                "index": 4,
+                "mask": {
+                  "depth": false,
+                  "noise": false,
+                  "lateral": true,
+                  "three_sixty": false
+                },
+                "code": "L",
+                "order": 1,
+                "score": 83.76736111111109,
+                "effect": 11.545138888888872,
+                "reconstructed": 83.76736111111109
+              },
+              {
+                "index": 8,
+                "mask": {
+                  "depth": false,
+                  "noise": false,
+                  "lateral": false,
+                  "three_sixty": true
+                },
+                "code": "C",
+                "order": 1,
+                "score": 85.59027777777777,
+                "effect": 13.368055555555557,
+                "reconstructed": 85.59027777777777
+              }
+            ],
+            "pairs": [
+              {
+                "index": 3,
+                "mask": {
+                  "depth": true,
+                  "noise": true,
+                  "lateral": false,
+                  "three_sixty": false
+                },
+                "code": "DN",
+                "order": 2,
+                "score": 71.96180555555556,
+                "effect": 0,
+                "reconstructed": 71.96180555555556
+              },
+              {
+                "index": 5,
+                "mask": {
+                  "depth": true,
+                  "noise": false,
+                  "lateral": true,
+                  "three_sixty": false
+                },
+                "code": "DL",
+                "order": 2,
+                "score": 83.76736111111109,
+                "effect": 0,
+                "reconstructed": 83.76736111111109
+              },
+              {
+                "index": 9,
+                "mask": {
+                  "depth": true,
+                  "noise": false,
+                  "lateral": false,
+                  "three_sixty": true
+                },
+                "code": "DC",
+                "order": 2,
+                "score": 85.59027777777777,
+                "effect": 0,
+                "reconstructed": 85.59027777777777
+              },
+              {
+                "index": 6,
+                "mask": {
+                  "depth": false,
+                  "noise": true,
+                  "lateral": true,
+                  "three_sixty": false
+                },
+                "code": "NL",
+                "order": 2,
+                "score": 83.07291666666666,
+                "effect": -0.43402777777777146,
+                "reconstructed": 83.07291666666666
+              },
+              {
+                "index": 10,
+                "mask": {
+                  "depth": false,
+                  "noise": true,
+                  "lateral": false,
+                  "three_sixty": true
+                },
+                "code": "NC",
+                "order": 2,
+                "score": 84.89583333333333,
+                "effect": -0.4340277777777857,
+                "reconstructed": 84.89583333333333
+              },
+              {
+                "index": 12,
+                "mask": {
+                  "depth": false,
+                  "noise": false,
+                  "lateral": true,
+                  "three_sixty": true
+                },
+                "code": "LC",
+                "order": 2,
+                "score": 88.36805555555556,
+                "effect": -8.767361111111086,
+                "reconstructed": 88.36805555555556
+              }
+            ],
+            "triples": [
+              {
+                "index": 7,
+                "mask": {
+                  "depth": true,
+                  "noise": true,
+                  "lateral": true,
+                  "three_sixty": false
+                },
+                "code": "DNL",
+                "order": 3,
+                "score": 83.07291666666666,
+                "effect": 0,
+                "reconstructed": 83.07291666666666
+              },
+              {
+                "index": 11,
+                "mask": {
+                  "depth": true,
+                  "noise": true,
+                  "lateral": false,
+                  "three_sixty": true
+                },
+                "code": "DNC",
+                "order": 3,
+                "score": 84.89583333333333,
+                "effect": 0,
+                "reconstructed": 84.89583333333333
+              },
+              {
+                "index": 13,
+                "mask": {
+                  "depth": true,
+                  "noise": false,
+                  "lateral": true,
+                  "three_sixty": true
+                },
+                "code": "DLC",
+                "order": 3,
+                "score": 88.36805555555556,
+                "effect": 0,
+                "reconstructed": 88.36805555555556
+              },
+              {
+                "index": 14,
+                "mask": {
+                  "depth": false,
+                  "noise": true,
+                  "lateral": true,
+                  "three_sixty": true
+                },
+                "code": "NLC",
+                "order": 3,
+                "score": 87.67361111111113,
+                "effect": 0.4340277777777857,
+                "reconstructed": 87.67361111111113
+              }
+            ],
+            "four_way": {
+              "index": 15,
+              "mask": {
+                "depth": true,
+                "noise": true,
+                "lateral": true,
+                "three_sixty": true
+              },
+              "code": "DNLC",
+              "order": 4,
+              "score": 87.67361111111113,
+              "effect": 0,
+              "reconstructed": 87.67361111111113
+            },
+            "additive_prediction": 96.87499999999999,
+            "additive_ceiling_exceeded": false,
+            "ceiling_headroom": 3.125000000000014,
+            "surplus": -9.201388888888857,
+            "higher_order_sum": -9.201388888888857,
+            "leave_one_out": [
+              0,
+              -0.6944444444444287,
+              2.7777777777778,
+              4.600694444444471
+            ],
+            "max_reconstruction_error": 0
+          },
+          "overlap": {
+            "scores": [
+              72.22222222222221,
+              72.22222222222221,
+              71.96180555555556,
+              71.96180555555556,
+              83.76736111111109,
+              83.76736111111109,
+              83.07291666666666,
+              83.50694444444443,
+              85.59027777777777,
+              89.2361111111111,
+              84.89583333333333,
+              88.97569444444444,
+              88.36805555555556,
+              92.01388888888889,
+              87.67361111111113,
+              91.75347222222223
+            ],
+            "effects": [
+              72.22222222222221,
+              0,
+              -0.2604166666666572,
+              0,
+              11.545138888888872,
+              0,
+              -0.43402777777777146,
+              0.43402777777777146,
+              13.368055555555557,
+              3.6458333333333286,
+              -0.4340277777777857,
+              0.4340277777777857,
+              -8.767361111111086,
+              0,
+              0.4340277777777857,
+              -0.4340277777777857
+            ],
+            "reconstructed": [
+              72.22222222222221,
+              72.22222222222221,
+              71.96180555555556,
+              71.96180555555556,
+              83.76736111111109,
+              83.76736111111109,
+              83.07291666666666,
+              83.50694444444443,
+              85.59027777777777,
+              89.2361111111111,
+              84.89583333333333,
+              88.97569444444444,
+              88.36805555555556,
+              92.01388888888889,
+              87.67361111111113,
+              91.75347222222223
+            ],
+            "terms": [
+              {
+                "index": 0,
+                "mask": {
+                  "depth": false,
+                  "noise": false,
+                  "lateral": false,
+                  "three_sixty": false
+                },
+                "code": "none",
+                "order": 0,
+                "score": 72.22222222222221,
+                "effect": 72.22222222222221,
+                "reconstructed": 72.22222222222221
+              },
+              {
+                "index": 1,
+                "mask": {
+                  "depth": true,
+                  "noise": false,
+                  "lateral": false,
+                  "three_sixty": false
+                },
+                "code": "D",
+                "order": 1,
+                "score": 72.22222222222221,
+                "effect": 0,
+                "reconstructed": 72.22222222222221
+              },
+              {
+                "index": 2,
+                "mask": {
+                  "depth": false,
+                  "noise": true,
+                  "lateral": false,
+                  "three_sixty": false
+                },
+                "code": "N",
+                "order": 1,
+                "score": 71.96180555555556,
+                "effect": -0.2604166666666572,
+                "reconstructed": 71.96180555555556
+              },
+              {
+                "index": 3,
+                "mask": {
+                  "depth": true,
+                  "noise": true,
+                  "lateral": false,
+                  "three_sixty": false
+                },
+                "code": "DN",
+                "order": 2,
+                "score": 71.96180555555556,
+                "effect": 0,
+                "reconstructed": 71.96180555555556
+              },
+              {
+                "index": 4,
+                "mask": {
+                  "depth": false,
+                  "noise": false,
+                  "lateral": true,
+                  "three_sixty": false
+                },
+                "code": "L",
+                "order": 1,
+                "score": 83.76736111111109,
+                "effect": 11.545138888888872,
+                "reconstructed": 83.76736111111109
+              },
+              {
+                "index": 5,
+                "mask": {
+                  "depth": true,
+                  "noise": false,
+                  "lateral": true,
+                  "three_sixty": false
+                },
+                "code": "DL",
+                "order": 2,
+                "score": 83.76736111111109,
+                "effect": 0,
+                "reconstructed": 83.76736111111109
+              },
+              {
+                "index": 6,
+                "mask": {
+                  "depth": false,
+                  "noise": true,
+                  "lateral": true,
+                  "three_sixty": false
+                },
+                "code": "NL",
+                "order": 2,
+                "score": 83.07291666666666,
+                "effect": -0.43402777777777146,
+                "reconstructed": 83.07291666666666
+              },
+              {
+                "index": 7,
+                "mask": {
+                  "depth": true,
+                  "noise": true,
+                  "lateral": true,
+                  "three_sixty": false
+                },
+                "code": "DNL",
+                "order": 3,
+                "score": 83.50694444444443,
+                "effect": 0.43402777777777146,
+                "reconstructed": 83.50694444444443
+              },
+              {
+                "index": 8,
+                "mask": {
+                  "depth": false,
+                  "noise": false,
+                  "lateral": false,
+                  "three_sixty": true
+                },
+                "code": "C",
+                "order": 1,
+                "score": 85.59027777777777,
+                "effect": 13.368055555555557,
+                "reconstructed": 85.59027777777777
+              },
+              {
+                "index": 9,
+                "mask": {
+                  "depth": true,
+                  "noise": false,
+                  "lateral": false,
+                  "three_sixty": true
+                },
+                "code": "DC",
+                "order": 2,
+                "score": 89.2361111111111,
+                "effect": 3.6458333333333286,
+                "reconstructed": 89.2361111111111
+              },
+              {
+                "index": 10,
+                "mask": {
+                  "depth": false,
+                  "noise": true,
+                  "lateral": false,
+                  "three_sixty": true
+                },
+                "code": "NC",
+                "order": 2,
+                "score": 84.89583333333333,
+                "effect": -0.4340277777777857,
+                "reconstructed": 84.89583333333333
+              },
+              {
+                "index": 11,
+                "mask": {
+                  "depth": true,
+                  "noise": true,
+                  "lateral": false,
+                  "three_sixty": true
+                },
+                "code": "DNC",
+                "order": 3,
+                "score": 88.97569444444444,
+                "effect": 0.4340277777777857,
+                "reconstructed": 88.97569444444444
+              },
+              {
+                "index": 12,
+                "mask": {
+                  "depth": false,
+                  "noise": false,
+                  "lateral": true,
+                  "three_sixty": true
+                },
+                "code": "LC",
+                "order": 2,
+                "score": 88.36805555555556,
+                "effect": -8.767361111111086,
+                "reconstructed": 88.36805555555556
+              },
+              {
+                "index": 13,
+                "mask": {
+                  "depth": true,
+                  "noise": false,
+                  "lateral": true,
+                  "three_sixty": true
+                },
+                "code": "DLC",
+                "order": 3,
+                "score": 92.01388888888889,
+                "effect": 0,
+                "reconstructed": 92.01388888888889
+              },
+              {
+                "index": 14,
+                "mask": {
+                  "depth": false,
+                  "noise": true,
+                  "lateral": true,
+                  "three_sixty": true
+                },
+                "code": "NLC",
+                "order": 3,
+                "score": 87.67361111111113,
+                "effect": 0.4340277777777857,
+                "reconstructed": 87.67361111111113
+              },
+              {
+                "index": 15,
+                "mask": {
+                  "depth": true,
+                  "noise": true,
+                  "lateral": true,
+                  "three_sixty": true
+                },
+                "code": "DNLC",
+                "order": 4,
+                "score": 91.75347222222223,
+                "effect": -0.4340277777777857,
+                "reconstructed": 91.75347222222223
+              }
+            ],
+            "baseline": 72.22222222222221,
+            "singletons": [
+              {
+                "index": 1,
+                "mask": {
+                  "depth": true,
+                  "noise": false,
+                  "lateral": false,
+                  "three_sixty": false
+                },
+                "code": "D",
+                "order": 1,
+                "score": 72.22222222222221,
+                "effect": 0,
+                "reconstructed": 72.22222222222221
+              },
+              {
+                "index": 2,
+                "mask": {
+                  "depth": false,
+                  "noise": true,
+                  "lateral": false,
+                  "three_sixty": false
+                },
+                "code": "N",
+                "order": 1,
+                "score": 71.96180555555556,
+                "effect": -0.2604166666666572,
+                "reconstructed": 71.96180555555556
+              },
+              {
+                "index": 4,
+                "mask": {
+                  "depth": false,
+                  "noise": false,
+                  "lateral": true,
+                  "three_sixty": false
+                },
+                "code": "L",
+                "order": 1,
+                "score": 83.76736111111109,
+                "effect": 11.545138888888872,
+                "reconstructed": 83.76736111111109
+              },
+              {
+                "index": 8,
+                "mask": {
+                  "depth": false,
+                  "noise": false,
+                  "lateral": false,
+                  "three_sixty": true
+                },
+                "code": "C",
+                "order": 1,
+                "score": 85.59027777777777,
+                "effect": 13.368055555555557,
+                "reconstructed": 85.59027777777777
+              }
+            ],
+            "pairs": [
+              {
+                "index": 3,
+                "mask": {
+                  "depth": true,
+                  "noise": true,
+                  "lateral": false,
+                  "three_sixty": false
+                },
+                "code": "DN",
+                "order": 2,
+                "score": 71.96180555555556,
+                "effect": 0,
+                "reconstructed": 71.96180555555556
+              },
+              {
+                "index": 5,
+                "mask": {
+                  "depth": true,
+                  "noise": false,
+                  "lateral": true,
+                  "three_sixty": false
+                },
+                "code": "DL",
+                "order": 2,
+                "score": 83.76736111111109,
+                "effect": 0,
+                "reconstructed": 83.76736111111109
+              },
+              {
+                "index": 9,
+                "mask": {
+                  "depth": true,
+                  "noise": false,
+                  "lateral": false,
+                  "three_sixty": true
+                },
+                "code": "DC",
+                "order": 2,
+                "score": 89.2361111111111,
+                "effect": 3.6458333333333286,
+                "reconstructed": 89.2361111111111
+              },
+              {
+                "index": 6,
+                "mask": {
+                  "depth": false,
+                  "noise": true,
+                  "lateral": true,
+                  "three_sixty": false
+                },
+                "code": "NL",
+                "order": 2,
+                "score": 83.07291666666666,
+                "effect": -0.43402777777777146,
+                "reconstructed": 83.07291666666666
+              },
+              {
+                "index": 10,
+                "mask": {
+                  "depth": false,
+                  "noise": true,
+                  "lateral": false,
+                  "three_sixty": true
+                },
+                "code": "NC",
+                "order": 2,
+                "score": 84.89583333333333,
+                "effect": -0.4340277777777857,
+                "reconstructed": 84.89583333333333
+              },
+              {
+                "index": 12,
+                "mask": {
+                  "depth": false,
+                  "noise": false,
+                  "lateral": true,
+                  "three_sixty": true
+                },
+                "code": "LC",
+                "order": 2,
+                "score": 88.36805555555556,
+                "effect": -8.767361111111086,
+                "reconstructed": 88.36805555555556
+              }
+            ],
+            "triples": [
+              {
+                "index": 7,
+                "mask": {
+                  "depth": true,
+                  "noise": true,
+                  "lateral": true,
+                  "three_sixty": false
+                },
+                "code": "DNL",
+                "order": 3,
+                "score": 83.50694444444443,
+                "effect": 0.43402777777777146,
+                "reconstructed": 83.50694444444443
+              },
+              {
+                "index": 11,
+                "mask": {
+                  "depth": true,
+                  "noise": true,
+                  "lateral": false,
+                  "three_sixty": true
+                },
+                "code": "DNC",
+                "order": 3,
+                "score": 88.97569444444444,
+                "effect": 0.4340277777777857,
+                "reconstructed": 88.97569444444444
+              },
+              {
+                "index": 13,
+                "mask": {
+                  "depth": true,
+                  "noise": false,
+                  "lateral": true,
+                  "three_sixty": true
+                },
+                "code": "DLC",
+                "order": 3,
+                "score": 92.01388888888889,
+                "effect": 0,
+                "reconstructed": 92.01388888888889
+              },
+              {
+                "index": 14,
+                "mask": {
+                  "depth": false,
+                  "noise": true,
+                  "lateral": true,
+                  "three_sixty": true
+                },
+                "code": "NLC",
+                "order": 3,
+                "score": 87.67361111111113,
+                "effect": 0.4340277777777857,
+                "reconstructed": 87.67361111111113
+              }
+            ],
+            "four_way": {
+              "index": 15,
+              "mask": {
+                "depth": true,
+                "noise": true,
+                "lateral": true,
+                "three_sixty": true
+              },
+              "code": "DNLC",
+              "order": 4,
+              "score": 91.75347222222223,
+              "effect": -0.4340277777777857,
+              "reconstructed": 91.75347222222223
+            },
+            "additive_prediction": 96.87499999999999,
+            "additive_ceiling_exceeded": false,
+            "ceiling_headroom": 3.125000000000014,
+            "surplus": -5.121527777777757,
+            "higher_order_sum": -5.121527777777757,
+            "leave_one_out": [
+              4.0798611111111,
+              -0.2604166666666572,
+              2.7777777777777857,
+              8.2465277777778
+            ],
+            "max_reconstruction_error": 0
+          },
+          "overlap_gain": 4.0798611111111,
+          "baseline_discrepancy": 0,
+          "singleton_discrepancies": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "additive_discrepancy": 0,
+          "surplus_difference": 4.0798611111111,
+          "surplus_vs_gain_discrepancy": 0,
+          "mask_differences": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0.43402777777777146,
+            0,
+            3.6458333333333286,
+            0,
+            4.079861111111114,
+            0,
+            3.6458333333333286,
+            0,
+            4.0798611111111
+          ],
+          "effect_differences": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0.43402777777777146,
+            0,
+            3.6458333333333286,
+            0,
+            0.4340277777777857,
+            0,
+            0,
+            0,
+            -0.4340277777777857
+          ]
+        },
+        "overlap_gain_clean": 5.208333333333286,
+        "overlap_gain_damaged": 4.0798611111111,
+        "damage_advantage": -1.128472222222186
+      },
+      "surplus_private": {
+        "name": "surplus_private",
+        "estimate": -9.201388888888857,
+        "bootstrap_mean": -9.232083333333408,
+        "bootstrap_se": 2.271651552143519,
+        "one_sided_lower_bonferroni": -14.583333333333329,
+        "one_sided_upper_bonferroni": -4.3402777777777715,
+        "two_sided_lower_unadjusted": -13.8888888888889,
+        "two_sided_upper_unadjusted": -4.947916666666671,
+        "alpha": 0.05,
+        "bonferroni_alpha": 0.01,
+        "family_size": 5
+      },
+      "surplus_overlap": {
+        "name": "surplus_overlap",
+        "estimate": -5.121527777777757,
+        "bootstrap_mean": -5.141822916666537,
+        "bootstrap_se": 1.7183600404902317,
+        "one_sided_lower_bonferroni": -9.027777777777786,
+        "one_sided_upper_bonferroni": -1.3888888888888573,
+        "two_sided_lower_unadjusted": -8.680555555555529,
+        "two_sided_upper_unadjusted": -1.9965277777777573,
+        "alpha": 0.05,
+        "bonferroni_alpha": 0.01,
+        "family_size": 5
+      },
+      "overlap_gain": {
+        "name": "overlap_gain",
+        "estimate": 4.0798611111111,
+        "bootstrap_mean": 4.09026041666649,
+        "bootstrap_se": 0.6804303860411741,
+        "one_sided_lower_bonferroni": 2.604166666666657,
+        "one_sided_upper_bonferroni": 5.46875,
+        "two_sided_lower_unadjusted": 2.6041666666666714,
+        "two_sided_upper_unadjusted": 5.468749999999986,
+        "alpha": 0.05,
+        "bonferroni_alpha": 0.01,
+        "family_size": 5
+      },
+      "clean_overlap_gain": {
+        "name": "clean_overlap_gain",
+        "estimate": 5.208333333333286,
+        "bootstrap_mean": 5.20302083333293,
+        "bootstrap_se": 0.9321339865530187,
+        "one_sided_lower_bonferroni": 4.166666666666629,
+        "one_sided_upper_bonferroni": 7.291666666666657,
+        "two_sided_lower_unadjusted": 4.166666666666629,
+        "two_sided_upper_unadjusted": 7.291666666666657,
+        "alpha": 0.05,
+        "bonferroni_alpha": 0.01,
+        "family_size": 5
+      },
+      "damage_advantage": {
+        "name": "damage_advantage",
+        "estimate": -1.128472222222186,
+        "bootstrap_mean": -1.1127604166666576,
+        "bootstrap_se": 1.153042095650232,
+        "one_sided_lower_bonferroni": -4.166666666666657,
+        "one_sided_upper_bonferroni": 1.3020833333333286,
+        "two_sided_lower_unadjusted": -3.6458333333333144,
+        "two_sided_upper_unadjusted": 0.8680555555555856,
+        "alpha": 0.05,
+        "bonferroni_alpha": 0.01,
+        "family_size": 5
+      },
+      "overlap_mask_intervals": [
+        {
+          "name": "overlap_score_none",
+          "estimate": 72.22222222222221,
+          "bootstrap_mean": 72.23706597222291,
+          "bootstrap_se": 2.8326205583174113,
+          "one_sided_lower_bonferroni": 65.7986111111111,
+          "one_sided_upper_bonferroni": 78.64583333333333,
+          "two_sided_lower_unadjusted": 66.66666666666666,
+          "two_sided_upper_unadjusted": 77.95138888888889,
+          "alpha": 0.05,
+          "bonferroni_alpha": 0.01,
+          "family_size": 5
+        },
+        {
+          "name": "overlap_score_D",
+          "estimate": 72.22222222222221,
+          "bootstrap_mean": 72.23706597222291,
+          "bootstrap_se": 2.8326205583174113,
+          "one_sided_lower_bonferroni": 65.7986111111111,
+          "one_sided_upper_bonferroni": 78.64583333333333,
+          "two_sided_lower_unadjusted": 66.66666666666666,
+          "two_sided_upper_unadjusted": 77.95138888888889,
+          "alpha": 0.05,
+          "bonferroni_alpha": 0.01,
+          "family_size": 5
+        },
+        {
+          "name": "overlap_score_N",
+          "estimate": 71.96180555555556,
+          "bootstrap_mean": 71.97912326388978,
+          "bootstrap_se": 2.940390095637531,
+          "one_sided_lower_bonferroni": 65.10416666666667,
+          "one_sided_upper_bonferroni": 78.47222222222221,
+          "two_sided_lower_unadjusted": 66.05902777777777,
+          "two_sided_upper_unadjusted": 77.86458333333333,
+          "alpha": 0.05,
+          "bonferroni_alpha": 0.01,
+          "family_size": 5
+        },
+        {
+          "name": "overlap_score_DN",
+          "estimate": 71.96180555555556,
+          "bootstrap_mean": 71.97912326388978,
+          "bootstrap_se": 2.940390095637531,
+          "one_sided_lower_bonferroni": 65.10416666666667,
+          "one_sided_upper_bonferroni": 78.47222222222221,
+          "two_sided_lower_unadjusted": 66.05902777777777,
+          "two_sided_upper_unadjusted": 77.86458333333333,
+          "alpha": 0.05,
+          "bonferroni_alpha": 0.01,
+          "family_size": 5
+        },
+        {
+          "name": "overlap_score_L",
+          "estimate": 83.76736111111109,
+          "bootstrap_mean": 83.80115451388767,
+          "bootstrap_se": 1.6152337058796986,
+          "one_sided_lower_bonferroni": 79.77430555555554,
+          "one_sided_upper_bonferroni": 87.15277777777777,
+          "two_sided_lower_unadjusted": 80.46874999999999,
+          "two_sided_upper_unadjusted": 86.71874999999999,
+          "alpha": 0.05,
+          "bonferroni_alpha": 0.01,
+          "family_size": 5
+        },
+        {
+          "name": "overlap_score_DL",
+          "estimate": 83.76736111111109,
+          "bootstrap_mean": 83.80115451388767,
+          "bootstrap_se": 1.6152337058796986,
+          "one_sided_lower_bonferroni": 79.77430555555554,
+          "one_sided_upper_bonferroni": 87.15277777777777,
+          "two_sided_lower_unadjusted": 80.46874999999999,
+          "two_sided_upper_unadjusted": 86.71874999999999,
+          "alpha": 0.05,
+          "bonferroni_alpha": 0.01,
+          "family_size": 5
+        },
+        {
+          "name": "overlap_score_NL",
+          "estimate": 83.07291666666666,
+          "bootstrap_mean": 83.1007638888881,
+          "bootstrap_se": 1.6896834095792639,
+          "one_sided_lower_bonferroni": 78.73263888888889,
+          "one_sided_upper_bonferroni": 86.28472222222221,
+          "two_sided_lower_unadjusted": 79.51388888888887,
+          "two_sided_upper_unadjusted": 85.9375,
+          "alpha": 0.05,
+          "bonferroni_alpha": 0.01,
+          "family_size": 5
+        },
+        {
+          "name": "overlap_score_DNL",
+          "estimate": 83.50694444444443,
+          "bootstrap_mean": 83.54321180555488,
+          "bootstrap_se": 1.7974127739026156,
+          "one_sided_lower_bonferroni": 78.99305555555554,
+          "one_sided_upper_bonferroni": 87.15277777777777,
+          "two_sided_lower_unadjusted": 79.77430555555554,
+          "two_sided_upper_unadjusted": 86.63194444444444,
+          "alpha": 0.05,
+          "bonferroni_alpha": 0.01,
+          "family_size": 5
+        },
+        {
+          "name": "overlap_score_C",
+          "estimate": 85.59027777777777,
+          "bootstrap_mean": 85.61899305555661,
+          "bootstrap_se": 1.5262852925116361,
+          "one_sided_lower_bonferroni": 81.77083333333331,
+          "one_sided_upper_bonferroni": 88.54166666666667,
+          "two_sided_lower_unadjusted": 82.29166666666667,
+          "two_sided_upper_unadjusted": 88.19444444444446,
+          "alpha": 0.05,
+          "bonferroni_alpha": 0.01,
+          "family_size": 5
+        },
+        {
+          "name": "overlap_score_DC",
+          "estimate": 89.2361111111111,
+          "bootstrap_mean": 89.26680555555384,
+          "bootstrap_se": 1.7007965511008463,
+          "one_sided_lower_bonferroni": 85.06944444444443,
+          "one_sided_upper_bonferroni": 92.70833333333333,
+          "two_sided_lower_unadjusted": 85.76388888888887,
+          "two_sided_upper_unadjusted": 92.3611111111111,
+          "alpha": 0.05,
+          "bonferroni_alpha": 0.01,
+          "family_size": 5
+        },
+        {
+          "name": "overlap_score_NC",
+          "estimate": 84.89583333333333,
+          "bootstrap_mean": 84.9186024305568,
+          "bootstrap_se": 1.6232919006534712,
+          "one_sided_lower_bonferroni": 80.6423611111111,
+          "one_sided_upper_bonferroni": 87.76041666666666,
+          "two_sided_lower_unadjusted": 81.4236111111111,
+          "two_sided_upper_unadjusted": 87.58680555555554,
+          "alpha": 0.05,
+          "bonferroni_alpha": 0.01,
+          "family_size": 5
+        },
+        {
+          "name": "overlap_score_DNC",
+          "estimate": 88.97569444444444,
+          "bootstrap_mean": 89.00886284722255,
+          "bootstrap_se": 1.875424689734144,
+          "one_sided_lower_bonferroni": 84.28819444444444,
+          "one_sided_upper_bonferroni": 92.70833333333333,
+          "two_sided_lower_unadjusted": 84.98263888888889,
+          "two_sided_upper_unadjusted": 92.1875,
+          "alpha": 0.05,
+          "bonferroni_alpha": 0.01,
+          "family_size": 5
+        },
+        {
+          "name": "overlap_score_LC",
+          "estimate": 88.36805555555556,
+          "bootstrap_mean": 88.39344618055556,
+          "bootstrap_se": 1.4186180525405312,
+          "one_sided_lower_bonferroni": 84.80902777777779,
+          "one_sided_upper_bonferroni": 91.05902777777777,
+          "two_sided_lower_unadjusted": 85.32986111111111,
+          "two_sided_upper_unadjusted": 90.71180555555556,
+          "alpha": 0.05,
+          "bonferroni_alpha": 0.01,
+          "family_size": 5
+        },
+        {
+          "name": "overlap_score_DLC",
+          "estimate": 92.01388888888889,
+          "bootstrap_mean": 92.04125868055709,
+          "bootstrap_se": 1.6491076664171698,
+          "one_sided_lower_bonferroni": 88.02083333333331,
+          "one_sided_upper_bonferroni": 95.22569444444444,
+          "two_sided_lower_unadjusted": 88.62847222222221,
+          "two_sided_upper_unadjusted": 94.87847222222223,
+          "alpha": 0.05,
+          "bonferroni_alpha": 0.01,
+          "family_size": 5
+        },
+        {
+          "name": "overlap_score_NLC",
+          "estimate": 87.67361111111113,
+          "bootstrap_mean": 87.69305555555445,
+          "bootstrap_se": 1.5349801935977392,
+          "one_sided_lower_bonferroni": 83.76736111111113,
+          "one_sided_upper_bonferroni": 90.10416666666667,
+          "two_sided_lower_unadjusted": 84.28819444444443,
+          "two_sided_upper_unadjusted": 89.93055555555557,
+          "alpha": 0.05,
+          "bonferroni_alpha": 0.01,
+          "family_size": 5
+        },
+        {
+          "name": "overlap_score_DNLC",
+          "estimate": 91.75347222222223,
+          "bootstrap_mean": 91.78331597222228,
+          "bootstrap_se": 1.8282638190212055,
+          "one_sided_lower_bonferroni": 87.23958333333333,
+          "one_sided_upper_bonferroni": 95.22569444444444,
+          "two_sided_lower_unadjusted": 87.84722222222221,
+          "two_sided_upper_unadjusted": 94.87847222222223,
+          "alpha": 0.05,
+          "bonferroni_alpha": 0.01,
+          "family_size": 5
+        }
+      ],
+      "overlap_mobius_intervals": [
+        {
+          "name": "overlap_mobius_none",
+          "estimate": 72.22222222222221,
+          "bootstrap_mean": 72.23706597222291,
+          "bootstrap_se": 2.8326205583174113,
+          "one_sided_lower_bonferroni": 65.7986111111111,
+          "one_sided_upper_bonferroni": 78.64583333333333,
+          "two_sided_lower_unadjusted": 66.66666666666666,
+          "two_sided_upper_unadjusted": 77.95138888888889,
+          "alpha": 0.05,
+          "bonferroni_alpha": 0.01,
+          "family_size": 5
+        },
+        {
+          "name": "overlap_mobius_D",
+          "estimate": 0,
+          "bootstrap_mean": 0,
+          "bootstrap_se": 0,
+          "one_sided_lower_bonferroni": 0,
+          "one_sided_upper_bonferroni": 0,
+          "two_sided_lower_unadjusted": 0,
+          "two_sided_upper_unadjusted": 0,
+          "alpha": 0.05,
+          "bonferroni_alpha": 0.01,
+          "family_size": 5
+        },
+        {
+          "name": "overlap_mobius_N",
+          "estimate": -0.2604166666666572,
+          "bootstrap_mean": -0.25794270833331456,
+          "bootstrap_se": 0.230977754013192,
+          "one_sided_lower_bonferroni": -0.78125,
+          "one_sided_upper_bonferroni": 0,
+          "two_sided_lower_unadjusted": -0.78125,
+          "two_sided_upper_unadjusted": 0,
+          "alpha": 0.05,
+          "bonferroni_alpha": 0.01,
+          "family_size": 5
+        },
+        {
+          "name": "overlap_mobius_DN",
+          "estimate": 0,
+          "bootstrap_mean": 0,
+          "bootstrap_se": 0,
+          "one_sided_lower_bonferroni": 0,
+          "one_sided_upper_bonferroni": 0,
+          "two_sided_lower_unadjusted": 0,
+          "two_sided_upper_unadjusted": 0,
+          "alpha": 0.05,
+          "bonferroni_alpha": 0.01,
+          "family_size": 5
+        },
+        {
+          "name": "overlap_mobius_L",
+          "estimate": 11.545138888888872,
+          "bootstrap_mean": 11.564088541666688,
+          "bootstrap_se": 2.340987913006604,
+          "one_sided_lower_bonferroni": 6.25,
+          "one_sided_upper_bonferroni": 16.84027777777777,
+          "two_sided_lower_unadjusted": 7.031249999999986,
+          "two_sided_upper_unadjusted": 16.059027777777786,
+          "alpha": 0.05,
+          "bonferroni_alpha": 0.01,
+          "family_size": 5
+        },
+        {
+          "name": "overlap_mobius_DL",
+          "estimate": 0,
+          "bootstrap_mean": 0,
+          "bootstrap_se": 0,
+          "one_sided_lower_bonferroni": 0,
+          "one_sided_upper_bonferroni": 0,
+          "two_sided_lower_unadjusted": 0,
+          "two_sided_upper_unadjusted": 0,
+          "alpha": 0.05,
+          "bonferroni_alpha": 0.01,
+          "family_size": 5
+        },
+        {
+          "name": "overlap_mobius_NL",
+          "estimate": -0.43402777777777146,
+          "bootstrap_mean": -0.4424479166666726,
+          "bootstrap_se": 0.37860054974057505,
+          "one_sided_lower_bonferroni": -1.3020833333333428,
+          "one_sided_upper_bonferroni": 1.4210854715202004e-14,
+          "two_sided_lower_unadjusted": -1.3020833333333428,
+          "two_sided_upper_unadjusted": 0,
+          "alpha": 0.05,
+          "bonferroni_alpha": 0.01,
+          "family_size": 5
+        },
+        {
+          "name": "overlap_mobius_DNL",
+          "estimate": 0.43402777777777146,
+          "bootstrap_mean": 0.44244791666670197,
+          "bootstrap_se": 0.37860054974057983,
+          "one_sided_lower_bonferroni": 0,
+          "one_sided_upper_bonferroni": 1.3020833333333428,
+          "two_sided_lower_unadjusted": 0,
+          "two_sided_upper_unadjusted": 1.3020833333333428,
+          "alpha": 0.05,
+          "bonferroni_alpha": 0.01,
+          "family_size": 5
+        },
+        {
+          "name": "overlap_mobius_C",
+          "estimate": 13.368055555555557,
+          "bootstrap_mean": 13.381927083333242,
+          "bootstrap_se": 2.4390047370448693,
+          "one_sided_lower_bonferroni": 7.6388888888888715,
+          "one_sided_upper_bonferroni": 18.75,
+          "two_sided_lower_unadjusted": 8.680555555555557,
+          "two_sided_upper_unadjusted": 17.881944444444457,
+          "alpha": 0.05,
+          "bonferroni_alpha": 0.01,
+          "family_size": 5
+        },
+        {
+          "name": "overlap_mobius_DC",
+          "estimate": 3.6458333333333286,
+          "bootstrap_mean": 3.647812499999963,
+          "bootstrap_se": 0.4508324687012184,
+          "one_sided_lower_bonferroni": 2.604166666666657,
+          "one_sided_upper_bonferroni": 4.166666666666686,
+          "two_sided_lower_unadjusted": 2.6041666666666714,
+          "two_sided_upper_unadjusted": 4.166666666666686,
+          "alpha": 0.05,
+          "bonferroni_alpha": 0.01,
+          "family_size": 5
+        },
+        {
+          "name": "overlap_mobius_NC",
+          "estimate": -0.4340277777777857,
+          "bootstrap_mean": -0.44244791666667205,
+          "bootstrap_se": 0.3786005497405746,
+          "one_sided_lower_bonferroni": -1.3020833333333428,
+          "one_sided_upper_bonferroni": 1.4210854715202004e-14,
+          "two_sided_lower_unadjusted": -1.3020833333333428,
+          "two_sided_upper_unadjusted": 1.4210854715202004e-14,
+          "alpha": 0.05,
+          "bonferroni_alpha": 0.01,
+          "family_size": 5
+        },
+        {
+          "name": "overlap_mobius_DNC",
+          "estimate": 0.4340277777777857,
+          "bootstrap_mean": 0.44244791666670097,
+          "bootstrap_se": 0.3786005497405804,
+          "one_sided_lower_bonferroni": -1.4210854715202004e-14,
+          "one_sided_upper_bonferroni": 1.302083333333357,
+          "two_sided_lower_unadjusted": -1.4210854715202004e-14,
+          "two_sided_upper_unadjusted": 1.3020833333333428,
+          "alpha": 0.05,
+          "bonferroni_alpha": 0.01,
+          "family_size": 5
+        },
+        {
+          "name": "overlap_mobius_LC",
+          "estimate": -8.767361111111086,
+          "bootstrap_mean": -8.789635416666611,
+          "bootstrap_se": 1.9818312512615808,
+          "one_sided_lower_bonferroni": -13.194444444444443,
+          "one_sided_upper_bonferroni": -4.3402777777777715,
+          "two_sided_lower_unadjusted": -12.673611111111114,
+          "two_sided_upper_unadjusted": -4.947916666666643,
+          "alpha": 0.05,
+          "bonferroni_alpha": 0.01,
+          "family_size": 5
+        },
+        {
+          "name": "overlap_mobius_DLC",
+          "estimate": 0,
+          "bootstrap_mean": 2.533795395720517e-15,
+          "bootstrap_se": 1.6158175466652112e-14,
+          "one_sided_lower_bonferroni": -4.263256414560601e-14,
+          "one_sided_upper_bonferroni": 4.263256414560601e-14,
+          "two_sided_lower_unadjusted": -2.842170943040401e-14,
+          "two_sided_upper_unadjusted": 2.842170943040401e-14,
+          "alpha": 0.05,
+          "bonferroni_alpha": 0.01,
+          "family_size": 5
+        },
+        {
+          "name": "overlap_mobius_NLC",
+          "estimate": 0.4340277777777857,
+          "bootstrap_mean": 0.44244791666669825,
+          "bootstrap_se": 0.3786005497405792,
+          "one_sided_lower_bonferroni": -2.842170943040401e-14,
+          "one_sided_upper_bonferroni": 1.302083333333357,
+          "two_sided_lower_unadjusted": -1.4210854715202004e-14,
+          "two_sided_upper_unadjusted": 1.3020833333333428,
+          "alpha": 0.05,
+          "bonferroni_alpha": 0.01,
+          "family_size": 5
+        },
+        {
+          "name": "overlap_mobius_DNLC",
+          "estimate": -0.4340277777777857,
+          "bootstrap_mean": -0.4424479166666727,
+          "bootstrap_se": 0.37860054974057605,
+          "one_sided_lower_bonferroni": -1.302083333333357,
+          "one_sided_upper_bonferroni": 2.842170943040401e-14,
+          "two_sided_lower_unadjusted": -1.3020833333333428,
+          "two_sided_upper_unadjusted": 2.842170943040401e-14,
+          "alpha": 0.05,
+          "bonferroni_alpha": 0.01,
+          "family_size": 5
+        }
+      ],
+      "extra_contrasts": {
+        "delivered_exchanges_overlap": {
+          "name": "delivered_exchanges_overlap",
+          "estimate": 36.02083333333333,
+          "bootstrap_mean": 36.024445833333175,
+          "bootstrap_se": 0.5853888953779887,
+          "one_sided_lower_bonferroni": 34.89583333333333,
+          "one_sided_upper_bonferroni": 37.541666666666664,
+          "two_sided_lower_unadjusted": 35.02083333333333,
+          "two_sided_upper_unadjusted": 37.27083333333333,
+          "alpha": 0.05,
+          "bonferroni_alpha": 0.01,
+          "family_size": 5
+        },
+        "distinct_source_roots_overlap": {
+          "name": "distinct_source_roots_overlap",
+          "estimate": 1.1851851851851851,
+          "bootstrap_mean": 1.1852865740742218,
+          "bootstrap_se": 0.008310530297256754,
+          "one_sided_lower_bonferroni": 1.1689814814814814,
+          "one_sided_upper_bonferroni": 1.2060185185185184,
+          "two_sided_lower_unadjusted": 1.1712962962962963,
+          "two_sided_upper_unadjusted": 1.2037037037037033,
+          "alpha": 0.05,
+          "bonferroni_alpha": 0.01,
+          "family_size": 5
+        },
+        "healthy_service_drop": {
+          "name": "healthy_service_drop",
+          "estimate": -5.208333333333332,
+          "bootstrap_mean": -5.203020833332419,
+          "bootstrap_se": 0.9321339865530518,
+          "one_sided_lower_bonferroni": -7.291666666666666,
+          "one_sided_upper_bonferroni": -4.166666666666666,
+          "two_sided_lower_unadjusted": -7.291666666666666,
+          "two_sided_upper_unadjusted": -4.166666666666666,
+          "alpha": 0.05,
+          "bonferroni_alpha": 0.01,
+          "family_size": 5
+        },
+        "joint_minus_best_private": {
+          "name": "joint_minus_best_private",
+          "estimate": 3.385416666666666,
+          "bootstrap_mean": 3.3898697916663565,
+          "bootstrap_se": 0.5071367585103113,
+          "one_sided_lower_bonferroni": 2.083333333333333,
+          "one_sided_upper_bonferroni": 4.166666666666666,
+          "two_sided_lower_unadjusted": 2.3437499999999996,
+          "two_sided_upper_unadjusted": 4.166666666666666,
+          "alpha": 0.05,
+          "bonferroni_alpha": 0.01,
+          "family_size": 5
+        },
+        "joint_minus_best_proper_subset": {
+          "name": "joint_minus_best_proper_subset",
+          "estimate": -0.26041666666666663,
+          "bootstrap_mean": -0.25794270833331423,
+          "bootstrap_se": 0.23097775401319193,
+          "one_sided_lower_bonferroni": -0.78125,
+          "one_sided_upper_bonferroni": 0,
+          "two_sided_lower_unadjusted": -0.78125,
+          "two_sided_upper_unadjusted": 0,
+          "alpha": 0.05,
+          "bonferroni_alpha": 0.01,
+          "family_size": 5
+        },
+        "joint_minus_simple_competitor": {
+          "name": "joint_minus_simple_competitor",
+          "estimate": 35.850694444444436,
+          "bootstrap_mean": 35.86899305555587,
+          "bootstrap_se": 3.1884030040034226,
+          "one_sided_lower_bonferroni": 28.29861111111111,
+          "one_sided_upper_bonferroni": 42.70833333333333,
+          "two_sided_lower_unadjusted": 29.42708333333333,
+          "two_sided_upper_unadjusted": 41.84027777777777,
+          "alpha": 0.05,
+          "bonferroni_alpha": 0.01,
+          "family_size": 5
+        },
+        "joint_minus_sparse_competitor": {
+          "name": "joint_minus_sparse_competitor",
+          "estimate": 0,
+          "bootstrap_mean": 0,
+          "bootstrap_se": 0,
+          "one_sided_lower_bonferroni": 0,
+          "one_sided_upper_bonferroni": 0,
+          "two_sided_lower_unadjusted": 0,
+          "two_sided_upper_unadjusted": 0,
+          "alpha": 0.05,
+          "bonferroni_alpha": 0.01,
+          "family_size": 5
+        },
+        "post_damage_useful_overlap": {
+          "name": "post_damage_useful_overlap",
+          "estimate": 87.67361111111109,
+          "bootstrap_mean": 87.70288194444359,
+          "bootstrap_se": 2.129883758710685,
+          "one_sided_lower_bonferroni": 82.29166666666666,
+          "one_sided_upper_bonferroni": 91.31944444444443,
+          "two_sided_lower_unadjusted": 82.9861111111111,
+          "two_sided_upper_unadjusted": 90.9722222222222,
+          "alpha": 0.05,
+          "bonferroni_alpha": 0.01,
+          "family_size": 5
+        },
+        "pre_damage_retention_overlap": {
+          "name": "pre_damage_retention_overlap",
+          "estimate": 95.8333333333333,
+          "bootstrap_mean": 95.86374999999595,
+          "bootstrap_se": 1.960022933069083,
+          "one_sided_lower_bonferroni": 91.66666666666664,
+          "one_sided_upper_bonferroni": 99.99999999999999,
+          "two_sided_lower_unadjusted": 91.66666666666666,
+          "two_sided_upper_unadjusted": 98.95833333333333,
+          "alpha": 0.05,
+          "bonferroni_alpha": 0.01,
+          "family_size": 5
+        },
+        "safe_abstention_overlap": {
+          "name": "safe_abstention_overlap",
+          "estimate": 98.14814814814811,
+          "bootstrap_mean": 98.10685185185822,
+          "bootstrap_se": 1.6681925714288455,
+          "one_sided_lower_bonferroni": 94.44444444444441,
+          "one_sided_upper_bonferroni": 99.99999999999999,
+          "two_sided_lower_unadjusted": 94.44444444444443,
+          "two_sided_upper_unadjusted": 99.99999999999999,
+          "alpha": 0.05,
+          "bonferroni_alpha": 0.01,
+          "family_size": 5
+        },
+        "service_deficit_delta": {
+          "name": "service_deficit_delta",
+          "estimate": 0.034722222222222224,
+          "bootstrap_mean": 0.03374861111111068,
+          "bootstrap_se": 0.05979927162240086,
+          "one_sided_lower_bonferroni": -0.10416666666666667,
+          "one_sided_upper_bonferroni": 0.18055555555555555,
+          "two_sided_lower_unadjusted": -0.0763888888888889,
+          "two_sided_upper_unadjusted": 0.1527777777777778,
+          "alpha": 0.05,
+          "bonferroni_alpha": 0.01,
+          "family_size": 5
+        },
+        "unsupported_rate_rise": {
+          "name": "unsupported_rate_rise",
+          "estimate": 0,
+          "bootstrap_mean": 0,
+          "bootstrap_se": 0,
+          "one_sided_lower_bonferroni": 0,
+          "one_sided_upper_bonferroni": 0,
+          "two_sided_lower_unadjusted": 0,
+          "two_sided_upper_unadjusted": 0,
+          "alpha": 0.05,
+          "bonferroni_alpha": 0.01,
+          "family_size": 5
+        }
+      }
+    },
+    "rare_failures": {
+      "cluster_count": 12,
+      "affected_clusters": 0,
+      "total_trials": 143424,
+      "total_failures": 0,
+      "observed_cluster_rate": 0,
+      "observed_trial_rate": 0,
+      "mean_cluster_failure_rate": 0,
+      "all_zero_failures": true,
+      "alpha": 0.05,
+      "family_size": 5,
+      "adjusted_alpha": 0.01,
+      "cluster_clopper_pearson_upper": 0.2209221919455559,
+      "cluster_clopper_pearson_bonferroni": 0.31870793094203875,
+      "trial_clopper_pearson_upper": 0.000020887027188436762,
+      "trial_clopper_pearson_bonferroni": 0.000032108268166923277,
+      "rule_of_three_cluster_upper": 0.25,
+      "rule_of_three_alpha_cluster_upper": 0.3837641821656743,
+      "rule_of_three_applicable": true,
+      "conservative_upper": 0.3837641821656743
+    },
+    "decision": {
+      "superadditive": false,
+      "exchange_adds_value": true,
+      "resilience_improved": false,
+      "healthy_non_inferior": true,
+      "unsupported_non_worse": true,
+      "rare_failure_gate_pass": true,
+      "worth_advancing": false
+    },
+    "exploratory_intervals": {
+      "clean_overlap_gain": {
+        "name": "clean_overlap_gain",
+        "estimate": 5.208333333333286,
+        "bootstrap_mean": 5.20302083333293,
+        "bootstrap_se": 0.9321339865530187,
+        "two_sided_lower": 4.166666666666629,
+        "two_sided_upper": 7.291666666666657,
+        "alpha": 0.05
+      },
+      "damage_advantage": {
+        "name": "damage_advantage",
+        "estimate": -1.128472222222186,
+        "bootstrap_mean": -1.1127604166666576,
+        "bootstrap_se": 1.153042095650232,
+        "two_sided_lower": -3.6458333333333144,
+        "two_sided_upper": 0.8680555555555856,
+        "alpha": 0.05
+      },
+      "delivered_exchanges_overlap": {
+        "name": "delivered_exchanges_overlap",
+        "estimate": 36.02083333333333,
+        "bootstrap_mean": 36.024445833333175,
+        "bootstrap_se": 0.5853888953779887,
+        "two_sided_lower": 35.02083333333333,
+        "two_sided_upper": 37.27083333333333,
+        "alpha": 0.05
+      },
+      "distinct_source_roots_overlap": {
+        "name": "distinct_source_roots_overlap",
+        "estimate": 1.1851851851851851,
+        "bootstrap_mean": 1.1852865740742218,
+        "bootstrap_se": 0.008310530297256754,
+        "two_sided_lower": 1.1712962962962963,
+        "two_sided_upper": 1.2037037037037033,
+        "alpha": 0.05
+      },
+      "healthy_service_drop": {
+        "name": "healthy_service_drop",
+        "estimate": -5.208333333333332,
+        "bootstrap_mean": -5.203020833332419,
+        "bootstrap_se": 0.9321339865530518,
+        "two_sided_lower": -7.291666666666666,
+        "two_sided_upper": -4.166666666666666,
+        "alpha": 0.05
+      },
+      "joint_minus_best_private": {
+        "name": "joint_minus_best_private",
+        "estimate": 3.385416666666666,
+        "bootstrap_mean": 3.3898697916663565,
+        "bootstrap_se": 0.5071367585103113,
+        "two_sided_lower": 2.3437499999999996,
+        "two_sided_upper": 4.166666666666666,
+        "alpha": 0.05
+      },
+      "joint_minus_best_proper_subset": {
+        "name": "joint_minus_best_proper_subset",
+        "estimate": -0.26041666666666663,
+        "bootstrap_mean": -0.25794270833331423,
+        "bootstrap_se": 0.23097775401319193,
+        "two_sided_lower": -0.78125,
+        "two_sided_upper": 0,
+        "alpha": 0.05
+      },
+      "joint_minus_simple_competitor": {
+        "name": "joint_minus_simple_competitor",
+        "estimate": 35.850694444444436,
+        "bootstrap_mean": 35.86899305555587,
+        "bootstrap_se": 3.1884030040034226,
+        "two_sided_lower": 29.42708333333333,
+        "two_sided_upper": 41.84027777777777,
+        "alpha": 0.05
+      },
+      "joint_minus_sparse_competitor": {
+        "name": "joint_minus_sparse_competitor",
+        "estimate": 0,
+        "bootstrap_mean": 0,
+        "bootstrap_se": 0,
+        "two_sided_lower": 0,
+        "two_sided_upper": 0,
+        "alpha": 0.05
+      },
+      "overlap_gain": {
+        "name": "overlap_gain",
+        "estimate": 4.0798611111111,
+        "bootstrap_mean": 4.09026041666649,
+        "bootstrap_se": 0.6804303860411741,
+        "two_sided_lower": 2.6041666666666714,
+        "two_sided_upper": 5.468749999999986,
+        "alpha": 0.05
+      },
+      "post_damage_useful_overlap": {
+        "name": "post_damage_useful_overlap",
+        "estimate": 87.67361111111109,
+        "bootstrap_mean": 87.70288194444359,
+        "bootstrap_se": 2.129883758710685,
+        "two_sided_lower": 82.9861111111111,
+        "two_sided_upper": 90.9722222222222,
+        "alpha": 0.05
+      },
+      "pre_damage_retention_overlap": {
+        "name": "pre_damage_retention_overlap",
+        "estimate": 95.8333333333333,
+        "bootstrap_mean": 95.86374999999595,
+        "bootstrap_se": 1.960022933069083,
+        "two_sided_lower": 91.66666666666666,
+        "two_sided_upper": 98.95833333333333,
+        "alpha": 0.05
+      },
+      "safe_abstention_overlap": {
+        "name": "safe_abstention_overlap",
+        "estimate": 98.14814814814811,
+        "bootstrap_mean": 98.10685185185822,
+        "bootstrap_se": 1.6681925714288455,
+        "two_sided_lower": 94.44444444444443,
+        "two_sided_upper": 99.99999999999999,
+        "alpha": 0.05
+      },
+      "service_deficit_delta": {
+        "name": "service_deficit_delta",
+        "estimate": 0.034722222222222224,
+        "bootstrap_mean": 0.03374861111111068,
+        "bootstrap_se": 0.05979927162240086,
+        "two_sided_lower": -0.0763888888888889,
+        "two_sided_upper": 0.1527777777777778,
+        "alpha": 0.05
+      },
+      "surplus_overlap": {
+        "name": "surplus_overlap",
+        "estimate": -5.121527777777757,
+        "bootstrap_mean": -5.141822916666537,
+        "bootstrap_se": 1.7183600404902317,
+        "two_sided_lower": -8.680555555555529,
+        "two_sided_upper": -1.9965277777777573,
+        "alpha": 0.05
+      },
+      "surplus_private": {
+        "name": "surplus_private",
+        "estimate": -9.201388888888857,
+        "bootstrap_mean": -9.232083333333408,
+        "bootstrap_se": 2.271651552143519,
+        "two_sided_lower": -13.8888888888889,
+        "two_sided_upper": -4.947916666666671,
+        "alpha": 0.05
+      },
+      "unsupported_rate_rise": {
+        "name": "unsupported_rate_rise",
+        "estimate": 0,
+        "bootstrap_mean": 0,
+        "bootstrap_se": 0,
+        "two_sided_lower": 0,
+        "two_sided_upper": 0,
+        "alpha": 0.05
+      }
+    }
+  },
+  "raw_empirical_power": {
+    "trials_per_n": 1000,
+    "seed": "cogitamus-resilience-pkg05-power-v1",
+    "seed_digest": "8e99bcf59f86189c2c87cfbd0b8e6a1786d192692b10f5d0fef1b743c076d59b",
+    "alpha": 0.05,
+    "family_size": 5,
+    "target_power": 0.9,
+    "margins": {
+      "min_surplus_overlap": 3,
+      "min_overlap_gain": 2,
+      "min_damage_advantage": 0,
+      "max_healthy_drop": 1,
+      "max_unsupported_rise": 1
+    },
+    "pilot_cluster_count": 12,
+    "pilot_strata": [
+      "stratum-selection-alternate-camera",
+      "stratum-selection-mirrored-horizontal",
+      "stratum-selection-rotated-180"
+    ],
+    "candidates": [
+      {
+        "sample_size_n": 12,
+        "joint_power": 0,
+        "surplus_overlap_power": 0,
+        "overlap_gain_power": 0.454,
+        "damage_advantage_power": 0.008,
+        "healthy_non_inferior_power": 1,
+        "unsupported_non_worse_power": 1,
+        "mean_surplus_overlap": -5.093576388888881,
+        "mean_overlap_gain": 4.0583333333333425,
+        "mean_damage_advantage": -1.151041666666665,
+        "mean_healthy_service_drop": -5.209375000000007,
+        "mean_unsupported_rate_rise": 0,
+        "meets_target_power": false
+      },
+      {
+        "sample_size_n": 16,
+        "joint_power": 0,
+        "surplus_overlap_power": 0,
+        "overlap_gain_power": 0.612,
+        "damage_advantage_power": 0.002,
+        "healthy_non_inferior_power": 1,
+        "unsupported_non_worse_power": 1,
+        "mean_surplus_overlap": -5.1471354166666705,
+        "mean_overlap_gain": 4.07986111111111,
+        "mean_damage_advantage": -1.0979662698412684,
+        "mean_healthy_service_drop": -5.177827380952371,
+        "mean_unsupported_rate_rise": 0,
+        "meets_target_power": false
+      },
+      {
+        "sample_size_n": 24,
+        "joint_power": 0,
+        "surplus_overlap_power": 0,
+        "overlap_gain_power": 0.975,
+        "damage_advantage_power": 0.002,
+        "healthy_non_inferior_power": 1,
+        "unsupported_non_worse_power": 1,
+        "mean_surplus_overlap": -5.170833333333343,
+        "mean_overlap_gain": 4.098263888888886,
+        "mean_damage_advantage": -1.0798611111111112,
+        "mean_healthy_service_drop": -5.178124999999999,
+        "mean_unsupported_rate_rise": 0,
+        "meets_target_power": false
+      },
+      {
+        "sample_size_n": 32,
+        "joint_power": 0,
+        "surplus_overlap_power": 0,
+        "overlap_gain_power": 0.988,
+        "damage_advantage_power": 0,
+        "healthy_non_inferior_power": 1,
+        "unsupported_non_worse_power": 1,
+        "mean_surplus_overlap": -5.079669744318185,
+        "mean_overlap_gain": 4.047601010101011,
+        "mean_damage_advantage": -1.1659406565656558,
+        "mean_healthy_service_drop": -5.213541666666653,
+        "mean_unsupported_rate_rise": 0,
+        "meets_target_power": false
+      },
+      {
+        "sample_size_n": 48,
+        "joint_power": 0,
+        "surplus_overlap_power": 0,
+        "overlap_gain_power": 1,
+        "damage_advantage_power": 0,
+        "healthy_non_inferior_power": 1,
+        "unsupported_non_worse_power": 1,
+        "mean_surplus_overlap": -5.099978298611115,
+        "mean_overlap_gain": 4.066753472222224,
+        "mean_damage_advantage": -1.1587673611111124,
+        "mean_healthy_service_drop": -5.225520833333334,
+        "mean_unsupported_rate_rise": 0,
+        "meets_target_power": false
+      },
+      {
+        "sample_size_n": 64,
+        "joint_power": 0,
+        "surplus_overlap_power": 0,
+        "overlap_gain_power": 1,
+        "damage_advantage_power": 0,
+        "healthy_non_inferior_power": 1,
+        "unsupported_non_worse_power": 1,
+        "mean_surplus_overlap": -5.116552992724866,
+        "mean_overlap_gain": 4.071626984126993,
+        "mean_damage_advantage": -1.1272541887125216,
+        "mean_healthy_service_drop": -5.198881172839478,
+        "mean_unsupported_rate_rise": 0,
+        "meets_target_power": false
+      },
+      {
+        "sample_size_n": 96,
+        "joint_power": 0,
+        "surplus_overlap_power": 0,
+        "overlap_gain_power": 1,
+        "damage_advantage_power": 0,
+        "healthy_non_inferior_power": 1,
+        "unsupported_non_worse_power": 1,
+        "mean_surplus_overlap": -5.13547092013889,
+        "mean_overlap_gain": 4.0763563368055555,
+        "mean_damage_advantage": -1.1375759548611126,
+        "mean_healthy_service_drop": -5.213932291666669,
+        "mean_unsupported_rate_rise": 0,
+        "meets_target_power": false
+      }
+    ],
+    "selected_n": 0,
+    "achieved_target_power": false
+  },
+  "power_alternative_used": {
+    "surplus_overlap": 6,
+    "overlap_gain": 4.5,
+    "damage_advantage": 2,
+    "healthy_service_drop": 0,
+    "unsupported_rate_rise": 0
+  },
+  "candidate_digest": "6d5a3f84a207344fc667adbba3e8340a2d9b04f103f18d6dc776c047a4a5a944",
+  "sealed_manifest_digest": "e86db6ec6c7f1642eac7311129284408cca41208de7eb2db0a95761069f0ee61",
+  "accord_gate_id": "gate-prereg-freeze",
+  "accord_approved": true,
+  "accord_quorum_digest": "d722004359ee83aa1a0dea6725c710f9e42bf377b9ef5b69440f818551ff84a3"
+}

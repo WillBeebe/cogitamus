@@ -1,0 +1,13 @@
+arm_id,placement,routing,consultation,challenge_edges,slot_capacity,occupied_slots,aggregate_bw,aggregate_queue,replica_copies,replica_repair_bytes,single_slot_survival_pct,single_domain_survival_pct,mean_surviving_controls,evidence_ontime_pct,challenge_ontime_pct,dropped_bytes,mean_congestion_delay,healthy_useful_pct,domain_fault_useful_pct,repair_burst_useful_pct
+colocated_shared_links_private,colocated,shared_links,private,0,1,8,23040,368640,3,6144,100.00,0.00,2.67,0.00,100.00,0,2.86,50.00,33.33,50.00
+colocated_shared_links_sparse,colocated,shared_links,sparse,2,1,8,23040,368640,3,6144,100.00,0.00,2.67,0.00,75.00,0,2.50,100.00,55.56,50.00
+colocated_shared_links_dense,colocated,shared_links,dense,6,1,8,23040,368640,3,6144,100.00,0.00,2.67,0.00,83.33,0,1.88,100.00,55.56,50.00
+colocated_separate_links_private,colocated,separate_links,private,0,1,8,23040,368640,3,6144,100.00,0.00,2.67,100.00,100.00,0,9.71,50.00,33.33,50.00
+colocated_separate_links_sparse,colocated,separate_links,sparse,2,1,8,23040,368640,3,6144,100.00,0.00,2.67,100.00,100.00,0,7.61,100.00,55.56,100.00
+colocated_separate_links_dense,colocated,separate_links,dense,6,1,8,23040,368640,3,6144,100.00,0.00,2.67,100.00,100.00,0,5.38,100.00,55.56,100.00
+domain_spread_shared_links_private,domain_spread,shared_links,private,0,1,8,23040,368640,3,6144,100.00,100.00,4.00,0.00,100.00,0,2.86,50.00,50.00,50.00
+domain_spread_shared_links_sparse,domain_spread,shared_links,sparse,2,1,8,23040,368640,3,6144,100.00,100.00,4.00,0.00,100.00,0,2.22,100.00,100.00,50.00
+domain_spread_shared_links_dense,domain_spread,shared_links,dense,6,1,8,23040,368640,3,6144,100.00,100.00,4.00,0.00,100.00,0,1.88,100.00,100.00,50.00
+domain_spread_separate_links_private,domain_spread,separate_links,private,0,1,8,23040,368640,3,6144,100.00,100.00,4.00,100.00,100.00,0,9.71,50.00,50.00,50.00
+domain_spread_separate_links_sparse,domain_spread,separate_links,sparse,2,1,8,23040,368640,3,6144,100.00,100.00,4.00,100.00,100.00,0,7.56,100.00,100.00,100.00
+domain_spread_separate_links_dense,domain_spread,separate_links,dense,6,1,8,23040,368640,3,6144,100.00,100.00,4.00,100.00,100.00,0,5.46,100.00,100.00,100.00

@@ -1,6 +1,7 @@
 package manifest
 
 import (
+	"bytes"
 	"crypto/sha256"
 	"crypto/subtle"
 	"encoding/binary"
@@ -769,8 +770,8 @@ func FreezeConfirmationManifest(selectionRows []WorldPairedRow, cfg ManifestFree
 	return sealedManifest, nil
 }
 
-// MarshalPrettyJSON returns deterministic indented JSON for m (useful for CLI or
-// checked-in manifest artifacts).
+// MarshalPrettyJSON returns deterministic indented JSON for m without losing
+// uint64 precision via interface{} float64 decoding.
 func (m ConfirmationManifest) MarshalPrettyJSON() ([]byte, error) {
 	if err := m.Validate(); err != nil {
 		return nil, err
@@ -779,9 +780,9 @@ func (m ConfirmationManifest) MarshalPrettyJSON() ([]byte, error) {
 	if err != nil {
 		return nil, err
 	}
-	var raw any
-	if err := json.Unmarshal(canon, &raw); err != nil {
+	var buf bytes.Buffer
+	if err := json.Indent(&buf, canon, "", "  "); err != nil {
 		return nil, err
 	}
-	return json.MarshalIndent(raw, "", "  ")
+	return buf.Bytes(), nil
 }

@@ -139,6 +139,22 @@ func TestConfirmationManifestFreezeVerifyAndTamperRejection(t *testing.T) {
 	if err := reloaded.VerifyFrozenForConfirmation(); err != nil {
 		t.Fatalf("reloaded VerifyFrozenForConfirmation: %v", err)
 	}
+	prettyBytes, err := m.MarshalPrettyJSON()
+	if err != nil {
+		t.Fatalf("MarshalPrettyJSON: %v", err)
+	}
+	reloadedPretty, err := manifest.DecodeConfirmationManifest(prettyBytes)
+	if err != nil {
+		t.Fatalf("DecodeConfirmationManifest(MarshalPrettyJSON): %v", err)
+	}
+	if err := reloadedPretty.VerifyFrozenForConfirmation(); err != nil {
+		t.Fatalf("reloadedPretty VerifyFrozenForConfirmation: %v", err)
+	}
+	if reloadedPretty.Splits.Selection != m.Splits.Selection ||
+		reloadedPretty.Splits.Confirmation != m.Splits.Confirmation ||
+		reloadedPretty.Splits.Replication != m.Splits.Replication {
+		t.Fatalf("MarshalPrettyJSON corrupted 64-bit split seeds: got %+v, want %+v", reloadedPretty.Splits, m.Splits)
+	}
 	t.Logf("sample ConfirmationManifest canonical_bytes=%d sha256=%s selected_n=%d paid_call_ceiling=%d",
 		len(canon), dig, m.PowerPlan.SelectedN, m.PaidCallBudget.TotalCallCeiling)
 
