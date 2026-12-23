@@ -60,6 +60,33 @@ func ValidateChallenge(ch spec.Challenge, in Input) error {
 		return err
 	}
 
+	if res.EpisodeID == "" || ch.EpisodeID != res.EpisodeID {
+		return fmt.Errorf("%w: challenge episode_id %q != %q", ErrChallengeRejected, ch.EpisodeID, res.EpisodeID)
+	}
+
+	var activePrim *spec.Estimate
+	if in.Primary != nil && in.Primary.Status != spec.StatusRetracted {
+		activePrim = in.Primary
+	}
+	var activeAlt *spec.Estimate
+	if in.Alternate != nil && in.Alternate.Status != spec.StatusRetracted && in.Alternate.Status != spec.StatusAbstained {
+		activeAlt = in.Alternate
+	}
+	if !matchesActiveRevision(ch.TargetRevisionID, activePrim, activeAlt) {
+		return fmt.Errorf("%w: target_revision_id %q does not match active primary or alternate estimate", ErrChallengeRejected, ch.TargetRevisionID)
+	}
+
+	var fa *FieldAssessment
+	for i := range res.Fields {
+		if res.Fields[i].Field == ch.TargetField {
+			fa = &res.Fields[i]
+			break
+		}
+	}
+	if fa == nil {
+		return fmt.Errorf("%w: target_field %q not present in evaluated target_fields", ErrChallengeRejected, ch.TargetField)
+	}
+
 	if ch.ReasonCode == spec.ReasonMirroredFrame {
 		if ch.TargetField != spec.FieldHorizontal && ch.TargetField != spec.FieldVertical {
 			return fmt.Errorf("%w: mirrored_frame cannot target non-spatial field %q", ErrChallengeRejected, ch.TargetField)
@@ -74,14 +101,7 @@ func ValidateChallenge(ch spec.Challenge, in Input) error {
 			return fmt.Errorf("%w: mirrored_frame rejected (referent_shifted=%v shared_origin=%v independent=%v)",
 				ErrChallengeRejected, res.ReferentShifted, res.SharedOrigin, res.IndependentLineage)
 		}
-		var fa *FieldAssessment
-		for i := range res.Fields {
-			if res.Fields[i].Field == ch.TargetField {
-				fa = &res.Fields[i]
-				break
-			}
-		}
-		if fa == nil || !fa.Reconciled || fa.ReasonCode != spec.ReasonMirroredFrame || fa.ProposedValue != ch.ProposedValue {
+		if !fa.Reconciled || fa.ReasonCode != spec.ReasonMirroredFrame || fa.ProposedValue != ch.ProposedValue {
 			return fmt.Errorf("%w: mirrored_frame failed verification on field %q", ErrChallengeRejected, ch.TargetField)
 		}
 		for _, ref := range ch.SupportingRefs {
@@ -109,15 +129,17 @@ func ValidateChallenge(ch spec.Challenge, in Input) error {
 	if ch.ReasonCode == spec.ReasonReferentShift && !res.ReferentShifted {
 		return fmt.Errorf("%w: referent_shift rejected when no referent shift exists", ErrChallengeRejected)
 	}
-	for _, f := range res.Fields {
-		if f.Field == ch.TargetField {
-			if ch.ReasonCode == spec.ReasonReversedOrder && f.ReasonCode != spec.ReasonReversedOrder {
-				return fmt.Errorf("%w: reversed_order rejected due to %s", ErrChallengeRejected, f.ReasonCode)
-			}
-			if (ch.ReasonCode == spec.ReasonRivalExplanation || ch.ReasonCode == spec.ReasonUnresolvedRival) && !f.FailedClosed {
-				return fmt.Errorf("%w: fail-closed challenge rejected on non-failed-closed field %q", ErrChallengeRejected, ch.TargetField)
-			}
-		}
+	if fa.ReasonCode != ch.ReasonCode {
+		return fmt.Errorf("%w: reason_code %q rejected on field %q with assessment reason %q", ErrChallengeRejected, ch.ReasonCode, ch.TargetField, fa.ReasonCode)
+	}
+	if (ch.ReasonCode == spec.ReasonRivalExplanation || ch.ReasonCode == spec.ReasonUnresolvedRival) && !fa.FailedClosed {
+		return fmt.Errorf("%w: fail-closed challenge rejected on non-failed-closed field %q", ErrChallengeRejected, ch.TargetField)
+	}
+	if ch.ReasonCode == spec.ReasonRivalExplanation && ch.ProposedValue != "" {
+		return fmt.Errorf("%w: rival_explanation cannot propose replacement value %q", ErrChallengeRejected, ch.ProposedValue)
+	}
+	if ch.ReasonCode != spec.ReasonReferentShift && ch.ProposedValue != "" && ch.ProposedValue != fa.ProposedValue {
+		return fmt.Errorf("%w: proposed_value %q does not match verified value %q on %s", ErrChallengeRejected, ch.ProposedValue, fa.ProposedValue, ch.TargetField)
 	}
 	return nil
 }

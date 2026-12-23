@@ -166,7 +166,16 @@ func Evaluate(in Input) (Result, error) {
 		return Result{}, err
 	}
 
-	validPeers, peerBadRefs, err := filterAndClassifyPeers(in, cfg, obsByID)
+	var activePrim *spec.Estimate
+	if in.Primary != nil && in.Primary.Status != spec.StatusRetracted {
+		activePrim = in.Primary
+	}
+	var activeAlt *spec.Estimate
+	if in.Alternate != nil && in.Alternate.Status != spec.StatusRetracted && in.Alternate.Status != spec.StatusAbstained {
+		activeAlt = in.Alternate
+	}
+
+	validPeers, peerBadRefs, err := filterAndClassifyPeers(in, cfg, obsByID, activePrim, activeAlt)
 	if err != nil {
 		return Result{}, err
 	}
@@ -176,15 +185,6 @@ func Evaluate(in Input) (Result, error) {
 	}
 
 	tr := newFrameTracer(in.Observations, obsByID, cfg.evalTime, cfg.episodeID, in.RequireExplicitTransform)
-
-	var activePrim *spec.Estimate
-	if in.Primary != nil && in.Primary.Status != spec.StatusRetracted {
-		activePrim = in.Primary
-	}
-	var activeAlt *spec.Estimate
-	if in.Alternate != nil && in.Alternate.Status != spec.StatusRetracted && in.Alternate.Status != spec.StatusAbstained {
-		activeAlt = in.Alternate
-	}
 
 	var pRefs, aRefs refAssessment
 	if activePrim != nil {
@@ -236,22 +236,28 @@ func Evaluate(in Input) (Result, error) {
 
 	// Trace prior estimate refs too so checkObservationSubjects/order checks have full DAG info.
 	for _, pr := range in.PriorPrimary {
+		if pr.Status == spec.StatusRetracted {
+			continue
+		}
 		for _, id := range pr.SourceRefs {
 			tr.trace(id)
 		}
 	}
 	for _, pr := range in.PriorAlternate {
+		if pr.Status == spec.StatusRetracted {
+			continue
+		}
 		for _, id := range pr.SourceRefs {
 			tr.trace(id)
 		}
 	}
 
-	refShift := detectReferentShift(in, tr, pRefs, aRefs, validPeers, cfg.targetFields)
+	refShift := detectReferentShift(in, activePrim, activeAlt, tr, pRefs, aRefs, validPeers, cfg.targetFields)
 	if refShift.detected {
 		res.ReferentShifted = true
 	}
 
-	orderRev := detectOrderReversal(in, tr, pRefs, aRefs, independent, sharedOrigin, cfg.targetFields)
+	orderRev := detectOrderReversal(in, activePrim, activeAlt, tr, pRefs, aRefs, independent, sharedOrigin, cfg.targetFields)
 	if orderRev.detected {
 		res.OrderReversed = true
 	}
@@ -382,9 +388,9 @@ func resolveConfig(in Input) (evalConfig, error) {
 	if in.Primary != nil && in.Alternate != nil && in.Primary.RevisionID == in.Alternate.RevisionID {
 		return evalConfig{}, fmt.Errorf("%w: alternate revision_id %q matches primary", spec.ErrInvalidContract, in.Alternate.RevisionID)
 	}
-	if in.Primary != nil {
+	if in.Primary != nil && in.Primary.Status != spec.StatusRetracted {
 		targetRevID = in.Primary.RevisionID
-	} else if in.Alternate != nil {
+	} else if in.Alternate != nil && in.Alternate.Status != spec.StatusRetracted && in.Alternate.Status != spec.StatusAbstained {
 		targetRevID = in.Alternate.RevisionID
 	}
 
@@ -523,6 +529,7 @@ func filterAndClassifyPeers(
 	in Input,
 	cfg evalConfig,
 	obsByID map[string]spec.Observation,
+	activePrim, activeAlt *spec.Estimate,
 ) ([]spec.Challenge, map[string]spec.ChallengeReason, error) {
 	badRefs := make(map[string]spec.ChallengeReason)
 	if len(in.PeerChallenges) == 0 {
@@ -533,7 +540,7 @@ func filterAndClassifyPeers(
 	}
 
 	allowedSenders := make(map[spec.SwitchRole]struct{})
-	hasEdgePolicy := len(cfg.edges) > 0 || (in.Plan != nil && cfg.reviewMode == spec.ReviewOverlapping)
+	hasEdgePolicy := len(cfg.edges) > 0 || cfg.reviewMode == spec.ReviewOverlapping
 	if hasEdgePolicy {
 		for _, edge := range cfg.edges {
 			if edge.To == spec.SwitchThreeSixty && edge.From != spec.SwitchThreeSixty {
@@ -549,7 +556,13 @@ func filterAndClassifyPeers(
 		if err := pch.Validate(); err != nil {
 			continue
 		}
+		if pch.SourceCheck == spec.SwitchThreeSixty {
+			continue
+		}
 		if cfg.episodeID != "" && pch.EpisodeID != cfg.episodeID {
+			continue
+		}
+		if !matchesActiveRevision(pch.TargetRevisionID, activePrim, activeAlt) {
 			continue
 		}
 		if cfg.mask != nil && !cfg.mask.Has(pch.SourceCheck) {

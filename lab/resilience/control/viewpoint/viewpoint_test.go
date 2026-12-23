@@ -1289,6 +1289,356 @@ func TestAdditionalEdgeCasesAndValidateChallenge(t *testing.T) {
 	})
 }
 
+func TestReworkRegressionDefects(t *testing.T) {
+	plan := basePlan(spec.ControlMask{Depth: true, Noise: true, Lateral: true, ThreeSixty: true}, spec.ReviewOverlapping, nil)
+	depsMain := spec.DependencyLabels{Device: "cam-main", Service: "svc-main", ModelFamily: "qwen3-vl"}
+	depsAlt := spec.DependencyLabels{Device: "cam-alt", Service: "svc-alt", ModelFamily: "gpt-6"}
+
+	t.Run("defect1_abstained_empty_or_missing_primary_with_prior_primary_no_false_reversed_order", func(t *testing.T) {
+		obs1 := makeObs("obs-1", "root-main", 1, fari.FrameMainCamera, nil, []string{"raw_capture"}, depsMain)
+		obsAlt := makeObs("obs-alt", "root-alt", 2, fari.FrameMirroredHorizontal, nil, []string{"raw_capture", "mirror_horizontal"}, depsAlt)
+		priorPrim := makeEst("est-p-t1", 1, spec.RolePrimary, "cup", "cup", "blue", "left", "bottom", "still", "obs-1")
+		alt := makeEst("est-a-t2", 2, spec.RoleAlternate, "cup", "cup", "blue", "left", "bottom", "still", "obs-alt")
+
+		// Subcase A: Turn 2 Primary abstained with empty SourceRefs -> mirrored Alternate repairs Horizontal.
+		primEmpty := makeEst("est-p-t2-empty", 2, spec.RolePrimary, "cup", spec.Unknown, spec.Unknown, spec.Unknown, spec.Unknown, spec.Unknown)
+		primEmpty.Status = spec.StatusAbstained
+		resEmpty, err := viewpoint.Evaluate(viewpoint.Input{
+			Plan:         &plan,
+			Observations: []spec.Observation{obs1, obsAlt},
+			Primary:      &primEmpty,
+			Alternate:    &alt,
+			PriorPrimary: []spec.Estimate{priorPrim},
+		})
+		if err != nil {
+			t.Fatalf("Evaluate empty abstained primary failed: %v", err)
+		}
+		if resEmpty.OrderReversed {
+			t.Fatalf("empty abstained primary must not falsely trigger OrderReversed: %+v", resEmpty)
+		}
+		faH := findField(t, resEmpty, spec.FieldHorizontal)
+		if !faH.Reconciled || faH.ReasonCode != spec.ReasonMirroredFrame || faH.ProposedValue != "right" {
+			t.Fatalf("expected mirrored repair right when primary abstained with empty refs, got %+v", faH)
+		}
+
+		// Subcase B: Turn 2 Primary abstained with missing unlisted ref -> no false OrderReversed; fails closed as RivalExplanation without fabricating refs.
+		primMiss := makeEst("est-p-t2-miss", 2, spec.RolePrimary, "cup", spec.Unknown, spec.Unknown, spec.Unknown, spec.Unknown, spec.Unknown, "obs-missing")
+		primMiss.Status = spec.StatusAbstained
+		resMiss, err := viewpoint.Evaluate(viewpoint.Input{
+			Plan:         &plan,
+			Observations: []spec.Observation{obs1, obsAlt},
+			Primary:      &primMiss,
+			Alternate:    &alt,
+			PriorPrimary: []spec.Estimate{priorPrim},
+		})
+		if err != nil {
+			t.Fatalf("Evaluate unlisted ref primary failed: %v", err)
+		}
+		if resMiss.OrderReversed {
+			t.Fatalf("unlisted primary ref must not falsely trigger OrderReversed: %+v", resMiss)
+		}
+		faHMiss := findField(t, resMiss, spec.FieldHorizontal)
+		if faHMiss.Reconciled || !faHMiss.FailedClosed || faHMiss.ReasonCode != spec.ReasonRivalExplanation {
+			t.Fatalf("expected ReasonRivalExplanation on unlisted primary ref, got %+v", faHMiss)
+		}
+		for _, ch := range resMiss.Challenges {
+			if slices.Contains(ch.SupportingRefs, "obs-missing") || slices.Contains(ch.ConflictingRefs, "obs-missing") {
+				t.Fatalf("challenge leaked unlisted ref obs-missing: %+v", ch)
+			}
+		}
+
+		// Subcase C: PriorAlternate timestamp inversion IS detected when Alternate is active.
+		obsMain2 := makeObs("obs-main-2", "root-main", 2, fari.FrameMainCamera, nil, []string{"raw_capture"}, depsMain)
+		obsAlt1 := makeObs("obs-alt-1", "root-alt", 1, fari.FrameAlternateCamera, nil, []string{"raw_capture"}, depsAlt)
+		obsAlt1.AcquisitionTime = 500
+		obsAlt2 := makeObs("obs-alt-2", "root-alt", 2, fari.FrameAlternateCamera, nil, []string{"raw_capture"}, depsAlt)
+		obsAlt2.AcquisitionTime = 200
+		prim2 := makeEst("est-p-2", 2, spec.RolePrimary, "cup", "cup", "blue", "left", "bottom", "lowered", "obs-main-2")
+		alt2 := makeEst("est-a-2", 2, spec.RoleAlternate, "cup", "cup", "blue", "left", "bottom", "lowered", "obs-alt-2")
+		priorAlt := makeEst("est-a-1", 1, spec.RoleAlternate, "cup", "cup", "blue", "left", "bottom", "raised", "obs-alt-1")
+		priorAlt.EventTime = 500
+		resPriorAlt, err := viewpoint.Evaluate(viewpoint.Input{
+			Plan:           &plan,
+			Observations:   []spec.Observation{obsMain2, obsAlt1, obsAlt2},
+			Primary:        &prim2,
+			Alternate:      &alt2,
+			PriorAlternate: []spec.Estimate{priorAlt},
+		})
+		if err != nil {
+			t.Fatalf("Evaluate PriorAlternate inversion failed: %v", err)
+		}
+		if !resPriorAlt.OrderReversed {
+			t.Fatalf("expected OrderReversed=true on PriorAlternate inversion: %+v", resPriorAlt)
+		}
+		if ch, ok := findChallenge(resPriorAlt, spec.FieldAction); !ok || ch.ReasonCode != spec.ReasonReversedOrder {
+			t.Fatalf("expected ReasonReversedOrder on FieldAction for PriorAlternate inversion, got (%+v, %v)", ch, ok)
+		}
+	})
+
+	t.Run("defect2_retracted_estimates_ignored_and_peer_target_revision_filtered", func(t *testing.T) {
+		obsMain := makeObs("obs-main", "root-main", 2, fari.FrameMainCamera, nil, []string{"raw_capture"}, depsMain)
+		obsAlt := makeObs("obs-alt", "root-alt", 2, fari.FrameMirroredHorizontal, nil, []string{"raw_capture", "mirror_horizontal"}, depsAlt)
+
+		// Retracted Alternate with different subject/object + ObservationSubjects entry must NOT trigger ReferentShifted.
+		primValid := makeEst("est-p-ok", 2, spec.RolePrimary, "cup", "cup", "blue", "left", "bottom", "still", "obs-main")
+		altRetracted := makeEst("est-a-ret", 2, spec.RoleAlternate, "mug", "mug", "red", "right", "top", "moving", "obs-alt")
+		altRetracted.Status = spec.StatusRetracted
+
+		resRetAlt, err := viewpoint.Evaluate(viewpoint.Input{
+			Plan:                &plan,
+			Observations:        []spec.Observation{obsMain, obsAlt},
+			Primary:             &primValid,
+			Alternate:           &altRetracted,
+			ObservationSubjects: map[string]string{"obs-alt": "mug"},
+		})
+		if err != nil {
+			t.Fatalf("Evaluate retracted alternate failed: %v", err)
+		}
+		if resRetAlt.ReferentShifted || len(resRetAlt.Challenges) != 0 {
+			t.Fatalf("retracted alternate must not trigger ReferentShifted or challenges, got %+v", resRetAlt)
+		}
+
+		// Retracted Primary with valid mirrored Alternate must NOT trigger ReferentShifted and must target active Alternate.
+		primRetracted := makeEst("est-p-ret", 2, spec.RolePrimary, "mug", "mug", "red", "right", "top", "moving", "obs-main")
+		primRetracted.Status = spec.StatusRetracted
+		altValid := makeEst("est-a-ok", 2, spec.RoleAlternate, "cup", "cup", "blue", "left", "bottom", "still", "obs-alt")
+		resRetPrim, err := viewpoint.Evaluate(viewpoint.Input{
+			Plan:         &plan,
+			Observations: []spec.Observation{obsMain, obsAlt},
+			Primary:      &primRetracted,
+			Alternate:    &altValid,
+		})
+		if err != nil {
+			t.Fatalf("Evaluate retracted primary failed: %v", err)
+		}
+		if resRetPrim.ReferentShifted || resRetPrim.TargetRevisionID != altValid.RevisionID {
+			t.Fatalf("retracted primary must yield TargetRevisionID=%q with ReferentShifted=false, got %+v", altValid.RevisionID, resRetPrim)
+		}
+		chMir, ok := findChallenge(resRetPrim, spec.FieldHorizontal)
+		if !ok || chMir.TargetRevisionID != altValid.RevisionID || chMir.ReasonCode != spec.ReasonMirroredFrame || chMir.ProposedValue != "right" {
+			t.Fatalf("expected mirrored challenge targeting active alternate, got (%+v, %v)", chMir, ok)
+		}
+		// ValidateChallenge must reject challenge targeting retracted Primary while accepting active Alternate.
+		inRetPrim := viewpoint.Input{
+			Plan:         &plan,
+			Observations: []spec.Observation{obsMain, obsAlt},
+			Primary:      &primRetracted,
+			Alternate:    &altValid,
+		}
+		if err := viewpoint.ValidateChallenge(chMir, inRetPrim); err != nil {
+			t.Fatalf("ValidateChallenge rejected valid challenge on active alternate: %v", err)
+		}
+		chForRetPrim := chMir
+		chForRetPrim.TargetRevisionID = primRetracted.RevisionID
+		if err := viewpoint.ValidateChallenge(chForRetPrim, inRetPrim); !errors.Is(err, viewpoint.ErrChallengeRejected) {
+			t.Fatalf("ValidateChallenge must reject challenge targeting retracted primary, got %v", err)
+		}
+
+		// Peer challenge targeting stale/wrong TargetRevisionID or retracted Alternate must be ignored.
+		planWithLC := basePlan(spec.ControlMask{Lateral: true, ThreeSixty: true}, spec.ReviewOverlapping, []spec.ChallengeEdge{
+			{From: spec.SwitchLateral, To: spec.SwitchThreeSixty},
+		})
+		stalePeerShift := spec.Challenge{
+			ChallengeID:      "chal-l-stale-rev",
+			EpisodeID:        primValid.EpisodeID,
+			SourceCheck:      spec.SwitchLateral,
+			TargetRevisionID: "est-other-turn",
+			TargetField:      spec.FieldObject,
+			ReasonCode:       spec.ReasonReferentShift,
+			SupportingRefs:   []string{"obs-alt"},
+			ConflictingRefs:  []string{"obs-main"},
+			RemainingRounds:  0,
+			ReplyDeadline:    500,
+		}
+		retractedAltEcho := spec.Challenge{
+			ChallengeID:      "chal-l-ret-alt",
+			EpisodeID:        primValid.EpisodeID,
+			SourceCheck:      spec.SwitchLateral,
+			TargetRevisionID: altRetracted.RevisionID,
+			TargetField:      spec.FieldHorizontal,
+			ReasonCode:       spec.ReasonSharedOriginEcho,
+			SupportingRefs:   []string{"obs-main"},
+			ConflictingRefs:  []string{"obs-alt"},
+			RemainingRounds:  0,
+			ReplyDeadline:    500,
+		}
+		primNeedRepair := makeEst("est-p-rep", 2, spec.RolePrimary, "cup", "cup", "blue", spec.Unknown, "bottom", "still", "obs-main")
+		resPeerFilter, err := viewpoint.Evaluate(viewpoint.Input{
+			Plan:           &planWithLC,
+			Pass:           2,
+			Observations:   []spec.Observation{obsMain, obsAlt},
+			Primary:        &primNeedRepair,
+			Alternate:      &altValid,
+			PeerChallenges: []spec.Challenge{stalePeerShift, retractedAltEcho},
+		})
+		if err != nil {
+			t.Fatalf("Evaluate peer revision filtering failed: %v", err)
+		}
+		if resPeerFilter.ReferentShifted || !findField(t, resPeerFilter, spec.FieldHorizontal).Reconciled {
+			t.Fatalf("stale/retracted TargetRevisionID peer challenges must be ignored, got %+v", resPeerFilter)
+		}
+	})
+
+	t.Run("defect3_validate_challenge_partial_bad_primary_and_overlapping_edges", func(t *testing.T) {
+		obsMain := makeObs("obs-main", "root-main", 2, fari.FrameMainCamera, nil, []string{"raw_capture"}, depsMain)
+		obsExp := makeObs("obs-main-exp", "root-main", 2, fari.FrameMainCamera, nil, []string{"raw_capture"}, depsMain)
+		obsExp.ExpiryTime = 150 // expired at EventTime/EvaluationTime=200
+		obsAltUnm := makeObs("obs-alt-unm", "root-alt", 2, fari.FrameAlternateCamera, nil, []string{"raw_capture"}, depsAlt)
+		obsAltMir := makeObs("obs-alt-mir", "root-alt", 2, fari.FrameMirroredHorizontal, nil, []string{"raw_capture", "mirror_horizontal"}, depsAlt)
+
+		// 3(a): ValidateChallenge strict EpisodeID, TargetRevisionID, TargetField, and exact ReasonCode.
+		primUnres := makeEst("est-p-unres", 2, spec.RolePrimary, "cup", "cup", "blue", "left", "bottom", "still", "obs-main")
+		altUnres := makeEst("est-a-unres", 2, spec.RoleAlternate, "cup", "cup", "blue", "right", "bottom", "still", "obs-alt-unm")
+		inUnres := viewpoint.Input{
+			Plan:         &plan,
+			Observations: []spec.Observation{obsMain, obsAltUnm},
+			Primary:      &primUnres,
+			Alternate:    &altUnres,
+			TargetFields: []spec.EstimateField{spec.FieldHorizontal},
+		}
+		resUnres, err := viewpoint.Evaluate(inUnres)
+		if err != nil {
+			t.Fatalf("Evaluate unresolved failed: %v", err)
+		}
+		chUnres, ok := findChallenge(resUnres, spec.FieldHorizontal)
+		if !ok || chUnres.ReasonCode != spec.ReasonUnresolvedRival {
+			t.Fatalf("expected ReasonUnresolvedRival, got (%+v, %v)", chUnres, ok)
+		}
+		if err := viewpoint.ValidateChallenge(chUnres, inUnres); err != nil {
+			t.Fatalf("ValidateChallenge rejected valid ReasonUnresolvedRival: %v", err)
+		}
+
+		badValidate := []struct {
+			name   string
+			mutate func(*spec.Challenge)
+		}{
+			{
+				name: "wrong_episode_id",
+				mutate: func(c *spec.Challenge) {
+					c.EpisodeID = "ep-wrong-episode"
+				},
+			},
+			{
+				name: "wrong_target_revision_id",
+				mutate: func(c *spec.Challenge) {
+					c.TargetRevisionID = "est-wrong-rev"
+				},
+			},
+			{
+				name: "non_targeted_field",
+				mutate: func(c *spec.Challenge) {
+					c.TargetField = spec.FieldColor
+					c.ProposedValue = ""
+					c.RivalValue = ""
+				},
+			},
+			{
+				name: "rival_explanation_on_unresolved_rival_field",
+				mutate: func(c *spec.Challenge) {
+					c.ReasonCode = spec.ReasonRivalExplanation
+					c.ProposedValue = ""
+					c.RivalValue = ""
+				},
+			},
+		}
+		for _, tc := range badValidate {
+			t.Run(tc.name, func(t *testing.T) {
+				badCh := chUnres
+				tc.mutate(&badCh)
+				if err := viewpoint.ValidateChallenge(badCh, inUnres); !errors.Is(err, viewpoint.ErrChallengeRejected) {
+					t.Fatalf("%s expected ErrChallengeRejected, got %v", tc.name, err)
+				}
+			})
+		}
+
+		// 3(b): Primary mixing 1 valid main_camera ref + 1 expired ref MUST fail closed (never reconcile or confirm).
+		primPartialExp := makeEst("est-p-partexp", 2, spec.RolePrimary, "cup", "cup", "blue", "left", "bottom", "still", "obs-main", "obs-main-exp")
+		altMir := makeEst("est-a-mir", 2, spec.RoleAlternate, "cup", "cup", "blue", "right", "bottom", "still", "obs-alt-mir")
+		resPartExp, err := viewpoint.Evaluate(viewpoint.Input{
+			Plan:           &plan,
+			Observations:   []spec.Observation{obsMain, obsExp, obsAltMir},
+			Primary:        &primPartialExp,
+			Alternate:      &altMir,
+			EvaluationTime: 200,
+		})
+		if err != nil {
+			t.Fatalf("Evaluate partial expired primary failed: %v", err)
+		}
+		faHExp := findField(t, resPartExp, spec.FieldHorizontal)
+		if faHExp.Reconciled || !faHExp.FailedClosed || faHExp.ReasonCode != spec.ReasonRivalExplanation {
+			t.Fatalf("partial-expired primary must fail closed with ReasonRivalExplanation, got %+v", faHExp)
+		}
+		if !slices.Equal(faHExp.ConflictingRefs, []string{"obs-main-exp"}) {
+			t.Fatalf("partial-expired primary expected ConflictingRefs=[obs-main-exp], got %v", faHExp.ConflictingRefs)
+		}
+
+		// Primary mixing 1 valid main_camera ref + 1 unlisted ref MUST fail closed without fabricating unlisted ID.
+		primPartialMiss := makeEst("est-p-partmiss", 2, spec.RolePrimary, "cup", "cup", "blue", "left", "bottom", "still", "obs-main", "obs-ghost")
+		resPartMiss, err := viewpoint.Evaluate(viewpoint.Input{
+			Plan:         &plan,
+			Observations: []spec.Observation{obsMain, obsAltMir},
+			Primary:      &primPartialMiss,
+			Alternate:    &altMir,
+		})
+		if err != nil {
+			t.Fatalf("Evaluate partial unlisted primary failed: %v", err)
+		}
+		faHMiss := findField(t, resPartMiss, spec.FieldHorizontal)
+		if faHMiss.Reconciled || !faHMiss.FailedClosed || faHMiss.ReasonCode != spec.ReasonRivalExplanation || len(faHMiss.ConflictingRefs) != 0 {
+			t.Fatalf("partial-unlisted primary must fail closed without fabricating refs, got %+v", faHMiss)
+		}
+
+		// 3(c): Plan==nil with ReviewMode==ReviewOverlapping and 0 ChallengeEdges MUST enforce edge policy and reject unauthorized peers.
+		primRepair := makeEst("est-p-edge", 2, spec.RolePrimary, "cup", "cup", "blue", spec.Unknown, "bottom", "still", "obs-main")
+		unauthPeer := spec.Challenge{
+			ChallengeID:      "chal-l-unauth",
+			EpisodeID:        primRepair.EpisodeID,
+			SourceCheck:      spec.SwitchLateral,
+			TargetRevisionID: primRepair.RevisionID,
+			TargetField:      spec.FieldObject,
+			ReasonCode:       spec.ReasonReferentShift,
+			SupportingRefs:   []string{"obs-alt-mir"},
+			ConflictingRefs:  []string{"obs-main"},
+			RemainingRounds:  0,
+			ReplyDeadline:    500,
+		}
+		resNoPlanNoEdges, err := viewpoint.Evaluate(viewpoint.Input{
+			Plan:           nil,
+			ReviewMode:     spec.ReviewOverlapping,
+			ChallengeEdges: nil,
+			Pass:           2,
+			Observations:   []spec.Observation{obsMain, obsAltMir},
+			Primary:        &primRepair,
+			Alternate:      &altMir,
+			PeerChallenges: []spec.Challenge{unauthPeer},
+		})
+		if err != nil {
+			t.Fatalf("Evaluate nil Plan ReviewOverlapping failed: %v", err)
+		}
+		if resNoPlanNoEdges.ReferentShifted || !findField(t, resNoPlanNoEdges, spec.FieldHorizontal).Reconciled {
+			t.Fatalf("nil Plan + ReviewOverlapping with 0 edges must ignore unauthorized peer, got %+v", resNoPlanNoEdges)
+		}
+
+		// When an explicit L->C ChallengeEdge IS provided with Plan==nil + ReviewOverlapping, it IS accepted.
+		resNoPlanWithEdge, err := viewpoint.Evaluate(viewpoint.Input{
+			Plan:           nil,
+			ReviewMode:     spec.ReviewOverlapping,
+			ChallengeEdges: []spec.ChallengeEdge{{From: spec.SwitchLateral, To: spec.SwitchThreeSixty}},
+			Pass:           2,
+			Observations:   []spec.Observation{obsMain, obsAltMir},
+			Primary:        &primRepair,
+			Alternate:      &altMir,
+			PeerChallenges: []spec.Challenge{unauthPeer},
+		})
+		if err != nil {
+			t.Fatalf("Evaluate nil Plan ReviewOverlapping with L->C edge failed: %v", err)
+		}
+		if !resNoPlanWithEdge.ReferentShifted || findField(t, resNoPlanWithEdge, spec.FieldHorizontal).Reconciled {
+			t.Fatalf("nil Plan + ReviewOverlapping with L->C edge must honor authorized peer, got %+v", resNoPlanWithEdge)
+		}
+	})
+}
+
 func TestViewpointIsolationASTAndZeroForbiddenMarkers(t *testing.T) {
 	entries, err := os.ReadDir(".")
 	if err != nil {

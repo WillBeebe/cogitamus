@@ -127,10 +127,14 @@ func evaluateField(
 		fa.Rival = &rival
 		return fa, &rival, nil
 	}
-	if prim != nil && len(pRefs.ambiguousRefs) > 0 {
+	if prim != nil && len(prim.SourceRefs) > 0 && !pRefs.frameValid {
+		conf := nonNilStrings(pRefs.ambiguousRefs)
+		if len(conf) == 0 {
+			conf = nonNilStrings(pRefs.knownBadRefs)
+		}
 		fa.FailedClosed = true
 		fa.ReasonCode = spec.ReasonRivalExplanation
-		fa.ConflictingRefs = nonNilStrings(pRefs.ambiguousRefs)
+		fa.ConflictingRefs = conf
 		rival := &RivalExplanation{
 			Kind:                  RivalFrameAmbiguity,
 			Field:                 field,
@@ -138,7 +142,7 @@ func evaluateField(
 			AlternateValue:        aVal,
 			PrimaryFrame:          pRefs.frame,
 			AlternateFrame:        aRefs.frame,
-			DiscriminatingTest:    "verify primary CoordinateFrame and TransformLineage consistency",
+			DiscriminatingTest:    "verify primary observation availability, expiry, CoordinateFrame, and TransformLineage consistency",
 			ExplicitFrameMetadata: false,
 			IndependentLineage:    independent,
 			Outcome:               RivalFailedClosed,
@@ -147,9 +151,10 @@ func evaluateField(
 		}
 		fa.Rival = rival
 		if len(cfg.targetFields) == 1 && targetRev != "" {
-			ch := newChallenge(cfg, targetRev, field, spec.ReasonRivalExplanation, "", "", nil, pRefs.ambiguousRefs)
+			ch := newChallenge(cfg, targetRev, field, spec.ReasonRivalExplanation, "", "", nil, conf)
 			return fa, rival, &prioritizedChallenge{priority: reasonPriority(spec.ReasonRivalExplanation), challenge: ch}
 		}
+		return fa, rival, nil
 	}
 	return fa, nil, nil
 }
@@ -204,33 +209,31 @@ func evaluateSpatialField(
 		return fa, rival, nil
 	}
 
-	// Primary present with ambiguous/contradictory metadata or unaligned mirrored primary frame.
+	// Primary present with unusable, expired, missing, or contradictory metadata.
 	if prim != nil && len(prim.SourceRefs) > 0 && !pRefs.frameValid {
-		if len(pRefs.ambiguousRefs) > 0 || pRefs.mixedAxisConflict || pRefs.frame == fari.FrameUnknown {
-			fa.FailedClosed = true
-			fa.ReasonCode = spec.ReasonRivalExplanation
-			fa.ConflictingRefs = nonNilStrings(pRefs.knownBadRefs)
-			rival := &RivalExplanation{
-				Kind:                  RivalFrameAmbiguity,
-				Field:                 field,
-				PrimaryValue:          pVal,
-				AlternateValue:        aVal,
-				PrimaryFrame:          pRefs.frame,
-				AlternateFrame:        aRefs.frame,
-				DiscriminatingTest:    "verify primary CoordinateFrame and TransformLineage consistency",
-				ExplicitFrameMetadata: false,
-				IndependentLineage:    independent,
-				Outcome:               RivalFailedClosed,
-				ReasonCode:            spec.ReasonRivalExplanation,
-				Detail:                pRefs.detail,
-			}
-			fa.Rival = rival
-			if targetRev != "" {
-				ch := newChallenge(cfg, targetRev, field, spec.ReasonRivalExplanation, "", "", nil, pRefs.knownBadRefs)
-				return fa, rival, &prioritizedChallenge{priority: reasonPriority(spec.ReasonRivalExplanation), challenge: ch}
-			}
-			return fa, rival, nil
+		fa.FailedClosed = true
+		fa.ReasonCode = spec.ReasonRivalExplanation
+		fa.ConflictingRefs = nonNilStrings(pRefs.knownBadRefs)
+		rival := &RivalExplanation{
+			Kind:                  RivalFrameAmbiguity,
+			Field:                 field,
+			PrimaryValue:          pVal,
+			AlternateValue:        aVal,
+			PrimaryFrame:          pRefs.frame,
+			AlternateFrame:        aRefs.frame,
+			DiscriminatingTest:    "verify primary observation availability, expiry, CoordinateFrame, and TransformLineage consistency",
+			ExplicitFrameMetadata: false,
+			IndependentLineage:    independent,
+			Outcome:               RivalFailedClosed,
+			ReasonCode:            spec.ReasonRivalExplanation,
+			Detail:                pRefs.detail,
 		}
+		fa.Rival = rival
+		if targetRev != "" {
+			ch := newChallenge(cfg, targetRev, field, spec.ReasonRivalExplanation, "", "", nil, pRefs.knownBadRefs)
+			return fa, rival, &prioritizedChallenge{priority: reasonPriority(spec.ReasonRivalExplanation), challenge: ch}
+		}
+		return fa, rival, nil
 	}
 	if prim != nil && pRefs.frameValid && pVal != spec.Unknown && !fari.IsFrameCompatibleWithMain(pRefs.frame, field) {
 		flipped := alignAxisForComparison(pRefs.frame, field, pVal)
