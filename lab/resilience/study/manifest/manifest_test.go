@@ -263,6 +263,118 @@ func TestConfirmationManifestFreezeVerifyAndTamperRejection(t *testing.T) {
 			t.Fatalf("got %v, want spec.ErrBudgetExceeded", err)
 		}
 	})
+
+	t.Run("negative_paid_observer_bypass_rejected", func(t *testing.T) {
+		tampered := m
+		tampered.PaidCallBudget.PaidObserverCallsPerWorld = -620
+		tampered.PaidCallBudget.PaidCallsPerWorld = 0
+		tampered.PaidCallBudget.TotalCallCeiling = 0
+		tampered.PaidCallBudget.MaxTotalInputTokens = 0
+		tampered.PaidCallBudget.MaxTotalOutputTokens = 0
+		tampered.PaidCallBudget.MaxTotalTokens = 0
+		if err := tampered.PaidCallBudget.Validate(); err == nil {
+			t.Fatal("expected negative PaidObserverCallsPerWorld bypass to fail PaidCallBudget.Validate()")
+		}
+		if err := tampered.Validate(); err == nil {
+			t.Fatal("expected negative PaidObserverCallsPerWorld bypass to fail manifest.Validate()")
+		}
+		if _, err := tampered.Seal(); err == nil {
+			t.Fatal("expected tampered PaidCallBudget to fail Seal()")
+		}
+		if err := tampered.VerifyFrozenForConfirmation(); err == nil {
+			t.Fatal("expected tampered PaidCallBudget to fail VerifyFrozenForConfirmation()")
+		}
+	})
+
+	t.Run("selected_n_not_in_candidates_rejected", func(t *testing.T) {
+		tampered := m
+		tampered.PowerPlan.SelectedN = 2
+		tampered.Splits.Confirmation.WorldCount = 2
+		tampered.PaidCallBudget, err = manifest.CalculatePkg08PaidCallBound(manifest.DefaultPaidCallBudgetConfig(2))
+		if err != nil {
+			t.Fatalf("CalculatePkg08PaidCallBound(2): %v", err)
+		}
+		if err := tampered.PowerPlan.Validate(); !errors.Is(err, manifest.ErrInvalidPowerConfig) {
+			t.Fatalf("PowerPlan.Validate(SelectedN=2) = %v, want ErrInvalidPowerConfig", err)
+		}
+		if err := tampered.Validate(); !errors.Is(err, manifest.ErrInvalidPowerConfig) {
+			t.Fatalf("manifest.Validate(SelectedN=2) = %v, want ErrInvalidPowerConfig", err)
+		}
+		if err := tampered.VerifyFrozenForConfirmation(); err == nil {
+			t.Fatal("VerifyFrozenForConfirmation(SelectedN=2) unexpectedly succeeded")
+		}
+	})
+
+	t.Run("selected_n_underpowered_candidate_rejected", func(t *testing.T) {
+		tampered := m
+		tampered.PowerPlan.SelectedN = tampered.PowerPlan.Candidates[0].SampleSizeN
+		tampered.PowerPlan.Candidates[0].JointPower = 0.40
+		tampered.PowerPlan.Candidates[0].MeetsTargetPower = false
+		if err := tampered.PowerPlan.Validate(); !errors.Is(err, manifest.ErrInvalidPowerConfig) {
+			t.Fatalf("PowerPlan.Validate(underpowered candidate) = %v, want ErrInvalidPowerConfig", err)
+		}
+	})
+}
+
+func TestFreezeConfirmationManifestIndividualFieldDefaulting(t *testing.T) {
+	selRows := makeCalibrationRows(spec.SplitSelection, 24, 6.5, 5.0, 1.0, 20, 0)
+
+	// 1. Zero Resamples must preserve custom UncertaintyConfig fields;
+	//    zero CandidateSampleSizes/TrialsPerN must preserve custom PowerConfig fields;
+	//    zero ExecutionsPerTrace must preserve custom BudgetConfig fields.
+	m, err := manifest.FreezeConfirmationManifest(selRows, manifest.ManifestFreezeConfig{
+		AccordApproved: true,
+		UncertaintyConfig: manifest.UncertaintyConfig{
+			Seed:                "custom-unc-seed-v1",
+			UseSimpleCompetitor: true,
+			UseServiceDeficit:   true,
+			MaxRareFailureUpper: 0.30,
+		},
+		PowerConfig: manifest.PowerSimulationConfig{
+			Seed:        "custom-pwr-seed-v1",
+			TargetPower: 0.92,
+		},
+		BudgetConfig: manifest.PaidCallBudgetConfig{
+			ObserversPaid:      true,
+			CostPer1KTokensUSD: 0.002,
+		},
+	})
+	if err != nil {
+		t.Fatalf("FreezeConfirmationManifest(individual field defaulting): %v", err)
+	}
+	if err := m.VerifyFrozenForConfirmation(); err != nil {
+		t.Fatalf("VerifyFrozenForConfirmation: %v", err)
+	}
+	if m.Bootstrap.Resamples != stats.DefaultBootstrapResamples || m.Bootstrap.Seed != "custom-unc-seed-v1" {
+		t.Fatalf("Bootstrap lost custom Seed or failed to default Resamples: %+v", m.Bootstrap)
+	}
+	if m.SelectionSummary == nil || !m.SelectionSummary.Decision.RareFailureGatePass || !m.SelectionSummary.Decision.WorthAdvancing {
+		t.Fatalf("expected SelectionSummary decision to reflect custom options: %+v", m.SelectionSummary)
+	}
+	if m.PowerPlan.Seed != "custom-pwr-seed-v1" || m.PowerPlan.TargetPower != 0.92 {
+		t.Fatalf("PowerPlan lost custom Seed or TargetPower: seed=%q target=%.2f", m.PowerPlan.Seed, m.PowerPlan.TargetPower)
+	}
+	if !m.PaidCallBudget.ObserversPaid || m.PaidCallBudget.PaidObserverCallsPerWorld == 0 ||
+		m.PaidCallBudget.BaselineCallsPerWorld != 80 || m.PaidCallBudget.EstimatedMaxUSD <= 0 {
+		t.Fatalf("PaidCallBudget dropped custom ObserversPaid/USD or baseline defaults: %+v", m.PaidCallBudget)
+	}
+
+	// 2. Non-zero Resamples >= 10,000 with empty Seed must default Bootstrap.Seed and pass Validate().
+	m2, err := manifest.FreezeConfirmationManifest(selRows, manifest.ManifestFreezeConfig{
+		AccordApproved: true,
+		UncertaintyConfig: manifest.UncertaintyConfig{
+			Resamples: 10_000,
+		},
+	})
+	if err != nil {
+		t.Fatalf("FreezeConfirmationManifest(resamples=10000, empty Seed): %v", err)
+	}
+	if m2.Bootstrap.Seed != manifest.DefaultBootstrapSeed {
+		t.Fatalf("Bootstrap.Seed = %q, want %q", m2.Bootstrap.Seed, manifest.DefaultBootstrapSeed)
+	}
+	if err := m2.VerifyFrozenForConfirmation(); err != nil {
+		t.Fatalf("VerifyFrozenForConfirmation(m2): %v", err)
+	}
 }
 
 func TestPackageManifestNoGlobalMathRandAndNoPython(t *testing.T) {

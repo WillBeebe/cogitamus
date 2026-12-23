@@ -231,15 +231,6 @@ func cleanMaskScores(s [stats.MaskCount]float64) [stats.MaskCount]float64 {
 
 func (r WorldPairedRow) normalized() WorldPairedRow {
 	cp := r
-	if cp.Schema == "" {
-		cp.Schema = WorldPairedRowSchema
-	}
-	if cp.FamilyID == "" {
-		cp.FamilyID = cp.WorldID
-	}
-	if cp.Weight == 0 {
-		cp.Weight = 1.0
-	}
 	cp.Weight = cleanFloat(cp.Weight)
 	cp.DamagedPrivate = cleanMaskScores(cp.DamagedPrivate)
 	cp.DamagedOverlap = cleanMaskScores(cp.DamagedOverlap)
@@ -294,52 +285,53 @@ func (r WorldPairedRow) normalized() WorldPairedRow {
 	return cp
 }
 
+func (r WorldPairedRow) normalizedAny() any { return r.normalized() }
+
 // Validate checks identifiers, split metadata, finite bounds, and cost ledgers.
 func (r WorldPairedRow) Validate() error {
-	norm := r.normalized()
-	if norm.Schema != WorldPairedRowSchema {
-		return fmt.Errorf("%w: unexpected schema %q", ErrInvalidRow, norm.Schema)
+	if r.Schema != WorldPairedRowSchema {
+		return fmt.Errorf("%w: unexpected schema %q", ErrInvalidRow, r.Schema)
 	}
-	if !spec.IsValidID(norm.WorldID) || !spec.IsValidID(norm.FamilyID) {
-		return fmt.Errorf("%w: invalid world_id %q or family_id %q", ErrInvalidRow, norm.WorldID, norm.FamilyID)
+	if !spec.IsValidID(r.WorldID) || !spec.IsValidID(r.FamilyID) {
+		return fmt.Errorf("%w: invalid world_id %q or family_id %q", ErrInvalidRow, r.WorldID, r.FamilyID)
 	}
-	if norm.EpisodeID != "" && !spec.IsValidID(norm.EpisodeID) {
-		return fmt.Errorf("%w: invalid episode_id %q", ErrInvalidRow, norm.EpisodeID)
+	if r.EpisodeID != "" && !spec.IsValidID(r.EpisodeID) {
+		return fmt.Errorf("%w: invalid episode_id %q", ErrInvalidRow, r.EpisodeID)
 	}
-	if !norm.Split.Valid() {
-		return fmt.Errorf("%w: invalid split %q", spec.ErrInvalidSplit, norm.Split)
+	if !r.Split.Valid() {
+		return fmt.Errorf("%w: invalid split %q", spec.ErrInvalidSplit, r.Split)
 	}
-	if norm.SceneFamily != "" && !spec.IsValidID(norm.SceneFamily) {
-		return fmt.Errorf("%w: invalid scene_family %q", ErrInvalidRow, norm.SceneFamily)
+	if r.SceneFamily != "" && !spec.IsValidID(r.SceneFamily) {
+		return fmt.Errorf("%w: invalid scene_family %q", ErrInvalidRow, r.SceneFamily)
 	}
-	if norm.Stratum == "" || !spec.IsValidID(norm.Stratum) {
-		return fmt.Errorf("%w: invalid stratum %q", ErrInvalidRow, norm.Stratum)
+	if r.Stratum == "" || !spec.IsValidID(r.Stratum) {
+		return fmt.Errorf("%w: invalid stratum %q", ErrInvalidRow, r.Stratum)
 	}
-	if math.IsNaN(norm.Weight) || math.IsInf(norm.Weight, 0) || norm.Weight <= 0 {
-		return fmt.Errorf("%w: invalid weight %v", ErrInvalidRow, norm.Weight)
+	if math.IsNaN(r.Weight) || math.IsInf(r.Weight, 0) || r.Weight <= 0 {
+		return fmt.Errorf("%w: invalid weight %v", ErrInvalidRow, r.Weight)
 	}
-	if norm.WorldSeed != 0 {
-		if err := synth.ValidateSplitSeed(norm.Split, norm.WorldSeed); err != nil {
+	if r.WorldSeed != 0 {
+		if err := synth.ValidateSplitSeed(r.Split, r.WorldSeed); err != nil {
 			return err
 		}
 	}
-	if norm.NoiseRegime != "" && !norm.NoiseRegime.Valid() {
-		return fmt.Errorf("%w: invalid noise_regime %q", ErrInvalidRow, norm.NoiseRegime)
+	if r.NoiseRegime != "" && !r.NoiseRegime.Valid() {
+		return fmt.Errorf("%w: invalid noise_regime %q", ErrInvalidRow, r.NoiseRegime)
 	}
-	if norm.OfflineSlot != "" && !norm.OfflineSlot.IsNeighborhoodSlot() {
-		return fmt.Errorf("%w: invalid offline_slot %q", ErrInvalidRow, norm.OfflineSlot)
+	if r.OfflineSlot != "" && !r.OfflineSlot.IsNeighborhoodSlot() {
+		return fmt.Errorf("%w: invalid offline_slot %q", ErrInvalidRow, r.OfflineSlot)
 	}
-	if norm.DamagedCellsEvaluated < 0 {
-		return fmt.Errorf("%w: negative damaged_cells_evaluated %d", ErrInvalidRow, norm.DamagedCellsEvaluated)
+	if r.DamagedCellsEvaluated < 0 {
+		return fmt.Errorf("%w: negative damaged_cells_evaluated %d", ErrInvalidRow, r.DamagedCellsEvaluated)
 	}
 	for _, pair := range []struct {
 		name   string
 		scores [stats.MaskCount]float64
 	}{
-		{"damaged_private", norm.DamagedPrivate},
-		{"damaged_overlap", norm.DamagedOverlap},
-		{"clean_private", norm.CleanPrivate},
-		{"clean_overlap", norm.CleanOverlap},
+		{"damaged_private", r.DamagedPrivate},
+		{"damaged_overlap", r.DamagedOverlap},
+		{"clean_private", r.CleanPrivate},
+		{"clean_overlap", r.CleanOverlap},
 	} {
 		if err := stats.ValidatePercentageScores(pair.scores); err != nil {
 			return fmt.Errorf("%w (%s): %v", ErrInvalidRow, pair.name, err)
@@ -349,30 +341,30 @@ func (r WorldPairedRow) Validate() error {
 		name string
 		val  float64
 	}{
-		{"sparse_competitor_score", norm.SparseCompetitorScore},
-		{"sparse_competitor_clean_score", norm.SparseCompetitorCleanScore},
-		{"repeated_reader_score", norm.RepeatedReaderScore},
-		{"repeated_reader_clean_score", norm.RepeatedReaderCleanScore},
-		{"repeated_reader_unsupported_rate", norm.RepeatedReaderUnsupportedRate},
-		{"post_damage_useful_rate_overlap", norm.PostDamageUsefulRateOverlap},
-		{"post_damage_useful_rate_private", norm.PostDamageUsefulRatePrivate},
-		{"unsupported_answer_rate_overlap", norm.UnsupportedAnswerRateOverlap},
-		{"unsupported_answer_rate_private", norm.UnsupportedAnswerRatePrivate},
-		{"unsupported_answer_rate_clean_overlap", norm.UnsupportedAnswerRateCleanOverlap},
-		{"unsupported_answer_rate_clean_private", norm.UnsupportedAnswerRateCleanPrivate},
-		{"safe_abstention_rate_overlap", norm.SafeAbstentionRateOverlap},
-		{"safe_abstention_rate_private", norm.SafeAbstentionRatePrivate},
+		{"sparse_competitor_score", r.SparseCompetitorScore},
+		{"sparse_competitor_clean_score", r.SparseCompetitorCleanScore},
+		{"repeated_reader_score", r.RepeatedReaderScore},
+		{"repeated_reader_clean_score", r.RepeatedReaderCleanScore},
+		{"repeated_reader_unsupported_rate", r.RepeatedReaderUnsupportedRate},
+		{"post_damage_useful_rate_overlap", r.PostDamageUsefulRateOverlap},
+		{"post_damage_useful_rate_private", r.PostDamageUsefulRatePrivate},
+		{"unsupported_answer_rate_overlap", r.UnsupportedAnswerRateOverlap},
+		{"unsupported_answer_rate_private", r.UnsupportedAnswerRatePrivate},
+		{"unsupported_answer_rate_clean_overlap", r.UnsupportedAnswerRateCleanOverlap},
+		{"unsupported_answer_rate_clean_private", r.UnsupportedAnswerRateCleanPrivate},
+		{"safe_abstention_rate_overlap", r.SafeAbstentionRateOverlap},
+		{"safe_abstention_rate_private", r.SafeAbstentionRatePrivate},
 	} {
 		if err := validatePct(pair.name, pair.val); err != nil {
 			return err
 		}
 	}
-	if norm.SparseCompetitorID != "" {
-		if _, ok := sparseFourControlGraphByID[norm.SparseCompetitorID]; !ok {
-			return fmt.Errorf("%w: sparse_competitor_id %q is not a 1..5 edge 4-control graph", ErrInvalidRow, norm.SparseCompetitorID)
+	if r.SparseCompetitorID != "" {
+		if _, ok := sparseFourControlGraphByID[r.SparseCompetitorID]; !ok {
+			return fmt.Errorf("%w: sparse_competitor_id %q is not a 1..5 edge 4-control graph", ErrInvalidRow, r.SparseCompetitorID)
 		}
 	}
-	for id, val := range norm.SparseFourControlScores {
+	for id, val := range r.SparseFourControlScores {
 		if _, ok := sparseFourControlGraphByID[id]; !ok {
 			return fmt.Errorf("%w: sparse graph key %q is not a 1..5 edge 4-control graph", ErrInvalidRow, id)
 		}
@@ -380,7 +372,7 @@ func (r WorldPairedRow) Validate() error {
 			return err
 		}
 	}
-	for key, comp := range norm.SimpleCompetitors {
+	for key, comp := range r.SimpleCompetitors {
 		if comp.Name != key {
 			return fmt.Errorf("%w: simple_competitors key %q != name %q", ErrInvalidRow, key, comp.Name)
 		}
@@ -392,42 +384,42 @@ func (r WorldPairedRow) Validate() error {
 		name string
 		val  float64
 	}{
-		{"delivered_exchanges_overlap", norm.DeliveredExchangesOverlap},
-		{"delivered_exchanges_private", norm.DeliveredExchangesPrivate},
-		{"pre_damage_retention_overlap", norm.PreDamageRetentionOverlap},
-		{"pre_damage_retention_private", norm.PreDamageRetentionPrivate},
-		{"distinct_source_roots_overlap", norm.DistinctSourceRootsOverlap},
-		{"distinct_source_roots_private", norm.DistinctSourceRootsPrivate},
-		{"lost_service_overlap", norm.LostServiceOverlap},
-		{"lost_service_private", norm.LostServicePrivate},
-		{"windowed_deficit_overlap", norm.WindowedDeficitOverlap},
-		{"windowed_deficit_private", norm.WindowedDeficitPrivate},
+		{"delivered_exchanges_overlap", r.DeliveredExchangesOverlap},
+		{"delivered_exchanges_private", r.DeliveredExchangesPrivate},
+		{"pre_damage_retention_overlap", r.PreDamageRetentionOverlap},
+		{"pre_damage_retention_private", r.PreDamageRetentionPrivate},
+		{"distinct_source_roots_overlap", r.DistinctSourceRootsOverlap},
+		{"distinct_source_roots_private", r.DistinctSourceRootsPrivate},
+		{"lost_service_overlap", r.LostServiceOverlap},
+		{"lost_service_private", r.LostServicePrivate},
+		{"windowed_deficit_overlap", r.WindowedDeficitOverlap},
+		{"windowed_deficit_private", r.WindowedDeficitPrivate},
 	} {
 		if err := validateNonNegFinite(pair.name, pair.val); err != nil {
 			return err
 		}
 	}
-	if err := validateFinite("healthy_service_drop", norm.HealthyServiceDrop); err != nil {
+	if err := validateFinite("healthy_service_drop", r.HealthyServiceDrop); err != nil {
 		return err
 	}
-	if err := validateFinite("unsupported_rate_rise", norm.UnsupportedRateRise); err != nil {
+	if err := validateFinite("unsupported_rate_rise", r.UnsupportedRateRise); err != nil {
 		return err
 	}
-	if norm.SafeAbstentionCountOverlap < 0 || norm.SafeAbstentionCountPrivate < 0 ||
-		norm.Trials < 0 || norm.UnsafeFailures < 0 || norm.IncompleteCount < 0 {
+	if r.SafeAbstentionCountOverlap < 0 || r.SafeAbstentionCountPrivate < 0 ||
+		r.Trials < 0 || r.UnsafeFailures < 0 || r.IncompleteCount < 0 {
 		return fmt.Errorf("%w: negative diagnostic/trial/failure count", ErrInvalidRow)
 	}
-	if norm.UnsafeFailures > norm.Trials && norm.Trials > 0 {
-		return fmt.Errorf("%w: unsafe_failures %d exceeds trials %d", ErrInvalidRow, norm.UnsafeFailures, norm.Trials)
+	if r.UnsafeFailures > r.Trials && r.Trials > 0 {
+		return fmt.Errorf("%w: unsafe_failures %d exceeds trials %d", ErrInvalidRow, r.UnsafeFailures, r.Trials)
 	}
-	if norm.Trials == 0 && norm.UnsafeFailures > 0 {
-		return fmt.Errorf("%w: unsafe_failures %d with zero trials", ErrInvalidRow, norm.UnsafeFailures)
+	if r.Trials == 0 && r.UnsafeFailures > 0 {
+		return fmt.Errorf("%w: unsafe_failures %d with zero trials", ErrInvalidRow, r.UnsafeFailures)
 	}
 	for _, cs := range []CostSummary{
-		norm.JointOverlapCost,
-		norm.JointPrivateCost,
-		norm.SparseCompetitorCost,
-		norm.RepeatedReaderCost,
+		r.JointOverlapCost,
+		r.JointPrivateCost,
+		r.SparseCompetitorCost,
+		r.RepeatedReaderCost,
 	} {
 		if err := cs.Validate(); err != nil {
 			return err
@@ -760,6 +752,7 @@ func WorldPairedRowCSVHeader() []string {
 	for _, g := range sparseFourControlGraphs {
 		header = append(header, "sparse_"+g.DesignID)
 	}
+	header = append(header, "simple_competitors_json")
 	return header
 }
 
@@ -844,6 +837,15 @@ func WriteWorldPairedRowsCSV(w io.Writer, rows []WorldPairedRow) error {
 			} else {
 				rec = append(rec, "")
 			}
+		}
+		if len(r.SimpleCompetitors) == 0 {
+			rec = append(rec, "")
+		} else {
+			scBytes, err := spec.CanonicalJSON(r.SimpleCompetitors)
+			if err != nil {
+				return err
+			}
+			rec = append(rec, string(scBytes))
 		}
 		if err := cw.Write(rec); err != nil {
 			return err
@@ -1104,6 +1106,16 @@ func parseCSVRecord(rec []string) (WorldPairedRow, error) {
 	}
 	if len(sparseScores) > 0 {
 		row.SparseFourControlScores = sparseScores
+	}
+	rawSC := nextStr()
+	if rawSC != "" {
+		var simpleComps map[string]SimpleCompetitorMetrics
+		if err := spec.DecodeCanonical([]byte(rawSC), &simpleComps); err != nil {
+			return WorldPairedRow{}, fmt.Errorf("%w: parse simple_competitors_json: %v", ErrInvalidRow, err)
+		}
+		if len(simpleComps) > 0 {
+			row.SimpleCompetitors = simpleComps
+		}
 	}
 	if err := row.Validate(); err != nil {
 		return WorldPairedRow{}, err

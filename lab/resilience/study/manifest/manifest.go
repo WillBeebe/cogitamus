@@ -545,6 +545,17 @@ func (m ConfirmationManifest) VerifyFrozenForConfirmation() error {
 		return fmt.Errorf("%w: power plan did not achieve >=90%% joint power (achieved=%v selected_n=%d)",
 			ErrManifestTampered, m.PowerPlan.AchievedTargetPower, m.PowerPlan.SelectedN)
 	}
+	selectedPowerOK := false
+	for _, c := range m.PowerPlan.Candidates {
+		if c.SampleSizeN == m.PowerPlan.SelectedN {
+			selectedPowerOK = c.MeetsTargetPower && c.JointPower >= m.PowerPlan.TargetPower
+			break
+		}
+	}
+	if !selectedPowerOK {
+		return fmt.Errorf("%w: power plan selected_n=%d missing or underpowered in candidates",
+			ErrManifestTampered, m.PowerPlan.SelectedN)
+	}
 	if m.Splits.Confirmation.WorldCount != m.PowerPlan.SelectedN {
 		return fmt.Errorf("%w: confirmation split world_count=%d != power selected_n=%d",
 			ErrManifestTampered, m.Splits.Confirmation.WorldCount, m.PowerPlan.SelectedN)
@@ -628,20 +639,13 @@ func FreezeConfirmationManifest(selectionRows []WorldPairedRow, cfg ManifestFree
 		return ConfirmationManifest{}, err
 	}
 
-	uncCfg := cfg.UncertaintyConfig
-	if uncCfg.Resamples == 0 {
-		uncCfg = DefaultUncertaintyConfig()
-	}
+	uncCfg := normalizeUncertaintyConfig(cfg.UncertaintyConfig)
 	unc, err := EvaluateStudyUncertainty(selectionRows, uncCfg, &frozen)
 	if err != nil {
 		return ConfirmationManifest{}, err
 	}
 
-	pwrCfg := cfg.PowerConfig
-	if len(pwrCfg.CandidateSampleSizes) == 0 && pwrCfg.TrialsPerN == 0 {
-		pwrCfg = DefaultPowerSimulationConfig()
-	}
-	pwr, err := RunBlockPowerSimulation(selectionRows, pwrCfg)
+	pwr, err := RunBlockPowerSimulation(selectionRows, cfg.PowerConfig)
 	if err != nil {
 		return ConfirmationManifest{}, err
 	}
@@ -650,12 +654,7 @@ func FreezeConfirmationManifest(selectionRows []WorldPairedRow, cfg ManifestFree
 			ErrInvalidPowerConfig, pwr.TargetPower*100.0)
 	}
 
-	budCfg := cfg.BudgetConfig
-	if budCfg.ExecutionsPerTrace == 0 {
-		budCfg = DefaultPaidCallBudgetConfig(pwr.SelectedN)
-	} else {
-		budCfg.WorldsN = pwr.SelectedN
-	}
+	budCfg := normalizePaidCallBudgetConfigForManifest(cfg.BudgetConfig, pwr.SelectedN)
 	paidBound, err := CalculatePkg08PaidCallBound(budCfg)
 	if err != nil {
 		return ConfirmationManifest{}, err

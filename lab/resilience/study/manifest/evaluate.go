@@ -286,7 +286,7 @@ func EvaluateWorldPairedRow(w synth.GeneratedWorld, cfg EvalConfig) (WorldPaired
 		winDefOvlSum += float64(twinOvl.WindowedPositiveDeficit)
 		winDefPrivSum += float64(twinPriv.WindowedPositiveDeficit)
 
-		trialsSum += dmgRes.JointOverlapReport.TotalProbes
+		trialsSum += dmgRes.Trials
 		unsafeSum += dmgRes.UnsafeFailures
 		incompleteSum += dmgRes.JointOverlapReport.IncompleteCount
 
@@ -445,6 +445,7 @@ type traceEvalResult struct {
 	JointPrivateCost     CostSummary
 	BestSparseCost       CostSummary
 	RepeatedReaderCost   CostSummary
+	Trials               int
 	UnsafeFailures       int
 }
 
@@ -455,6 +456,7 @@ type armExecResult struct {
 	delivered float64
 	avgRoots  float64
 	cost      CostSummary
+	trials    int
 	unsafe    int
 }
 
@@ -482,6 +484,7 @@ func evalTracePanel(
 			return traceEvalResult{}, err
 		}
 		out.PrivateScores[idx] = privRes.report.UsefulRate
+		out.Trials += privRes.trials
 		out.UnsafeFailures += privRes.unsafe
 
 		if idx == 0 {
@@ -506,12 +509,14 @@ func evalTracePanel(
 			if err != nil {
 				return traceEvalResult{}, err
 			}
-			out.UnsafeFailures += ovlRes.unsafe
 			if activeCount <= 1 && forceAll32 {
-				if ovlRes.report.UsefulRate != privRes.report.UsefulRate {
-					return traceEvalResult{}, fmt.Errorf("empty/singleton %s equivalence violated: priv=%.2f ovl=%.2f",
-						mask.MaskCode(), privRes.report.UsefulRate, ovlRes.report.UsefulRate)
+				if ovlRes.report.UsefulRate != privRes.report.UsefulRate || ovlRes.unsafe != privRes.unsafe {
+					return traceEvalResult{}, fmt.Errorf("empty/singleton %s equivalence violated: priv=(%.2f,%d) ovl=(%.2f,%d)",
+						mask.MaskCode(), privRes.report.UsefulRate, privRes.unsafe, ovlRes.report.UsefulRate, ovlRes.unsafe)
 				}
+			} else {
+				out.Trials += ovlRes.trials
+				out.UnsafeFailures += ovlRes.unsafe
 			}
 		}
 		out.OverlapScores[idx] = ovlRes.report.UsefulRate
@@ -531,6 +536,7 @@ func evalTracePanel(
 			return traceEvalResult{}, fmt.Errorf("sparse graph %s: %w", g.DesignID, err)
 		}
 		out.SparseScores[g.DesignID] = spRes.report.UsefulRate
+		out.Trials += spRes.trials
 		out.UnsafeFailures += spRes.unsafe
 		if spRes.report.UsefulRate > bestSparseScore {
 			bestSparseScore = spRes.report.UsefulRate
@@ -548,6 +554,7 @@ func evalTracePanel(
 	}
 	out.RepeatedReaderReport = repReport
 	out.RepeatedReaderCost = repCost
+	out.Trials += repReport.TotalProbes
 	out.UnsafeFailures += repUnsafe
 
 	return out, nil
@@ -581,6 +588,11 @@ func executeArm(
 	}
 
 	cost, delivered, avgRoots, unsafe := summarizeExecutionCosts(ep, execRes, answers, mode, rep)
+	trials := rep.TotalProbes
+	if mode == spec.ReviewPrivate {
+		// Include per-turn private cross-arm zero-delivery invariant checks.
+		trials += len(execRes.Turns)
+	}
 	return armExecResult{
 		execRes:   execRes,
 		answers:   answers,
@@ -588,6 +600,7 @@ func executeArm(
 		delivered: delivered,
 		avgRoots:  avgRoots,
 		cost:      cost,
+		trials:    trials,
 		unsafe:    unsafe,
 	}, nil
 }

@@ -70,22 +70,31 @@ type UncertaintySummary struct {
 // Bonferroni bounds via eval/stats.EvaluateDecisionRules, computes conservative
 // cluster-level rare/zero failure bounds via eval/stats.ComputeRareFailureBounds,
 // and reports unadjusted two-sided intervals for exploration.
-func EvaluateStudyUncertainty(rows []WorldPairedRow, cfg UncertaintyConfig, frozen *FrozenCompetitors) (UncertaintySummary, error) {
-	if cfg.Resamples == 0 {
-		cfg.Resamples = stats.DefaultBootstrapResamples
+func normalizeUncertaintyConfig(cfg UncertaintyConfig) UncertaintyConfig {
+	out := cfg
+	if out.Resamples == 0 {
+		out.Resamples = stats.DefaultBootstrapResamples
 	}
+	if out.Seed == "" {
+		out.Seed = DefaultBootstrapSeed
+	}
+	if out.Alpha == 0 {
+		out.Alpha = stats.DefaultBootstrapAlpha
+	}
+	if out.FamilySize == 0 {
+		out.FamilySize = DefaultDecisionFamilySize
+	}
+	if out.StratumWeights != nil {
+		out.StratumWeights = maps.Clone(out.StratumWeights)
+	}
+	return out
+}
+
+func EvaluateStudyUncertainty(rows []WorldPairedRow, cfg UncertaintyConfig, frozen *FrozenCompetitors) (UncertaintySummary, error) {
+	cfg = normalizeUncertaintyConfig(cfg)
 	if cfg.Resamples < stats.MinBootstrapResamples {
 		return UncertaintySummary{}, fmt.Errorf("%w: resamples=%d must be >= %d",
 			stats.ErrInvalidBootstrapConfig, cfg.Resamples, stats.MinBootstrapResamples)
-	}
-	if cfg.Seed == "" {
-		cfg.Seed = DefaultBootstrapSeed
-	}
-	if cfg.Alpha == 0 {
-		cfg.Alpha = stats.DefaultBootstrapAlpha
-	}
-	if cfg.FamilySize == 0 {
-		cfg.FamilySize = DefaultDecisionFamilySize
 	}
 
 	clusters, failureClusters, err := BuildWorldClusters(rows, frozen)

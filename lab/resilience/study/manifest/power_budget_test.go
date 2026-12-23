@@ -393,4 +393,85 @@ func TestPkg08PaidCallUpperBoundCalculator(t *testing.T) {
 	if math.IsNaN(b27.EstimatedMaxUSD) || b27.EstimatedMaxUSD <= 0 {
 		t.Fatalf("expected positive finite EstimatedMaxUSD, got %v", b27.EstimatedMaxUSD)
 	}
+
+	// 4. Reject PaidCallUpperBound tampering: negative counts, over-cap dimensions, unpaid flag mismatch.
+	caps := spec.DefaultBudgets()
+	t.Run("reject_negative_and_overcap_paid_call_upper_bound", func(t *testing.T) {
+		cases := []struct {
+			name   string
+			mutate func(*manifest.PaidCallUpperBound)
+		}{
+			{
+				name: "negative_paid_observer_zero_totals_repro",
+				mutate: func(b *manifest.PaidCallUpperBound) {
+					b.PaidObserverCallsPerWorld = -620
+					b.PaidCallsPerWorld = 0
+					b.TotalCallCeiling = 0
+					b.MaxTotalInputTokens = 0
+					b.MaxTotalOutputTokens = 0
+					b.MaxTotalTokens = 0
+				},
+			},
+			{
+				name: "negative_sparse_baseline",
+				mutate: func(b *manifest.PaidCallUpperBound) {
+					b.SparseCompetitorCallsPerWorld = -20
+					b.RepeatedReaderCallsPerWorld = 100
+				},
+			},
+			{
+				name: "probes_exceed_cap",
+				mutate: func(b *manifest.PaidCallUpperBound) {
+					b.ProbesPerWorld = caps.MaxProbes + 1
+					b.FreshReaderCallsPerWorld = b.ExecutionsPerTrace * b.ProbesPerWorld * b.PairedTracesPerWorld
+					b.TotalFreshReaderCalls = b.WorldsN * b.FreshReaderCallsPerWorld
+				},
+			},
+			{
+				name: "turns_exceed_cap",
+				mutate: func(b *manifest.PaidCallUpperBound) {
+					b.TurnsPerTrace = caps.MaxObservations + 1
+				},
+			},
+			{
+				name: "observer_streams_exceed_cap",
+				mutate: func(b *manifest.PaidCallUpperBound) {
+					b.ObserverStreamsPerTrace = caps.MaxSlots + 1
+				},
+			},
+			{
+				name: "observers_unpaid_but_nonzero",
+				mutate: func(b *manifest.PaidCallUpperBound) {
+					b.ObserversPaid = false
+					b.PaidObserverCallsPerWorld = b.LogicalObserverCallsPerWorld
+					b.PaidCallsPerWorld += b.LogicalObserverCallsPerWorld
+					b.TotalCallCeiling = b.WorldsN * b.PaidCallsPerWorld
+					b.MaxTotalInputTokens = int64(b.TotalCallCeiling) * int64(b.MaxInputTokensPerCall)
+					b.MaxTotalOutputTokens = int64(b.TotalCallCeiling) * int64(b.MaxOutputTokensPerCall)
+					b.MaxTotalTokens = b.MaxTotalInputTokens + b.MaxTotalOutputTokens
+				},
+			},
+			{
+				name: "controls_unpaid_but_nonzero",
+				mutate: func(b *manifest.PaidCallUpperBound) {
+					b.ControlsPaid = false
+					b.PaidControlCallsPerWorld = b.LogicalControlCallsPerWorld
+					b.PaidCallsPerWorld += b.LogicalControlCallsPerWorld
+					b.TotalCallCeiling = b.WorldsN * b.PaidCallsPerWorld
+					b.MaxTotalInputTokens = int64(b.TotalCallCeiling) * int64(b.MaxInputTokensPerCall)
+					b.MaxTotalOutputTokens = int64(b.TotalCallCeiling) * int64(b.MaxOutputTokensPerCall)
+					b.MaxTotalTokens = b.MaxTotalInputTokens + b.MaxTotalOutputTokens
+				},
+			},
+		}
+		for _, tc := range cases {
+			t.Run(tc.name, func(t *testing.T) {
+				bad := b27
+				tc.mutate(&bad)
+				if err := bad.Validate(); err == nil {
+					t.Fatalf("%s: expected Validate() to fail, got nil", tc.name)
+				}
+			})
+		}
+	})
 }

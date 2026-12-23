@@ -143,7 +143,7 @@ type PowerSimulationResult struct {
 	AchievedTargetPower bool                      `json:"achieved_target_power"`
 }
 
-// Validate checks structural integrity of PowerSimulationResult.
+// Validate verifies structural integrity of PowerSimulationResult.
 func (p PowerSimulationResult) Validate() error {
 	if p.TrialsPerN < MinPowerTrialsPerN {
 		return fmt.Errorf("%w: trials_per_n=%d < %d", ErrInvalidPowerConfig, p.TrialsPerN, MinPowerTrialsPerN)
@@ -165,6 +165,64 @@ func (p PowerSimulationResult) Validate() error {
 	}
 	if p.PilotClusterCount <= 0 || len(p.PilotStrata) == 0 || len(p.Candidates) == 0 {
 		return fmt.Errorf("%w: empty pilot or candidates in power result", ErrInvalidPowerConfig)
+	}
+	seenN := make(map[int]struct{}, len(p.Candidates))
+	var selectedCand *SampleSizePowerEstimate
+	for i := range p.Candidates {
+		c := p.Candidates[i]
+		if c.SampleSizeN < 2 {
+			return fmt.Errorf("%w: candidate sample_size_n=%d must be >= 2", ErrInvalidPowerConfig, c.SampleSizeN)
+		}
+		if _, dup := seenN[c.SampleSizeN]; dup {
+			return fmt.Errorf("%w: duplicate candidate sample_size_n=%d", ErrInvalidPowerConfig, c.SampleSizeN)
+		}
+		seenN[c.SampleSizeN] = struct{}{}
+		for _, pair := range []struct {
+			name string
+			val  float64
+		}{
+			{"joint_power", c.JointPower},
+			{"surplus_overlap_power", c.SurplusOverlapPower},
+			{"overlap_gain_power", c.OverlapGainPower},
+			{"damage_advantage_power", c.DamageAdvantagePower},
+			{"healthy_non_inferior_power", c.HealthyNonInferiorPower},
+			{"unsupported_non_worse_power", c.UnsupportedNonWorsePower},
+		} {
+			if math.IsNaN(pair.val) || math.IsInf(pair.val, 0) || pair.val < 0 || pair.val > 1 {
+				return fmt.Errorf("%w: candidate N=%d %s=%v outside [0,1]", ErrInvalidPowerConfig, c.SampleSizeN, pair.name, pair.val)
+			}
+		}
+		for _, pair := range []struct {
+			name string
+			val  float64
+		}{
+			{"mean_surplus_overlap", c.MeanSurplusOverlap},
+			{"mean_overlap_gain", c.MeanOverlapGain},
+			{"mean_damage_advantage", c.MeanDamageAdvantage},
+			{"mean_healthy_service_drop", c.MeanHealthyServiceDrop},
+			{"mean_unsupported_rate_rise", c.MeanUnsupportedRateRise},
+		} {
+			if err := validateFinite(pair.name, pair.val); err != nil {
+				return err
+			}
+		}
+		if c.MeetsTargetPower != (c.JointPower >= p.TargetPower) {
+			return fmt.Errorf("%w: candidate N=%d meets_target_power=%v contradicts joint_power=%v vs target_power=%v",
+				ErrInvalidPowerConfig, c.SampleSizeN, c.MeetsTargetPower, c.JointPower, p.TargetPower)
+		}
+		if c.SampleSizeN == p.SelectedN {
+			cp := c
+			selectedCand = &cp
+		}
+	}
+	if p.AchievedTargetPower {
+		if p.SelectedN <= 0 || selectedCand == nil {
+			return fmt.Errorf("%w: selected_n=%d not found in candidates", ErrInvalidPowerConfig, p.SelectedN)
+		}
+		if !selectedCand.MeetsTargetPower || selectedCand.JointPower < p.TargetPower {
+			return fmt.Errorf("%w: selected_n=%d does not meet target power %.3f (joint_power=%.3f, meets=%v)",
+				ErrInvalidPowerConfig, p.SelectedN, p.TargetPower, selectedCand.JointPower, selectedCand.MeetsTargetPower)
+		}
 	}
 	return nil
 }
@@ -933,19 +991,9 @@ func CalculatePkg08PaidCallBound(cfg PaidCallBudgetConfig) (PaidCallUpperBound, 
 		return PaidCallUpperBound{}, fmt.Errorf("%w: invalid cost_per_1k_tokens_usd=%v", ErrInvalidBudgetConfig, cfg.CostPer1KTokensUSD)
 	}
 
-	collapse, err := stats.EvaluateLogicalCollapse()
+	activeControlSlotsPerTurn, err := activeControlSlotsForExecutions(cfg.ExecutionsPerTrace)
 	if err != nil {
 		return PaidCallUpperBound{}, err
-	}
-	activeControlSlotsPerTurn := 0
-	if cfg.ExecutionsPerTrace == stats.DistinctEndpointCount {
-		for _, g := range collapse.DistinctExecutions {
-			activeControlSlotsPerTurn += g.ActiveCount
-		}
-	} else {
-		for _, cond := range collapse.Conditions {
-			activeControlSlotsPerTurn += countMaskBits(stats.MaskIndex(cond.Mask))
-		}
 	}
 
 	freshReaderPerWorld := cfg.ExecutionsPerTrace * probes * traces
@@ -1022,13 +1070,60 @@ func (b PaidCallUpperBound) Validate() error {
 	if b.ExecutionsPerTrace != stats.DistinctEndpointCount && b.ExecutionsPerTrace != stats.LogicalConditionCount {
 		return fmt.Errorf("%w: executions_per_trace=%d must be 27 or 32", ErrInvalidManifest, b.ExecutionsPerTrace)
 	}
-	if b.ProbesPerWorld <= 0 || b.PairedTracesPerWorld < 2 || b.TurnsPerTrace <= 0 || b.ObserverStreamsPerTrace <= 0 {
-		return fmt.Errorf("%w: invalid probe/trace/turn/observer dimensions in paid call budget", ErrInvalidManifest)
+	if b.ProbesPerWorld <= 0 || b.ProbesPerWorld > caps.MaxProbes {
+		return fmt.Errorf("%w: probes_per_world=%d outside [1..%d]", ErrInvalidManifest, b.ProbesPerWorld, caps.MaxProbes)
+	}
+	if b.PairedTracesPerWorld < 2 {
+		return fmt.Errorf("%w: paired_traces_per_world=%d must be >= 2", ErrInvalidManifest, b.PairedTracesPerWorld)
+	}
+	if b.TurnsPerTrace <= 0 || b.TurnsPerTrace > caps.MaxObservations {
+		return fmt.Errorf("%w: turns_per_trace=%d outside [1..%d]", ErrInvalidManifest, b.TurnsPerTrace, caps.MaxObservations)
+	}
+	if b.ObserverStreamsPerTrace <= 0 || b.ObserverStreamsPerTrace > caps.MaxSlots {
+		return fmt.Errorf("%w: observer_streams_per_trace=%d outside [1..%d]", ErrInvalidManifest, b.ObserverStreamsPerTrace, caps.MaxSlots)
 	}
 	wantFresh := b.ExecutionsPerTrace * b.ProbesPerWorld * b.PairedTracesPerWorld
 	if b.FreshReaderCallsPerWorld != wantFresh || b.TotalFreshReaderCalls != b.WorldsN*wantFresh {
 		return fmt.Errorf("%w: fresh reader call count mismatch (got %d/world, total %d; want %d/world, total %d)",
 			ErrInvalidManifest, b.FreshReaderCallsPerWorld, b.TotalFreshReaderCalls, wantFresh, b.WorldsN*wantFresh)
+	}
+	if b.LogicalObserverCallsPerWorld < 0 || b.PaidObserverCallsPerWorld < 0 ||
+		b.LogicalControlCallsPerWorld < 0 || b.PaidControlCallsPerWorld < 0 ||
+		b.SparseCompetitorCallsPerWorld < 0 || b.RepeatedReaderCallsPerWorld < 0 ||
+		b.ExtraBaselineCallsPerWorld < 0 || b.BaselineCallsPerWorld < 0 ||
+		b.PaidCallsPerWorld < 0 || b.TotalLogicalInvocationsPerWorld < 0 ||
+		b.TotalCallCeiling < 0 {
+		return fmt.Errorf("%w: negative call count in paid call budget", ErrInvalidManifest)
+	}
+	wantLogicalObs := b.ObserverStreamsPerTrace * b.TurnsPerTrace * b.PairedTracesPerWorld
+	if b.LogicalObserverCallsPerWorld != wantLogicalObs {
+		return fmt.Errorf("%w: logical_observer_calls_per_world %d != %d",
+			ErrInvalidManifest, b.LogicalObserverCallsPerWorld, wantLogicalObs)
+	}
+	wantPaidObs := 0
+	if b.ObserversPaid {
+		wantPaidObs = wantLogicalObs
+	}
+	if b.PaidObserverCallsPerWorld != wantPaidObs {
+		return fmt.Errorf("%w: paid_observer_calls_per_world %d != %d (observers_paid=%v)",
+			ErrInvalidManifest, b.PaidObserverCallsPerWorld, wantPaidObs, b.ObserversPaid)
+	}
+	activeControlSlotsPerTurn, err := activeControlSlotsForExecutions(b.ExecutionsPerTrace)
+	if err != nil {
+		return err
+	}
+	wantLogicalCtrl := activeControlSlotsPerTurn * 2 * b.TurnsPerTrace * b.PairedTracesPerWorld
+	if b.LogicalControlCallsPerWorld != wantLogicalCtrl {
+		return fmt.Errorf("%w: logical_control_calls_per_world %d != %d",
+			ErrInvalidManifest, b.LogicalControlCallsPerWorld, wantLogicalCtrl)
+	}
+	wantPaidCtrl := 0
+	if b.ControlsPaid {
+		wantPaidCtrl = wantLogicalCtrl
+	}
+	if b.PaidControlCallsPerWorld != wantPaidCtrl {
+		return fmt.Errorf("%w: paid_control_calls_per_world %d != %d (controls_paid=%v)",
+			ErrInvalidManifest, b.PaidControlCallsPerWorld, wantPaidCtrl, b.ControlsPaid)
 	}
 	if b.MaxRetries != 0 {
 		return fmt.Errorf("%w: max_retries=%d must be 0", spec.ErrBudgetExceeded, b.MaxRetries)
@@ -1046,10 +1141,74 @@ func (b PaidCallUpperBound) Validate() error {
 	if b.PaidCallsPerWorld != wantPaid || b.TotalCallCeiling != b.WorldsN*wantPaid {
 		return fmt.Errorf("%w: total_call_ceiling mismatch", ErrInvalidManifest)
 	}
-	if b.MaxTotalInputTokens != int64(b.TotalCallCeiling)*int64(b.MaxInputTokensPerCall) ||
+	wantLogical := b.FreshReaderCallsPerWorld + b.LogicalObserverCallsPerWorld + b.LogicalControlCallsPerWorld + b.BaselineCallsPerWorld
+	if b.TotalLogicalInvocationsPerWorld != wantLogical {
+		return fmt.Errorf("%w: total_logical_invocations_per_world %d != %d",
+			ErrInvalidManifest, b.TotalLogicalInvocationsPerWorld, wantLogical)
+	}
+	if b.MaxTotalInputTokens < 0 || b.MaxTotalOutputTokens < 0 || b.MaxTotalTokens < 0 ||
+		b.MaxTotalInputTokens != int64(b.TotalCallCeiling)*int64(b.MaxInputTokensPerCall) ||
 		b.MaxTotalOutputTokens != int64(b.TotalCallCeiling)*int64(b.MaxOutputTokensPerCall) ||
 		b.MaxTotalTokens != b.MaxTotalInputTokens+b.MaxTotalOutputTokens {
 		return fmt.Errorf("%w: total token ceiling mismatch", ErrInvalidManifest)
 	}
+	if math.IsNaN(b.EstimatedMaxUSD) || math.IsInf(b.EstimatedMaxUSD, 0) || b.EstimatedMaxUSD < 0 {
+		return fmt.Errorf("%w: invalid estimated_max_usd=%v", ErrInvalidManifest, b.EstimatedMaxUSD)
+	}
 	return nil
+}
+
+func activeControlSlotsForExecutions(execPerTrace int) (int, error) {
+	collapse, err := stats.EvaluateLogicalCollapse()
+	if err != nil {
+		return 0, err
+	}
+	activeControlSlotsPerTurn := 0
+	if execPerTrace == stats.DistinctEndpointCount {
+		for _, g := range collapse.DistinctExecutions {
+			activeControlSlotsPerTurn += g.ActiveCount
+		}
+	} else {
+		for _, cond := range collapse.Conditions {
+			activeControlSlotsPerTurn += countMaskBits(stats.MaskIndex(cond.Mask))
+		}
+	}
+	return activeControlSlotsPerTurn, nil
+}
+
+func normalizePaidCallBudgetConfigForManifest(cfg PaidCallBudgetConfig, worldsN int) PaidCallBudgetConfig {
+	caps := spec.DefaultBudgets()
+	out := cfg
+	out.WorldsN = worldsN
+	if out.ExecutionsPerTrace == 0 {
+		out.ExecutionsPerTrace = stats.DistinctEndpointCount
+	}
+	if out.ProbesPerWorld == 0 {
+		out.ProbesPerWorld = synth.NumProbes
+	}
+	if out.PairedTracesPerWorld == 0 {
+		out.PairedTracesPerWorld = 2
+	}
+	if out.TurnsPerTrace == 0 {
+		out.TurnsPerTrace = synth.NumTurns
+	}
+	if out.ObserverStreamsPerTrace == 0 {
+		out.ObserverStreamsPerTrace = synth.NumViews
+	}
+	if out.SparseCompetitorExecutions == 0 {
+		out.SparseCompetitorExecutions = 1
+	}
+	if out.RepeatedReaderVotesPerProbe == 0 {
+		out.RepeatedReaderVotesPerProbe = 3
+	}
+	if out.MaxInputTokensPerCall == 0 {
+		out.MaxInputTokensPerCall = caps.MaxInputTokens
+	}
+	if out.MaxOutputTokensPerCall == 0 {
+		out.MaxOutputTokensPerCall = caps.MaxOutputTokens
+	}
+	if out.MaxPeerBytesPerTurn == 0 {
+		out.MaxPeerBytesPerTurn = caps.MaxPeerBytes
+	}
+	return out
 }

@@ -32,8 +32,8 @@ func TestEvaluateWorldPairedRow12CellPrimaryAndExporters(t *testing.T) {
 	if row.DamagedCellsEvaluated != 12 {
 		t.Fatalf("DamagedCellsEvaluated = %d, want 12", row.DamagedCellsEvaluated)
 	}
-	if row.Trials != 120 {
-		t.Fatalf("Trials = %d, want 120 (12 cells x 10 probes)", row.Trials)
+	if row.Trials != 5592 {
+		t.Fatalf("Trials = %d, want 5592 (12 cells x 466 arm probe/leakage checks)", row.Trials)
 	}
 
 	// Empty and singleton masks (none, D, N, L, C) must match identically across private/overlap.
@@ -70,10 +70,17 @@ func TestEvaluateWorldPairedRow12CellPrimaryAndExporters(t *testing.T) {
 			row.JointOverlapCost.Retries, row.RepeatedReaderCost.Retries)
 	}
 
-	// Canonical JSON and SHA-256 Digest determinism.
+	// Canonical JSON and SHA-256 Digest determinism (including spec.CanonicalJSON parity).
 	canon1, err := row.CanonicalJSON()
 	if err != nil {
 		t.Fatalf("CanonicalJSON: %v", err)
+	}
+	specCanon, err := spec.CanonicalJSON(row)
+	if err != nil {
+		t.Fatalf("spec.CanonicalJSON(row): %v", err)
+	}
+	if !bytes.Equal(canon1, specCanon) {
+		t.Fatalf("spec.CanonicalJSON(row) != row.CanonicalJSON()")
 	}
 	dig1, err := row.Digest()
 	if err != nil {
@@ -87,6 +94,21 @@ func TestEvaluateWorldPairedRow12CellPrimaryAndExporters(t *testing.T) {
 		t.Fatalf("spec.DecodeCanonical(WorldPairedRow): %v", err)
 	}
 
+	// Empty Schema/Weight/FamilyID must fail Validate() and spec.CanonicalJSON() rather than silently defaulting.
+	missingSchema := row
+	missingSchema.Schema = ""
+	if err := missingSchema.Validate(); err == nil {
+		t.Fatal("expected empty Schema to fail Validate()")
+	}
+	if _, err := spec.CanonicalJSON(missingSchema); err == nil {
+		t.Fatal("expected empty Schema to fail spec.CanonicalJSON()")
+	}
+	zeroWeight := row
+	zeroWeight.Weight = 0
+	if err := zeroWeight.Validate(); err == nil {
+		t.Fatal("expected zero Weight to fail Validate()")
+	}
+
 	// Deterministic CSV export + round-trip + permutation invariance.
 	gw2, err := synth.GenerateWorld(spec.SplitSelection, 1)
 	if err != nil {
@@ -98,12 +120,24 @@ func TestEvaluateWorldPairedRow12CellPrimaryAndExporters(t *testing.T) {
 	if err != nil {
 		t.Fatalf("EvaluateWorldPairedRow(1): %v", err)
 	}
+	// Populate SimpleCompetitors on row2 to verify CSV exports and round-trips SimpleCompetitors losslessly.
+	row2WithSC := row2
+	row2WithSC.SimpleCompetitors = map[string]manifest.SimpleCompetitorMetrics{
+		"repeated_reader": {
+			Name:            "repeated_reader",
+			Description:     "3x-repeated-reader-majority",
+			DamagedScore:    row2.RepeatedReaderScore,
+			CleanScore:      row2.RepeatedReaderCleanScore,
+			UnsupportedRate: row2.RepeatedReaderUnsupportedRate,
+			Cost:            row2.RepeatedReaderCost,
+		},
+	}
 
-	csvA, err := manifest.FormatWorldPairedRowsCSV([]manifest.WorldPairedRow{row, row2})
+	csvA, err := manifest.FormatWorldPairedRowsCSV([]manifest.WorldPairedRow{row, row2WithSC})
 	if err != nil {
 		t.Fatalf("FormatWorldPairedRowsCSV(A): %v", err)
 	}
-	csvB, err := manifest.FormatWorldPairedRowsCSV([]manifest.WorldPairedRow{row2, row})
+	csvB, err := manifest.FormatWorldPairedRowsCSV([]manifest.WorldPairedRow{row2WithSC, row})
 	if err != nil {
 		t.Fatalf("FormatWorldPairedRowsCSV(B): %v", err)
 	}
@@ -117,7 +151,7 @@ func TestEvaluateWorldPairedRow12CellPrimaryAndExporters(t *testing.T) {
 	if len(parsedRows) != 2 {
 		t.Fatalf("parsed %d CSV rows, want 2", len(parsedRows))
 	}
-	for i, orig := range []manifest.WorldPairedRow{row, row2} {
+	for i, orig := range []manifest.WorldPairedRow{row, row2WithSC} {
 		// Find matching parsed row by WorldID.
 		var match *manifest.WorldPairedRow
 		for j := range parsedRows {
