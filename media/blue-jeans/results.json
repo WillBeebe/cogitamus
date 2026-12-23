@@ -1,0 +1,56 @@
+{
+  "runtime": "v24.24.0",
+  "cpu": "AMD EPYC 9V74 80-Core Processor",
+  "sample_rate": 48000,
+  "algorithm_delay_samples": [
+    [
+      44100,
+      96
+    ],
+    [
+      48000,
+      96
+    ],
+    [
+      96000,
+      96
+    ]
+  ],
+  "budget_us": 2666.67,
+  "excerpts": {
+    "seconds": 20,
+    "repaired_samples": 0,
+    "changed_samples": 0,
+    "timing": {
+      "blocks": 7500,
+      "elapsed_ms": 13.78,
+      "p50_us": 1.55,
+      "p95_us": 1.66,
+      "p99_us": 1.84,
+      "max_us": 1119.78,
+      "late_blocks": 0
+    }
+  },
+  "amplified_excerpts_4x_clipped_at_1": {
+    "clipped_samples": 124321,
+    "repaired_samples": 114776,
+    "error_reduction_dB": 5.764,
+    "fixed_50_50_error_reduction_dB": 5.411,
+    "timing": {
+      "blocks": 7500,
+      "elapsed_ms": 16.23,
+      "p50_us": 1.53,
+      "p95_us": 2.42,
+      "p99_us": 3.87,
+      "max_us": 1880.07,
+      "late_blocks": 0
+    }
+  },
+  "clipped_two_tone": {
+    "repaired_samples": 92783,
+    "error_reduction_dB": 21.386
+  },
+  "noise_only_final_half_second_dB": -8.684,
+  "fixed_50_50_noise_only_final_half_second_dB": -4.071,
+  "clean_tone_and_delayed_bypass_bit_exact": true
+}

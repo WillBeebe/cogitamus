@@ -30,8 +30,8 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          go test -race -mod=readonly ./base/... ./cmd/...
-          go vet -mod=readonly ./base/... ./cmd/...
+          go test -race -mod=readonly ./base/... ./cmd/... ./media/...
+          go vet -mod=readonly ./base/... ./cmd/... ./media/...
           go run -mod=readonly ./base/neighborhood/example "$(go list -m -f '{{.Dir}}' github.com/WillBeebe/memoria)/neighborhood/results/room.json"
           go run -mod=readonly ./base/neighborhood/example "$(go list -m -f '{{.Dir}}' github.com/WillBeebe/memoria)/neighborhood/results/room.json" "$(go list -m -f '{{.Dir}}' github.com/WillBeebe/memoria)/neighborhood/partners/results/seed0.json"
 
@@ -48,14 +48,16 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          python3 -m unittest discover -s site
+          python3 -B -m unittest discover -s site
           python3 site/build.py
           node --check site/site.js
+          node --check site/identity.js
+          node --check site/ecosystem.js
           node <<'JS'
           const fs = require('fs')
           const tracked = require('child_process').execFileSync('git', ['ls-files', '-z', 'lab/*.html'], {encoding:'utf8'}).split('\0').filter(Boolean)
           const guide = fs.readFileSync('lab/README.md', 'utf8')
-          const pages = [...guide.matchAll(/\]\(((?:human|talk|base|curriculum|metalearn)\/[^)]+\.html)\)/g)].map(m => 'lab/' + m[1])
+          const pages = [...guide.matchAll(/\]\(((?:human|talk|base|curriculum|metalearn|vinyl)\/[^)]+\.html)\)/g)].map(m => 'lab/' + m[1])
           require('assert').deepStrictEqual([...new Set(pages)].sort(), tracked.sort())
           for (const path of tracked) {
             const html = fs.readFileSync(path, 'utf8')

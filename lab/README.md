@@ -6,6 +6,7 @@ See [reusable lessons and their limits](LESSONS.md) for the shared Go and Fari r
 
 | Experiment | What changes | Evidence |
 |---|---|---|
+| [Living vocabulary](living/README.md) | Compare fixed and shared temporary glyphs across eight streams. | [Pool results](living/POOL.md) · [Text](living/TEXT-HISTORY.md) · [Audio and picture](living/MEDIA-HISTORY.md) |
 | [Cogitamus](lessons/README.md) | Give the listener four examples, shuffle them across worlds or clear them. | [Routing results](lessons/results.json) · [Training log](lessons/train.jsonl) |
 | [Cogito](patch/README.md) | Answer one question before choosing a patch. Exchange the answers between two otherwise identical projects. | [Patch results and example](patch/results.json) |
 | [Cogito and the Fari parser](compiler/README.md) | Hide four precedence rules and allow at most three parser questions per rule. | [Repairs, weights and controls](compiler/results.json) |
@@ -75,6 +76,7 @@ Each link in the first column opens the checked-in HTML source. Use the correspo
 | [Autonomous curriculum](curriculum/index.html) | `go run ./lab/curriculum` | [8200](http://127.0.0.1:8200/) |
 | [Learning to learn](metalearn/index.html) | `go run ./lab/metalearn` | [8201](http://127.0.0.1:8201/) |
 | [Optical Listening](vinyl/listen/index.html) | `go run ./lab/vinyl/listen` | [8202](http://127.0.0.1:8202/) |
+| [A record from memory](vinyl/induction/study/replay.html) | [Build the interactive replay](vinyl/induction/README.md) | Open the generated `song-graph.html` locally |
 
 The voice experiments have independent launchers and tests. Run `./lab/talk/run.sh text` from the repository root for a terminal conversation using only Python 3 and Go. The browser microphone and speech models are optional.
 

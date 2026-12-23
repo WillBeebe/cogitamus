@@ -1,8 +1,9 @@
-/* 05 · Cogitamus Lesson Press Interactions:
- * 1. Evidence workbench tabs (Radial Replay + Memoria Vote-Bank Blend)
- * 2. Build-verified 1,152-decision Collective & 2,048-case Cogito SVG replay + hash routing
- * 3. Live Memoria vote-bank posterior blender (T=8.0, WeightsDigest lock, tamper fail-safe)
- * 4. Filterable 34-lab catalog + identity-state header badge sync
+/* 05 · Cogitamus Interactions:
+ * 1. The thinking loop’s yield suggestion (exact cogitamus-local-linear/v1 formula)
+ * 2. Evidence workbench tabs (Radial Replay + Memoria Vote-Bank Blend)
+ * 3. Build-verified 1,152-decision Collective & 2,048-case Cogito SVG replay + hash routing
+ * 4. Live Memoria vote-bank posterior blender (T=8.0, WeightsDigest lock, tampered counts are ignored)
+ * 5. Filterable 34-lab catalog + identity-state step tag sync
  */
 (function () {
   "use strict";
@@ -12,49 +13,49 @@
       page: 0,
       phase: 0,
       hash: "#collective/before",
-      title: "Collective · Before Teaching",
-      note: "Frozen 2,459-parameter listener sees zero lessons — chance performance across 72 synthetic worlds x 16 queries (384 / 1,152).",
-      control: "Baseline prior before any signed Fari teach frame arrives. All 2,459 weights remain frozen."
+      title: "Before any lessons",
+      note: "The model hasn’t seen a single lesson. It gets 384 of 1,152 right. With three routes to choose from, that’s what guessing gets you.",
+      control: "This is the score everything else has to beat."
     },
     taught: {
       page: 0,
       phase: 1,
       hash: "#collective",
-      title: "Collective · Four Signed Lessons",
-      note: "Two independent teachers send 2 boundary examples each over signed Fari frames. Accuracy rises from 33.3% to 100% (1,152 / 1,152) with zero weight updates.",
-      control: "Fixed rule teaching.Boundaries.Route tied at 1,152 / 1,152 across all three seeds on a Mac."
+      title: "After four lessons",
+      note: "Two teachers sent two examples each. Now it gets all 1,152 right, and nothing inside it changed.",
+      control: "A plain rule, given the same four examples, also got all 1,152."
     },
     reset: {
       page: 0,
       phase: 2,
       hash: "#collective/reset",
-      title: "Collective · After Memory Clear",
-      note: "Clearing the 4 lessons drops accuracy back to exactly 384 / 1,152 (33.3%) — proving knowledge lived in context, not weights.",
-      control: "Swapping lessons from another world gives 397 / 1,152 (34.5%)."
+      title: "Lessons cleared",
+      note: "Take the four messages away and it’s back to exactly 384. What it knew was in the messages, not in the model.",
+      control: "With lessons from the wrong puzzle it gets 397."
     },
     cogito: {
       page: 1,
       phase: 1,
       hash: "#cogito",
-      title: "Cogito · One Question Before Patch",
-      note: "25-parameter scorer spends 1 clarification question ('Does first attempt count?') across 2,048 synthetic retry and permission cases.",
-      control: "Fixed rule teaching.Coverage ties at 2,048 / 2,048; silence drops to 1,024; swapped replies drop to 0."
+      title: "It gets an answer",
+      note: "Cogito asks one question, such as \u201cDoes the first try count?\u201d Then it picks a repair. All 2,048 are right.",
+      control: "A plain rule that asks the same question also gets all 2,048."
     },
     silent: {
       page: 1,
       phase: 0,
       hash: "#cogito/silent",
-      title: "Cogito · Silent Control",
-      note: "Without a reply, the same patch goes to both paired projects. Only half (1,024 / 2,048) pass their hidden tests.",
-      control: "Confirms the question resolves real ambiguity; fixed coverage rule ties when given the same clue."
+      title: "Nobody answers",
+      note: "Without an answer it has to give both projects the same repair. That’s right for one of them, so it gets half: 1,024.",
+      control: "So the question was worth asking."
     },
     swapped: {
       page: 1,
       phase: 2,
       hash: "#cogito/swapped",
-      title: "Cogito · Swapped Replies",
-      note: "Exchanging the binary reply between paired projects flips every single patch selection into failure — 0 / 2,048 passing.",
-      control: "Proves causal sensitivity to the received Fari clarify frame."
+      title: "Answers swapped",
+      note: "Each project gets the other one’s answer. Now every single repair is wrong: 0 of 2,048.",
+      control: "So it really was listening to the answer."
     }
   };
 
@@ -64,13 +65,80 @@
     document.addEventListener("catena:identity-state", function (ev) {
       if (!ev || !ev.detail || ev.detail.slug !== "cogitamus") return;
       var v = Number(ev.detail.state || 0);
-      stepPill.textContent = v === 5 ? "CONTROL: TIE (1,152)" : ("LESSONS: 0" + v + " / 04");
+      stepPill.textContent = v === 5 ? "The plain rule ties" : v === 0 ? "No lessons yet" : (v + " of 4 lessons passed");
     });
+  }
+
+  /* Exact yield score from nectere@v2.0.0 internal/turnloop/collective/cogitamus.go */
+  function initLoopCalc() {
+    var swBlocked = document.getElementById("sig-blocked");
+    var swSafe = document.getElementById("sig-safe");
+    var swIdle = document.getElementById("sig-idle");
+    var swWait = document.getElementById("sig-wait");
+    if (!swBlocked || !swSafe || !swIdle || !swWait) return;
+
+    var idleWt = document.getElementById("sig-idle-wt");
+    var pctEl = document.getElementById("loop-pct");
+    var verdictEl = document.getElementById("loop-verdict");
+    var barEl = document.getElementById("loop-bar");
+    var mathEl = document.getElementById("loop-math");
+    var explainEl = document.getElementById("loop-explain");
+
+    function update() {
+      var blocked = swBlocked.checked;
+      var safe = swSafe.checked;
+      var idle = swIdle.checked;
+      var waited = swWait.checked;
+
+      var logit = -1.8;
+      var terms = ["\u22121.8"];
+      if (blocked) { logit += 1.6; terms.push("+ 1.6"); }
+      if (safe) { logit += 1.2; terms.push("+ 1.2"); }
+      if (idle) {
+        logit += 0.8;
+        terms.push("+ 0.8");
+      } else {
+        logit -= 1.4;
+        terms.push("\u2212 1.4");
+      }
+      if (waited) { logit += 0.5; terms.push("+ 0.5"); }
+
+      if (idleWt) idleWt.textContent = idle ? "+0.8" : "\u22121.4";
+
+      var prob = 1.0 / (1.0 + Math.exp(-logit));
+      var suggest = prob >= 0.55;
+      var pctText = (prob * 100).toFixed(1) + "%";
+      var logitText = (logit >= 0 ? "+" : "\u2212") + Math.abs(logit).toFixed(1);
+
+      if (pctEl) pctEl.textContent = pctText;
+      if (verdictEl) {
+        verdictEl.textContent = suggest ? "Let them go first." : "No suggestion.";
+        verdictEl.className = "loop-verdict " + (suggest ? "is-yield" : "is-fallback");
+      }
+      if (barEl) {
+        barEl.setAttribute("width", String(Math.max(4, Math.round(prob * 560))));
+        barEl.setAttribute("fill", suggest ? "#1f3fe6" : "#ff3d1c");
+      }
+      if (mathEl) {
+        mathEl.textContent = terms.join(" ") + " = " + logitText;
+      }
+      if (explainEl) {
+        explainEl.textContent = suggest
+          ? "It’s over the line, so it makes the suggestion. Nectere’s own rules still decide."
+          : "It’s under the line, so it keeps quiet and Nectere’s own rules carry on.";
+      }
+    }
+
+    [swBlocked, swSafe, swIdle, swWait].forEach(function (el) {
+      el.addEventListener("change", update);
+    });
+    update();
   }
 
   function initWorkbench() {
     var wbTabs = document.querySelectorAll("[data-wb-tab]");
     var wbPanels = document.querySelectorAll("[data-wb-panel]");
+    if (!wbTabs.length) return;
 
     function selectTab(target) {
       for (var j = 0; j < wbTabs.length; j++) {
@@ -205,20 +273,17 @@
 
     function renderBlend() {
       var T = tempSlider ? Number(tempSlider.value) : 8.0;
-      if (tempVal) tempVal.textContent = "T = " + T.toFixed(1);
+      if (tempVal) tempVal.textContent = T.toFixed(1);
 
       var probs;
       var usedTeacher = false;
-      var reason = "";
       if (mode === "verified") {
         probs = softmax(LOGITS, T, VOTES_VERIFIED);
         usedTeacher = true;
       } else if (mode === "unseen") {
         probs = softmax(LOGITS, 1.0, null);
-        reason = "unseen_context (support == 0) -> bare frozen student (T = 1.0)";
       } else {
         probs = softmax(LOGITS, 1.0, null);
-        reason = "tampered_or_unverified (ErrDigestMismatch) -> fail-safe bare fallback";
       }
 
       var maxIdx = 0;
@@ -240,39 +305,11 @@
 
       if (statusEl) {
         statusEl.className = "cg-status-box" + (usedTeacher ? "" : " is-warn");
-        statusEl.textContent = "";
-        var lead = document.createElement("strong");
-        if (usedTeacher) {
-          lead.textContent = "Verified SHA-256 Pin · UsedTeacher = true: ";
-          statusEl.appendChild(lead);
-          var c1 = document.createElement("code");
-          c1.textContent = "cogitamus-votes-v1";
-          statusEl.appendChild(c1);
-          statusEl.appendChild(document.createTextNode(" votes "));
-          var c2 = document.createElement("code");
-          c2.textContent = "[1, 2, 13]";
-          statusEl.appendChild(c2);
-          statusEl.appendChild(document.createTextNode(" blended at "));
-          var c3 = document.createElement("code");
-          c3.textContent = "T=" + T.toFixed(1);
-          statusEl.appendChild(c3);
-          statusEl.appendChild(document.createTextNode(" shift choice from bare A to teacher-supported " + syms[maxIdx] + ". "));
-          var c4 = document.createElement("code");
-          c4.textContent = "LinearFrozenStudent.WeightsDigest()";
-          statusEl.appendChild(c4);
-          statusEl.appendChild(document.createTextNode(" remains byte-identical."));
-        } else {
-          lead.textContent = "Abstained (UsedTeacher = false · Abstained = true): ";
-          statusEl.appendChild(lead);
-          var rc = document.createElement("code");
-          rc.textContent = 'FallbackReason: "' + reason + '"';
-          statusEl.appendChild(rc);
-          statusEl.appendChild(document.createTextNode(". Planner returns exact "));
-          var bs = document.createElement("code");
-          bs.textContent = "BareSoftmax(logits)";
-          statusEl.appendChild(bs);
-          statusEl.appendChild(document.createTextNode(" without flattening logits or mutating frozen weights."));
-        }
+        statusEl.textContent = usedTeacher
+          ? "It uses the memory. C worked thirteen times out of sixteen, so the answer moves from A to " + syms[maxIdx] + ". Nothing inside the model changed."
+          : mode === "unseen"
+            ? "The memory has nothing about this case. It goes with its own hunch: " + syms[maxIdx] + "."
+            : "The message doesn’t match its check, so the memory is thrown away. It goes with its own hunch: " + syms[maxIdx] + ".";
       }
 
       for (var mIdx = 0; mIdx < modeBtns.length; mIdx++) {
@@ -295,6 +332,7 @@
   function initLabFilter() {
     var btns = document.querySelectorAll("[data-lab-filter]");
     var cards = document.querySelectorAll(".cg-lab-card");
+    if (!btns.length) return;
     for (var i = 0; i < btns.length; i++) {
       btns[i].addEventListener("click", function (ev) {
         var cat = ev.currentTarget.getAttribute("data-lab-filter");
@@ -313,6 +351,7 @@
 
   function boot() {
     initStepBadge();
+    initLoopCalc();
     initWorkbench();
     initLabFilter();
   }
