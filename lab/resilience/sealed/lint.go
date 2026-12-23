@@ -472,23 +472,177 @@ func isStdlibImport(imp string) bool {
 }
 
 func hasIgnoreConstraint(f *ast.File) bool {
+	var goBuildExprs []constraint.Expr
+	var plusBuildLines []string
+
 	for _, cg := range f.Comments {
 		if cg.Pos() >= f.Package {
 			break
 		}
 		for _, c := range cg.List {
 			text := c.Text
-			if constraint.IsGoBuild(text) || constraint.IsPlusBuild(text) {
+			if constraint.IsGoBuild(text) {
 				expr, err := constraint.Parse(text)
-				if err == nil && !expr.Eval(func(tag string) bool {
-					return tag != "ignore"
-				}) {
-					return true
+				if err != nil {
+					return false
 				}
+				goBuildExprs = append(goBuildExprs, expr)
+				continue
+			}
+			if cg != f.Doc && constraint.IsPlusBuild(text) {
+				plusBuildLines = append(plusBuildLines, text)
 			}
 		}
 	}
-	return false
+
+	var effective constraint.Expr
+	switch {
+	case len(goBuildExprs) == 1:
+		effective = goBuildExprs[0]
+	case len(goBuildExprs) > 1:
+		// Multiple //go:build lines are invalid in Go; do not silently skip.
+		return false
+	case len(plusBuildLines) > 0:
+		for _, line := range plusBuildLines {
+			expr, err := constraint.Parse(line)
+			if err != nil {
+				return false
+			}
+			if effective == nil {
+				effective = expr
+			} else {
+				effective = &constraint.AndExpr{X: effective, Y: expr}
+			}
+		}
+	default:
+		return false
+	}
+
+	return constraintRequiresIgnore(effective)
+}
+
+func constraintRequiresIgnore(expr constraint.Expr) bool {
+	hasIgnore, otherTags := collectConstraintTags(expr)
+	if !hasIgnore {
+		return false
+	}
+
+	const maxExactTags = 12
+	if len(otherTags) <= maxExactTags {
+		tagIndex := make(map[string]int, len(otherTags))
+		for i, tag := range otherTags {
+			tagIndex[tag] = i
+		}
+		total := 1 << len(otherTags)
+		satWithIgnore := false
+		for mask := 0; mask < total; mask++ {
+			eval := func(ignoreVal bool) bool {
+				return expr.Eval(func(tag string) bool {
+					if tag == "ignore" {
+						return ignoreVal
+					}
+					idx, ok := tagIndex[tag]
+					if !ok {
+						return false
+					}
+					return (mask & (1 << idx)) != 0
+				})
+			}
+			if eval(false) {
+				return false
+			}
+			if !satWithIgnore && eval(true) {
+				satWithIgnore = true
+			}
+		}
+		return satWithIgnore
+	}
+
+	return evalPartialIgnore(expr, false) == triFalse && evalPartialIgnore(expr, true) != triFalse
+}
+
+func collectConstraintTags(expr constraint.Expr) (hasIgnore bool, otherTags []string) {
+	seen := make(map[string]struct{})
+	var walk func(constraint.Expr)
+	walk = func(e constraint.Expr) {
+		switch n := e.(type) {
+		case *constraint.TagExpr:
+			if n.Tag == "ignore" {
+				hasIgnore = true
+			} else if _, ok := seen[n.Tag]; !ok {
+				seen[n.Tag] = struct{}{}
+				otherTags = append(otherTags, n.Tag)
+			}
+		case *constraint.NotExpr:
+			walk(n.X)
+		case *constraint.AndExpr:
+			walk(n.X)
+			walk(n.Y)
+		case *constraint.OrExpr:
+			walk(n.X)
+			walk(n.Y)
+		}
+	}
+	walk(expr)
+	return hasIgnore, otherTags
+}
+
+type triState uint8
+
+const (
+	triUnknown triState = iota
+	triFalse
+	triTrue
+)
+
+func evalPartialIgnore(expr constraint.Expr, ignoreVal bool) triState {
+	switch n := expr.(type) {
+	case *constraint.TagExpr:
+		if n.Tag == "ignore" {
+			if ignoreVal {
+				return triTrue
+			}
+			return triFalse
+		}
+		return triUnknown
+	case *constraint.NotExpr:
+		switch evalPartialIgnore(n.X, ignoreVal) {
+		case triTrue:
+			return triFalse
+		case triFalse:
+			return triTrue
+		default:
+			return triUnknown
+		}
+	case *constraint.AndExpr:
+		x := evalPartialIgnore(n.X, ignoreVal)
+		if x == triFalse {
+			return triFalse
+		}
+		y := evalPartialIgnore(n.Y, ignoreVal)
+		if y == triFalse {
+			return triFalse
+		}
+		if x == triTrue && y == triTrue {
+			return triTrue
+		}
+		return triUnknown
+	case *constraint.OrExpr:
+		x := evalPartialIgnore(n.X, ignoreVal)
+		if x == triTrue {
+			return triTrue
+		}
+		y := evalPartialIgnore(n.Y, ignoreVal)
+		if y == triTrue {
+			return triTrue
+		}
+		if x == triFalse && y == triFalse {
+			return triFalse
+		}
+		return triUnknown
+	default:
+		return triUnknown
+	}
 }
 
 func resolveResilienceRoot(rootDir string) (resilienceDir, modPath, baseImport string, err error) {

@@ -355,3 +355,79 @@ import "fmt"
 		t.Fatalf("expected 0 violations when only //go:build ignore file imports sealed, got %v", ignoredViolations)
 	}
 }
+
+func TestImportBlindingBuildConstraints(t *testing.T) {
+	mustCatch := []struct {
+		name   string
+		header string
+	}{
+		{name: "negated_windows", header: "//go:build !windows\n\n"},
+		{name: "negated_cgo", header: "//go:build !cgo\n\n"},
+		{name: "negated_race", header: "//go:build !race\n\n"},
+		{name: "positive_plus_negated", header: "//go:build linux && !windows\n\n"},
+		{name: "plus_build_negated", header: "// +build !windows\n\n"},
+		{name: "negated_ignore", header: "//go:build !ignore\n\n"},
+		{name: "ignore_or_negated_windows", header: "//go:build ignore || !windows\n\n"},
+		{name: "ignore_or_linux", header: "//go:build ignore || linux\n\n"},
+		{name: "gobuild_overrides_plusbuild_ignore", header: "//go:build linux\n// +build ignore\n\n"},
+		{name: "plus_build_ignore_without_blank_line", header: "// +build ignore\n"},
+		{name: "contradictory_ignore", header: "//go:build ignore && !ignore\n\n"},
+	}
+
+	for _, tc := range mustCatch {
+		t.Run("must_catch_"+tc.name, func(t *testing.T) {
+			tmp := t.TempDir()
+			writeFixtureFiles(t, tmp, map[string]string{
+				"go.mod": "module example.com/res\n\ngo 1.26.0\n",
+				"sealed/sealed.go": `package sealed
+import "fmt"
+`,
+				"control/leak.go": tc.header + `package control
+import "example.com/res/sealed"
+`,
+			})
+			violations, err := CheckDir(tmp)
+			if err != nil {
+				t.Fatalf("CheckDir: %v", err)
+			}
+			assertViolation(t, violations, RuleNoControlOrWorkerToSealed, false, []string{"control", "sealed"})
+		})
+	}
+
+	mustIgnore := []struct {
+		name   string
+		header string
+	}{
+		{name: "gobuild_ignore", header: "//go:build ignore\n\n"},
+		{name: "plusbuild_ignore", header: "// +build ignore\n\n"},
+		{name: "paired_gobuild_and_plusbuild_ignore", header: "//go:build ignore\n// +build ignore\n\n"},
+		{name: "ignore_and_negated_windows", header: "//go:build ignore && !windows\n\n"},
+		{name: "ignore_and_linux", header: "//go:build ignore && linux\n\n"},
+		{name: "large_conjunction_with_ignore", header: "//go:build ignore && (t1 || t2 || t3 || t4 || t5 || t6 || t7 || t8 || t9 || t10 || t11 || t12 || t13)\n\n"},
+	}
+
+	for _, tc := range mustIgnore {
+		t.Run("must_ignore_"+tc.name, func(t *testing.T) {
+			tmp := t.TempDir()
+			writeFixtureFiles(t, tmp, map[string]string{
+				"go.mod": "module example.com/res\n\ngo 1.26.0\n",
+				"sealed/sealed.go": `package sealed
+import "fmt"
+`,
+				"control/script.go": tc.header + `package control
+import "example.com/res/sealed"
+`,
+				"control/ok.go": `package control
+import "fmt"
+`,
+			})
+			violations, err := CheckDir(tmp)
+			if err != nil {
+				t.Fatalf("CheckDir: %v", err)
+			}
+			if len(violations) != 0 {
+				t.Fatalf("expected 0 violations for %s, got %v", tc.name, violations)
+			}
+		})
+	}
+}
