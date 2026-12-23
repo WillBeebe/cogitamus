@@ -670,8 +670,12 @@ func buildMovingCupArchive(br replay.ConditionBranch, ep replay.EpisodeSpec, res
 	plan.ChallengeEdges = br.Edges
 
 	probeTruths := make([]sealed.ProbeTruth, 0, len(resolutions))
+	postOpts := []grader.Option{grader.WithObservations(ep.Observations)}
+	if postIDs := replay.ResolvePostDamageProbeIDs(ep, resolutions); len(postIDs) > 0 {
+		postOpts = append(postOpts, grader.WithPostDamageProbes(postIDs...))
+	}
 	for _, r := range resolutions {
-		pt, err := grader.ResolutionToTruth(r, grader.WithObservations(ep.Observations))
+		pt, err := grader.ResolutionToTruth(r, postOpts...)
 		if err != nil {
 			return grader.Archive{}, grader.CanonicalPayloads{}, err
 		}
@@ -844,13 +848,14 @@ func evalSynthPanelWithResamples(
 	clusters := make([]stats.WorldCluster, 0, len(worlds))
 	var firstHealthyRep, firstDamagedRep grader.EpisodeReport
 	var firstTwinComp grader.TwinComparison
-	var firstDecomp grader.InteractionReport
 
 	for wIdx, w := range worlds {
 		epHealthy, err := replay.EpisodeFromSynthWorld(w.Public, nil)
 		if err != nil {
 			return replay.SynthEvaluationReport{}, err
 		}
+		postIDs := replay.PostDamageProbeIDsFromSynthTruth(w.Truth)
+		epHealthy.PostDamageProbeIDs = postIDs
 		inj, err := injectWorldFaults(w, epHealthy, regime, offlineSlots)
 		if err != nil {
 			return replay.SynthEvaluationReport{}, fmt.Errorf("inject faults world %d: %w", wIdx, err)
@@ -859,6 +864,7 @@ func evalSynthPanelWithResamples(
 		if err != nil {
 			return replay.SynthEvaluationReport{}, err
 		}
+		epDamaged.PostDamageProbeIDs = postIDs
 
 		hMat, err := replay.RunAllConditions(epHealthy, w.Truth.Resolutions, opts...)
 		if err != nil {
@@ -876,9 +882,6 @@ func evalSynthPanelWithResamples(
 			if firstTwinComp, err = grader.CompareTwins(hDNLC, dDNLC, 2); err != nil {
 				return replay.SynthEvaluationReport{}, err
 			}
-			if firstDecomp, err = grader.ComputeDecomposition(dmgOver); err != nil {
-				return replay.SynthEvaluationReport{}, err
-			}
 		}
 		clusters = append(clusters, stats.WorldCluster{
 			FamilyID:       w.Public.WorldID,
@@ -892,14 +895,6 @@ func evalSynthPanelWithResamples(
 		})
 	}
 
-	cleanComp, err := stats.CompareRouting(clusters[0].CleanPrivate, clusters[0].CleanOverlap)
-	if err != nil {
-		return replay.SynthEvaluationReport{}, err
-	}
-	dmgComp, err := stats.CompareRouting(clusters[0].DamagedPrivate, clusters[0].DamagedOverlap)
-	if err != nil {
-		return replay.SynthEvaluationReport{}, err
-	}
 	bootRes, err := stats.BootstrapFactorial(stats.BootstrapConfig{
 		Resamples:  resamples,
 		Seed:       "replay-synth-panel-v1",
@@ -909,13 +904,28 @@ func evalSynthPanelWithResamples(
 	if err != nil {
 		return replay.SynthEvaluationReport{}, err
 	}
+	dmgComp := bootRes.PointDamaged
+	var damageDelta stats.DamageComparison
+	if bootRes.PointDamageAdvantage != nil {
+		damageDelta = *bootRes.PointDamageAdvantage
+	} else {
+		cleanComp := dmgComp
+		if bootRes.PointClean != nil {
+			cleanComp = *bootRes.PointClean
+		}
+		damageDelta = stats.CompareCleanAndDamaged(cleanComp, dmgComp)
+	}
+	panelDecomp, err := grader.ComputeDecomposition(dmgComp.Overlap.Scores)
+	if err != nil {
+		return replay.SynthEvaluationReport{}, err
+	}
 	return replay.SynthEvaluationReport{
 		HealthyReport:   firstHealthyRep,
 		DamagedReport:   firstDamagedRep,
 		TwinComparison:  firstTwinComp,
-		Decomposition:   firstDecomp,
+		Decomposition:   panelDecomp,
 		Routing:         dmgComp,
-		DamageComp:      stats.CompareCleanAndDamaged(cleanComp, dmgComp),
+		DamageComp:      damageDelta,
 		Bootstrap:       bootRes,
 		DecisionReport:  stats.EvaluateDecisionRules(bootRes, stats.DefaultDecisionOptions()),
 		LogicalCollapse: collapseReport,

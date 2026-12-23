@@ -261,16 +261,14 @@ func evalLateralCheck(cfg SwitchAdapterConfig, req router.CheckRequest) ([]spec.
 	remRounds := passRemainingRounds(req.Pass)
 	peers := filterWithheldPeers(cfg.WithheldPeerChallengeIDs, req.PeerChallenges)
 
-	threeSixty := hasMirroredPeerChallenge(peers)
-	if cfg.ControlMask != nil {
-		threeSixty = cfg.ControlMask.ThreeSixty
-	}
+	threeSixty := hasMirroredPeerChallenge(peers) && (cfg.ControlMask == nil || cfg.ControlMask.ThreeSixty)
 	mask := spec.ControlMask{
 		Depth:      true,
 		Noise:      true,
 		Lateral:    true,
 		ThreeSixty: threeSixty,
 	}
+	lateralPeers := filterPeersByMask(peers, mask)
 	plan := syntheticCheckPlan(req.EpisodeID, mask, peerEdgesForMask(cfg.ChallengeEdges, mask), budgets)
 
 	res, err := lateral.Evaluate(lateral.Input{
@@ -278,7 +276,7 @@ func evalLateralCheck(cfg SwitchAdapterConfig, req router.CheckRequest) ([]spec.
 		Observations:       req.Observations,
 		Primary:            req.Primary.WithSyncedUnknowns(),
 		Alternate:          cloneSyncedPtr(req.Alternate),
-		PeerMessages:       peers,
+		PeerMessages:       lateralPeers,
 		EvalTime:           cfg.EvaluationTime,
 		ReplyDeadline:      cfg.ReplyDeadline,
 		RemainingRounds:    remRounds,
@@ -507,7 +505,7 @@ func chronologicalEstimates(req router.CheckRequest) ([]spec.Estimate, spec.Esti
 	role := spec.RolePrimary
 	priors := req.PriorPrimary
 	cur := req.Primary
-	if cur == nil && len(priors) == 0 && req.Alternate != nil {
+	if cur == nil && req.Alternate != nil {
 		role = spec.RoleAlternate
 		priors = req.PriorAlternate
 		cur = req.Alternate
@@ -568,6 +566,19 @@ func hasMirroredPeerChallenge(peers []spec.Challenge) bool {
 		}
 	}
 	return false
+}
+
+func filterPeersByMask(peers []spec.Challenge, mask spec.ControlMask) []spec.Challenge {
+	if len(peers) == 0 {
+		return nil
+	}
+	var out []spec.Challenge
+	for _, ch := range peers {
+		if mask.Has(ch.SourceCheck) {
+			out = append(out, ch)
+		}
+	}
+	return out
 }
 
 func primaryFieldIsUnknown(prim *spec.Estimate, field spec.EstimateField) bool {

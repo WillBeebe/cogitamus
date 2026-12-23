@@ -24,9 +24,10 @@ type EpisodeSpec struct {
 	Estimates        []spec.Estimate
 	ViewReadings     []synth.ViewReading
 	SeededChallenges []spec.Challenge
-	OfflineSchedule  router.OfflineSchedule
-	ObservationSlots map[string]spec.SlotID
-	Probes           []fari.PublicProbe
+	OfflineSchedule    router.OfflineSchedule
+	ObservationSlots   map[string]spec.SlotID
+	Probes             []fari.PublicProbe
+	PostDamageProbeIDs []string
 }
 
 // ConditionBranch captures the full execution trace, fresh-reader answers,
@@ -372,11 +373,17 @@ func RunCondition(ep EpisodeSpec, cond router.LogicalCondition, resolutions []sp
 
 	var gradeReport *grader.EpisodeReport
 	if len(resolutions) > 0 {
+		gradeOpts := []grader.Option{
+			grader.WithObservations(ep.Observations),
+			grader.WithFaultTruth(faultTruthFromResolutions(resolutions)),
+		}
+		if postIDs := resolvePostDamageProbeIDs(ep, resolutions); len(postIDs) > 0 {
+			gradeOpts = append(gradeOpts, grader.WithPostDamageProbes(postIDs...))
+		}
 		rep, gErr := grader.GradeEpisodeResolutions(
 			answers,
 			resolutions,
-			grader.WithObservations(ep.Observations),
-			grader.WithFaultTruth(faultTruthFromResolutions(resolutions)),
+			gradeOpts...,
 		)
 		if gErr != nil {
 			return ConditionBranch{}, fmt.Errorf("grade episode (%s, %s): %w", cond.MaskCode, cond.ReviewMode, gErr)

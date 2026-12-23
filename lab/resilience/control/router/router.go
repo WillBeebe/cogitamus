@@ -595,15 +595,16 @@ func (r *Router) RouteTurn(in TurnInput) (TurnResult, error) {
 
 	// Blinded deterministic resolution: zero worker, model, or treatment labels.
 	resolution, err := r.resolver.ResolveBounded(BlindedResolveInput{
-		EpisodeID:     in.EpisodeID,
-		Turn:          in.Turn,
-		ReferenceTime: in.ReferenceTime,
-		Observations:  cloneObservations(visibleObs),
-		Primary:       cloneEstimatePtr(visiblePrim),
-		Alternate:     cloneEstimatePtr(visibleAlt),
-		Proposals:     cloneChallenges(pass2All),
-		PriorPrimary:  cloneEstimates(priorPrim),
-		Budgets:       budgets,
+		EpisodeID:      in.EpisodeID,
+		Turn:           in.Turn,
+		ReferenceTime:  in.ReferenceTime,
+		Observations:   cloneObservations(visibleObs),
+		Primary:        cloneEstimatePtr(visiblePrim),
+		Alternate:      cloneEstimatePtr(visibleAlt),
+		Proposals:      cloneChallenges(pass2All),
+		PriorPrimary:   cloneEstimates(in.PriorPrimary),
+		PriorAlternate: cloneEstimates(in.PriorAlternate),
+		Budgets:        budgets,
 	})
 	if err != nil {
 		return TurnResult{}, err
@@ -737,11 +738,16 @@ func (r *Router) RouteEpisode(in EpisodeInput) (EpisodeResult, error) {
 			}
 			turnObs = append(turnObs, cloneObservation(obs))
 		}
-		// Include turn+1 primary in PriorPrimary if already observed and online at turn+1
-		// so causal-window checks (e.g. ABA flicker on replay) see the same preserved records.
+		// Include turn+1 primary and alternate in PriorPrimary/PriorAlternate if already
+		// observed and online at turn+1 so causal-window checks (e.g. ABA flicker on replay)
+		// see the same preserved records regardless of which observer survived.
 		priorWithWindow := cloneEstimates(priorPrim)
 		if nextP, ok := primByTurn[turn+1]; ok && !in.OfflineSchedule.IsOffline(spec.SlotPrimary, turn+1) {
 			priorWithWindow = append(priorWithWindow, cloneEstimate(*nextP))
+		}
+		priorAltWithWindow := cloneEstimates(priorAlt)
+		if nextA, ok := altByTurn[turn+1]; ok && !in.OfflineSchedule.IsOffline(spec.SlotAlternate, turn+1) {
+			priorAltWithWindow = append(priorAltWithWindow, cloneEstimate(*nextA))
 		}
 
 		res, err := r.RouteTurn(TurnInput{
@@ -757,7 +763,7 @@ func (r *Router) RouteEpisode(in EpisodeInput) (EpisodeResult, error) {
 			Primary:          primByTurn[turn],
 			Alternate:        altByTurn[turn],
 			PriorPrimary:     priorWithWindow,
-			PriorAlternate:   cloneEstimates(priorAlt),
+			PriorAlternate:   priorAltWithWindow,
 			SeededChallenges: chalsByTurn[turn],
 			Budgets:          budgets,
 		})

@@ -589,7 +589,9 @@ func assessField(
 		})
 		if !altDirectCompat && !plan.ControlMask.ThreeSixty {
 			fa.ReasonCode = spec.ReasonAxisMismatch
-			ch := newLateralChallenge(primary, field, spec.ReasonAxisMismatch, "", "", aRefs.validRefs, disjointRefs(pRefs.validRefs, aRefs.validRefs), remRounds, replyDeadline)
+			fa.SupportingRefs = disjointRefs(pRefs.validRefs, aRefs.validRefs)
+			fa.ConflictingRefs = slices.Clone(aRefs.validRefs)
+			ch := newLateralChallenge(*alt, field, spec.ReasonAxisMismatch, "", "", fa.SupportingRefs, fa.ConflictingRefs, remRounds, replyDeadline)
 			return fa, &ch
 		}
 		return fa, nil
@@ -670,7 +672,13 @@ func assessField(
 			AltCompatible: false,
 			Agrees:        false,
 		})
-		ch := newLateralChallenge(primary, field, spec.ReasonAxisMismatch, "", "", fa.SupportingRefs, fa.ConflictingRefs, remRounds, replyDeadline)
+		targetEst := primary
+		if pFrameOK && fari.IsFrameCompatibleWithMain(primFrame, field) && (!aFrameOK || !fari.IsFrameCompatibleWithMain(altFrame, field)) {
+			targetEst = *alt
+			fa.SupportingRefs = slices.Clone(pRefs.validRefs)
+			fa.ConflictingRefs = slices.Clone(aRefs.validRefs)
+		}
+		ch := newLateralChallenge(targetEst, field, spec.ReasonAxisMismatch, "", "", fa.SupportingRefs, fa.ConflictingRefs, remRounds, replyDeadline)
 		return fa, &ch
 	}
 

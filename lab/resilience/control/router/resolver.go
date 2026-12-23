@@ -27,9 +27,10 @@ type BlindedResolveInput struct {
 	Observations  []spec.Observation `json:"observations"`
 	Primary       *spec.Estimate     `json:"primary,omitempty"`
 	Alternate     *spec.Estimate     `json:"alternate,omitempty"`
-	Proposals     []spec.Challenge   `json:"proposals"`
-	PriorPrimary  []spec.Estimate    `json:"prior_primary,omitempty"`
-	Budgets       spec.BudgetLimits  `json:"budgets"`
+	Proposals      []spec.Challenge   `json:"proposals"`
+	PriorPrimary   []spec.Estimate    `json:"prior_primary,omitempty"`
+	PriorAlternate []spec.Estimate    `json:"prior_alternate,omitempty"`
+	Budgets        spec.BudgetLimits  `json:"budgets"`
 }
 
 // ResolvedField captures the blinded deterministic resolution outcome for one
@@ -136,7 +137,10 @@ func ResolveBounded(in BlindedResolveInput) (BlindedResolution, error) {
 		}
 	}
 
-	priorByTurn := make(map[int]spec.Estimate, len(in.PriorPrimary)+1)
+	priorByRoleTurn := map[spec.EstimateRole]map[int]spec.Estimate{
+		spec.RolePrimary:   make(map[int]spec.Estimate, len(in.PriorPrimary)+1),
+		spec.RoleAlternate: make(map[int]spec.Estimate, len(in.PriorAlternate)+1),
+	}
 	for _, est := range in.PriorPrimary {
 		if err := est.Validate(); err != nil {
 			return BlindedResolution{}, err
@@ -147,10 +151,25 @@ func ResolveBounded(in BlindedResolveInput) (BlindedResolution, error) {
 		if est.Role != spec.RolePrimary {
 			return BlindedResolution{}, fmt.Errorf("%w: prior estimate %q must have role %q", spec.ErrInvalidContract, est.RevisionID, spec.RolePrimary)
 		}
-		priorByTurn[est.Turn] = est
+		priorByRoleTurn[spec.RolePrimary][est.Turn] = est
+	}
+	for _, est := range in.PriorAlternate {
+		if err := est.Validate(); err != nil {
+			return BlindedResolution{}, err
+		}
+		if est.EpisodeID != in.EpisodeID {
+			return BlindedResolution{}, fmt.Errorf("%w: prior estimate %q episode mismatch", spec.ErrInvalidContract, est.RevisionID)
+		}
+		if est.Role != spec.RoleAlternate {
+			return BlindedResolution{}, fmt.Errorf("%w: prior estimate %q must have role %q", spec.ErrInvalidContract, est.RevisionID, spec.RoleAlternate)
+		}
+		priorByRoleTurn[spec.RoleAlternate][est.Turn] = est
 	}
 	if in.Primary != nil {
-		priorByTurn[in.Primary.Turn] = *in.Primary
+		priorByRoleTurn[spec.RolePrimary][in.Primary.Turn] = *in.Primary
+	}
+	if in.Alternate != nil {
+		priorByRoleTurn[spec.RoleAlternate][in.Alternate.Turn] = *in.Alternate
 	}
 
 	subject := spec.Unknown
@@ -178,7 +197,7 @@ func ResolveBounded(in BlindedResolveInput) (BlindedResolution, error) {
 			obsByID,
 			in.Primary,
 			in.Alternate,
-			priorByTurn,
+			priorByRoleTurn,
 			proposals,
 			field,
 		)
@@ -265,7 +284,7 @@ func resolveBlindedField(
 	obsByID map[string]spec.Observation,
 	prim *spec.Estimate,
 	alt *spec.Estimate,
-	priorByTurn map[int]spec.Estimate,
+	priorByRoleTurn map[spec.EstimateRole]map[int]spec.Estimate,
 	proposals []spec.Challenge,
 	field spec.EstimateField,
 ) ResolvedField {
@@ -368,7 +387,13 @@ func resolveBlindedField(
 			if len(validSupportRefs) == 0 || ch.ProposedValue == "" || ch.ProposedValue == spec.Unknown {
 				continue
 			}
-			if !supportsFlickerRepair(turn, priorByTurn, field, pVal, ch.ProposedValue, validSupportRefs) {
+			targetRole := spec.RolePrimary
+			targetVal := pVal
+			if targetsAlternate(ch.TargetRevisionID) {
+				targetRole = spec.RoleAlternate
+				targetVal = aVal
+			}
+			if !supportsFlickerRepair(turn, priorByRoleTurn[targetRole], field, targetVal, ch.ProposedValue, validSupportRefs) {
 				continue
 			}
 			repairValues[ch.ProposedValue] = struct{}{}
@@ -501,6 +526,10 @@ func resolveBlindedField(
 		used := sortedSetKeys(repairRefs)
 		if prim != nil && pVal != spec.Unknown {
 			for _, r := range primRefs {
+				used = append(used, r)
+			}
+		} else if alt != nil && aVal != spec.Unknown {
+			for _, r := range altRefs {
 				used = append(used, r)
 			}
 		}

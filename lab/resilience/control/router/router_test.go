@@ -2,6 +2,7 @@ package router_test
 
 import (
 	"errors"
+	"fmt"
 	"go/parser"
 	"go/token"
 	"os"
@@ -1299,6 +1300,141 @@ func TestConcurrentRoutingAndValidationErrors(t *testing.T) {
 		if err := <-errs; err != nil {
 			t.Fatalf("concurrent 113-graph routing error: %v", err)
 		}
+	}
+}
+
+func TestAlternateNoiseLookaheadAndBlindedResolverPriorAlternate(t *testing.T) {
+	epID := "ep-alt-flicker-lookahead"
+	reg := router.NewRegistry()
+	if err := reg.RegisterFunc(spec.SwitchNoise, func(req router.CheckRequest) ([]spec.Challenge, error) {
+		if req.Primary != nil || req.Alternate == nil {
+			return nil, nil
+		}
+		var prevEst, nextEst *spec.Estimate
+		for i := range req.PriorAlternate {
+			e := req.PriorAlternate[i]
+			if e.Turn == req.Turn-1 {
+				prevEst = &e
+			} else if e.Turn == req.Turn+1 {
+				nextEst = &e
+			}
+		}
+		if prevEst == nil || nextEst == nil {
+			return nil, nil
+		}
+		if prevEst.Horizontal == nextEst.Horizontal && req.Alternate.Horizontal != prevEst.Horizontal {
+			return []spec.Challenge{{
+				ChallengeID:      fmt.Sprintf("ch-alt-flicker-t%d", req.Turn),
+				EpisodeID:        req.EpisodeID,
+				SourceCheck:      spec.SwitchNoise,
+				TargetRevisionID: req.Alternate.RevisionID,
+				TargetField:      spec.FieldHorizontal,
+				ReasonCode:       spec.ReasonFlickerRepair,
+				ProposedValue:    prevEst.Horizontal,
+				SupportingRefs:   []string{prevEst.SourceRefs[0], req.Alternate.SourceRefs[0], nextEst.SourceRefs[0]},
+				ConflictingRefs:  []string{},
+				RemainingRounds:  1,
+				ReplyDeadline:    500,
+			}}, nil
+		}
+		return nil, nil
+	}); err != nil {
+		t.Fatal(err)
+	}
+	r, err := router.NewRouter(reg)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	var obs []spec.Observation
+	var ests []spec.Estimate
+	slots := make(map[string]spec.SlotID)
+	horizVals := []string{"left", "left", "left", "right", "left"}
+	for turn := 1; turn <= 5; turn++ {
+		pObs := spec.Observation{
+			ID:               fmt.Sprintf("obs-altf-p%d", turn),
+			SourceRoot:       "root-altf-p",
+			ParentIDs:        []string{},
+			TransformLineage: []string{"raw_capture"},
+			EpisodeID:        epID,
+			Turn:             turn,
+			AcquisitionTime:  int64(turn) * 100,
+			ExpiryTime:       5000,
+			CoordinateFrame:  "main_camera",
+			FrameHashes:      []string{spec.SHA256Hex([]byte(fmt.Sprintf("p%d", turn)))},
+			Status:           spec.ObsAvailable,
+		}
+		aObs := spec.Observation{
+			ID:               fmt.Sprintf("obs-altf-a%d", turn),
+			SourceRoot:       "root-altf-a",
+			ParentIDs:        []string{},
+			TransformLineage: []string{"raw_capture"},
+			EpisodeID:        epID,
+			Turn:             turn,
+			AcquisitionTime:  int64(turn)*100 + 5,
+			ExpiryTime:       5000,
+			CoordinateFrame:  "main_camera",
+			FrameHashes:      []string{spec.SHA256Hex([]byte(fmt.Sprintf("a%d", turn)))},
+			Status:           spec.ObsAvailable,
+		}
+		obs = append(obs, pObs, aObs)
+		slots[pObs.ID] = spec.SlotPrimary
+		slots[aObs.ID] = spec.SlotAlternate
+		ests = append(ests,
+			spec.Estimate{
+				RevisionID: fmt.Sprintf("est-altf-p%d", turn),
+				EpisodeID:  epID,
+				Turn:       turn,
+				Subject:    "cup",
+				EventTime:  int64(turn) * 100,
+				Role:       spec.RolePrimary,
+				Object:     "cup",
+				Color:      "blue",
+				Horizontal: "left",
+				Vertical:   "bottom",
+				Action:     "still",
+				SourceRefs: []string{pObs.ID},
+				Status:     spec.StatusTentative,
+			}.WithSyncedUnknowns(),
+			spec.Estimate{
+				RevisionID: fmt.Sprintf("est-altf-a%d", turn),
+				EpisodeID:  epID,
+				Turn:       turn,
+				Subject:    "cup",
+				EventTime:  int64(turn)*100 + 5,
+				Role:       spec.RoleAlternate,
+				Object:     "cup",
+				Color:      "blue",
+				Horizontal: horizVals[turn-1],
+				Vertical:   "bottom",
+				Action:     "still",
+				SourceRefs: []string{aObs.ID},
+				Status:     spec.StatusTentative,
+			}.WithSyncedUnknowns(),
+		)
+	}
+
+	sched, err := router.NewOfflineScheduleFromSlots(3, spec.SlotPrimary)
+	if err != nil {
+		t.Fatal(err)
+	}
+	res, err := r.RouteEpisode(router.EpisodeInput{
+		EpisodeID:        epID,
+		ControlMask:      spec.ControlMask{Noise: true},
+		ReviewMode:       spec.ReviewPrivate,
+		OfflineSchedule:  sched,
+		ObservationSlots: slots,
+		Observations:     obs,
+		Estimates:        ests,
+		Budgets:          spec.DefaultBudgets(),
+	})
+	if err != nil {
+		t.Fatalf("RouteEpisode: %v", err)
+	}
+	t4 := res.Turns[3]
+	if t4.Resolution.Resolved.Horizontal != "left" {
+		t.Fatalf("turn 4 resolved horizontal = %q, want %q (Alternate ABA flicker repair via turn+1 lookahead and PriorAlternate)",
+			t4.Resolution.Resolved.Horizontal, "left")
 	}
 }
 

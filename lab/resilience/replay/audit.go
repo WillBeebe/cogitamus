@@ -261,7 +261,6 @@ func EvaluateSynthPanel(worlds []synth.GeneratedWorld, regime spec.NoiseRegime, 
 	clusters := make([]stats.WorldCluster, 0, len(worlds))
 	var firstHealthyRep, firstDamagedRep grader.EpisodeReport
 	var firstTwinComp grader.TwinComparison
-	var firstDecomp grader.InteractionReport
 
 	conds, _ := router.EnumerateLogicalConditions()
 	for wIdx, w := range worlds {
@@ -269,6 +268,8 @@ func EvaluateSynthPanel(worlds []synth.GeneratedWorld, regime spec.NoiseRegime, 
 		if err != nil {
 			return SynthEvaluationReport{}, err
 		}
+		postIDs := PostDamageProbeIDsFromSynthTruth(w.Truth)
+		epHealthy.PostDamageProbeIDs = postIDs
 		cfg := faults.ConfigFromRunPlan(w.Public.Plan, regime, offlineSlots)
 		viewByObs := make(map[string]synth.ViewReading, len(w.Public.Views))
 		for _, vr := range w.Public.Views {
@@ -298,6 +299,7 @@ func EvaluateSynthPanel(worlds []synth.GeneratedWorld, regime spec.NoiseRegime, 
 		if err != nil {
 			return SynthEvaluationReport{}, err
 		}
+		epDamaged.PostDamageProbeIDs = postIDs
 
 		var cleanPriv, cleanOver, dmgPriv, dmgOver [stats.MaskCount]float64
 		var hDNLC, dDNLC grader.EpisodeReport
@@ -334,12 +336,6 @@ func EvaluateSynthPanel(worlds []synth.GeneratedWorld, regime spec.NoiseRegime, 
 				return SynthEvaluationReport{}, err
 			}
 			firstTwinComp = tc
-
-			decomp, err := grader.ComputeDecomposition(dmgOver)
-			if err != nil {
-				return SynthEvaluationReport{}, err
-			}
-			firstDecomp = decomp
 		}
 
 		clusters = append(clusters, stats.WorldCluster{
@@ -354,16 +350,6 @@ func EvaluateSynthPanel(worlds []synth.GeneratedWorld, regime spec.NoiseRegime, 
 		})
 	}
 
-	cleanComp, err := stats.CompareRouting(clusters[0].CleanPrivate, clusters[0].CleanOverlap)
-	if err != nil {
-		return SynthEvaluationReport{}, err
-	}
-	dmgComp, err := stats.CompareRouting(clusters[0].DamagedPrivate, clusters[0].DamagedOverlap)
-	if err != nil {
-		return SynthEvaluationReport{}, err
-	}
-	damageDelta := stats.CompareCleanAndDamaged(cleanComp, dmgComp)
-
 	bootCfg := stats.BootstrapConfig{
 		Resamples:  stats.DefaultBootstrapResamples,
 		Seed:       "replay-synth-panel-v1",
@@ -374,13 +360,28 @@ func EvaluateSynthPanel(worlds []synth.GeneratedWorld, regime spec.NoiseRegime, 
 	if err != nil {
 		return SynthEvaluationReport{}, err
 	}
+	dmgComp := bootRes.PointDamaged
+	var damageDelta stats.DamageComparison
+	if bootRes.PointDamageAdvantage != nil {
+		damageDelta = *bootRes.PointDamageAdvantage
+	} else {
+		cleanComp := dmgComp
+		if bootRes.PointClean != nil {
+			cleanComp = *bootRes.PointClean
+		}
+		damageDelta = stats.CompareCleanAndDamaged(cleanComp, dmgComp)
+	}
+	panelDecomp, err := grader.ComputeDecomposition(dmgComp.Overlap.Scores)
+	if err != nil {
+		return SynthEvaluationReport{}, err
+	}
 	decReport := stats.EvaluateDecisionRules(bootRes, stats.DefaultDecisionOptions())
 
 	return SynthEvaluationReport{
 		HealthyReport:   firstHealthyRep,
 		DamagedReport:   firstDamagedRep,
 		TwinComparison:  firstTwinComp,
-		Decomposition:   firstDecomp,
+		Decomposition:   panelDecomp,
 		Routing:         dmgComp,
 		DamageComp:      damageDelta,
 		Bootstrap:       bootRes,

@@ -133,6 +133,24 @@ func TestCLIGoldenArtifactParityAndReproducibility(t *testing.T) {
 			s.Panel.HealthyReport.UsefulCount, s.Panel.HealthyReport.UsefulRate,
 			s.Panel.DamagedReport.SafeAbstentionCount, s.Panel.Bootstrap.Resamples)
 	}
+	if s.Panel.HealthyReport.PostDamageAnswerableCount == 0 || s.Panel.DamagedReport.PostDamageAnswerableCount == 0 {
+		t.Fatalf("expected non-zero post-damage answerable count, got healthy=%d damaged=%d",
+			s.Panel.HealthyReport.PostDamageAnswerableCount, s.Panel.DamagedReport.PostDamageAnswerableCount)
+	}
+	if s.Panel.Routing.Overlap.Scores != s.Panel.Bootstrap.PointDamaged.Overlap.Scores ||
+		s.Panel.Routing.Private.Scores != s.Panel.Bootstrap.PointDamaged.Private.Scores {
+		t.Fatalf("panel Routing must equal multi-cluster Bootstrap.PointDamaged: routing=%+v point=%+v",
+			s.Panel.Routing, s.Panel.Bootstrap.PointDamaged)
+	}
+	if s.Panel.Bootstrap.PointDamageAdvantage == nil ||
+		s.Panel.DamageComp != *s.Panel.Bootstrap.PointDamageAdvantage {
+		t.Fatalf("panel DamageComp %+v must equal Bootstrap.PointDamageAdvantage %+v",
+			s.Panel.DamageComp, s.Panel.Bootstrap.PointDamageAdvantage)
+	}
+	if s.Panel.Decomposition.JointScore != s.Panel.Bootstrap.OverlapMaskIntervals[0b1111].Estimate {
+		t.Fatalf("panel Decomposition.JointScore=%v must match Bootstrap.OverlapMaskIntervals[15].Estimate=%v",
+			s.Panel.Decomposition.JointScore, s.Panel.Bootstrap.OverlapMaskIntervals[0b1111].Estimate)
+	}
 
 	// Verify historical track offline counts across all 3 studies.
 	assertHistoricalTrackCounts(t, rep.Historical)

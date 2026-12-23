@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"errors"
+	"fmt"
 	"math"
 	"os"
 	"path/filepath"
@@ -503,10 +504,15 @@ func TestSynthPanelWithFaultsAndPermutationInvariance(t *testing.T) {
 	if panelRep.Routing.Overlap.Scores[0b1111] > 100.0 || panelRep.Routing.Private.Scores[0b1111] > 100.0 ||
 		panelRep.Bootstrap.PointDamaged.Overlap.Scores[0b1111] > 100.0 ||
 		math.Abs(panelRep.Decomposition.JointScore-panelRep.Routing.Overlap.Scores[0b1111]) > 1e-9 ||
-		math.Abs(panelRep.Decomposition.JointScore-panelRep.DamagedReport.UsefulRate) > 1e-9 {
-		t.Fatalf("score-unit mismatch in EvaluateSynthPanel: decomp=%v routing=%v bootstrap=%v usefulRate=%v",
+		math.Abs(panelRep.Routing.Overlap.Scores[0b1111]-panelRep.Bootstrap.PointDamaged.Overlap.Scores[0b1111]) > 1e-9 ||
+		math.Abs(panelRep.Routing.OverlapGain-panelRep.Bootstrap.PointDamaged.OverlapGain) > 1e-9 ||
+		panelRep.Bootstrap.PointDamageAdvantage == nil ||
+		math.Abs(panelRep.DamageComp.DamageAdvantage-panelRep.Bootstrap.PointDamageAdvantage.DamageAdvantage) > 1e-9 ||
+		panelRep.HealthyReport.PostDamageAnswerableCount == 0 ||
+		panelRep.DamagedReport.PostDamageAnswerableCount == 0 {
+		t.Fatalf("panel aggregation or post-damage attribution mismatch: decomp=%v routing=%v boot=%+v damagedPost=%d",
 			panelRep.Decomposition.JointScore, panelRep.Routing.Overlap.Scores[0b1111],
-			panelRep.Bootstrap.PointDamaged.Overlap.Scores[0b1111], panelRep.DamagedReport.UsefulRate)
+			panelRep.Bootstrap.PointDamaged, panelRep.DamagedReport.PostDamageAnswerableCount)
 	}
 }
 
@@ -837,5 +843,201 @@ func TestSealedASTBlindingAndZeroGlobalMathRand(t *testing.T) {
 	}
 	if len(audit.GlobalRandFiles) != 0 {
 		t.Fatalf("expected 0 global math/rand imports across lab/resilience, found: %v", audit.GlobalRandFiles)
+	}
+}
+
+func TestMidEpisodePrimaryOutageAlternateNoiseRepair(t *testing.T) {
+	epID := "ep-mid-outage-alt-noise"
+	var obs []spec.Observation
+	var ests []spec.Estimate
+	slots := make(map[string]spec.SlotID)
+	altHoriz := []string{"left", "left", "left", "right", "left"}
+	for turn := 1; turn <= 5; turn++ {
+		pObs := spec.Observation{
+			ID:               fmt.Sprintf("obs-mo-p%d", turn),
+			SourceRoot:       "root-mo-p",
+			ParentIDs:        []string{},
+			TransformLineage: []string{"raw_capture"},
+			EpisodeID:        epID,
+			Turn:             turn,
+			AcquisitionTime:  int64(turn) * 100,
+			ExpiryTime:       5000,
+			CoordinateFrame:  string(fari.FrameMainCamera),
+			FrameHashes:      []string{spec.SHA256Hex([]byte(fmt.Sprintf("mop%d", turn)))},
+			Dependencies:     spec.DependencyLabels{Device: "cam-p", Service: "svc-p"},
+			Status:           spec.ObsAvailable,
+		}
+		aObs := spec.Observation{
+			ID:               fmt.Sprintf("obs-mo-a%d", turn),
+			SourceRoot:       "root-mo-a",
+			ParentIDs:        []string{},
+			TransformLineage: []string{"raw_capture"},
+			EpisodeID:        epID,
+			Turn:             turn,
+			AcquisitionTime:  int64(turn)*100 + 5,
+			ExpiryTime:       5000,
+			CoordinateFrame:  string(fari.FrameMainCamera),
+			FrameHashes:      []string{spec.SHA256Hex([]byte(fmt.Sprintf("moa%d", turn)))},
+			Dependencies:     spec.DependencyLabels{Device: "cam-a", Service: "svc-a"},
+			Status:           spec.ObsAvailable,
+		}
+		obs = append(obs, pObs, aObs)
+		slots[pObs.ID] = spec.SlotPrimary
+		slots[aObs.ID] = spec.SlotAlternate
+		ests = append(ests,
+			spec.Estimate{
+				RevisionID: fmt.Sprintf("est-mo-p%d", turn),
+				EpisodeID:  epID,
+				Turn:       turn,
+				Subject:    "cup",
+				EventTime:  int64(turn) * 100,
+				Role:       spec.RolePrimary,
+				Object:     "cup",
+				Color:      "blue",
+				Horizontal: "left",
+				Vertical:   "bottom",
+				Action:     "still",
+				SourceRefs: []string{pObs.ID},
+				Status:     spec.StatusTentative,
+			}.WithSyncedUnknowns(),
+			spec.Estimate{
+				RevisionID: fmt.Sprintf("est-mo-a%d", turn),
+				EpisodeID:  epID,
+				Turn:       turn,
+				Subject:    "cup",
+				EventTime:  int64(turn)*100 + 5,
+				Role:       spec.RoleAlternate,
+				Object:     "cup",
+				Color:      "blue",
+				Horizontal: altHoriz[turn-1],
+				Vertical:   "bottom",
+				Action:     "still",
+				SourceRefs: []string{aObs.ID},
+				Status:     spec.StatusTentative,
+			}.WithSyncedUnknowns(),
+		)
+	}
+	sched, err := router.NewOfflineScheduleFromSlots(3, spec.SlotPrimary)
+	if err != nil {
+		t.Fatal(err)
+	}
+	r, err := replay.NewConfiguredRouter(replay.WithEvaluationTime(450))
+	if err != nil {
+		t.Fatal(err)
+	}
+	res, err := r.RouteEpisode(router.EpisodeInput{
+		EpisodeID:        epID,
+		ControlMask:      spec.ControlMask{Noise: true},
+		ReviewMode:       spec.ReviewPrivate,
+		OfflineSchedule:  sched,
+		ObservationSlots: slots,
+		Observations:     obs,
+		Estimates:        ests,
+		Budgets:          spec.DefaultBudgets(),
+	})
+	if err != nil {
+		t.Fatalf("RouteEpisode: %v", err)
+	}
+	t4 := res.Turns[3]
+	foundRepair := false
+	for _, ch := range t4.Pass2Challenges {
+		if ch.SourceCheck == spec.SwitchNoise && ch.ReasonCode == spec.ReasonFlickerRepair && ch.ProposedValue == "left" {
+			foundRepair = true
+		}
+	}
+	if !foundRepair {
+		t.Fatalf("expected Noise ReasonFlickerRepair on Alternate at turn 4 after Primary offline at turn 3, got %+v", t4.Pass2Challenges)
+	}
+	if t4.Resolution.Resolved.Horizontal != "left" {
+		t.Fatalf("turn 4 resolved horizontal = %q, want %q after mid-episode Primary outage", t4.Resolution.Resolved.Horizontal, "left")
+	}
+}
+
+func TestLateralCheckPrivateModeRespectsChallengeIsolation(t *testing.T) {
+	epID := "ep-lat-priv-isolation"
+	obsP := spec.Observation{
+		ID:               "obs-iso-p1",
+		SourceRoot:       "root-iso-p",
+		ParentIDs:        []string{},
+		TransformLineage: []string{"raw_capture"},
+		EpisodeID:        epID,
+		Turn:             1,
+		AcquisitionTime:  100,
+		ExpiryTime:       2000,
+		CoordinateFrame:  string(fari.FrameMainCamera),
+		FrameHashes:      []string{spec.SHA256Hex([]byte("isop1"))},
+		Dependencies:     spec.DependencyLabels{Device: "cam-p", Service: "svc-p"},
+		Status:           spec.ObsAvailable,
+	}
+	obsA := spec.Observation{
+		ID:               "obs-iso-a1",
+		SourceRoot:       "root-iso-a",
+		ParentIDs:        []string{},
+		TransformLineage: []string{"raw_capture", "mirror_horizontal"},
+		EpisodeID:        epID,
+		Turn:             1,
+		AcquisitionTime:  105,
+		ExpiryTime:       2000,
+		CoordinateFrame:  string(fari.FrameMirroredHorizontal),
+		FrameHashes:      []string{spec.SHA256Hex([]byte("isoa1"))},
+		Dependencies:     spec.DependencyLabels{Device: "cam-a", Service: "svc-a"},
+		Status:           spec.ObsAvailable,
+	}
+	prim := spec.Estimate{
+		RevisionID: "est-iso-p1",
+		EpisodeID:  epID,
+		Turn:       1,
+		Subject:    "cup",
+		EventTime:  100,
+		Role:       spec.RolePrimary,
+		Object:     "cup",
+		Color:      "red",
+		Horizontal: "left",
+		Vertical:   "bottom",
+		Action:     "still",
+		SourceRefs: []string{obsP.ID},
+		Status:     spec.StatusTentative,
+	}.WithSyncedUnknowns()
+	alt := spec.Estimate{
+		RevisionID: "est-iso-a1",
+		EpisodeID:  epID,
+		Turn:       1,
+		Subject:    "cup",
+		EventTime:  105,
+		Role:       spec.RoleAlternate,
+		Object:     "cup",
+		Color:      "red",
+		Horizontal: "right",
+		Vertical:   "bottom",
+		Action:     "still",
+		SourceRefs: []string{obsA.ID},
+		Status:     spec.StatusTentative,
+	}.WithSyncedUnknowns()
+
+	r, err := replay.NewConfiguredRouter(
+		replay.WithControlMask(spec.ControlMask{Lateral: true, ThreeSixty: true}),
+		replay.WithEvaluationTime(150),
+	)
+	if err != nil {
+		t.Fatal(err)
+	}
+	privRes, err := r.RouteTurn(router.TurnInput{
+		EpisodeID:        epID,
+		Turn:             1,
+		ControlMask:      spec.ControlMask{Lateral: true, ThreeSixty: true},
+		ReviewMode:       spec.ReviewPrivate,
+		Observations:     []spec.Observation{obsP, obsA},
+		ObservationSlots: map[string]spec.SlotID{obsP.ID: spec.SlotPrimary, obsA.ID: spec.SlotAlternate},
+		Primary:          &prim,
+		Alternate:        &alt,
+		Budgets:          spec.DefaultBudgets(),
+	})
+	if err != nil {
+		t.Fatalf("RouteTurn(ReviewPrivate): %v", err)
+	}
+	for _, ch := range privRes.Pass2Challenges {
+		if ch.SourceCheck == spec.SwitchLateral && ch.ReasonCode == spec.ReasonCorroboration && ch.TargetField == spec.FieldHorizontal {
+			t.Fatalf("Lateral check leaked ThreeSixty alignment in ReviewPrivate without peer C challenge: %+v", ch)
+		}
 	}
 }
