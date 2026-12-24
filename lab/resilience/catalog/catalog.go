@@ -387,7 +387,7 @@ func buildPackageReceipts(
 			},
 			ArtifactDigests: []ArtifactDigest{
 				mustDigest(idx, "lab/resilience/study/results/matrix21/matrix21.canonical.json"),
-				mustDigest(idx, "lab/resilience/study/results/screen113/screen113.json"),
+				mustDigest(idx, "lab/resilience/study/results/screen113/design_summary.csv"),
 				withCanonical(mustDigest(idx, "lab/resilience/study/results/baselines/baselines.canonical.json"), baselinesData.ReportDigest),
 				withCanonical(mustDigest(idx, "lab/resilience/study/results/manifest/confirmation_manifest.canonical.json"), manifestData.ManifestDigest),
 				mustDigest(idx, "lab/resilience/topology/results/slot6/slot6_catalog.json"),
@@ -418,7 +418,7 @@ func buildPackageReceipts(
 				"baselines_report_digest":   baselinesData.ReportDigest,
 			},
 			Invariants: []string{
-				"all 7 result SHA256SUMS manifests verified (445 MiB screen113.json stat/manifest verified in fast mode)",
+				"all 7 result SHA256SUMS manifests verified (445 MiB raw screen113.json omitted from git; summary CSVs & report verified)",
 				"gate-prereg-freeze-v3 3-0 ratified after v2 uint64 float64 truncation fix",
 				"trefoil18 4,047 nonempty subsets (4,048 states) 0 traversal mismatches, kappa=5",
 			},

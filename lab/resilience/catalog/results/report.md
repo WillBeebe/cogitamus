@@ -2,8 +2,8 @@
 
 - **Schema:** `resilience-evidence-catalog-v1` (`resilience-v1`)
 - **Base Revision:** `4a4c4a7aab8d8a06e057187269287ca8ede66d28`
-- **Catalog Digest:** `bd3e6dc61effcf344c27384699389fbc2e61c24c7903c96e056f934eea38ee89`
-- **L0 Invariant Audit:** passed=`true` (AST violations=`0`, `.py` files=`0`, global `math/rand`=`0`, `SHA256SUMS` manifests=`15`, hashed=`171`, stat-skipped=`0`, negatives retained=`40`, mode guardrail=`true`)
+- **Catalog Digest:** `26b2722cd657d3f7db39e1c469b7704b386ade5d379609a6a0d64d097e2ffb55`
+- **L0 Invariant Audit:** passed=`true` (AST violations=`0`, `.py` files=`0`, global `math/rand`=`0`, `SHA256SUMS` manifests=`15`, hashed=`170`, stat-skipped=`0`, negatives retained=`40`, mode guardrail=`true`)
 
 ## 1. Repository Pins & Module Boundaries
 
@@ -11,7 +11,7 @@
 |---|---|---:|---:|:---:|---|---|
 | `Catena/pgwire` | `573138acf15c46a2db79eab4bfab34d28eb2f77e` | 0 (0+0) | 0 | false | `github.com/WillBeebe/pgwire` | pgwire (11 packages) |
 | `Catena/cogitamus` | `e11512aaa27992b99de5346fa2242bab8fc9dc71` | 12 (4+8) | 0 | true | `github.com/WillBeebe/cogitamus, github.com/WillBeebe/fari/wire v0.0.0-20261223010157-3c7ceace12a8, github.com/WillBeebe/memoria v0.0.0-20261219150614-41869147be37, github.com/WillBeebe/nectere v1.20.2, github.com/WillBeebe/nexum/v3 v3.7.0` | Pkg 00-04 (a1a5c91); Pkg 05+07 (8169154); Pkg 08+12 (e11512a); Pkg 13 (catalog) |
-| `Catena/nectere` | `fe69af7b626a1b709b114c33741a41b730c8b9eb` | 36 (18+18) | 0 | true | `github.com/WillBeebe/nectere/v2, github.com/WillBeebe/comlink v1.6.0, github.com/WillBeebe/concordia v0.0.0-20261213220600-37f632836c2d, github.com/WillBeebe/eventum v0.2.0, github.com/WillBeebe/fabrica v0.1.1-0.20261218054245-8ce383d3c4ea, github.com/WillBeebe/fari/wire v0.0.0-20261223010157-3c7ceace12a8, github.com/WillBeebe/forum v0.0.0-20261213220523-8840e4b6371b, github.com/WillBeebe/instantia v0.1.0, github.com/WillBeebe/mater v0.2.0, github.com/WillBeebe/memoria v0.1.0, github.com/WillBeebe/nectere v1.29.0, github.com/WillBeebe/nectere-extensions v1.2.0, github.com/WillBeebe/nexum/v3 v3.9.0, github.com/WillBeebe/pactum v0.0.0-20261213220523-05fb0e462670, github.com/WillBeebe/speculum v0.0.0-20261220232531-2d3527fc122b, github.com/WillBeebe/vestigium v0.0.0-20261221015258-db1cba164a6c, golang.org/x/sys v0.49.0, gopkg.in/yaml.v3 v3.0.1, modernc.org/sqlite v1.64.0` | Pkg 06+09+11 (08404214); Eventumd Phase 0 (fe69af7b) |
+| `Catena/nectere` | `fe69af7b626a1b709b114c33741a41b730c8b9eb` | 29 (13+16) | 0 | true | `github.com/WillBeebe/nectere/v2, github.com/WillBeebe/comlink v1.7.0, github.com/WillBeebe/eventum v0.3.0, github.com/WillBeebe/fabrica v0.2.0, github.com/WillBeebe/fari/wire v0.0.0-20261224044103-598c5406e254, github.com/WillBeebe/mater v0.3.0, github.com/WillBeebe/memoria v0.2.0, github.com/WillBeebe/nectere-extensions v1.3.0, github.com/WillBeebe/nexum/v3 v3.10.0, github.com/WillBeebe/speculum v0.1.0, github.com/WillBeebe/vestigium v0.1.0, golang.org/x/sys v0.49.0, gopkg.in/yaml.v3 v3.0.1, modernc.org/sqlite v1.64.0` | Pkg 06+09+11 (08404214); Eventumd Phase 0 (fe69af7b) |
 | `Catena/memoria` | `976a8608c854c69241d1e5c9379972cc8aee5a7a` | 0 (0+0) | 0 | false | `github.com/WillBeebe/memoria` | Pkg 10 (5 packages) |
 
 ## 2. Verified Package & Cross-Repo Receipts
@@ -32,7 +32,7 @@
 - **Historical Archive (`lab/resilience/world/historical/testdata/MANIFEST.json`):** sha256=`fb36db1cb960052c5cd1619f2947990fc5ad41782a4335122026475e053202c4`, files=`116`
 - **AST Blinding (`sealed.CheckDir`):** violations=`0`, passed=`true`
 - **Go + Fari Purity:** `.py` files=`0`, global `math/rand` files=`0`
-- **SHA256SUMS Verification:** manifests=`15`, entries=`171`, hashed=`171`, stat-skipped=`0` (``), failures=`0`
+- **SHA256SUMS Verification:** manifests=`15`, entries=`170`, hashed=`170`, stat-skipped=`0` (``), failures=`0`
 - **Negative Retention & Mode Guardrail:** retained=`40` (complete=`true`), mode_guardrail=`true` (unrun live claims=`0`)
 
 ### ExecutionMode & OutcomeKind Distribution

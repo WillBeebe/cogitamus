@@ -95,7 +95,7 @@ func TestBuildCatalogAndFastAudit(t *testing.T) {
 	if p := pinByName["Catena/cogitamus"]; p.ExternalDepCount != 12 || len(p.DirectExternalRequires) != 4 || len(p.IndirectExternalRequires) != 8 {
 		t.Fatalf("cogitamus pin unexpected: ext=%d dir=%d indir=%d", p.ExternalDepCount, len(p.DirectExternalRequires), len(p.IndirectExternalRequires))
 	}
-	if p := pinByName["Catena/nectere"]; p.Repo != "github.com/WillBeebe/nectere/v2" || p.ExternalDepCount != 36 || len(p.DirectExternalRequires) != 18 || len(p.IndirectExternalRequires) != 18 {
+	if p := pinByName["Catena/nectere"]; p.Repo != "github.com/WillBeebe/nectere/v2" || p.ExternalDepCount != 29 || len(p.DirectExternalRequires) != 13 || len(p.IndirectExternalRequires) != 16 {
 		t.Fatalf("nectere pin unexpected: repo=%q ext=%d dir=%d indir=%d", p.Repo, p.ExternalDepCount, len(p.DirectExternalRequires), len(p.IndirectExternalRequires))
 	}
 }
@@ -108,9 +108,20 @@ func TestBuildCatalogFastCapSkipsOnlyLargeFiles(t *testing.T) {
 	if !catFast.L0Audit.Passed {
 		t.Fatalf("fast mode L0Audit.Passed = false: %+v", catFast.L0Audit)
 	}
-	if catFast.L0Audit.SHA256FilesStatSkipped != 1 || !slices.Contains(catFast.L0Audit.SHA256SkippedPaths, "lab/resilience/study/results/screen113/screen113.json") {
-		t.Fatalf("expected fast mode cap to stat-skip only screen113.json, got skipped=%d paths=%v",
+	if catFast.L0Audit.SHA256FilesStatSkipped != 0 {
+		t.Fatalf("expected default fast cap to hash all tracked files after omitting screen113.json, got skipped=%d paths=%v",
 			catFast.L0Audit.SHA256FilesStatSkipped, catFast.L0Audit.SHA256SkippedPaths)
+	}
+	catCapped, err := BuildCatalog(BuildOptions{MaxFastHashBytes: 20 << 20})
+	if err != nil {
+		t.Fatalf("BuildCatalog(20MiB) failed: %v", err)
+	}
+	if !catCapped.L0Audit.Passed {
+		t.Fatalf("20MiB fast mode L0Audit.Passed = false: %+v", catCapped.L0Audit)
+	}
+	if catCapped.L0Audit.SHA256FilesStatSkipped != 1 || !slices.Contains(catCapped.L0Audit.SHA256SkippedPaths, "lab/resilience/study/results/matrix21/matrix21.json") {
+		t.Fatalf("expected 20MiB cap to stat-skip only matrix21.json, got skipped=%d paths=%v",
+			catCapped.L0Audit.SHA256FilesStatSkipped, catCapped.L0Audit.SHA256SkippedPaths)
 	}
 }
 
@@ -191,7 +202,7 @@ func TestDigestAndCrossRepoReceiptParity(t *testing.T) {
 	wantArtifactSHA := map[string]string{
 		"lab/resilience/cmd/resilience-replay/testdata/golden_report.json":           "a7187628a744f63399a696e560198d08cce6728b6612f348a05b5c7aa95b91a1",
 		"lab/resilience/study/results/matrix21/matrix21.canonical.json":              "aa60ad137cf3a4be90b34f331a2bb6276c5ed13c8155468a32118c85ea304dca",
-		"lab/resilience/study/results/screen113/screen113.json":                      "bb48a89c78614f8f4bafd206b10c62fedb372470974d2be57e3efa1ccf7b693c",
+		"lab/resilience/study/results/screen113/design_summary.csv":                  "e86c8f6b28ab8642da1a34347d3930f0cc6ad0a8ad5cc4717d6327d2aa16300a",
 		"lab/resilience/topology/results/trefoil18/trefoil18.canonical.json":         "11f211513bb09bee09a1aa2481fbd230f50592cef4783548437876b48a111ee1",
 		"lab/resilience/study/results/manifest/confirmation_manifest.canonical.json": "190cc3d933d03a056422ce6bf530ea889f51320e82cf4faeb202b0c48e50ef2b",
 	}

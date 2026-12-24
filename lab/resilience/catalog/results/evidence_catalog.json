@@ -1,6 +1,6 @@
 {
   "base_revision": "4a4c4a7aab8d8a06e057187269287ca8ede66d28",
-  "catalog_digest": "bd3e6dc61effcf344c27384699389fbc2e61c24c7903c96e056f934eea38ee89",
+  "catalog_digest": "26b2722cd657d3f7db39e1c469b7704b386ade5d379609a6a0d64d097e2ffb55",
   "contract_version": "resilience-v1",
   "failure_traces": [
     {
@@ -138,8 +138,8 @@
     "passed": true,
     "python_files_found": 0,
     "resilience_root": "lab/resilience",
-    "sha256_entries_total": 171,
-    "sha256_files_hashed": 171,
+    "sha256_entries_total": 170,
+    "sha256_files_hashed": 170,
     "sha256_files_stat_skipped": 0,
     "sha256_manifests_checked": 15,
     "spec_manifest_digest": "53d24d02c9263606e34c79754a0e0326bde045a8c441760a0f7103b59c376238",
@@ -1389,9 +1389,9 @@
         {
           "hashed": true,
           "manifest_path": "lab/resilience/study/results/screen113/SHA256SUMS",
-          "path": "lab/resilience/study/results/screen113/screen113.json",
-          "sha256": "bb48a89c78614f8f4bafd206b10c62fedb372470974d2be57e3efa1ccf7b693c",
-          "size_bytes": 465895361
+          "path": "lab/resilience/study/results/screen113/design_summary.csv",
+          "sha256": "e86c8f6b28ab8642da1a34347d3930f0cc6ad0a8ad5cc4717d6327d2aa16300a",
+          "size_bytes": 18581
         },
         {
           "canonical_digest": "d6ada7b8510eaf91926fdfded036f26a0ad82ec161c846dfa4f27ab617ac3694",
@@ -1450,7 +1450,7 @@
       ],
       "id": "cogitamus-pkg05-07",
       "invariants": [
-        "all 7 result SHA256SUMS manifests verified (445 MiB screen113.json stat/manifest verified in fast mode)",
+        "all 7 result SHA256SUMS manifests verified (445 MiB raw screen113.json omitted from git; summary CSVs & report verified)",
         "gate-prereg-freeze-v3 3-0 ratified after v2 uint64 float64 truncation fix",
         "trefoil18 4,047 nonempty subsets (4,048 states) 0 traversal mismatches, kappa=5"
       ],
@@ -1912,51 +1912,39 @@
     {
       "commit": "fe69af7b626a1b709b114c33741a41b730c8b9eb",
       "direct_external_requires": [
-        "github.com/WillBeebe/comlink v1.6.0",
-        "github.com/WillBeebe/concordia v0.0.0-20261213220600-37f632836c2d",
-        "github.com/WillBeebe/eventum v0.2.0",
-        "github.com/WillBeebe/fabrica v0.1.1-0.20261218054245-8ce383d3c4ea",
-        "github.com/WillBeebe/fari/wire v0.0.0-20261223010157-3c7ceace12a8",
-        "github.com/WillBeebe/forum v0.0.0-20261213220523-8840e4b6371b",
-        "github.com/WillBeebe/instantia v0.1.0",
-        "github.com/WillBeebe/mater v0.2.0",
-        "github.com/WillBeebe/memoria v0.1.0",
-        "github.com/WillBeebe/nectere v1.29.0",
-        "github.com/WillBeebe/nectere-extensions v1.2.0",
-        "github.com/WillBeebe/nexum/v3 v3.9.0",
-        "github.com/WillBeebe/pactum v0.0.0-20261213220523-05fb0e462670",
-        "github.com/WillBeebe/speculum v0.0.0-20261220232531-2d3527fc122b",
-        "github.com/WillBeebe/vestigium v0.0.0-20261221015258-db1cba164a6c",
+        "github.com/WillBeebe/comlink v1.7.0",
+        "github.com/WillBeebe/eventum v0.3.0",
+        "github.com/WillBeebe/fabrica v0.2.0",
+        "github.com/WillBeebe/fari/wire v0.0.0-20261224044103-598c5406e254",
+        "github.com/WillBeebe/mater v0.3.0",
+        "github.com/WillBeebe/memoria v0.2.0",
+        "github.com/WillBeebe/nectere-extensions v1.3.0",
+        "github.com/WillBeebe/nexum/v3 v3.10.0",
+        "github.com/WillBeebe/speculum v0.1.0",
+        "github.com/WillBeebe/vestigium v0.1.0",
         "golang.org/x/sys v0.49.0",
         "gopkg.in/yaml.v3 v3.0.1",
         "modernc.org/sqlite v1.64.0"
       ],
-      "external_dep_count": 36,
+      "external_dep_count": 29,
       "go_list_modules": [
         "github.com/WillBeebe/nectere/v2",
-        "github.com/WillBeebe/comlink v1.6.0",
-        "github.com/WillBeebe/concordia v0.0.0-20261213220600-37f632836c2d",
-        "github.com/WillBeebe/eventum v0.2.0",
-        "github.com/WillBeebe/fabrica v0.1.1-0.20261218054245-8ce383d3c4ea",
-        "github.com/WillBeebe/fari/wire v0.0.0-20261223010157-3c7ceace12a8",
-        "github.com/WillBeebe/forum v0.0.0-20261213220523-8840e4b6371b",
-        "github.com/WillBeebe/instantia v0.1.0",
-        "github.com/WillBeebe/mater v0.2.0",
-        "github.com/WillBeebe/memoria v0.1.0",
-        "github.com/WillBeebe/nectere v1.29.0",
-        "github.com/WillBeebe/nectere-extensions v1.2.0",
-        "github.com/WillBeebe/nexum/v3 v3.9.0",
-        "github.com/WillBeebe/pactum v0.0.0-20261213220523-05fb0e462670",
-        "github.com/WillBeebe/speculum v0.0.0-20261220232531-2d3527fc122b",
-        "github.com/WillBeebe/vestigium v0.0.0-20261221015258-db1cba164a6c",
+        "github.com/WillBeebe/comlink v1.7.0",
+        "github.com/WillBeebe/eventum v0.3.0",
+        "github.com/WillBeebe/fabrica v0.2.0",
+        "github.com/WillBeebe/fari/wire v0.0.0-20261224044103-598c5406e254",
+        "github.com/WillBeebe/mater v0.3.0",
+        "github.com/WillBeebe/memoria v0.2.0",
+        "github.com/WillBeebe/nectere-extensions v1.3.0",
+        "github.com/WillBeebe/nexum/v3 v3.10.0",
+        "github.com/WillBeebe/speculum v0.1.0",
+        "github.com/WillBeebe/vestigium v0.1.0",
         "golang.org/x/sys v0.49.0",
         "gopkg.in/yaml.v3 v3.0.1",
         "modernc.org/sqlite v1.64.0"
       ],
       "has_go_sum": true,
       "indirect_external_requires": [
-        "github.com/WillBeebe/catena-kit/portus v0.1.0",
-        "github.com/WillBeebe/catena-kit/speculum v0.1.0",
         "github.com/dustin/go-humanize v1.1.0",
         "github.com/google/jsonschema-go v0.4.2",
         "github.com/google/uuid v1.6.0",
@@ -1974,7 +1962,7 @@
         "modernc.org/mathutil v1.7.1",
         "modernc.org/memory v1.12.1"
       ],
-      "notes": "Module github.com/WillBeebe/nectere/v2 has 18 pre-existing direct + 18 indirect requires (0 added by Pkg 06/09/11 or Phase 0 resilience commits); process-fault drills on virtual pairs/ephemeral children only",
+      "notes": "Module github.com/WillBeebe/nectere/v2 has 13 pre-existing direct + 16 indirect requires (0 added by Pkg 06/09/11 or Phase 0 resilience commits); process-fault drills on virtual pairs/ephemeral children only",
       "packages_covered": [
         "Pkg 06+09+11 (08404214)",
         "Eventumd Phase 0 (fe69af7b)"
