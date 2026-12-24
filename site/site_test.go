@@ -231,7 +231,7 @@ func TestSiteLinksAndLockedRail(t *testing.T) {
 		t.Fatal(err)
 	}
 	agentsTxt := string(agentsRaw)
-	for _, name := range strings.Fields("fari nexum nectere catena comlink fides fabrica pactum speculum vestigium") {
+	for _, name := range strings.Fields("fari nexum nectere catena comlink fides fabrica speculum vestigium") {
 		u := "https://" + name + ".fyi/"
 		if !page.urls[u] {
 			t.Fatalf("index.html missing %s", u)
@@ -240,10 +240,17 @@ func TestSiteLinksAndLockedRail(t *testing.T) {
 			t.Fatalf("agents.md missing %s", u)
 		}
 	}
+	for _, retired := range []string{"https://pactum.fyi/", "https://conspectus.fyi/"} {
+		if page.urls[retired] {
+			t.Fatalf("index.html still references retired URL %s", retired)
+		}
+		if strings.Contains(agentsTxt, retired) {
+			t.Fatalf("agents.md still references retired URL %s", retired)
+		}
+	}
 	for _, extra := range []string{
 		"https://fari.fyi/memoria/",
 		"https://eventum.fyi/",
-		"https://conspectus.fyi/",
 		"./engineering.html",
 	} {
 		if !page.urls[extra] {
