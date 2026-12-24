@@ -69,7 +69,7 @@
     });
   }
 
-  /* Exact yield score from nectere@v2.0.0 internal/turnloop/collective/cogitamus.go */
+  /* Exact yield score from nectere@v2.5.2 internal/turnloop/collective/cogitamus.go */
   function initLoopCalc() {
     var swBlocked = document.getElementById("sig-blocked");
     var swSafe = document.getElementById("sig-safe");
