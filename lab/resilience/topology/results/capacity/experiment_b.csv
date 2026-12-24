@@ -1,5 +1,0 @@
-scenario,connected,components,total_packets,delivered_ontime_packets,dropped_packets,expired_deadline_packets,delivered_bytes,dropped_bytes,max_queued_bytes,mean_congestion_delay,succeeded_probes,failed_probes,first_missing_prerequisite,all_blockers
-connected_hub_congestion,true,1,9,1,2,6,3840,1536,5376,12.14,0,2,q-hub-1:expired_deadline;q-hub-2:expired_deadline,q-hub-1:[expired_deadline];q-hub-2:[expired_deadline]
-connected_trefoil_bypass,true,1,9,9,0,0,5376,0,5376,1.22,2,0,none,none
-connected_bridge_congestion,true,1,3,1,1,1,1024,512,1024,4.00,0,1,q-bridge-1:expired_deadline,q-bridge-1:[expired_deadline]
-simultaneous_multi_blocker,false,2,2,0,1,1,512,512,512,0.00,0,1,q-multi-fail:missing_fact,q-multi-fail:[missing_fact|revoked_or_missing_authority|offline_resolver|expired_deadline]

@@ -2,7 +2,7 @@
 
 **Decision locked on December 22, 2026.** [inputs.json](inputs.json) defines the defaults for the new production path. All eight sources, adaptive packing, living vocabulary, shared capacity, automatic redistribution, audio restoration, video enhancement and independent scheduling are enabled. No second opt-in is required. [SWARM.md](SWARM.md) assigns the integration work.
 
-**What runs today.** This package embeds the decision, resolves feature overrides and runs eight independent analysis workers with one ordered commit callback. The [signed integration test](../../lab/living/replay/channels_test.go) connects the scheduler to the lab codec and Nexum with synthetic observations. The existing CLI provides spectral and picture analysis and a separate picture filter. Applications still need the source adapters, shared production codec, edit processors and playback integration. Importing this package has no startup effects. There is no deployment in this change.
+**What runs today.** This package embeds the decision, resolves feature overrides and runs eight independent analysis workers with one ordered commit callback. The [signed integration test](https://github.com/WillBeebe/catena-labs/blob/main/cogitamus/living/replay/channels_test.go) connects the scheduler to the lab codec and Nexum with synthetic observations. The existing CLI provides spectral and picture analysis and a separate picture filter. Applications still need the source adapters, shared production codec, edit processors and playback integration. Importing this package has no startup effects. There is no deployment in this change.
 
 ## One word format for all eight sources
 
@@ -19,7 +19,7 @@ A Fari word has eight ordered positions. Each holds one ID from 0 through 999,99
 | 6 | Motion | One word per frame | Temporal change and luma statistics | 2 |
 | 7 | Still | 144 tile words per image | Fresh picture state for each independent image | 2 |
 
-The source IDs match the existing [pool](../../lab/living/engine/pool.go). Queue depths count waiting inputs. A worker can also hold work in progress and a result can be staged for the writer. Depths and the two-deadline burst limit are initial engineering choices. They bound backlog without claiming an optimal latency. The eight experts can borrow memory from one another. The alphabet, timestamps and source histories remain separate. The earlier Fari source syntax and legacy peers retain their existing meanings.
+The source IDs match the existing [pool](https://github.com/WillBeebe/catena-labs/blob/main/cogitamus/living/engine/pool.go). Queue depths count waiting inputs. A worker can also hold work in progress and a result can be staged for the writer. Depths and the two-deadline burst limit are initial engineering choices. They bound backlog without claiming an optimal latency. The eight experts can borrow memory from one another. The alphabet, timestamps and source histories remain separate. The earlier Fari source syntax and legacy peers retain their existing meanings.
 
 ## Scheduling contract
 
@@ -37,7 +37,7 @@ The planning goal is 11 ms of local processing per observation. The existing 2,0
 
 The default matches lab profile 4. Each direction of a conversation has one pool of **200,000 slots total** with eight owners. The repeat gate uses 16,384 fingerprints per source and admits one hash class in 64 immediately for exploration. Exact sequence matching protects decoding. The gate can admit on a fingerprint collision. Phrases refer only to raw IDs. The eight adaptive minds learn from their own evictions. Capacity moves as entries are replaced. Neither raw text nor temporary meanings carry over into another conversation.
 
-The earlier [matched replay](../../lab/living/POOL.md) with the full text tokenizer saved 14.35% in signed bytes versus fixed packing. The shared repeat gate missed 11 ms on 13 of 12,932 observations and video peaked at 151,765 slots. These results predate this scheduler. Reconstruction quality and microphone latency were outside the measurement. The [transfer study](../../lab/living/MEDIA-HISTORY.md) found worse picture scores on all 107 sampled frames and a missing audio noise estimate. Keep the original available for immediate bypass.
+The earlier [matched replay](https://github.com/WillBeebe/catena-labs/blob/main/cogitamus/living/POOL.md) with the full text tokenizer saved 14.35% in signed bytes versus fixed packing. The shared repeat gate missed 11 ms on 13 of 12,932 observations and video peaked at 151,765 slots. These results predate this scheduler. Reconstruction quality and microphone latency were outside the measurement. The [transfer study](https://github.com/WillBeebe/catena-labs/blob/main/cogitamus/living/MEDIA-HISTORY.md) found worse picture scores on all 107 sampled frames and a missing audio noise estimate. Keep the original available for immediate bypass.
 
 Use Production().Target.Disable with a mask of switches to turn off. The host must expose the mask and the effective settings. An empty mask enables every default. The helper computes the selection. The integrating host applies it.
 

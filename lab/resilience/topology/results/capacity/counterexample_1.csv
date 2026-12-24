@@ -1,4 +1,0 @@
-step_name,domain_count,total_domain_cost,incremental_cost,marginal_cost,answerable_probes,healthy_supported,worst_case_1_dep_supported,mean_1_dep_supported,gained_over_baseline,answers_gained_per_unit_cost,marginal_answers_per_unit_cost,supported_answer_min_cut_size
-baseline_1_shared_domain,1,1.00,0.00,1.00,8,8,0,0.00,0,0.00,0.00,1
-repair_2_observer_domains_P_vs_A,2,2.00,1.00,1.00,8,8,4,4.00,4,4.00,4.00,2
-repair_3_neighborhood_domains_XYZ,3,3.00,2.00,1.00,8,8,6,6.67,6,3.00,2.00,3

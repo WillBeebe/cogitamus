@@ -4,9 +4,11 @@ The [interactive replay](https://cogitamus.fyi/) shows what happened when two te
 
 See [reusable lessons and their limits](LESSONS.md) for the shared Go and Fari rules, their callers and regression tests.
 
+> [!NOTE]
+> Standalone, non-core-imported labs moved to **[WillBeebe/catena-labs](https://github.com/WillBeebe/catena-labs/tree/main/cogitamus)**: `resilience` (preserving the Pkg 13 `live-cpu-llm-gate` `hold_gate` guardrails), `ada`, and `living` (living vocabulary). Core-imported packages, CI-pinned replay suites (`talk`, `base`, `curriculum`, `metalearn`), and `lab/check` evidence stay in this repository.
+
 | Experiment | What changes | Evidence |
 |---|---|---|
-| [Living vocabulary](living/README.md) | Compare fixed and shared temporary glyphs across eight streams. | [Pool results](living/POOL.md) · [Text](living/TEXT-HISTORY.md) · [Audio and picture](living/MEDIA-HISTORY.md) |
 | [Cogitamus](lessons/README.md) | Give the listener four examples, shuffle them across worlds or clear them. | [Routing results](lessons/results.json) · [Training log](lessons/train.jsonl) |
 | [Cogito](patch/README.md) | Answer one question before choosing a patch. Exchange the answers between two otherwise identical projects. | [Patch results and example](patch/results.json) |
 | [Cogito and the Fari parser](compiler/README.md) | Hide four precedence rules and allow at most three parser questions per rule. | [Repairs, weights and controls](compiler/results.json) |
