@@ -33,7 +33,7 @@ import (
 
 	basehandoff "github.com/WillBeebe/cogitamus/base/handoff"
 	"github.com/WillBeebe/cogitamus/handoff/internal/policy"
-	"github.com/WillBeebe/nectere/fari"
+	"github.com/WillBeebe/nectere/v2/fari"
 )
 
 const (
