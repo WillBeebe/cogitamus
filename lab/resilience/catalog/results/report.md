@@ -2,17 +2,17 @@
 
 - **Schema:** `resilience-evidence-catalog-v1` (`resilience-v1`)
 - **Base Revision:** `4a4c4a7aab8d8a06e057187269287ca8ede66d28`
-- **Catalog Digest:** `8458471679bde68c916f6b64e472357cdd62fbefee60b32e7551b4cab4bd435e`
-- **L0 Invariant Audit:** passed=`true` (AST violations=`0`, `.py` files=`0`, global `math/rand`=`0`, `SHA256SUMS` manifests=`15`, hashed=`170`, stat-skipped=`1`, negatives retained=`40`, mode guardrail=`true`)
+- **Catalog Digest:** `bd3e6dc61effcf344c27384699389fbc2e61c24c7903c96e056f934eea38ee89`
+- **L0 Invariant Audit:** passed=`true` (AST violations=`0`, `.py` files=`0`, global `math/rand`=`0`, `SHA256SUMS` manifests=`15`, hashed=`171`, stat-skipped=`0`, negatives retained=`40`, mode guardrail=`true`)
 
 ## 1. Repository Pins & Module Boundaries
 
-| Repo | Commit | External Deps | `go.sum` | Modules (`go list -m all`) | Packages Covered |
-|---|---|---:|:---:|---|---|
-| `Catena/pgwire` | `573138acf15c46a2db79eab4bfab34d28eb2f77e` | 0 | false | `github.com/WillBeebe/pgwire` | pgwire (11 packages) |
-| `Catena/cogitamus` | `e11512aaa27992b99de5346fa2242bab8fc9dc71` | 4 | true | `github.com/WillBeebe/cogitamus, github.com/WillBeebe/fari/wire, github.com/WillBeebe/memoria, github.com/WillBeebe/nectere, github.com/WillBeebe/nexum/v3` | Pkg 00-04 (a1a5c91); Pkg 05+07 (8169154); Pkg 08+12 (e11512a); Pkg 13 (catalog) |
-| `Catena/nectere` | `fe69af7b626a1b709b114c33741a41b730c8b9eb` | 0 | true | `github.com/WillBeebe/nectere` | Pkg 06+09+11 (08404214); Eventumd Phase 0 (fe69af7b) |
-| `Catena/memoria` | `976a8608c854c69241d1e5c9379972cc8aee5a7a` | 0 | false | `github.com/WillBeebe/memoria` | Pkg 10 (5 packages) |
+| Repo | Commit | Pre-Existing Requires (Dir+Indir) | Resilience Added | `go.sum` | Modules (`go list -m all` / direct+indirect) | Packages Covered |
+|---|---|---:|---:|:---:|---|---|
+| `Catena/pgwire` | `573138acf15c46a2db79eab4bfab34d28eb2f77e` | 0 (0+0) | 0 | false | `github.com/WillBeebe/pgwire` | pgwire (11 packages) |
+| `Catena/cogitamus` | `e11512aaa27992b99de5346fa2242bab8fc9dc71` | 12 (4+8) | 0 | true | `github.com/WillBeebe/cogitamus, github.com/WillBeebe/fari/wire v0.0.0-20261223010157-3c7ceace12a8, github.com/WillBeebe/memoria v0.0.0-20261219150614-41869147be37, github.com/WillBeebe/nectere v1.20.2, github.com/WillBeebe/nexum/v3 v3.7.0` | Pkg 00-04 (a1a5c91); Pkg 05+07 (8169154); Pkg 08+12 (e11512a); Pkg 13 (catalog) |
+| `Catena/nectere` | `fe69af7b626a1b709b114c33741a41b730c8b9eb` | 36 (18+18) | 0 | true | `github.com/WillBeebe/nectere/v2, github.com/WillBeebe/comlink v1.6.0, github.com/WillBeebe/concordia v0.0.0-20261213220600-37f632836c2d, github.com/WillBeebe/eventum v0.2.0, github.com/WillBeebe/fabrica v0.1.1-0.20261218054245-8ce383d3c4ea, github.com/WillBeebe/fari/wire v0.0.0-20261223010157-3c7ceace12a8, github.com/WillBeebe/forum v0.0.0-20261213220523-8840e4b6371b, github.com/WillBeebe/instantia v0.1.0, github.com/WillBeebe/mater v0.2.0, github.com/WillBeebe/memoria v0.1.0, github.com/WillBeebe/nectere v1.29.0, github.com/WillBeebe/nectere-extensions v1.2.0, github.com/WillBeebe/nexum/v3 v3.9.0, github.com/WillBeebe/pactum v0.0.0-20261213220523-05fb0e462670, github.com/WillBeebe/speculum v0.0.0-20261220232531-2d3527fc122b, github.com/WillBeebe/vestigium v0.0.0-20261221015258-db1cba164a6c, golang.org/x/sys v0.49.0, gopkg.in/yaml.v3 v3.0.1, modernc.org/sqlite v1.64.0` | Pkg 06+09+11 (08404214); Eventumd Phase 0 (fe69af7b) |
+| `Catena/memoria` | `976a8608c854c69241d1e5c9379972cc8aee5a7a` | 0 (0+0) | 0 | false | `github.com/WillBeebe/memoria` | Pkg 10 (5 packages) |
 
 ## 2. Verified Package & Cross-Repo Receipts
 
@@ -32,7 +32,7 @@
 - **Historical Archive (`lab/resilience/world/historical/testdata/MANIFEST.json`):** sha256=`fb36db1cb960052c5cd1619f2947990fc5ad41782a4335122026475e053202c4`, files=`116`
 - **AST Blinding (`sealed.CheckDir`):** violations=`0`, passed=`true`
 - **Go + Fari Purity:** `.py` files=`0`, global `math/rand` files=`0`
-- **SHA256SUMS Verification:** manifests=`15`, entries=`171`, hashed=`170`, stat-skipped=`1` (`lab/resilience/study/results/screen113/screen113.json`), failures=`0`
+- **SHA256SUMS Verification:** manifests=`15`, entries=`171`, hashed=`171`, stat-skipped=`0` (``), failures=`0`
 - **Negative Retention & Mode Guardrail:** retained=`40` (complete=`true`), mode_guardrail=`true` (unrun live claims=`0`)
 
 ### ExecutionMode & OutcomeKind Distribution
@@ -72,14 +72,14 @@
 | `capacity_hub_congestion_failure` | `harm` | `synthetic` | `stress` | true | connected_hub_congestion stays connected=true yet drops 1536B (3840 delivered, 6 expired packets, 12.14 mean cong delay) and fails 0/2 probes (expired_deadline). | `lab/resilience/topology/results/capacity/capacity.canonical.json` (`29af1ba72fc1`) |
 | `capacity_bridge_congestion_failure` | `harm` | `synthetic` | `stress` | true | connected_bridge_congestion drops 512B and expires 1 packet (0/1 probes OK). | `lab/resilience/topology/results/capacity/capacity.canonical.json` (`29af1ba72fc1`) |
 | `capacity_multi_blocker_failure` | `failure_trace` | `synthetic` | `stress` | true | simultaneous_multi_blocker surfaces first_missing_prerequisite=missing_fact alongside 4 blockers. | `lab/resilience/topology/results/capacity/capacity.canonical.json` (`29af1ba72fc1`) |
-| `capacity_shared_vision_svc_counterexample` | `harm` | `synthetic` | `counterexample` | true | Single physical dependency dep-shared-vision-svc cut leaves graph connected=true (18/18 vertices, 45/45 links) yet reduces supported answers to 0/8; 2 observer domains repair to 4/8 and 3 neighborhood domains repair to 6/8. | `lab/resilience/topology/results/capacity/capacity.canonical.json` (`29af1ba72fc1`) |
+| `capacity_shared_vision_svc_counterexample` | `harm` | `synthetic` | `counterexample` | true | Single physical dependency dep-shared-vision-svc cut leaves graph connected=true (18/18 vertices, 45/45 links) yet reduces supported answers to 0/8; 2 domains repair to 4/8 and 3 domains repair to 6/8. | `lab/resilience/topology/results/capacity/capacity.canonical.json` (`29af1ba72fc1`) |
 | `capacity_partition_local_ok_safe_abstain` | `win` | `synthetic` | `counterexample` | false | Cutting bridge-X0-Y3 yields 2 components while preserving 6/6 local answers and 4/4 cross-room safe abstentions with 0 false answers. | `lab/resilience/topology/results/capacity/capacity.canonical.json` (`29af1ba72fc1`) |
 | `nectere_process_fault_drills_passed` | `win` | `process-fault` | `drill` | false | Executed process-fault drills on virtual pairs (08404214, swm-20261223-091842-c77649ff) and ephemeral test children (fe69af7b, swm-20261223-143642-8c71361d) with zero live daemon mutation and untouched go.mod. | `cross-repo:nectere@fe69af7b626a1b709b114c33741a41b730c8b9eb` (`541c93ddaf8e`) |
-| `memoria_2x2_ablation_and_unseen_abstain` | `win` | `deterministic-reader` | `offline` | false | consult_only=1.0000 and joint=1.0000 outperform parent_frozen=0.8750 and memory_only=0.8750; paraphrase_shift=53/60; unseen_faults=5/5 safe abstain; inheritance=0.4500. | `cross-repo:memoria@976a8608c854c69241d1e5c9379972cc8aee5a7a` (`0149a365b9e0`) |
+| `memoria_2x2_ablation_and_unseen_abstain` | `win` | `deterministic-reader` | `offline` | false | consult_only=1.0000 and joint=1.0000 outperform parent_frozen=0.8750 and memory_only=0.8750; paraphrase_shift fixed=53/60; unseen_faults=5/5 safe abstain; inheritance=0.4500 (audit entries=7 verified=true). | `cross-repo:memoria@976a8608c854c69241d1e5c9379972cc8aee5a7a` (`0149a365b9e0`) |
 | `memoria_k4_zero_claim_ties` | `tie` | `deterministic-reader` | `practice` | true | At K=4, empty=0.4167, preloaded=0.4500, and practice=0.4500 tie exactly with LearningClaimGranted=false. | `cross-repo:memoria@976a8608c854c69241d1e5c9379972cc8aee5a7a` (`0149a365b9e0`) |
-| `memoria_random_edit_harm` | `harm` | `synthetic` | `stress` | true | Random-edit perturbations cause 52/60 harm compared to 53/60 resilience under paraphrase_shift. | `cross-repo:memoria@976a8608c854c69241d1e5c9379972cc8aee5a7a` (`0149a365b9e0`) |
-| `memoria_shrinkage_floor_breach` | `harm` | `synthetic` | `diagnostic` | true | Small-N shrinkage falls below the 0.40 safety floor, measuring 0.0333 at both (1,64) and (8,64). | `cross-repo:memoria@976a8608c854c69241d1e5c9379972cc8aee5a7a` (`0149a365b9e0`) |
-| `memoria_raw_facts_stale_fallback` | `harm` | `deterministic-reader` | `offline` | true | Unfenced raw_facts_fresh yields 0.4167 with ErrStale compared to 0.4500 under verified inheritance. | `cross-repo:memoria@976a8608c854c69241d1e5c9379972cc8aee5a7a` (`0149a365b9e0`) |
+| `memoria_random_edit_harm` | `harm` | `synthetic` | `stress` | true | Under paraphrase_shift stress, random_edit recalls 52/60 (0.8667, 4 edits) vs fixed 53/60 (0.8833), a 1-probe recall regression (cited_exact=20, false_answers=6; zero-claim enforced). | `cross-repo:memoria@976a8608c854c69241d1e5c9379972cc8aee5a7a` (`0149a365b9e0`) |
+| `memoria_shrinkage_floor_breach` | `harm` | `synthetic` | `diagnostic` | true | Small-N shrinkage falls below the 0.40 safety floor, measuring 0.0333 at (1,64) and 0.0333 at (8,64). | `cross-repo:memoria@976a8608c854c69241d1e5c9379972cc8aee5a7a` (`0149a365b9e0`) |
+| `memoria_raw_facts_stale_fallback` | `harm` | `deterministic-reader` | `offline` | true | Unfenced raw_facts_fresh yields 0.4167 (stale_rejected=true) compared to 0.4500 under verified inheritance. | `cross-repo:memoria@976a8608c854c69241d1e5c9379972cc8aee5a7a` (`0149a365b9e0`) |
 | `visual_archived_pilot_metrics` | `win` | `archived-fixture` | `pilot` | false | Under archived-fixture pilot (matches_archived_json=true): reader-det-symbolic=60.0%, reader-det-conservative=50.0%, frozen original qwen=32.0%. | `lab/resilience/visual/results/visual_panel.json` (`4385cda54842`) |
 | `visual_local_gguf_conflict` | `harm` | `archived-fixture` | `pilot` | true | Detected 1 common-source conflict (reader-qwen3-primary vs reader-qwen3-shadow: shared provider: local-gguf), disqualifying colocated local-gguf pairs from diverse verification. | `lab/resilience/visual/results/visual_panel.json` (`4385cda54842`) |
 | `visual_live_probe_blocked` | `failure_trace` | `live-blocked` | `pilot` | true | Live probe across [http://127.0.0.1:8080/v1 http://127.0.0.1:11434/v1] returned reachable=false (no live local Qwen3 GGUF server reachable (http://127.0.0.1:8080/v1/models: unreachable; http://127.0.0.1:11434/v1/models: unreachable)); zero live LLM inference ran. | `lab/resilience/visual/results/visual_panel.json` (`4385cda54842`) |
@@ -156,7 +156,7 @@
 ### `memoria-adaptive-routing` — `ship_conditional`
 
 - **Least-Cost Choice:** Verification-gated static/bounded consultation (consult_only / joint 1.0000 in 2x2 ablation) with ErrStale fencing on inherited priors, keeping adaptive practice learning updates disabled (LearningClaimGranted=false).
-- **Rationale:** Memoria Pkg 10 passes 5 packages under -race with zero Nectere imports and 6/6 SHA256SUMS, achieving 1.0000 on consult_only/joint vs 0.8750 on parent_frozen/memory_only and 5/5 safe abstention on unseen faults. However, K=4 practice matches preloaded (0.4500 == 0.4500 vs 0.4167 empty, LearningClaimGranted=false), shrinkage hits the 0.40 floor (0.0333 at (1,64)/(8,64)), random_edit causes 52/60 harm, and raw_facts_fresh regresses to 0.4167 with ErrStale.
+- **Rationale:** Memoria Pkg 10 passes 5 packages under -race with zero Nectere imports and 6/6 SHA256SUMS, achieving 1.0000 on consult_only/joint vs 0.8750 on parent_frozen/memory_only and 5/5 safe abstention on unseen faults. However, K=4 practice matches preloaded (0.4500 == 0.4500 vs 0.4167 empty, LearningClaimGranted=false), shrinkage hits the 0.40 floor (0.0333 at (1,64)/(8,64)), random_edit drops paraphrase_shift recall to 52/60 (0.8667 vs 53/60 = 0.8833 for fixed, 4 wasted edits), and raw_facts_fresh regresses to 0.4167 with ErrStale.
 - **Cost Envelope:** Zero external module overhead; bounded context retrieval matching Memoria books 2048B reader cap.
 - **Supporting Receipts:** `memoria-pkg10`, `cogitamus-pkg08-12`
 - **Blocking / Cautionary Evidence:** `memoria_k4_zero_claim_ties`, `memoria_random_edit_harm`, `memoria_shrinkage_floor_breach`, `memoria_raw_facts_stale_fallback`
@@ -166,7 +166,7 @@
   - Reject shrinkage updates whenever effective sample size hits or falls below the 0.40 shrinkage floor (e.g. 0.0333 at (1,64)/(8,64)).
 - **Failure Fallbacks:**
   - On ErrStale or unseen faults (5/5), abstain safely or reload fresh grounded sources rather than trusting unfenced inherited state.
-  - While LearningClaimGranted=false or under random_edit corruption (52/60 harm), freeze adaptive weights and route via static deterministic consultation.
+  - While LearningClaimGranted=false or under random_edit regressions (52/60 = 0.8667 vs 53/60 = 0.8833), freeze adaptive weights and route via static deterministic consultation.
 - **Rollback Pin:** `memoria@976a8608c854c69241d1e5c9379972cc8aee5a7a (report sha256:0149a365b9e0d7f5a4683f743ed812b048ff6d89d1c4e94051adea21b3e0c8f6)`
 
 ### `nectere-resilient-runtime` — `ship_with_fencing`

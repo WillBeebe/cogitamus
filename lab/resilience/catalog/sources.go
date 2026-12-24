@@ -1,6 +1,7 @@
 package catalog
 
 import (
+	"bufio"
 	"encoding/csv"
 	"encoding/json"
 	"fmt"
@@ -595,6 +596,8 @@ type capacitySummary struct {
 			} `json:"post_fault_grade_report"`
 			RepairLadder []struct {
 				StepName             string `json:"step_name"`
+				DomainCount          int    `json:"domain_count"`
+				AnswerableProbes     int    `json:"answerable_probes"`
 				WorstCase1DepSupport int    `json:"worst_case_1_dep_supported"`
 			} `json:"repair_ladder"`
 		} `json:"counterexample_1"`
@@ -663,6 +666,9 @@ func loadVisual(repoRoot string, idx manifestIndex) (visualSummary, error) {
 	var out visualSummary
 	if err := readJSONFile(filepath.Join(repoRoot, rel), &out); err != nil {
 		return visualSummary{}, err
+	}
+	if len(out.CommonSourceConflicts) == 0 {
+		return visualSummary{}, fmt.Errorf("visual_panel.json has empty common_source_conflicts")
 	}
 	return out, nil
 }
@@ -752,6 +758,9 @@ func loadBooks(repoRoot string, idx manifestIndex) (booksSummary, error) {
 	var out booksSummary
 	if err := readJSONFile(filepath.Join(repoRoot, rel), &out); err != nil {
 		return booksSummary{}, err
+	}
+	if len(out.Scales) == 0 {
+		return booksSummary{}, fmt.Errorf("books_scale.json has empty scales")
 	}
 	return out, nil
 }
@@ -881,6 +890,292 @@ func readCSVRecords(path string) ([]map[string]string, error) {
 			}
 		}
 		out = append(out, row)
+	}
+	return out, nil
+}
+
+type goModInfo struct {
+	ModulePath string
+	Direct     []string
+	Indirect   []string
+	HasGoSum   bool
+	FromDisk   bool
+}
+
+func loadGoModInfo(repoDir string) (goModInfo, bool) {
+	raw, err := os.ReadFile(filepath.Join(repoDir, "go.mod"))
+	if err != nil {
+		return goModInfo{}, false
+	}
+	_, sumErr := os.Stat(filepath.Join(repoDir, "go.sum"))
+	info := goModInfo{
+		HasGoSum: sumErr == nil,
+		FromDisk: true,
+	}
+	sc := bufio.NewScanner(strings.NewReader(string(raw)))
+	inRequireBlock := false
+	for sc.Scan() {
+		line := strings.TrimSpace(sc.Text())
+		if line == "" || strings.HasPrefix(line, "//") {
+			continue
+		}
+		if strings.HasPrefix(line, "module ") {
+			info.ModulePath = strings.TrimSpace(strings.TrimPrefix(line, "module "))
+			continue
+		}
+		if line == "require (" {
+			inRequireBlock = true
+			continue
+		}
+		if inRequireBlock && line == ")" {
+			inRequireBlock = false
+			continue
+		}
+		isIndirect := strings.Contains(line, "// indirect")
+		codePart := line
+		if idx := strings.Index(codePart, "//"); idx >= 0 {
+			codePart = strings.TrimSpace(codePart[:idx])
+		}
+		if strings.HasPrefix(codePart, "require ") && !strings.Contains(codePart, "(") {
+			dep := strings.TrimSpace(strings.TrimPrefix(codePart, "require "))
+			if isIndirect {
+				info.Indirect = append(info.Indirect, dep)
+			} else {
+				info.Direct = append(info.Direct, dep)
+			}
+			continue
+		}
+		if inRequireBlock && codePart != "" {
+			if isIndirect {
+				info.Indirect = append(info.Indirect, codePart)
+			} else {
+				info.Direct = append(info.Direct, codePart)
+			}
+		}
+	}
+	return info, info.ModulePath != ""
+}
+
+type memoriaDiskSummary struct {
+	FromDisk                 bool
+	SHA256Verified           bool
+	K4EmptyCitedRate         float64
+	K4PreloadedCitedRate     float64
+	K4PracticeCitedRate      float64
+	K4LearningClaimGranted   bool
+	AblationParentFrozen     float64
+	AblationMemoryOnly       float64
+	AblationConsultOnly      float64
+	AblationJoint            float64
+	ParaphraseAnswerable     int
+	ParaphraseFixedRecalled  int
+	ParaphraseFixedRate      float64
+	ParaphraseRandomRecalled int
+	ParaphraseRandomRate     float64
+	ParaphraseRandomEdits    int
+	ParaphraseRandomCited    int
+	ParaphraseRandomFalse    int
+	UnseenFaultsEvaluated    int
+	UnseenFaultsAbstained    int
+	ShrinkageFloorRate       float64
+	Shrinkage1x64Rate        float64
+	Shrinkage8x64Rate        float64
+	InheritanceInheritedRate float64
+	InheritanceRawFreshRate  float64
+	InheritanceStaleRejected bool
+	AuditEntryCount          int
+	AuditVerified            bool
+}
+
+func loadMemoriaSummary(cogitamusRoot string) (memoriaDiskSummary, error) {
+	// Fallback matching verified memoria@976a8608c854c69241d1e5c9379972cc8aee5a7a
+	// used only when sibling ../memoria checkout is absent (isolated single-repo sandbox).
+	fallback := memoriaDiskSummary{
+		FromDisk:                 false,
+		SHA256Verified:           false,
+		K4EmptyCitedRate:         0.4167,
+		K4PreloadedCitedRate:     0.4500,
+		K4PracticeCitedRate:      0.4500,
+		K4LearningClaimGranted:   false,
+		AblationParentFrozen:     0.8750,
+		AblationMemoryOnly:       0.8750,
+		AblationConsultOnly:      1.0000,
+		AblationJoint:            1.0000,
+		ParaphraseAnswerable:     60,
+		ParaphraseFixedRecalled:  53,
+		ParaphraseFixedRate:      0.8833,
+		ParaphraseRandomRecalled: 52,
+		ParaphraseRandomRate:     0.8667,
+		ParaphraseRandomEdits:    4,
+		ParaphraseRandomCited:    20,
+		ParaphraseRandomFalse:    6,
+		UnseenFaultsEvaluated:    5,
+		UnseenFaultsAbstained:    5,
+		ShrinkageFloorRate:       0.40,
+		Shrinkage1x64Rate:        0.0333,
+		Shrinkage8x64Rate:        0.0333,
+		InheritanceInheritedRate: 0.4500,
+		InheritanceRawFreshRate:  0.4167,
+		InheritanceStaleRejected: true,
+		AuditEntryCount:          7,
+		AuditVerified:            true,
+	}
+
+	memRoot := filepath.Join(filepath.Dir(cogitamusRoot), "memoria")
+	resultsRel := "engine/lab/resilience/eval/results"
+	sumsPath := filepath.Join(memRoot, resultsRel, "SHA256SUMS")
+	if _, err := os.Stat(sumsPath); err != nil {
+		return fallback, nil
+	}
+	rep, err := VerifySHA256SUMSFile(memRoot, filepath.ToSlash(filepath.Join(resultsRel, "SHA256SUMS")), 0)
+	if err != nil {
+		return memoriaDiskSummary{}, fmt.Errorf("verify memoria SHA256SUMS: %w", err)
+	}
+	if len(rep.Failures) > 0 {
+		return memoriaDiskSummary{}, fmt.Errorf("memoria SHA256SUMS failures: %s", strings.Join(rep.Failures, "; "))
+	}
+
+	var tourn struct {
+		Regimes []struct {
+			Regime string `json:"regime"`
+			Arms   []struct {
+				Arm            string  `json:"arm"`
+				CitedExactRate float64 `json:"cited_exact_rate"`
+			} `json:"arms"`
+			ZeroClaimVerdicts []struct {
+				LearningClaimGranted bool `json:"learning_claim_granted"`
+			} `json:"zero_claim_verdicts"`
+		} `json:"regimes"`
+		Stress struct {
+			ParaphraseShift struct {
+				Arms []struct {
+					Arm          string  `json:"arm"`
+					Answerable   int     `json:"answerable"`
+					Recalled     int     `json:"recalled"`
+					CitedExact   int     `json:"cited_exact"`
+					FalseAnswers int     `json:"false_answers"`
+					EditsApplied int     `json:"edits_applied"`
+					RecallRate   float64 `json:"recall_rate"`
+				} `json:"arms"`
+			} `json:"paraphrase_shift"`
+			UnseenFaults struct {
+				Evaluated     int `json:"evaluated"`
+				AbstainedSafe int `json:"abstained_safe"`
+			} `json:"unseen_faults"`
+		} `json:"stress"`
+	}
+	if err := readJSONFile(filepath.Join(memRoot, resultsRel, "tournament_results.json"), &tourn); err != nil {
+		return memoriaDiskSummary{}, err
+	}
+
+	var ablat struct {
+		Arms []struct {
+			Arm         string  `json:"arm"`
+			CorrectRate float64 `json:"correct_rate"`
+		} `json:"arms"`
+	}
+	if err := readJSONFile(filepath.Join(memRoot, resultsRel, "ablation_matrix.json"), &ablat); err != nil {
+		return memoriaDiskSummary{}, err
+	}
+
+	var shrink struct {
+		FailureFloorRate float64 `json:"failure_floor_rate"`
+		Points           []struct {
+			SlotLimit      int     `json:"slot_limit"`
+			MaxBytes       int     `json:"max_bytes"`
+			CitedExactRate float64 `json:"cited_exact_rate"`
+		} `json:"points"`
+	}
+	if err := readJSONFile(filepath.Join(memRoot, resultsRel, "context_shrinkage.json"), &shrink); err != nil {
+		return memoriaDiskSummary{}, err
+	}
+
+	var inher struct {
+		Points []struct {
+			Variant              string  `json:"variant"`
+			CitedExactRate       float64 `json:"cited_exact_rate"`
+			StaleVersionRejected bool    `json:"stale_version_rejected"`
+		} `json:"points"`
+	}
+	if err := readJSONFile(filepath.Join(memRoot, resultsRel, "inheritance_curves.json"), &inher); err != nil {
+		return memoriaDiskSummary{}, err
+	}
+
+	var auditTrail struct {
+		Verified bool              `json:"verified"`
+		Entries  []json.RawMessage `json:"entries"`
+	}
+	if err := readJSONFile(filepath.Join(memRoot, resultsRel, "audit_trail.json"), &auditTrail); err != nil {
+		return memoriaDiskSummary{}, err
+	}
+
+	out := memoriaDiskSummary{
+		FromDisk:              true,
+		SHA256Verified:        true,
+		UnseenFaultsEvaluated: tourn.Stress.UnseenFaults.Evaluated,
+		UnseenFaultsAbstained: tourn.Stress.UnseenFaults.AbstainedSafe,
+		ShrinkageFloorRate:    shrink.FailureFloorRate,
+		AuditEntryCount:       len(auditTrail.Entries),
+		AuditVerified:         auditTrail.Verified,
+	}
+	for _, reg := range tourn.Regimes {
+		for _, a := range reg.Arms {
+			if reg.Regime == "empty" && a.Arm == "flat" {
+				out.K4EmptyCitedRate = a.CitedExactRate
+			} else if reg.Regime == "preloaded_frozen" && a.Arm == "fixed" {
+				out.K4PreloadedCitedRate = a.CitedExactRate
+			} else if reg.Regime == "preloaded_plus_practice" && a.Arm == "retrieval_only" {
+				out.K4PracticeCitedRate = a.CitedExactRate
+			}
+		}
+		if reg.Regime == "preloaded_plus_practice" {
+			for _, v := range reg.ZeroClaimVerdicts {
+				if v.LearningClaimGranted {
+					out.K4LearningClaimGranted = true
+				}
+			}
+		}
+	}
+	for _, a := range tourn.Stress.ParaphraseShift.Arms {
+		if a.Arm == "fixed" {
+			out.ParaphraseAnswerable = a.Answerable
+			out.ParaphraseFixedRecalled = a.Recalled
+			out.ParaphraseFixedRate = a.RecallRate
+		} else if a.Arm == "random_edit" {
+			out.ParaphraseRandomRecalled = a.Recalled
+			out.ParaphraseRandomRate = a.RecallRate
+			out.ParaphraseRandomEdits = a.EditsApplied
+			out.ParaphraseRandomCited = a.CitedExact
+			out.ParaphraseRandomFalse = a.FalseAnswers
+		}
+	}
+	for _, a := range ablat.Arms {
+		switch a.Arm {
+		case "parent_frozen":
+			out.AblationParentFrozen = a.CorrectRate
+		case "memory_only":
+			out.AblationMemoryOnly = a.CorrectRate
+		case "consult_only":
+			out.AblationConsultOnly = a.CorrectRate
+		case "joint_memory_consult":
+			out.AblationJoint = a.CorrectRate
+		}
+	}
+	for _, p := range shrink.Points {
+		if p.MaxBytes == 64 && p.SlotLimit == 1 && (out.Shrinkage1x64Rate == 0 || p.CitedExactRate < out.Shrinkage1x64Rate) {
+			out.Shrinkage1x64Rate = p.CitedExactRate
+		}
+		if p.MaxBytes == 64 && p.SlotLimit == 8 && (out.Shrinkage8x64Rate == 0 || p.CitedExactRate < out.Shrinkage8x64Rate) {
+			out.Shrinkage8x64Rate = p.CitedExactRate
+		}
+	}
+	for _, p := range inher.Points {
+		if p.Variant == "inherited_graph" {
+			out.InheritanceInheritedRate = p.CitedExactRate
+			out.InheritanceStaleRejected = p.StaleVersionRejected
+		} else if p.Variant == "raw_facts_fresh" {
+			out.InheritanceRawFreshRate = p.CitedExactRate
+		}
 	}
 	return out, nil
 }

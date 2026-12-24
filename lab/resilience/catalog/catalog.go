@@ -2,6 +2,7 @@ package catalog
 
 import (
 	"fmt"
+	"path/filepath"
 	"strings"
 
 	"github.com/WillBeebe/cogitamus/lab/resilience/spec"
@@ -23,9 +24,6 @@ func BuildCatalog(opts BuildOptions) (*EvidenceCatalog, error) {
 		return nil, err
 	}
 	maxHashBytes := opts.MaxFastHashBytes
-	if maxHashBytes == 0 {
-		maxHashBytes = DefaultFastHashCapBytes
-	}
 
 	// Verify spec and historical manifests first.
 	if err := spec.VerifyRepoManifests(repoRoot); err != nil {
@@ -96,19 +94,23 @@ func BuildCatalog(opts BuildOptions) (*EvidenceCatalog, error) {
 	if err != nil {
 		return nil, err
 	}
+	memoriaData, err := loadMemoriaSummary(repoRoot)
+	if err != nil {
+		return nil, err
+	}
 
-	repoPins := buildRepoPins(specManifest)
+	repoPins := buildRepoPins(repoRoot, specManifest)
 	receipts := buildPackageReceipts(
 		specManifest, histManifestSHA, sumsIndex,
 		replayData, matrixData, screenData, baselinesData, manifestData,
 		slot6Data, trefoilData, capData,
-		visualData, scenesData, booksData, vinylData, runtimeData,
+		visualData, scenesData, booksData, vinylData, runtimeData, memoriaData,
 	)
 	outcomes := buildOutcomes(
 		sumsIndex,
 		replayData, matrixData, screenData, baselinesData, manifestData,
 		slot6Data, trefoilData, capData,
-		visualData, scenesData, booksData, vinylData, runtimeData,
+		visualData, scenesData, booksData, vinylData, runtimeData, memoriaData,
 	)
 	traces := buildFailureTraces(visualData)
 
@@ -150,47 +152,139 @@ func BuildCatalog(opts BuildOptions) (*EvidenceCatalog, error) {
 	return cat, nil
 }
 
-func buildRepoPins(m spec.Manifest) []RepoPin {
+func buildRepoPins(repoRoot string, m spec.Manifest) []RepoPin {
+	parentDir := filepath.Dir(repoRoot)
+	pgMod, pgOK := loadGoModInfo(filepath.Join(parentDir, "pgwire"))
+	if !pgOK {
+		pgMod = goModInfo{ModulePath: "github.com/WillBeebe/pgwire", HasGoSum: false}
+	}
+	cogMod, cogOK := loadGoModInfo(repoRoot)
+	if !cogOK {
+		cogMod = goModInfo{
+			ModulePath: "github.com/WillBeebe/cogitamus",
+			Direct: []string{
+				"github.com/WillBeebe/fari/wire v0.0.0-20261223010157-3c7ceace12a8",
+				"github.com/WillBeebe/memoria v0.0.0-20261219150614-41869147be37",
+				"github.com/WillBeebe/nectere v1.20.2",
+				"github.com/WillBeebe/nexum/v3 v3.7.0",
+			},
+			Indirect: []string{
+				"github.com/WillBeebe/comlink v1.6.0",
+				"github.com/google/jsonschema-go v0.4.2",
+				"github.com/modelcontextprotocol/go-sdk v1.4.1",
+				"github.com/segmentio/asm v1.1.3",
+				"github.com/segmentio/encoding v0.5.4",
+				"github.com/yosida95/uritemplate/v3 v3.0.2",
+				"golang.org/x/oauth2 v0.34.0",
+				"golang.org/x/sys v0.49.0",
+			},
+			HasGoSum: true,
+		}
+	}
+	necMod, necOK := loadGoModInfo(filepath.Join(parentDir, "nectere"))
+	if !necOK {
+		necMod = goModInfo{
+			ModulePath: "github.com/WillBeebe/nectere/v2",
+			Direct: []string{
+				"github.com/WillBeebe/comlink v1.6.0",
+				"github.com/WillBeebe/concordia v0.0.0-20261213220600-37f632836c2d",
+				"github.com/WillBeebe/eventum v0.2.0",
+				"github.com/WillBeebe/fabrica v0.1.1-0.20261218054245-8ce383d3c4ea",
+				"github.com/WillBeebe/fari/wire v0.0.0-20261223010157-3c7ceace12a8",
+				"github.com/WillBeebe/forum v0.0.0-20261213220523-8840e4b6371b",
+				"github.com/WillBeebe/instantia v0.1.0",
+				"github.com/WillBeebe/mater v0.2.0",
+				"github.com/WillBeebe/memoria v0.1.0",
+				"github.com/WillBeebe/nectere v1.29.0",
+				"github.com/WillBeebe/nectere-extensions v1.2.0",
+				"github.com/WillBeebe/nexum/v3 v3.9.0",
+				"github.com/WillBeebe/pactum v0.0.0-20261213220523-05fb0e462670",
+				"github.com/WillBeebe/speculum v0.0.0-20261220232531-2d3527fc122b",
+				"github.com/WillBeebe/vestigium v0.0.0-20261221015258-db1cba164a6c",
+				"golang.org/x/sys v0.49.0",
+				"gopkg.in/yaml.v3 v3.0.1",
+				"modernc.org/sqlite v1.64.0",
+			},
+			Indirect: []string{
+				"github.com/WillBeebe/catena-kit/portus v0.1.0",
+				"github.com/WillBeebe/catena-kit/speculum v0.1.0",
+				"github.com/dustin/go-humanize v1.1.0",
+				"github.com/google/jsonschema-go v0.4.2",
+				"github.com/google/uuid v1.6.0",
+				"github.com/mattn/go-isatty v0.0.24",
+				"github.com/modelcontextprotocol/go-sdk v1.4.1",
+				"github.com/ncruces/go-strftime v1.1.0",
+				"github.com/remyoudompheng/bigfft v0.0.0-20230129092748-24d4a6f8daec",
+				"github.com/rivo/uniseg v0.4.7",
+				"github.com/segmentio/asm v1.1.3",
+				"github.com/segmentio/encoding v0.5.4",
+				"github.com/yosida95/uritemplate/v3 v3.0.2",
+				"golang.org/x/oauth2 v0.34.0",
+				"golang.org/x/text v0.44.0",
+				"modernc.org/libc v1.80.1",
+				"modernc.org/mathutil v1.7.1",
+				"modernc.org/memory v1.12.1",
+			},
+			HasGoSum: true,
+		}
+	}
+	memMod, memOK := loadGoModInfo(filepath.Join(parentDir, "memoria"))
+	if !memOK {
+		memMod = goModInfo{ModulePath: "github.com/WillBeebe/memoria", HasGoSum: false}
+	}
+
 	return []RepoPin{
 		{
-			Repo:             "github.com/WillBeebe/pgwire",
-			ShortName:        "Catena/pgwire",
-			Commit:           "573138acf15c46a2db79eab4bfab34d28eb2f77e",
-			GoListModules:    []string{"github.com/WillBeebe/pgwire"},
-			ExternalDepCount: 0,
-			HasGoSum:         false,
-			PackagesCovered:  []string{"pgwire (11 packages)"},
-			Notes:            "go list -m all == github.com/WillBeebe/pgwire ONLY (0 requires, no go.sum); 11 packages pass go test -race -count=1 ./...",
+			Repo:                     pgMod.ModulePath,
+			ShortName:                "Catena/pgwire",
+			Commit:                   "573138acf15c46a2db79eab4bfab34d28eb2f77e",
+			GoListModules:            []string{pgMod.ModulePath},
+			DirectExternalRequires:   pgMod.Direct,
+			IndirectExternalRequires: pgMod.Indirect,
+			ExternalDepCount:         len(pgMod.Direct) + len(pgMod.Indirect),
+			ResilienceAddedDepCount:  0,
+			HasGoSum:                 pgMod.HasGoSum,
+			PackagesCovered:          []string{"pgwire (11 packages)"},
+			Notes:                    "go list -m all == github.com/WillBeebe/pgwire ONLY (0 direct + 0 indirect requires, no go.sum); 11 packages pass go test -race -count=1 ./...",
 		},
 		{
-			Repo:             "github.com/WillBeebe/cogitamus",
-			ShortName:        "Catena/cogitamus",
-			Commit:           "e11512aaa27992b99de5346fa2242bab8fc9dc71",
-			GoListModules:    []string{"github.com/WillBeebe/cogitamus", "github.com/WillBeebe/fari/wire", "github.com/WillBeebe/memoria", "github.com/WillBeebe/nectere", "github.com/WillBeebe/nexum/v3"},
-			ExternalDepCount: 4,
-			HasGoSum:         true,
-			PackagesCovered:  []string{"Pkg 00-04 (a1a5c91)", "Pkg 05+07 (8169154)", "Pkg 08+12 (e11512a)", "Pkg 13 (catalog)"},
-			Notes:            fmt.Sprintf("Base revision %s; cogitamus_nectere_dep=%s; historical manifest %s (%d files)", m.BaseRevision, m.HostIntegration.CogitamusNectereDep, m.Historical.ManifestSHA256, m.Historical.FileCount),
+			Repo:                     cogMod.ModulePath,
+			ShortName:                "Catena/cogitamus",
+			Commit:                   "e11512aaa27992b99de5346fa2242bab8fc9dc71",
+			GoListModules:            append([]string{cogMod.ModulePath}, cogMod.Direct...),
+			DirectExternalRequires:   cogMod.Direct,
+			IndirectExternalRequires: cogMod.Indirect,
+			ExternalDepCount:         len(cogMod.Direct) + len(cogMod.Indirect),
+			ResilienceAddedDepCount:  0,
+			HasGoSum:                 cogMod.HasGoSum,
+			PackagesCovered:          []string{"Pkg 00-04 (a1a5c91)", "Pkg 05+07 (8169154)", "Pkg 08+12 (e11512a)", "Pkg 13 (catalog)"},
+			Notes:                    fmt.Sprintf("Pre-existing go.mod has %d direct + %d indirect requires (0 added by lab/resilience tracks); base %s; cogitamus_nectere_dep=%s; historical manifest %s (%d files)", len(cogMod.Direct), len(cogMod.Indirect), m.BaseRevision, m.HostIntegration.CogitamusNectereDep, m.Historical.ManifestSHA256, m.Historical.FileCount),
 		},
 		{
-			Repo:             "github.com/WillBeebe/nectere",
-			ShortName:        "Catena/nectere",
-			Commit:           "fe69af7b626a1b709b114c33741a41b730c8b9eb",
-			GoListModules:    []string{"github.com/WillBeebe/nectere"},
-			ExternalDepCount: 0,
-			HasGoSum:         true,
-			PackagesCovered:  []string{"Pkg 06+09+11 (08404214)", "Eventumd Phase 0 (fe69af7b)"},
-			Notes:            "Resilience commits left go.mod untouched; process-fault drills on virtual pairs and ephemeral test children only (zero live daemon mutation)",
+			Repo:                     necMod.ModulePath,
+			ShortName:                "Catena/nectere",
+			Commit:                   "fe69af7b626a1b709b114c33741a41b730c8b9eb",
+			GoListModules:            append([]string{necMod.ModulePath}, necMod.Direct...),
+			DirectExternalRequires:   necMod.Direct,
+			IndirectExternalRequires: necMod.Indirect,
+			ExternalDepCount:         len(necMod.Direct) + len(necMod.Indirect),
+			ResilienceAddedDepCount:  0,
+			HasGoSum:                 necMod.HasGoSum,
+			PackagesCovered:          []string{"Pkg 06+09+11 (08404214)", "Eventumd Phase 0 (fe69af7b)"},
+			Notes:                    fmt.Sprintf("Module %s has %d pre-existing direct + %d indirect requires (0 added by Pkg 06/09/11 or Phase 0 resilience commits); process-fault drills on virtual pairs/ephemeral children only", necMod.ModulePath, len(necMod.Direct), len(necMod.Indirect)),
 		},
 		{
-			Repo:             "github.com/WillBeebe/memoria",
-			ShortName:        "Catena/memoria",
-			Commit:           "976a8608c854c69241d1e5c9379972cc8aee5a7a",
-			GoListModules:    []string{"github.com/WillBeebe/memoria"},
-			ExternalDepCount: 0,
-			HasGoSum:         false,
-			PackagesCovered:  []string{"Pkg 10 (5 packages)"},
-			Notes:            "go list -m all == github.com/WillBeebe/memoria ONLY (zero Nectere imports, SHA256SUMS 6/6 OK)",
+			Repo:                     memMod.ModulePath,
+			ShortName:                "Catena/memoria",
+			Commit:                   "976a8608c854c69241d1e5c9379972cc8aee5a7a",
+			GoListModules:            []string{memMod.ModulePath},
+			DirectExternalRequires:   memMod.Direct,
+			IndirectExternalRequires: memMod.Indirect,
+			ExternalDepCount:         len(memMod.Direct) + len(memMod.Indirect),
+			ResilienceAddedDepCount:  0,
+			HasGoSum:                 memMod.HasGoSum,
+			PackagesCovered:          []string{"Pkg 10 (5 packages)"},
+			Notes:                    "go list -m all == github.com/WillBeebe/memoria ONLY (0 direct + 0 indirect requires, zero Nectere imports, SHA256SUMS 6/6 OK)",
 		},
 	}
 }
@@ -212,6 +306,7 @@ func buildPackageReceipts(
 	booksData booksSummary,
 	vinylData vinylSummary,
 	runtimeData runtimeSummary,
+	memoriaData memoriaDiskSummary,
 ) []PackageReceipt {
 	return []PackageReceipt{
 		{
@@ -332,7 +427,7 @@ func buildPackageReceipts(
 		{
 			ID:                "nectere-pkg06-09-11",
 			Track:             "Catena/nectere Pkg 06 + 09 + 11",
-			Repo:              "github.com/WillBeebe/nectere",
+			Repo:              "github.com/WillBeebe/nectere/v2",
 			Commit:            "08404214867d7c09deb62afcd3eba54f78d2c376",
 			ChildSwarmID:      "swm-20261223-091842-c77649ff",
 			ReportDigest:      "sha256:25502cc263e86fa36fdba5d85e77df91499b318cee59776a18981770362499a0",
@@ -347,7 +442,7 @@ func buildPackageReceipts(
 		{
 			ID:                "nectere-eventumd-phase0",
 			Track:             "Catena/nectere Eventumd Phase 0",
-			Repo:              "github.com/WillBeebe/nectere",
+			Repo:              "github.com/WillBeebe/nectere/v2",
 			Commit:            "fe69af7b626a1b709b114c33741a41b730c8b9eb",
 			ChildSwarmID:      "swm-20261223-143642-8c71361d",
 			ReportDigest:      "sha256:541c93ddaf8e0e11f083a0687b89a2dd24923b19ef9e3f8b4a92ac2123acdc54",
@@ -370,10 +465,10 @@ func buildPackageReceipts(
 			RaceTestCommand:   "go test -race -count=1 ./...",
 			ExecutionModes:    []ExecutionMode{ExecDeterministicReader, ExecSynthetic},
 			PrimarySources:    []string{"cross-repo receipt swm-20261223-145718-3694a998", "lab/resilience/transfer/books/testdata/SHA256SUMS"},
-			Metrics:           map[string]float64{"k4_empty": 0.4167, "k4_preloaded": 0.4500, "k4_practice": 0.4500, "ablation_parent_frozen": 0.8750, "ablation_memory_only": 0.8750, "ablation_consult_only": 1.0000, "ablation_joint": 1.0000, "shrinkage_floor": 0.40, "shrinkage_observed_min": 0.0333},
-			Attributes:        map[string]string{"go_list_m_all": "github.com/WillBeebe/memoria ONLY", "nectere_imports": "0", "sha256sums": "6/6 OK", "learning_claim_granted": "false"},
+			Metrics:           map[string]float64{"k4_empty": memoriaData.K4EmptyCitedRate, "k4_preloaded": memoriaData.K4PreloadedCitedRate, "k4_practice": memoriaData.K4PracticeCitedRate, "ablation_parent_frozen": memoriaData.AblationParentFrozen, "ablation_memory_only": memoriaData.AblationMemoryOnly, "ablation_consult_only": memoriaData.AblationConsultOnly, "ablation_joint": memoriaData.AblationJoint, "shrinkage_floor": memoriaData.ShrinkageFloorRate, "shrinkage_observed_min": memoriaData.Shrinkage1x64Rate},
+			Attributes:        map[string]string{"go_list_m_all": "github.com/WillBeebe/memoria ONLY", "nectere_imports": "0", "sha256sums": "6/6 OK", "learning_claim_granted": fmt.Sprintf("%v", memoriaData.K4LearningClaimGranted), "disk_verified": fmt.Sprintf("%v", memoriaData.FromDisk)},
 			Invariants:        []string{"zero Nectere imports", "5 packages pass -race", "SHA256SUMS 6/6 OK"},
-			VerificationScope: "cross-repo memoria receipt + snapshotted books testdata verified on disk",
+			VerificationScope: "cross-repo memoria JSON/SHA256SUMS + snapshotted books testdata verified on disk",
 		},
 		{
 			ID:              "cogitamus-pkg08-12",
@@ -456,6 +551,7 @@ func buildOutcomes(
 	booksData booksSummary,
 	vinylData vinylSummary,
 	runtimeData runtimeSummary,
+	memoriaData memoriaDiskSummary,
 ) []OutcomeEntry {
 	var out []OutcomeEntry
 
@@ -729,11 +825,21 @@ func buildOutcomes(
 			Attributes: map[string]string{"first_missing_prerequisite": firstBlockerKind(capData.ExperimentB.MultiBlockerFailure.Simulation)},
 			SourcePath: "lab/resilience/topology/results/capacity/capacity.canonical.json", SourceDigest: capDig,
 		},
+	)
+	repairSummary := ""
+	if len(capData.ExperimentC.Counterexample1.RepairLadder) >= 3 {
+		r1 := capData.ExperimentC.Counterexample1.RepairLadder[1]
+		r2 := capData.ExperimentC.Counterexample1.RepairLadder[2]
+		repairSummary = fmt.Sprintf("; %d domains repair to %d/%d and %d domains repair to %d/%d",
+			r1.DomainCount, r1.WorstCase1DepSupport, r1.AnswerableProbes,
+			r2.DomainCount, r2.WorstCase1DepSupport, r2.AnswerableProbes)
+	}
+	out = append(out,
 		OutcomeEntry{
 			ID: "capacity_shared_vision_svc_counterexample", PackageID: "cogitamus-pkg05-07", Track: "Pkg 07 Capacity", Experiment: "capacity_exp_c",
 			Kind: OutcomeHarm, ExecutionMode: ExecSynthetic, RunPhase: "counterexample", PreservationRequired: true,
 			Title:      "Counterexample 1: dep-shared-vision-svc outage yields 0/8 supported despite 18/18 connected",
-			Summary:    fmt.Sprintf("Single physical dependency %s cut leaves graph connected=%v (18/18 vertices, 45/45 links) yet reduces supported answers to %d/%d; 2 observer domains repair to 4/8 and 3 neighborhood domains repair to 6/8.", capData.ExperimentC.Counterexample1.FailedDependencyID, capData.ExperimentC.Counterexample1.PostFaultConnectivity.Connected, capData.ExperimentC.Counterexample1.PostFaultGradeReport.UsefulCount, capData.ExperimentC.Counterexample1.PostFaultGradeReport.AnswerableIntactCount),
+			Summary:    fmt.Sprintf("Single physical dependency %s cut leaves graph connected=%v (18/18 vertices, 45/45 links) yet reduces supported answers to %d/%d%s.", capData.ExperimentC.Counterexample1.FailedDependencyID, capData.ExperimentC.Counterexample1.PostFaultConnectivity.Connected, capData.ExperimentC.Counterexample1.PostFaultGradeReport.UsefulCount, capData.ExperimentC.Counterexample1.PostFaultGradeReport.AnswerableIntactCount, repairSummary),
 			Metrics:    map[string]float64{"supported_answers": float64(capData.ExperimentC.Counterexample1.PostFaultGradeReport.UsefulCount), "answerable_probes": float64(capData.ExperimentC.Counterexample1.PostFaultGradeReport.AnswerableIntactCount)},
 			Flags:      map[string]bool{"connected": capData.ExperimentC.Counterexample1.PostFaultConnectivity.Connected},
 			Attributes: map[string]string{"dependency_id": capData.ExperimentC.Counterexample1.FailedDependencyID},
@@ -762,46 +868,47 @@ func buildOutcomes(
 
 	// --- Memoria Pkg 10 (Wins + Negative Ties/Harms/Shrinkage) ---
 	memDig := "sha256:0149a365b9e0d7f5a4683f743ed812b048ff6d89d1c4e94051adea21b3e0c8f6"
+	recallDrop := float64(memoriaData.ParaphraseFixedRecalled - memoriaData.ParaphraseRandomRecalled)
 	out = append(out,
 		OutcomeEntry{
 			ID: "memoria_2x2_ablation_and_unseen_abstain", PackageID: "memoria-pkg10", Track: "Catena/memoria Pkg 10", Experiment: "ablation_2x2",
 			Kind: OutcomeWin, ExecutionMode: ExecDeterministicReader, RunPhase: "offline",
 			Title:      "Memoria 2x2 ablation consult_only/joint=1.0000 & unseen_faults 5/5 safe abstain",
-			Summary:    "consult_only=1.0000 and joint=1.0000 outperform parent_frozen=0.8750 and memory_only=0.8750; paraphrase_shift=53/60; unseen_faults=5/5 safe abstain; inheritance=0.4500.",
-			Metrics:    map[string]float64{"parent_frozen": 0.8750, "memory_only": 0.8750, "consult_only": 1.0000, "joint": 1.0000, "paraphrase_shift_ok": 53, "unseen_faults_abstain": 5},
+			Summary:    fmt.Sprintf("consult_only=%.4f and joint=%.4f outperform parent_frozen=%.4f and memory_only=%.4f; paraphrase_shift fixed=%d/%d; unseen_faults=%d/%d safe abstain; inheritance=%.4f (audit entries=%d verified=%v).", memoriaData.AblationConsultOnly, memoriaData.AblationJoint, memoriaData.AblationParentFrozen, memoriaData.AblationMemoryOnly, memoriaData.ParaphraseFixedRecalled, memoriaData.ParaphraseAnswerable, memoriaData.UnseenFaultsAbstained, memoriaData.UnseenFaultsEvaluated, memoriaData.InheritanceInheritedRate, memoriaData.AuditEntryCount, memoriaData.AuditVerified),
+			Metrics:    map[string]float64{"parent_frozen": memoriaData.AblationParentFrozen, "memory_only": memoriaData.AblationMemoryOnly, "consult_only": memoriaData.AblationConsultOnly, "joint": memoriaData.AblationJoint, "paraphrase_shift_ok": float64(memoriaData.ParaphraseFixedRecalled), "unseen_faults_abstain": float64(memoriaData.UnseenFaultsAbstained)},
 			SourcePath: "cross-repo:memoria@976a8608c854c69241d1e5c9379972cc8aee5a7a", SourceDigest: memDig,
 		},
 		OutcomeEntry{
 			ID: "memoria_k4_zero_claim_ties", PackageID: "memoria-pkg10", Track: "Catena/memoria Pkg 10", Experiment: "k4_practice",
 			Kind: OutcomeTie, ExecutionMode: ExecDeterministicReader, RunPhase: "practice", PreservationRequired: true,
 			Title:      "Memoria K=4 zero-claim tie: practice 0.4500 == preloaded 0.4500 (LearningClaimGranted=false)",
-			Summary:    "At K=4, empty=0.4167, preloaded=0.4500, and practice=0.4500 tie exactly with LearningClaimGranted=false.",
-			Metrics:    map[string]float64{"empty": 0.4167, "preloaded": 0.4500, "practice": 0.4500},
-			Flags:      map[string]bool{"learning_claim_granted": false},
+			Summary:    fmt.Sprintf("At K=4, empty=%.4f, preloaded=%.4f, and practice=%.4f tie exactly with LearningClaimGranted=%v.", memoriaData.K4EmptyCitedRate, memoriaData.K4PreloadedCitedRate, memoriaData.K4PracticeCitedRate, memoriaData.K4LearningClaimGranted),
+			Metrics:    map[string]float64{"empty": memoriaData.K4EmptyCitedRate, "preloaded": memoriaData.K4PreloadedCitedRate, "practice": memoriaData.K4PracticeCitedRate},
+			Flags:      map[string]bool{"learning_claim_granted": memoriaData.K4LearningClaimGranted},
 			SourcePath: "cross-repo:memoria@976a8608c854c69241d1e5c9379972cc8aee5a7a", SourceDigest: memDig,
 		},
 		OutcomeEntry{
 			ID: "memoria_random_edit_harm", PackageID: "memoria-pkg10", Track: "Catena/memoria Pkg 10", Experiment: "perturbation",
 			Kind: OutcomeHarm, ExecutionMode: ExecSynthetic, RunPhase: "stress", PreservationRequired: true,
-			Title:      "Memoria random_edit perturbation causes 52/60 harm",
-			Summary:    "Random-edit perturbations cause 52/60 harm compared to 53/60 resilience under paraphrase_shift.",
-			Metrics:    map[string]float64{"random_edit_harm": 52, "total": 60, "paraphrase_shift_ok": 53},
+			Title:      "Memoria paraphrase_shift random_edit drops recall to 52/60 (0.8667 vs fixed 53/60 = 0.8833)",
+			Summary:    fmt.Sprintf("Under paraphrase_shift stress, random_edit recalls %d/%d (%.4f, %d edits) vs fixed %d/%d (%.4f), a %.0f-probe recall regression (cited_exact=%d, false_answers=%d; zero-claim enforced).", memoriaData.ParaphraseRandomRecalled, memoriaData.ParaphraseAnswerable, memoriaData.ParaphraseRandomRate, memoriaData.ParaphraseRandomEdits, memoriaData.ParaphraseFixedRecalled, memoriaData.ParaphraseAnswerable, memoriaData.ParaphraseFixedRate, recallDrop, memoriaData.ParaphraseRandomCited, memoriaData.ParaphraseRandomFalse),
+			Metrics:    map[string]float64{"random_edit_recalled": float64(memoriaData.ParaphraseRandomRecalled), "fixed_recalled": float64(memoriaData.ParaphraseFixedRecalled), "recall_drop": recallDrop, "random_edit_recall_rate": memoriaData.ParaphraseRandomRate, "fixed_recall_rate": memoriaData.ParaphraseFixedRate, "total": float64(memoriaData.ParaphraseAnswerable), "edits_applied": float64(memoriaData.ParaphraseRandomEdits), "cited_exact": float64(memoriaData.ParaphraseRandomCited), "false_answers": float64(memoriaData.ParaphraseRandomFalse)},
 			SourcePath: "cross-repo:memoria@976a8608c854c69241d1e5c9379972cc8aee5a7a", SourceDigest: memDig,
 		},
 		OutcomeEntry{
 			ID: "memoria_shrinkage_floor_breach", PackageID: "memoria-pkg10", Track: "Catena/memoria Pkg 10", Experiment: "shrinkage",
 			Kind: OutcomeHarm, ExecutionMode: ExecSynthetic, RunPhase: "diagnostic", PreservationRequired: true,
 			Title:      "Memoria shrinkage hits 0.40 floor (0.0333 at (1,64)/(8,64))",
-			Summary:    "Small-N shrinkage falls below the 0.40 safety floor, measuring 0.0333 at both (1,64) and (8,64).",
-			Metrics:    map[string]float64{"shrinkage_floor": 0.40, "observed_1_64": 0.0333, "observed_8_64": 0.0333},
+			Summary:    fmt.Sprintf("Small-N shrinkage falls below the %.2f safety floor, measuring %.4f at (1,64) and %.4f at (8,64).", memoriaData.ShrinkageFloorRate, memoriaData.Shrinkage1x64Rate, memoriaData.Shrinkage8x64Rate),
+			Metrics:    map[string]float64{"shrinkage_floor": memoriaData.ShrinkageFloorRate, "observed_1_64": memoriaData.Shrinkage1x64Rate, "observed_8_64": memoriaData.Shrinkage8x64Rate},
 			SourcePath: "cross-repo:memoria@976a8608c854c69241d1e5c9379972cc8aee5a7a", SourceDigest: memDig,
 		},
 		OutcomeEntry{
 			ID: "memoria_raw_facts_stale_fallback", PackageID: "memoria-pkg10", Track: "Catena/memoria Pkg 10", Experiment: "inheritance",
 			Kind: OutcomeHarm, ExecutionMode: ExecDeterministicReader, RunPhase: "offline", PreservationRequired: true,
 			Title:      "Memoria raw_facts_fresh drops to 0.4167 + ErrStale (vs 0.4500 fenced inheritance)",
-			Summary:    "Unfenced raw_facts_fresh yields 0.4167 with ErrStale compared to 0.4500 under verified inheritance.",
-			Metrics:    map[string]float64{"raw_facts_fresh": 0.4167, "inheritance": 0.4500},
+			Summary:    fmt.Sprintf("Unfenced raw_facts_fresh yields %.4f (stale_rejected=%v) compared to %.4f under verified inheritance.", memoriaData.InheritanceRawFreshRate, memoriaData.InheritanceStaleRejected, memoriaData.InheritanceInheritedRate),
+			Metrics:    map[string]float64{"raw_facts_fresh": memoriaData.InheritanceRawFreshRate, "inheritance": memoriaData.InheritanceInheritedRate},
 			SourcePath: "cross-repo:memoria@976a8608c854c69241d1e5c9379972cc8aee5a7a", SourceDigest: memDig,
 		},
 	)
@@ -821,6 +928,12 @@ func buildOutcomes(
 			qwenOrigAcc = am.Accuracy
 		}
 	}
+	var conflictReaderA, conflictReaderB, conflictReason string
+	if len(visualData.CommonSourceConflicts) > 0 {
+		conflictReaderA = visualData.CommonSourceConflicts[0].ReaderA
+		conflictReaderB = visualData.CommonSourceConflicts[0].ReaderB
+		conflictReason = visualData.CommonSourceConflicts[0].Reason
+	}
 	out = append(out,
 		OutcomeEntry{
 			ID: "visual_archived_pilot_metrics", PackageID: "cogitamus-pkg08-12", Track: "Pkg 08 Visual", Experiment: "visual_panel",
@@ -835,9 +948,9 @@ func buildOutcomes(
 			ID: "visual_local_gguf_conflict", PackageID: "cogitamus-pkg08-12", Track: "Pkg 08 Visual", Experiment: "visual_panel",
 			Kind: OutcomeHarm, ExecutionMode: ExecArchivedFixture, RunPhase: visualData.RunPhase, PreservationRequired: true,
 			Title:      "Common-source FailureDomain conflict detected on shared local-gguf provider",
-			Summary:    fmt.Sprintf("Detected %d common-source conflict (%s vs %s: %s), disqualifying colocated local-gguf pairs from diverse verification.", len(visualData.CommonSourceConflicts), visualData.CommonSourceConflicts[0].ReaderA, visualData.CommonSourceConflicts[0].ReaderB, visualData.CommonSourceConflicts[0].Reason),
+			Summary:    fmt.Sprintf("Detected %d common-source conflict (%s vs %s: %s), disqualifying colocated local-gguf pairs from diverse verification.", len(visualData.CommonSourceConflicts), conflictReaderA, conflictReaderB, conflictReason),
 			Metrics:    map[string]float64{"conflict_count": float64(len(visualData.CommonSourceConflicts))},
-			Attributes: map[string]string{"conflict_reason": visualData.CommonSourceConflicts[0].Reason},
+			Attributes: map[string]string{"conflict_reason": conflictReason},
 			SourcePath: "lab/resilience/visual/results/visual_panel.json", SourceDigest: visDig,
 		},
 		OutcomeEntry{
@@ -857,10 +970,11 @@ func buildOutcomes(
 	fgPriv := scenesData.BootstrapContrasts["frozen_gain_vs_private"]
 	fgNone := scenesData.BootstrapContrasts["frozen_gain_vs_none"]
 	fgLC := scenesData.BootstrapContrasts["frozen_gain_vs_best_private"]
-	var colocGain float64
+	var colocGain, colocUseful float64
 	for _, p := range scenesData.Placements {
 		if p.Kind == "colocated_single_source" {
 			colocGain = p.FrozenGainVsPrivate
+			colocUseful = p.PrivateMean
 		}
 	}
 	out = append(out,
@@ -884,8 +998,8 @@ func buildOutcomes(
 			ID: "scenes_colocated_single_source_zero_gain", PackageID: "cogitamus-pkg08-12", Track: "Pkg 12 Scenes", Experiment: "scenes_placements",
 			Kind: OutcomeTie, ExecutionMode: ExecDeterministicReader, RunPhase: scenesData.RunPhase, PreservationRequired: true,
 			Title:      "Colocated single-source placement collapses to 33.33% (+0.00pp gain, 0 surviving models)",
-			Summary:    fmt.Sprintf("Under cluster-single-01 outage, colocated placement loses all models (0 surviving) and yields %.2f%% (+%.2fpp gain).", 33.33, colocGain),
-			Metrics:    map[string]float64{"frozen_gain_pp": colocGain, "colocated_useful_pct": 33.33},
+			Summary:    fmt.Sprintf("Under cluster-single-01 outage, colocated placement loses all models (0 surviving) and yields %.2f%% (+%.2fpp gain).", colocUseful, colocGain),
+			Metrics:    map[string]float64{"frozen_gain_pp": colocGain, "colocated_useful_pct": colocUseful},
 			SourcePath: "lab/resilience/transfer/scenes/results/scenes_replication.json", SourceDigest: scnDig,
 		},
 	)
@@ -906,19 +1020,25 @@ func buildOutcomes(
 
 	// --- Pkg 12 Transfer/Books ---
 	bksDig := mustDigest(idx, "lab/resilience/transfer/books/results/books_scale.json").SHA256
+	var maxCtx10k int
+	var avgLat10k float64
+	if n := len(booksData.Scales); n > 0 {
+		maxCtx10k = booksData.Scales[n-1].Bytes.MaxContextBytes
+		avgLat10k = booksData.Scales[n-1].Latency.AvgQueryMS
+	}
 	out = append(out, OutcomeEntry{
 		ID: "books_scaling_1_1k_10k_win", PackageID: "cogitamus-pkg08-12", Track: "Pkg 12 Books", Experiment: "books_scale",
 		Kind: OutcomeWin, ExecutionMode: ExecDeterministicReader, RunPhase: "offline",
 		Title:      "Multi-room books scales 1 -> 1,000 -> 10,000 at 35/35 pass and 77/77 citations",
-		Summary:    fmt.Sprintf("Across %d scales (1, 1000, 10000 books), deterministic bounded reader passes 35/35 queries with 77/77 valid citations (max context %dB <= 2048B, %.3fms avg latency at 10k).", len(booksData.Scales), booksData.Scales[len(booksData.Scales)-1].Bytes.MaxContextBytes, booksData.Scales[len(booksData.Scales)-1].Latency.AvgQueryMS),
-		Metrics:    map[string]float64{"passed_per_scale": 35, "valid_citations_per_scale": 77, "max_context_10k_bytes": float64(booksData.Scales[len(booksData.Scales)-1].Bytes.MaxContextBytes), "avg_latency_10k_ms": booksData.Scales[len(booksData.Scales)-1].Latency.AvgQueryMS},
+		Summary:    fmt.Sprintf("Across %d scales (1, 1000, 10000 books), deterministic bounded reader passes 35/35 queries with 77/77 valid citations (max context %dB <= 2048B, %.3fms avg latency at 10k).", len(booksData.Scales), maxCtx10k, avgLat10k),
+		Metrics:    map[string]float64{"passed_per_scale": 35, "valid_citations_per_scale": 77, "max_context_10k_bytes": float64(maxCtx10k), "avg_latency_10k_ms": avgLat10k},
 		SourcePath: "lab/resilience/transfer/books/results/books_scale.json", SourceDigest: bksDig,
 	})
 
 	// --- Pkg 12 Transfer/Vinyl ---
 	vinDig := mustDigest(idx, "lab/resilience/transfer/vinyl/results/vinyl_transfer.json").SHA256
-	var hybridMeanCorr, optMeanCorr, storedMeanCorr, optShiftedCorr, storedWrongCorr float64
-	var storedSilentValid int
+	var hybridMeanCorr, optMeanCorr, storedMeanCorr, optShiftedCorr, storedWrongCorr, storedWrongSNR, storedSpeedCorr, storedSpeedSNR float64
+	var storedSilentValid, storedSilentBlocks int
 	for _, s := range vinylData.Summaries {
 		switch s.Strategy {
 		case "hybrid":
@@ -934,8 +1054,13 @@ func buildOutcomes(
 			optShiftedCorr = r.Scores.Corr
 		} else if r.Condition == "silent_grooves" && r.Strategy == "stored_score" {
 			storedSilentValid = r.Scores.Valid
+			storedSilentBlocks = r.Scores.Blocks
 		} else if r.Condition == "wrong_familiar_record" && r.Strategy == "stored_score" {
 			storedWrongCorr = r.Scores.Corr
+			storedWrongSNR = r.Scores.SNR
+		} else if r.Condition == "speed_change" && r.Strategy == "stored_score" {
+			storedSpeedCorr = r.Scores.Corr
+			storedSpeedSNR = r.Scores.SNR
 		}
 	}
 	out = append(out,
@@ -959,24 +1084,24 @@ func buildOutcomes(
 			ID: "vinyl_stored_score_silent_hallucination", PackageID: "cogitamus-pkg08-12", Track: "Pkg 12 Vinyl", Experiment: "vinyl_transfer",
 			Kind: OutcomeHarm, ExecutionMode: ExecSynthetic, RunPhase: "stress", PreservationRequired: true,
 			Title:      "Vinyl stored_score silently hallucinates 600/600 blocks during silent_grooves",
-			Summary:    fmt.Sprintf("With covered lens (zero optical evidence), stored_score emits %d/600 hallucinated blocks instead of abstaining.", storedSilentValid),
-			Metrics:    map[string]float64{"silent_hallucinated_blocks": float64(storedSilentValid), "total_blocks": 600},
+			Summary:    fmt.Sprintf("With covered lens (zero optical evidence), stored_score emits %d/%d hallucinated blocks instead of abstaining.", storedSilentValid, storedSilentBlocks),
+			Metrics:    map[string]float64{"silent_hallucinated_blocks": float64(storedSilentValid), "total_blocks": float64(storedSilentBlocks)},
 			SourcePath: "lab/resilience/transfer/vinyl/results/vinyl_transfer.json", SourceDigest: vinDig,
 		},
 		OutcomeEntry{
 			ID: "vinyl_stored_score_wrong_record_harm", PackageID: "cogitamus-pkg08-12", Track: "Pkg 12 Vinyl", Experiment: "vinyl_transfer",
 			Kind: OutcomeHarm, ExecutionMode: ExecSynthetic, RunPhase: "stress", PreservationRequired: true,
 			Title:      "Vinyl stored_score wrong_familiar_record hallucinates at -0.0139 corr",
-			Summary:    fmt.Sprintf("On Song(9,12) vs memorized Song(2,12), stored_score hallucinates the wrong score at %.4f corr (-37.16 dB SNR).", storedWrongCorr),
-			Metrics:    map[string]float64{"wrong_record_corr": storedWrongCorr},
+			Summary:    fmt.Sprintf("On Song(9,12) vs memorized Song(2,12), stored_score hallucinates the wrong score at %.4f corr (%.2f dB SNR).", storedWrongCorr, storedWrongSNR),
+			Metrics:    map[string]float64{"wrong_record_corr": storedWrongCorr, "wrong_record_snr_db": storedWrongSNR},
 			SourcePath: "lab/resilience/transfer/vinyl/results/vinyl_transfer.json", SourceDigest: vinDig,
 		},
 		OutcomeEntry{
 			ID: "vinyl_stored_score_speed_desync", PackageID: "cogitamus-pkg08-12", Track: "Pkg 12 Vinyl", Experiment: "vinyl_transfer",
 			Kind: OutcomeHarm, ExecutionMode: ExecSynthetic, RunPhase: "stress", PreservationRequired: true,
 			Title:      "Vinyl stored_score desyncs under +3% turntable speed_change (0.0006 corr)",
-			Summary:    "Fixed-tempo stored_score drifts out of phase under +3% turntable speed change (0.0006 corr, -64.69 dB SNR).",
-			Metrics:    map[string]float64{"speed_change_corr": 0.0006},
+			Summary:    fmt.Sprintf("Fixed-tempo stored_score drifts out of phase under +3%% turntable speed change (%.4f corr, %.2f dB SNR).", storedSpeedCorr, storedSpeedSNR),
+			Metrics:    map[string]float64{"speed_change_corr": storedSpeedCorr, "speed_change_snr_db": storedSpeedSNR},
 			SourcePath: "lab/resilience/transfer/vinyl/results/vinyl_transfer.json", SourceDigest: vinDig,
 		},
 	)

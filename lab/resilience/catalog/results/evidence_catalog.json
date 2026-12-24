@@ -1,6 +1,6 @@
 {
   "base_revision": "4a4c4a7aab8d8a06e057187269287ca8ede66d28",
-  "catalog_digest": "8458471679bde68c916f6b64e472357cdd62fbefee60b32e7551b4cab4bd435e",
+  "catalog_digest": "bd3e6dc61effcf344c27384699389fbc2e61c24c7903c96e056f934eea38ee89",
   "contract_version": "resilience-v1",
   "failure_traces": [
     {
@@ -108,6 +108,12 @@
   "l0_audit": {
     "ast_blinding_passed": true,
     "ast_violations": 0,
+    "cross_repo_resilience_trees": [
+      "cogitamus/lab/resilience",
+      "pgwire",
+      "memoria/engine/lab/resilience",
+      "nectere/experiments/resilience"
+    ],
     "global_math_rand_files_found": 0,
     "historical_file_count": 116,
     "historical_manifest_sha256": "fb36db1cb960052c5cd1619f2947990fc5ad41782a4335122026475e053202c4",
@@ -133,12 +139,9 @@
     "python_files_found": 0,
     "resilience_root": "lab/resilience",
     "sha256_entries_total": 171,
-    "sha256_files_hashed": 170,
-    "sha256_files_stat_skipped": 1,
+    "sha256_files_hashed": 171,
+    "sha256_files_stat_skipped": 0,
     "sha256_manifests_checked": 15,
-    "sha256_skipped_paths": [
-      "lab/resilience/study/results/screen113/screen113.json"
-    ],
     "spec_manifest_digest": "53d24d02c9263606e34c79754a0e0326bde045a8c441760a0f7103b59c376238",
     "spec_manifest_verified": true
   },
@@ -687,7 +690,7 @@
       "run_phase": "counterexample",
       "source_digest": "29af1ba72fc172d74a94f281bcb2ed7cd2363f87ae576e381e63630d6648a038",
       "source_path": "lab/resilience/topology/results/capacity/capacity.canonical.json",
-      "summary": "Single physical dependency dep-shared-vision-svc cut leaves graph connected=true (18/18 vertices, 45/45 links) yet reduces supported answers to 0/8; 2 observer domains repair to 4/8 and 3 neighborhood domains repair to 6/8.",
+      "summary": "Single physical dependency dep-shared-vision-svc cut leaves graph connected=true (18/18 vertices, 45/45 links) yet reduces supported answers to 0/8; 2 domains repair to 4/8 and 3 domains repair to 6/8.",
       "title": "Counterexample 1: dep-shared-vision-svc outage yields 0/8 supported despite 18/18 connected",
       "track": "Pkg 07 Capacity"
     },
@@ -749,7 +752,7 @@
       "run_phase": "offline",
       "source_digest": "sha256:0149a365b9e0d7f5a4683f743ed812b048ff6d89d1c4e94051adea21b3e0c8f6",
       "source_path": "cross-repo:memoria@976a8608c854c69241d1e5c9379972cc8aee5a7a",
-      "summary": "consult_only=1.0000 and joint=1.0000 outperform parent_frozen=0.8750 and memory_only=0.8750; paraphrase_shift=53/60; unseen_faults=5/5 safe abstain; inheritance=0.4500.",
+      "summary": "consult_only=1.0000 and joint=1.0000 outperform parent_frozen=0.8750 and memory_only=0.8750; paraphrase_shift fixed=53/60; unseen_faults=5/5 safe abstain; inheritance=0.4500 (audit entries=7 verified=true).",
       "title": "Memoria 2x2 ablation consult_only/joint=1.0000 & unseen_faults 5/5 safe abstain",
       "track": "Catena/memoria Pkg 10"
     },
@@ -781,8 +784,14 @@
       "id": "memoria_random_edit_harm",
       "kind": "harm",
       "metrics": {
-        "paraphrase_shift_ok": 53,
-        "random_edit_harm": 52,
+        "cited_exact": 20,
+        "edits_applied": 4,
+        "false_answers": 6,
+        "fixed_recall_rate": 0.8833,
+        "fixed_recalled": 53,
+        "random_edit_recall_rate": 0.8667,
+        "random_edit_recalled": 52,
+        "recall_drop": 1,
         "total": 60
       },
       "package_id": "memoria-pkg10",
@@ -790,8 +799,8 @@
       "run_phase": "stress",
       "source_digest": "sha256:0149a365b9e0d7f5a4683f743ed812b048ff6d89d1c4e94051adea21b3e0c8f6",
       "source_path": "cross-repo:memoria@976a8608c854c69241d1e5c9379972cc8aee5a7a",
-      "summary": "Random-edit perturbations cause 52/60 harm compared to 53/60 resilience under paraphrase_shift.",
-      "title": "Memoria random_edit perturbation causes 52/60 harm",
+      "summary": "Under paraphrase_shift stress, random_edit recalls 52/60 (0.8667, 4 edits) vs fixed 53/60 (0.8833), a 1-probe recall regression (cited_exact=20, false_answers=6; zero-claim enforced).",
+      "title": "Memoria paraphrase_shift random_edit drops recall to 52/60 (0.8667 vs fixed 53/60 = 0.8833)",
       "track": "Catena/memoria Pkg 10"
     },
     {
@@ -809,7 +818,7 @@
       "run_phase": "diagnostic",
       "source_digest": "sha256:0149a365b9e0d7f5a4683f743ed812b048ff6d89d1c4e94051adea21b3e0c8f6",
       "source_path": "cross-repo:memoria@976a8608c854c69241d1e5c9379972cc8aee5a7a",
-      "summary": "Small-N shrinkage falls below the 0.40 safety floor, measuring 0.0333 at both (1,64) and (8,64).",
+      "summary": "Small-N shrinkage falls below the 0.40 safety floor, measuring 0.0333 at (1,64) and 0.0333 at (8,64).",
       "title": "Memoria shrinkage hits 0.40 floor (0.0333 at (1,64)/(8,64))",
       "track": "Catena/memoria Pkg 10"
     },
@@ -827,7 +836,7 @@
       "run_phase": "offline",
       "source_digest": "sha256:0149a365b9e0d7f5a4683f743ed812b048ff6d89d1c4e94051adea21b3e0c8f6",
       "source_path": "cross-repo:memoria@976a8608c854c69241d1e5c9379972cc8aee5a7a",
-      "summary": "Unfenced raw_facts_fresh yields 0.4167 with ErrStale compared to 0.4500 under verified inheritance.",
+      "summary": "Unfenced raw_facts_fresh yields 0.4167 (stale_rejected=true) compared to 0.4500 under verified inheritance.",
       "title": "Memoria raw_facts_fresh drops to 0.4167 + ErrStale (vs 0.4500 fenced inheritance)",
       "track": "Catena/memoria Pkg 10"
     },
@@ -940,7 +949,7 @@
       "id": "scenes_colocated_single_source_zero_gain",
       "kind": "tie",
       "metrics": {
-        "colocated_useful_pct": 33.33,
+        "colocated_useful_pct": 33.333333333333336,
         "frozen_gain_pp": 0
       },
       "package_id": "cogitamus-pkg08-12",
@@ -1117,7 +1126,8 @@
       "id": "vinyl_stored_score_wrong_record_harm",
       "kind": "harm",
       "metrics": {
-        "wrong_record_corr": -0.013866504648732982
+        "wrong_record_corr": -0.013866504648732982,
+        "wrong_record_snr_db": -37.15982482674994
       },
       "package_id": "cogitamus-pkg08-12",
       "preservation_required": true,
@@ -1134,7 +1144,8 @@
       "id": "vinyl_stored_score_speed_desync",
       "kind": "harm",
       "metrics": {
-        "speed_change_corr": 0.0006
+        "speed_change_corr": 0.0005827183158488769,
+        "speed_change_snr_db": -64.69082514661379
       },
       "package_id": "cogitamus-pkg08-12",
       "preservation_required": true,
@@ -1376,7 +1387,7 @@
           "size_bytes": 17067236
         },
         {
-          "hashed": false,
+          "hashed": true,
           "manifest_path": "lab/resilience/study/results/screen113/SHA256SUMS",
           "path": "lab/resilience/study/results/screen113/screen113.json",
           "sha256": "bb48a89c78614f8f4bafd206b10c62fedb372470974d2be57e3efa1ccf7b693c",
@@ -1494,7 +1505,7 @@
         "cross-repo receipt swm-20261223-091842-c77649ff"
       ],
       "race_test_command": "go test -race -count=1 ./experiments/resilience/...",
-      "repo": "github.com/WillBeebe/nectere",
+      "repo": "github.com/WillBeebe/nectere/v2",
       "report_digest": "sha256:25502cc263e86fa36fdba5d85e77df91499b318cee59776a18981770362499a0",
       "track": "Catena/nectere Pkg 06 + 09 + 11",
       "verification_scope": "cross-repo process-fault receipt (virtual pairs only)"
@@ -1519,13 +1530,14 @@
         "cross-repo receipt swm-20261223-143642-8c71361d"
       ],
       "race_test_command": "go test -race -count=1 ./experiments/resilience/...",
-      "repo": "github.com/WillBeebe/nectere",
+      "repo": "github.com/WillBeebe/nectere/v2",
       "report_digest": "sha256:541c93ddaf8e0e11f083a0687b89a2dd24923b19ef9e3f8b4a92ac2123acdc54",
       "track": "Catena/nectere Eventumd Phase 0",
       "verification_scope": "cross-repo process-fault receipt (ephemeral children only)"
     },
     {
       "attributes": {
+        "disk_verified": "true",
         "go_list_m_all": "github.com/WillBeebe/memoria ONLY",
         "learning_claim_granted": "false",
         "nectere_imports": "0",
@@ -1563,7 +1575,7 @@
       "repo": "github.com/WillBeebe/memoria",
       "report_digest": "sha256:0149a365b9e0d7f5a4683f743ed812b048ff6d89d1c4e94051adea21b3e0c8f6",
       "track": "Catena/memoria Pkg 10",
-      "verification_scope": "cross-repo memoria receipt + snapshotted books testdata verified on disk"
+      "verification_scope": "cross-repo memoria JSON/SHA256SUMS + snapshotted books testdata verified on disk"
     },
     {
       "artifact_digests": [
@@ -1746,10 +1758,10 @@
       "environment": "memoria-adaptive-routing",
       "failure_fallbacks": [
         "On ErrStale or unseen faults (5/5), abstain safely or reload fresh grounded sources rather than trusting unfenced inherited state.",
-        "While LearningClaimGranted=false or under random_edit corruption (52/60 harm), freeze adaptive weights and route via static deterministic consultation."
+        "While LearningClaimGranted=false or under random_edit regressions (52/60 = 0.8667 vs 53/60 = 0.8833), freeze adaptive weights and route via static deterministic consultation."
       ],
       "least_cost_choice": "Verification-gated static/bounded consultation (consult_only / joint 1.0000 in 2x2 ablation) with ErrStale fencing on inherited priors, keeping adaptive practice learning updates disabled (LearningClaimGranted=false).",
-      "rationale": "Memoria Pkg 10 passes 5 packages under -race with zero Nectere imports and 6/6 SHA256SUMS, achieving 1.0000 on consult_only/joint vs 0.8750 on parent_frozen/memory_only and 5/5 safe abstention on unseen faults. However, K=4 practice matches preloaded (0.4500 == 0.4500 vs 0.4167 empty, LearningClaimGranted=false), shrinkage hits the 0.40 floor (0.0333 at (1,64)/(8,64)), random_edit causes 52/60 harm, and raw_facts_fresh regresses to 0.4167 with ErrStale.",
+      "rationale": "Memoria Pkg 10 passes 5 packages under -race with zero Nectere imports and 6/6 SHA256SUMS, achieving 1.0000 on consult_only/joint vs 0.8750 on parent_frozen/memory_only and 5/5 safe abstention on unseen faults. However, K=4 practice matches preloaded (0.4500 == 0.4500 vs 0.4167 empty, LearningClaimGranted=false), shrinkage hits the 0.40 floor (0.0333 at (1,64)/(8,64)), random_edit drops paraphrase_shift recall to 52/60 (0.8667 vs 53/60 = 0.8833 for fixed, 4 wasted edits), and raw_facts_fresh regresses to 0.4167 with ErrStale.",
       "rollback_pin": "memoria@976a8608c854c69241d1e5c9379972cc8aee5a7a (report sha256:0149a365b9e0d7f5a4683f743ed812b048ff6d89d1c4e94051adea21b3e0c8f6)",
       "status": "ship_conditional",
       "supporting_receipt_ids": [
@@ -1851,25 +1863,42 @@
         "github.com/WillBeebe/pgwire"
       ],
       "has_go_sum": false,
-      "notes": "go list -m all == github.com/WillBeebe/pgwire ONLY (0 requires, no go.sum); 11 packages pass go test -race -count=1 ./...",
+      "notes": "go list -m all == github.com/WillBeebe/pgwire ONLY (0 direct + 0 indirect requires, no go.sum); 11 packages pass go test -race -count=1 ./...",
       "packages_covered": [
         "pgwire (11 packages)"
       ],
       "repo": "github.com/WillBeebe/pgwire",
+      "resilience_added_dep_count": 0,
       "short_name": "Catena/pgwire"
     },
     {
       "commit": "e11512aaa27992b99de5346fa2242bab8fc9dc71",
-      "external_dep_count": 4,
+      "direct_external_requires": [
+        "github.com/WillBeebe/fari/wire v0.0.0-20261223010157-3c7ceace12a8",
+        "github.com/WillBeebe/memoria v0.0.0-20261219150614-41869147be37",
+        "github.com/WillBeebe/nectere v1.20.2",
+        "github.com/WillBeebe/nexum/v3 v3.7.0"
+      ],
+      "external_dep_count": 12,
       "go_list_modules": [
         "github.com/WillBeebe/cogitamus",
-        "github.com/WillBeebe/fari/wire",
-        "github.com/WillBeebe/memoria",
-        "github.com/WillBeebe/nectere",
-        "github.com/WillBeebe/nexum/v3"
+        "github.com/WillBeebe/fari/wire v0.0.0-20261223010157-3c7ceace12a8",
+        "github.com/WillBeebe/memoria v0.0.0-20261219150614-41869147be37",
+        "github.com/WillBeebe/nectere v1.20.2",
+        "github.com/WillBeebe/nexum/v3 v3.7.0"
       ],
       "has_go_sum": true,
-      "notes": "Base revision 4a4c4a7aab8d8a06e057187269287ca8ede66d28; cogitamus_nectere_dep=github.com/WillBeebe/nectere@v1.20.2; historical manifest fb36db1cb960052c5cd1619f2947990fc5ad41782a4335122026475e053202c4 (116 files)",
+      "indirect_external_requires": [
+        "github.com/WillBeebe/comlink v1.6.0",
+        "github.com/google/jsonschema-go v0.4.2",
+        "github.com/modelcontextprotocol/go-sdk v1.4.1",
+        "github.com/segmentio/asm v1.1.3",
+        "github.com/segmentio/encoding v0.5.4",
+        "github.com/yosida95/uritemplate/v3 v3.0.2",
+        "golang.org/x/oauth2 v0.34.0",
+        "golang.org/x/sys v0.49.0"
+      ],
+      "notes": "Pre-existing go.mod has 4 direct + 8 indirect requires (0 added by lab/resilience tracks); base 4a4c4a7aab8d8a06e057187269287ca8ede66d28; cogitamus_nectere_dep=github.com/WillBeebe/nectere@v1.20.2; historical manifest fb36db1cb960052c5cd1619f2947990fc5ad41782a4335122026475e053202c4 (116 files)",
       "packages_covered": [
         "Pkg 00-04 (a1a5c91)",
         "Pkg 05+07 (8169154)",
@@ -1877,21 +1906,81 @@
         "Pkg 13 (catalog)"
       ],
       "repo": "github.com/WillBeebe/cogitamus",
+      "resilience_added_dep_count": 0,
       "short_name": "Catena/cogitamus"
     },
     {
       "commit": "fe69af7b626a1b709b114c33741a41b730c8b9eb",
-      "external_dep_count": 0,
+      "direct_external_requires": [
+        "github.com/WillBeebe/comlink v1.6.0",
+        "github.com/WillBeebe/concordia v0.0.0-20261213220600-37f632836c2d",
+        "github.com/WillBeebe/eventum v0.2.0",
+        "github.com/WillBeebe/fabrica v0.1.1-0.20261218054245-8ce383d3c4ea",
+        "github.com/WillBeebe/fari/wire v0.0.0-20261223010157-3c7ceace12a8",
+        "github.com/WillBeebe/forum v0.0.0-20261213220523-8840e4b6371b",
+        "github.com/WillBeebe/instantia v0.1.0",
+        "github.com/WillBeebe/mater v0.2.0",
+        "github.com/WillBeebe/memoria v0.1.0",
+        "github.com/WillBeebe/nectere v1.29.0",
+        "github.com/WillBeebe/nectere-extensions v1.2.0",
+        "github.com/WillBeebe/nexum/v3 v3.9.0",
+        "github.com/WillBeebe/pactum v0.0.0-20261213220523-05fb0e462670",
+        "github.com/WillBeebe/speculum v0.0.0-20261220232531-2d3527fc122b",
+        "github.com/WillBeebe/vestigium v0.0.0-20261221015258-db1cba164a6c",
+        "golang.org/x/sys v0.49.0",
+        "gopkg.in/yaml.v3 v3.0.1",
+        "modernc.org/sqlite v1.64.0"
+      ],
+      "external_dep_count": 36,
       "go_list_modules": [
-        "github.com/WillBeebe/nectere"
+        "github.com/WillBeebe/nectere/v2",
+        "github.com/WillBeebe/comlink v1.6.0",
+        "github.com/WillBeebe/concordia v0.0.0-20261213220600-37f632836c2d",
+        "github.com/WillBeebe/eventum v0.2.0",
+        "github.com/WillBeebe/fabrica v0.1.1-0.20261218054245-8ce383d3c4ea",
+        "github.com/WillBeebe/fari/wire v0.0.0-20261223010157-3c7ceace12a8",
+        "github.com/WillBeebe/forum v0.0.0-20261213220523-8840e4b6371b",
+        "github.com/WillBeebe/instantia v0.1.0",
+        "github.com/WillBeebe/mater v0.2.0",
+        "github.com/WillBeebe/memoria v0.1.0",
+        "github.com/WillBeebe/nectere v1.29.0",
+        "github.com/WillBeebe/nectere-extensions v1.2.0",
+        "github.com/WillBeebe/nexum/v3 v3.9.0",
+        "github.com/WillBeebe/pactum v0.0.0-20261213220523-05fb0e462670",
+        "github.com/WillBeebe/speculum v0.0.0-20261220232531-2d3527fc122b",
+        "github.com/WillBeebe/vestigium v0.0.0-20261221015258-db1cba164a6c",
+        "golang.org/x/sys v0.49.0",
+        "gopkg.in/yaml.v3 v3.0.1",
+        "modernc.org/sqlite v1.64.0"
       ],
       "has_go_sum": true,
-      "notes": "Resilience commits left go.mod untouched; process-fault drills on virtual pairs and ephemeral test children only (zero live daemon mutation)",
+      "indirect_external_requires": [
+        "github.com/WillBeebe/catena-kit/portus v0.1.0",
+        "github.com/WillBeebe/catena-kit/speculum v0.1.0",
+        "github.com/dustin/go-humanize v1.1.0",
+        "github.com/google/jsonschema-go v0.4.2",
+        "github.com/google/uuid v1.6.0",
+        "github.com/mattn/go-isatty v0.0.24",
+        "github.com/modelcontextprotocol/go-sdk v1.4.1",
+        "github.com/ncruces/go-strftime v1.1.0",
+        "github.com/remyoudompheng/bigfft v0.0.0-20230129092748-24d4a6f8daec",
+        "github.com/rivo/uniseg v0.4.7",
+        "github.com/segmentio/asm v1.1.3",
+        "github.com/segmentio/encoding v0.5.4",
+        "github.com/yosida95/uritemplate/v3 v3.0.2",
+        "golang.org/x/oauth2 v0.34.0",
+        "golang.org/x/text v0.44.0",
+        "modernc.org/libc v1.80.1",
+        "modernc.org/mathutil v1.7.1",
+        "modernc.org/memory v1.12.1"
+      ],
+      "notes": "Module github.com/WillBeebe/nectere/v2 has 18 pre-existing direct + 18 indirect requires (0 added by Pkg 06/09/11 or Phase 0 resilience commits); process-fault drills on virtual pairs/ephemeral children only",
       "packages_covered": [
         "Pkg 06+09+11 (08404214)",
         "Eventumd Phase 0 (fe69af7b)"
       ],
-      "repo": "github.com/WillBeebe/nectere",
+      "repo": "github.com/WillBeebe/nectere/v2",
+      "resilience_added_dep_count": 0,
       "short_name": "Catena/nectere"
     },
     {
@@ -1901,11 +1990,12 @@
         "github.com/WillBeebe/memoria"
       ],
       "has_go_sum": false,
-      "notes": "go list -m all == github.com/WillBeebe/memoria ONLY (zero Nectere imports, SHA256SUMS 6/6 OK)",
+      "notes": "go list -m all == github.com/WillBeebe/memoria ONLY (0 direct + 0 indirect requires, zero Nectere imports, SHA256SUMS 6/6 OK)",
       "packages_covered": [
         "Pkg 10 (5 packages)"
       ],
       "repo": "github.com/WillBeebe/memoria",
+      "resilience_added_dep_count": 0,
       "short_name": "Catena/memoria"
     }
   ],

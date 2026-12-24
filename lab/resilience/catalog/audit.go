@@ -5,6 +5,7 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"fmt"
+	"go/ast"
 	"go/parser"
 	"go/token"
 	"io"
@@ -112,9 +113,6 @@ func runL0Audit(cat *EvidenceCatalog, cfg AuditConfig, prechecked map[string]SHA
 	resilienceDir := filepath.Join(repoRoot, "lab", "resilience")
 
 	maxHashBytes := cfg.MaxFastHashBytes
-	if maxHashBytes == 0 {
-		maxHashBytes = DefaultFastHashCapBytes
-	}
 
 	audit := L0InvariantAudit{
 		ResilienceRoot: "lab/resilience",
@@ -133,11 +131,13 @@ func runL0Audit(cat *EvidenceCatalog, cfg AuditConfig, prechecked map[string]SHA
 		audit.ASTViolationDetails = append(audit.ASTViolationDetails, v.String())
 	}
 
-	// 2. Zero .py files and zero global math/rand imports under lab/resilience.
-	pyFiles, randFiles, err := scanPythonAndGlobalRand(resilienceDir)
+	// 2. Zero .py files and zero global math/rand (v1 or v2) across cogitamus/lab/resilience
+	// and any sibling Catena resilience trees present on disk.
+	pyFiles, randFiles, scannedTrees, err := scanCrossRepoResiliencePurity(repoRoot, resilienceDir)
 	if err != nil {
 		return audit, fmt.Errorf("%w: workspace scan: %v", ErrAuditFailed, err)
 	}
+	audit.CrossRepoResilienceTrees = scannedTrees
 	audit.PythonFilesFound = len(pyFiles)
 	audit.PythonFiles = pyFiles
 	audit.GlobalMathRandFilesFound = len(randFiles)
@@ -216,6 +216,49 @@ func runL0Audit(cat *EvidenceCatalog, cfg AuditConfig, prechecked map[string]SHA
 	return audit, nil
 }
 
+func scanCrossRepoResiliencePurity(repoRoot, resilienceDir string) (pyFiles, randFiles, scannedTrees []string, err error) {
+	type treeTarget struct {
+		label string
+		dir   string
+	}
+	targets := []treeTarget{{label: "cogitamus/lab/resilience", dir: resilienceDir}}
+	parentDir := filepath.Dir(repoRoot)
+	for _, sib := range []treeTarget{
+		{label: "pgwire", dir: filepath.Join(parentDir, "pgwire")},
+		{label: "memoria/engine/lab/resilience", dir: filepath.Join(parentDir, "memoria", "engine", "lab", "resilience")},
+		{label: "nectere/experiments/resilience", dir: filepath.Join(parentDir, "nectere", "experiments", "resilience")},
+	} {
+		if info, statErr := os.Stat(sib.dir); statErr == nil && info.IsDir() {
+			targets = append(targets, sib)
+		}
+	}
+
+	for _, t := range targets {
+		scannedTrees = append(scannedTrees, t.label)
+		py, rnd, scanErr := scanPythonAndGlobalRand(t.dir)
+		if scanErr != nil {
+			return nil, nil, nil, fmt.Errorf("%s: %w", t.label, scanErr)
+		}
+		for _, p := range py {
+			if t.label == "cogitamus/lab/resilience" {
+				pyFiles = append(pyFiles, p)
+			} else {
+				pyFiles = append(pyFiles, t.label+"/"+p)
+			}
+		}
+		for _, r := range rnd {
+			if t.label == "cogitamus/lab/resilience" {
+				randFiles = append(randFiles, r)
+			} else {
+				randFiles = append(randFiles, t.label+"/"+r)
+			}
+		}
+	}
+	slices.Sort(pyFiles)
+	slices.Sort(randFiles)
+	return pyFiles, randFiles, scannedTrees, nil
+}
+
 func scanPythonAndGlobalRand(resilienceDir string) (pyFiles, randFiles []string, err error) {
 	fset := token.NewFileSet()
 	err = filepath.WalkDir(resilienceDir, func(path string, d fs.DirEntry, walkErr error) error {
@@ -242,19 +285,40 @@ func scanPythonAndGlobalRand(resilienceDir string) (pyFiles, randFiles []string,
 		if !strings.HasSuffix(name, ".go") || strings.Contains("/"+relSlash+"/", "/testdata/") {
 			return nil
 		}
-		astFile, parseErr := parser.ParseFile(fset, path, nil, parser.ImportsOnly)
+		astFile, parseErr := parser.ParseFile(fset, path, nil, 0)
 		if parseErr != nil {
 			return fmt.Errorf("parse %s: %w", relSlash, parseErr)
 		}
+		var v2Idents []string
+		hasGlobalRand := false
 		for _, imp := range astFile.Imports {
 			unq, unqErr := strconv.Unquote(imp.Path.Value)
 			if unqErr != nil {
 				return unqErr
 			}
 			if unq == "math/rand" {
-				randFiles = append(randFiles, relSlash)
+				hasGlobalRand = true
 				break
 			}
+			if unq == "math/rand/v2" {
+				alias := "rand"
+				if imp.Name != nil && imp.Name.Name != "" {
+					alias = imp.Name.Name
+				}
+				if alias == "." {
+					hasGlobalRand = true
+					break
+				}
+				if alias != "_" {
+					v2Idents = append(v2Idents, alias)
+				}
+			}
+		}
+		if !hasGlobalRand && len(v2Idents) > 0 {
+			hasGlobalRand = usesGlobalMathRandV2(astFile, v2Idents)
+		}
+		if hasGlobalRand {
+			randFiles = append(randFiles, relSlash)
 		}
 		return nil
 	})
@@ -264,6 +328,39 @@ func scanPythonAndGlobalRand(resilienceDir string) (pyFiles, randFiles []string,
 	slices.Sort(pyFiles)
 	slices.Sort(randFiles)
 	return pyFiles, randFiles, nil
+}
+
+func usesGlobalMathRandV2(astFile *ast.File, aliases []string) bool {
+	aliasSet := make(map[string]struct{}, len(aliases))
+	for _, a := range aliases {
+		aliasSet[a] = struct{}{}
+	}
+	found := false
+	ast.Inspect(astFile, func(n ast.Node) bool {
+		if found {
+			return false
+		}
+		sel, ok := n.(*ast.SelectorExpr)
+		if !ok {
+			return true
+		}
+		id, ok := sel.X.(*ast.Ident)
+		if !ok {
+			return true
+		}
+		if _, isRandPkg := aliasSet[id.Name]; !isRandPkg {
+			return true
+		}
+		// Only deterministic local PRNG constructors/types are permitted on math/rand/v2.
+		switch sel.Sel.Name {
+		case "New", "NewPCG", "NewChaCha8", "Rand", "Source", "PCG", "ChaCha8":
+			return true
+		default:
+			found = true
+			return false
+		}
+	})
+	return found
 }
 
 func discoverUpstreamSHA256Manifests(repoRoot, resilienceDir string) ([]string, error) {
@@ -357,13 +454,8 @@ func VerifySHA256SUMSFile(repoRoot, manifestRel string, maxHashBytes int64) (SHA
 		}
 
 		if maxHashBytes > 0 && info.Size() > maxHashBytes {
-			if info.Size() <= 0 {
-				entry.Err = "stat-skipped file has zero size"
-				rep.Failures = append(rep.Failures, fmt.Sprintf("%s: %s has zero size", rep.ManifestPath, relTarget))
-			} else {
-				rep.SkippedCount++
-				rep.SkippedPaths = append(rep.SkippedPaths, targetRelRepo)
-			}
+			rep.SkippedCount++
+			rep.SkippedPaths = append(rep.SkippedPaths, targetRelRepo)
 			rep.Entries = append(rep.Entries, entry)
 			continue
 		}

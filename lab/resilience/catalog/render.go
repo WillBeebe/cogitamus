@@ -63,11 +63,12 @@ func RenderMarkdownReport(cat *EvidenceCatalog) ([]byte, error) {
 	)
 
 	b.WriteString("## 1. Repository Pins & Module Boundaries\n\n")
-	b.WriteString("| Repo | Commit | External Deps | `go.sum` | Modules (`go list -m all`) | Packages Covered |\n")
-	b.WriteString("|---|---|---:|:---:|---|---|\n")
+	b.WriteString("| Repo | Commit | Pre-Existing Requires (Dir+Indir) | Resilience Added | `go.sum` | Modules (`go list -m all` / direct+indirect) | Packages Covered |\n")
+	b.WriteString("|---|---|---:|---:|:---:|---|---|\n")
 	for _, rp := range cat.RepoPins {
-		fmt.Fprintf(&b, "| `%s` | `%s` | %d | %v | `%s` | %s |\n",
-			rp.ShortName, rp.Commit, rp.ExternalDepCount, rp.HasGoSum,
+		fmt.Fprintf(&b, "| `%s` | `%s` | %d (%d+%d) | %d | %v | `%s` | %s |\n",
+			rp.ShortName, rp.Commit, rp.ExternalDepCount, len(rp.DirectExternalRequires), len(rp.IndirectExternalRequires),
+			rp.ResilienceAddedDepCount, rp.HasGoSum,
 			strings.Join(rp.GoListModules, ", "), strings.Join(rp.PackagesCovered, "; "))
 	}
 	b.WriteByte('\n')

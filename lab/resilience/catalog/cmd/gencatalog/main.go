@@ -14,7 +14,7 @@ import (
 func main() {
 	repoRootFlag := flag.String("root", "", "repository root containing go.mod and lab/resilience/spec/manifest.json")
 	outDirFlag := flag.String("out", "", "output directory (defaults to <root>/lab/resilience/catalog/results)")
-	fastCapMB := flag.Int64("fast-hash-cap-mb", 64, "max file size in MiB to stream-hash in SHA256SUMS (0 hashes all files)")
+	fastCapMB := flag.Int64("fast-hash-cap-mb", 0, "max file size in MiB to stream-hash in SHA256SUMS (0 hashes all files)")
 	verifyOnly := flag.Bool("verify-only", false, "verify catalog build and existing results without writing files")
 	flag.Parse()
 
@@ -29,7 +29,7 @@ func main() {
 	}
 	capBytes := *fastCapMB * 1024 * 1024
 	if *fastCapMB <= 0 {
-		capBytes = -1 // hash all files regardless of size
+		capBytes = 0 // 0 means unlimited: hash all files regardless of size
 	}
 
 	cat, err := catalog.BuildCatalog(catalog.BuildOptions{

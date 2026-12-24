@@ -28,8 +28,9 @@ const (
 	// ContractVersion pins the frozen resilience contract version.
 	ContractVersion = spec.ContractVersion
 
-	// DefaultFastHashCapBytes bounds per-file SHA-256 hashing in fast mode so
-	// 445 MiB screen113.json is manifest/stat verified without blocking <10s tests.
+	// DefaultFastHashCapBytes is an optional cap (64 MiB) callers may pass via
+	// BuildOptions.MaxFastHashBytes to stat-verify 445 MiB screen113.json in fast loops.
+	// Zero or negative MaxFastHashBytes hashes every file in full.
 	DefaultFastHashCapBytes int64 = 64 * 1024 * 1024
 )
 
@@ -98,14 +99,17 @@ func (m ExecutionMode) Valid() bool {
 
 // RepoPin records a verified repository revision and module dependency surface.
 type RepoPin struct {
-	Repo             string   `json:"repo"`
-	ShortName        string   `json:"short_name"`
-	Commit           string   `json:"commit"`
-	GoListModules    []string `json:"go_list_modules"`
-	ExternalDepCount int      `json:"external_dep_count"`
-	HasGoSum         bool     `json:"has_go_sum"`
-	PackagesCovered  []string `json:"packages_covered"`
-	Notes            string   `json:"notes,omitempty"`
+	Repo                     string   `json:"repo"`
+	ShortName                string   `json:"short_name"`
+	Commit                   string   `json:"commit"`
+	GoListModules            []string `json:"go_list_modules"`
+	DirectExternalRequires   []string `json:"direct_external_requires,omitempty"`
+	IndirectExternalRequires []string `json:"indirect_external_requires,omitempty"`
+	ExternalDepCount         int      `json:"external_dep_count"`
+	ResilienceAddedDepCount  int      `json:"resilience_added_dep_count"`
+	HasGoSum                 bool     `json:"has_go_sum"`
+	PackagesCovered          []string `json:"packages_covered"`
+	Notes                    string   `json:"notes,omitempty"`
 }
 
 // Validate checks RepoPin identifiers and non-empty commit/module fields.
@@ -119,8 +123,11 @@ func (r RepoPin) Validate() error {
 	if len(r.GoListModules) == 0 || len(r.PackagesCovered) == 0 {
 		return fmt.Errorf("%w: repo pin %q missing go_list_modules or packages_covered", ErrInvalidCatalog, r.ShortName)
 	}
-	if r.ExternalDepCount < 0 {
-		return fmt.Errorf("%w: repo pin %q has negative external_dep_count %d", ErrInvalidCatalog, r.ShortName, r.ExternalDepCount)
+	if r.ExternalDepCount < 0 || r.ResilienceAddedDepCount < 0 {
+		return fmt.Errorf("%w: repo pin %q has negative dep count ext=%d added=%d", ErrInvalidCatalog, r.ShortName, r.ExternalDepCount, r.ResilienceAddedDepCount)
+	}
+	if len(r.DirectExternalRequires)+len(r.IndirectExternalRequires) > 0 && r.ExternalDepCount != len(r.DirectExternalRequires)+len(r.IndirectExternalRequires) {
+		return fmt.Errorf("%w: repo pin %q external_dep_count=%d != direct(%d)+indirect(%d)", ErrInvalidCatalog, r.ShortName, r.ExternalDepCount, len(r.DirectExternalRequires), len(r.IndirectExternalRequires))
 	}
 	return nil
 }
@@ -292,6 +299,7 @@ func (f FailureTrace) Validate() error {
 // negative-result preservation, and execution-mode label guardrails.
 type L0InvariantAudit struct {
 	ResilienceRoot            string         `json:"resilience_root"`
+	CrossRepoResilienceTrees  []string       `json:"cross_repo_resilience_trees,omitempty"`
 	ASTBlindingPassed         bool           `json:"ast_blinding_passed"`
 	ASTViolations             int            `json:"ast_violations"`
 	ASTViolationDetails       []string       `json:"ast_violation_details,omitempty"`

@@ -70,9 +70,47 @@ func TestBuildCatalogAndFastAudit(t *testing.T) {
 	if len(cat.L0Audit.SHA256Failures) != 0 {
 		t.Fatalf("SHA256Failures = %v, want empty", cat.L0Audit.SHA256Failures)
 	}
-	if cat.L0Audit.SHA256FilesStatSkipped != 1 || !slices.Contains(cat.L0Audit.SHA256SkippedPaths, "lab/resilience/study/results/screen113/screen113.json") {
-		t.Fatalf("expected fast mode to stat-verify and skip full hash of screen113.json, got skipped=%d paths=%v",
-			cat.L0Audit.SHA256FilesStatSkipped, cat.L0Audit.SHA256SkippedPaths)
+	if cat.L0Audit.SHA256FilesStatSkipped != 0 || cat.L0Audit.SHA256FilesHashed != cat.L0Audit.SHA256EntriesTotal {
+		t.Fatalf("expected full checksum verification with 0 skipped, got hashed=%d total=%d skipped=%d paths=%v",
+			cat.L0Audit.SHA256FilesHashed, cat.L0Audit.SHA256EntriesTotal, cat.L0Audit.SHA256FilesStatSkipped, cat.L0Audit.SHA256SkippedPaths)
+	}
+	if len(cat.L0Audit.CrossRepoResilienceTrees) < 1 {
+		t.Fatal("expected CrossRepoResilienceTrees to record scanned resilience trees")
+	}
+
+	// Verify RepoPin accuracy against go.mod boundaries.
+	pinByName := make(map[string]RepoPin, len(cat.RepoPins))
+	for _, rp := range cat.RepoPins {
+		pinByName[rp.ShortName] = rp
+		if rp.ResilienceAddedDepCount != 0 {
+			t.Fatalf("repo pin %q ResilienceAddedDepCount = %d, want 0", rp.ShortName, rp.ResilienceAddedDepCount)
+		}
+	}
+	if p := pinByName["Catena/pgwire"]; p.ExternalDepCount != 0 || p.HasGoSum {
+		t.Fatalf("pgwire pin unexpected: %+v", p)
+	}
+	if p := pinByName["Catena/memoria"]; p.ExternalDepCount != 0 || p.HasGoSum {
+		t.Fatalf("memoria pin unexpected: %+v", p)
+	}
+	if p := pinByName["Catena/cogitamus"]; p.ExternalDepCount != 12 || len(p.DirectExternalRequires) != 4 || len(p.IndirectExternalRequires) != 8 {
+		t.Fatalf("cogitamus pin unexpected: ext=%d dir=%d indir=%d", p.ExternalDepCount, len(p.DirectExternalRequires), len(p.IndirectExternalRequires))
+	}
+	if p := pinByName["Catena/nectere"]; p.Repo != "github.com/WillBeebe/nectere/v2" || p.ExternalDepCount != 36 || len(p.DirectExternalRequires) != 18 || len(p.IndirectExternalRequires) != 18 {
+		t.Fatalf("nectere pin unexpected: repo=%q ext=%d dir=%d indir=%d", p.Repo, p.ExternalDepCount, len(p.DirectExternalRequires), len(p.IndirectExternalRequires))
+	}
+}
+
+func TestBuildCatalogFastCapSkipsOnlyLargeFiles(t *testing.T) {
+	catFast, err := BuildCatalog(BuildOptions{MaxFastHashBytes: DefaultFastHashCapBytes})
+	if err != nil {
+		t.Fatalf("BuildCatalog(fast) failed: %v", err)
+	}
+	if !catFast.L0Audit.Passed {
+		t.Fatalf("fast mode L0Audit.Passed = false: %+v", catFast.L0Audit)
+	}
+	if catFast.L0Audit.SHA256FilesStatSkipped != 1 || !slices.Contains(catFast.L0Audit.SHA256SkippedPaths, "lab/resilience/study/results/screen113/screen113.json") {
+		t.Fatalf("expected fast mode cap to stat-skip only screen113.json, got skipped=%d paths=%v",
+			catFast.L0Audit.SHA256FilesStatSkipped, catFast.L0Audit.SHA256SkippedPaths)
 	}
 }
 
@@ -225,7 +263,9 @@ func TestNegativeResultRetentionVerbatim(t *testing.T) {
 	if byID["memoria_k4_zero_claim_ties"].Flags["learning_claim_granted"] {
 		t.Fatal("memoria K=4 LearningClaimGranted must be false")
 	}
-	assertNear(t, "memoria random_edit", byID["memoria_random_edit_harm"].Metrics["random_edit_harm"], 52, 1e-6)
+	assertNear(t, "memoria random_edit recalled", byID["memoria_random_edit_harm"].Metrics["random_edit_recalled"], 52, 1e-6)
+	assertNear(t, "memoria fixed recalled", byID["memoria_random_edit_harm"].Metrics["fixed_recalled"], 53, 1e-6)
+	assertNear(t, "memoria recall drop", byID["memoria_random_edit_harm"].Metrics["recall_drop"], 1, 1e-6)
 	assertNear(t, "memoria shrinkage", byID["memoria_shrinkage_floor_breach"].Metrics["observed_1_64"], 0.0333, 1e-4)
 	if byID["visual_live_probe_blocked"].Flags["reachable"] {
 		t.Fatal("visual live probe reachable must be false")
@@ -302,6 +342,33 @@ func TestASTBlindingSealedCheckDir(t *testing.T) {
 	}
 	if len(violations) > 0 {
 		t.Fatalf("expected 0 AST blinding violations, got %v", violations)
+	}
+}
+
+func TestScanDetectsGlobalMathRandV2(t *testing.T) {
+	tmp := t.TempDir()
+	goodPath := filepath.Join(tmp, "seeded_ok.go")
+	if err := os.WriteFile(goodPath, []byte("package p\nimport \"math/rand/v2\"\nfunc f() uint64 { return rand.New(rand.NewPCG(1, 2)).Uint64() }\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	_, randFiles, err := scanPythonAndGlobalRand(tmp)
+	if err != nil {
+		t.Fatalf("scanPythonAndGlobalRand(good): %v", err)
+	}
+	if len(randFiles) != 0 {
+		t.Fatalf("expected seeded math/rand/v2 to be allowed, got %v", randFiles)
+	}
+
+	badPath := filepath.Join(tmp, "global_bad.go")
+	if err := os.WriteFile(badPath, []byte("package p\nimport \"math/rand/v2\"\nfunc f() int { return rand.IntN(10) }\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	_, randFiles, err = scanPythonAndGlobalRand(tmp)
+	if err != nil {
+		t.Fatalf("scanPythonAndGlobalRand(bad): %v", err)
+	}
+	if !slices.Equal(randFiles, []string{"global_bad.go"}) {
+		t.Fatalf("expected global_bad.go flagged for global math/rand/v2, got %v", randFiles)
 	}
 }
 

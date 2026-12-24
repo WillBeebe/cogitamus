@@ -107,7 +107,7 @@ func BuildRecommendations(receipts []PackageReceipt, outcomes []OutcomeEntry, tr
 			Environment:     "memoria-adaptive-routing",
 			Status:          "ship_conditional",
 			LeastCostChoice: "Verification-gated static/bounded consultation (consult_only / joint 1.0000 in 2x2 ablation) with ErrStale fencing on inherited priors, keeping adaptive practice learning updates disabled (LearningClaimGranted=false).",
-			Rationale:       "Memoria Pkg 10 passes 5 packages under -race with zero Nectere imports and 6/6 SHA256SUMS, achieving 1.0000 on consult_only/joint vs 0.8750 on parent_frozen/memory_only and 5/5 safe abstention on unseen faults. However, K=4 practice matches preloaded (0.4500 == 0.4500 vs 0.4167 empty, LearningClaimGranted=false), shrinkage hits the 0.40 floor (0.0333 at (1,64)/(8,64)), random_edit causes 52/60 harm, and raw_facts_fresh regresses to 0.4167 with ErrStale.",
+			Rationale:       "Memoria Pkg 10 passes 5 packages under -race with zero Nectere imports and 6/6 SHA256SUMS, achieving 1.0000 on consult_only/joint vs 0.8750 on parent_frozen/memory_only and 5/5 safe abstention on unseen faults. However, K=4 practice matches preloaded (0.4500 == 0.4500 vs 0.4167 empty, LearningClaimGranted=false), shrinkage hits the 0.40 floor (0.0333 at (1,64)/(8,64)), random_edit drops paraphrase_shift recall to 52/60 (0.8667 vs 53/60 = 0.8833 for fixed, 4 wasted edits), and raw_facts_fresh regresses to 0.4167 with ErrStale.",
 			SupportingReceiptIDs: []string{
 				"memoria-pkg10",
 				"cogitamus-pkg08-12",
@@ -125,7 +125,7 @@ func BuildRecommendations(receipts []PackageReceipt, outcomes []OutcomeEntry, tr
 			},
 			FailureFallbacks: []string{
 				"On ErrStale or unseen faults (5/5), abstain safely or reload fresh grounded sources rather than trusting unfenced inherited state.",
-				"While LearningClaimGranted=false or under random_edit corruption (52/60 harm), freeze adaptive weights and route via static deterministic consultation.",
+				"While LearningClaimGranted=false or under random_edit regressions (52/60 = 0.8667 vs 53/60 = 0.8833), freeze adaptive weights and route via static deterministic consultation.",
 			},
 			RollbackPin:  "memoria@976a8608c854c69241d1e5c9379972cc8aee5a7a (report sha256:0149a365b9e0d7f5a4683f743ed812b048ff6d89d1c4e94051adea21b3e0c8f6)",
 			CostEnvelope: "Zero external module overhead; bounded context retrieval matching Memoria books 2048B reader cap.",
