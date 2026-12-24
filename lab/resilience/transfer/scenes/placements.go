@@ -181,10 +181,13 @@ func ApplyClusterOutage(
 ) (GeneratedSceneWorld, router.OfflineSchedule, int, bool, error) {
 	var dir *model.ModelDirectory
 	var err error
-	if kind == PlacementDiverseCluster {
+	switch kind {
+	case PlacementDiverseCluster:
 		dir, err = BuildDiverseDirectory()
-	} else {
+	case PlacementColocatedSingle:
 		dir, err = BuildColocatedDirectory()
+	default:
+		return GeneratedSceneWorld{}, router.OfflineSchedule{}, 0, false, fmt.Errorf("%w: unknown placement kind %q", ErrInvalidScene, kind)
 	}
 	if err != nil {
 		return GeneratedSceneWorld{}, router.OfflineSchedule{}, 0, false, err
@@ -332,32 +335,67 @@ func ApplyClusterOutage(
 	return outWorld, sched, modifiedCount, digestsOK, nil
 }
 
+// SelectPostFaultSurvivor queries dir for an enabled ModelCard matching req
+// after a cluster or slot outage. When allowNotFound is true, model.ErrModelNotFound
+// returns an empty slice with nil error; all other errors (and ErrModelNotFound
+// when allowNotFound is false) are returned so failures never masquerade as
+// zero survivors.
+func SelectPostFaultSurvivor(dir *model.ModelDirectory, req model.ModelRequirement, allowNotFound bool) ([]string, error) {
+	if dir == nil {
+		return nil, fmt.Errorf("%w: nil ModelDirectory", model.ErrModelNotFound)
+	}
+	card, err := dir.Select(req)
+	if err != nil {
+		if allowNotFound && errors.Is(err, model.ErrModelNotFound) {
+			return []string{}, nil
+		}
+		return nil, err
+	}
+	if card.Identity.ID == "" {
+		return []string{}, nil
+	}
+	return []string{card.Identity.ID}, nil
+}
+
 // EvaluatePlacements compares diverse cross-cluster placement vs colocated
 // single-source outage across the supplied unseen scene worlds via ModelDirectory.
 func EvaluatePlacements(worlds []GeneratedSceneWorld) ([]PlacementSummary, error) {
-	req := PlacementRequirement()
-
-	// Verify directory diversity contracts first.
 	divDir, err := BuildDiverseDirectory()
 	if err != nil {
 		return nil, err
 	}
+	colDir, err := BuildColocatedDirectory()
+	if err != nil {
+		return nil, err
+	}
+	return EvaluatePlacementsWithDirectories(worlds, PlacementRequirement(), divDir, colDir)
+}
+
+// EvaluatePlacementsWithDirectories runs EvaluatePlacements against explicit
+// requirement and ModelDirectory instances, propagating any post-outage Select
+// errors (and rejecting non-ErrModelNotFound errors even on colocated outage).
+func EvaluatePlacementsWithDirectories(
+	worlds []GeneratedSceneWorld,
+	req model.ModelRequirement,
+	divDir *model.ModelDirectory,
+	colDir *model.ModelDirectory,
+) ([]PlacementSummary, error) {
+	if divDir == nil || colDir == nil {
+		return nil, fmt.Errorf("%w: nil ModelDirectory", model.ErrModelNotFound)
+	}
+
+	// Verify directory diversity contracts first.
 	if _, _, err := divDir.SelectDiversePair(req); err != nil {
 		return nil, fmt.Errorf("diverse directory failed pair selection: %w", err)
 	}
 	if err := divDir.SetDisabled("slot-primary-edge-qwen3", true); err != nil {
 		return nil, err
 	}
-	divRemaining, _ := divDir.Select(req)
-	divSurviving := []string{}
-	if divRemaining.Identity.ID != "" {
-		divSurviving = append(divSurviving, divRemaining.Identity.ID)
+	divSurviving, err := SelectPostFaultSurvivor(divDir, req, false)
+	if err != nil {
+		return nil, fmt.Errorf("diverse directory post-fault select: %w", err)
 	}
 
-	colDir, err := BuildColocatedDirectory()
-	if err != nil {
-		return nil, err
-	}
 	_, _, colPairErr := colDir.SelectDiversePair(req)
 	if !errors.Is(colPairErr, model.ErrNoDiverseFailureDomain) {
 		return nil, fmt.Errorf("expected ErrNoDiverseFailureDomain for colocated directory, got %v", colPairErr)
@@ -369,10 +407,9 @@ func EvaluatePlacements(worlds []GeneratedSceneWorld) ([]PlacementSummary, error
 			}
 		}
 	}
-	colRemaining, colSelErr := colDir.Select(req)
-	colSurviving := []string{}
-	if colSelErr == nil && colRemaining.Identity.ID != "" {
-		colSurviving = append(colSurviving, colRemaining.Identity.ID)
+	colSurviving, err := SelectPostFaultSurvivor(colDir, req, true)
+	if err != nil {
+		return nil, fmt.Errorf("colocated directory post-fault select: %w", err)
 	}
 
 	configs := []struct {

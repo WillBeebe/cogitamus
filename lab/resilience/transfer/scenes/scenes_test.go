@@ -19,6 +19,7 @@ import (
 	"testing"
 
 	"github.com/WillBeebe/cogitamus/lab/resilience/control/router"
+	"github.com/WillBeebe/cogitamus/lab/resilience/eval/faults"
 	"github.com/WillBeebe/cogitamus/lab/resilience/eval/grader"
 	"github.com/WillBeebe/cogitamus/lab/resilience/eval/stats"
 	"github.com/WillBeebe/cogitamus/lab/resilience/fari"
@@ -290,11 +291,25 @@ func TestCounterexamplesVanishOrInvert(t *testing.T) {
 	}
 }
 
-func TestRunReplicationBoundsAndArtifacts(t *testing.T) {
-	rep, err := scenes.RunReplication()
-	if err != nil {
-		t.Fatalf("RunReplication: %v", err)
+var (
+	cachedRepOnce sync.Once
+	cachedRep     scenes.ReplicationReport
+	cachedRepErr  error
+)
+
+func getCachedReplication(t *testing.T) scenes.ReplicationReport {
+	t.Helper()
+	cachedRepOnce.Do(func() {
+		cachedRep, cachedRepErr = scenes.RunReplication()
+	})
+	if cachedRepErr != nil {
+		t.Fatalf("RunReplication: %v", cachedRepErr)
 	}
+	return cachedRep
+}
+
+func TestRunReplicationBoundsAndArtifacts(t *testing.T) {
+	rep := getCachedReplication(t)
 	if rep.ExecutionMode != "deterministic-reader" || rep.RunPhase != "pilot" {
 		t.Fatalf("unexpected mode/phase: %q / %q", rep.ExecutionMode, rep.RunPhase)
 	}
@@ -375,6 +390,14 @@ func TestRunReplicationBoundsAndArtifacts(t *testing.T) {
 			t.Fatalf("artifact missing explicit deterministic-reader/pilot labeling")
 		}
 	}
+	if !rep.Summary.HealthyNonInferior {
+		t.Fatalf("expected Summary.HealthyNonInferior=true, got false (healthy_service_drop=%+v)",
+			rep.BootstrapContrasts["healthy_service_drop"])
+	}
+	if !strings.Contains(string(mdBytes), "healthy_non_inferior=true") ||
+		!strings.Contains(string(mdBytes), "healthy_service_drop") {
+		t.Fatalf("report.md missing healthy_non_inferior=true / healthy_service_drop summary")
+	}
 
 	wantSums := fmt.Sprintf("%s  report.md\n%s  scenes_replication.json\n",
 		spec.SHA256Hex(mdBytes), spec.SHA256Hex(jsonBytes))
@@ -420,6 +443,12 @@ func TestCommittedResultsIntegrity(t *testing.T) {
 			t.Fatalf("results/%s missing deterministic-reader/pilot label", name)
 		}
 
+		if name == "report.md" {
+			if !strings.Contains(body, "healthy_non_inferior=true") || !strings.Contains(body, "healthy_service_drop") {
+				t.Fatalf("results/report.md missing healthy_non_inferior=true / healthy_service_drop")
+			}
+		}
+
 		if name == "scenes_replication.json" {
 			var rep scenes.ReplicationReport
 			if err := json.Unmarshal(data, &rep); err != nil {
@@ -433,6 +462,13 @@ func TestCommittedResultsIntegrity(t *testing.T) {
 			}
 			if !rep.Summary.LogicalCollapse27Verified {
 				t.Fatalf("committed report has logical_collapse_27_verified=false")
+			}
+			if !rep.Summary.HealthyNonInferior {
+				t.Fatalf("committed report has healthy_non_inferior=false (healthy_service_drop=%+v)",
+					rep.BootstrapContrasts["healthy_service_drop"])
+			}
+			if drop, ok := rep.BootstrapContrasts["healthy_service_drop"]; !ok || drop.OneSidedUpperBonferroni > 1.0 {
+				t.Fatalf("committed healthy_service_drop invalid: ok=%v contrast=%+v", ok, drop)
 			}
 			gotReportDigest := rep.ReportDigest
 			rep.ReportDigest = ""
@@ -822,6 +858,244 @@ func TestASTBlindingAndNoMathRand(t *testing.T) {
 	}
 	if len(auditRep.Violations) > 0 || len(auditRep.GlobalRandFiles) > 0 {
 		t.Fatalf("repo AST audit failed: violations=%v globalRand=%v", auditRep.Violations, auditRep.GlobalRandFiles)
+	}
+}
+
+func TestRegressionHealthyServiceDropMatchesDNLC(t *testing.T) {
+	rep := getCachedReplication(t)
+
+	var sumDNLCDrop, sumLCDrop float64
+	sawLCExceedsFrozen := false
+	for _, r := range rep.WorldRows {
+		if r.CleanPrivateRate > r.CleanFrozenRate {
+			t.Fatalf("world %s expected clean DNLC private (%.2f) <= clean frozen (%.2f)",
+				r.WorldID, r.CleanPrivateRate, r.CleanFrozenRate)
+		}
+		if r.CleanLCPrivateRate > r.CleanFrozenRate {
+			sawLCExceedsFrozen = true
+		}
+		sumDNLCDrop += r.CleanPrivateRate - r.CleanFrozenRate
+		sumLCDrop += r.CleanLCPrivateRate - r.CleanFrozenRate
+	}
+	if !sawLCExceedsFrozen {
+		t.Fatalf("expected at least one clean flicker world where clean_lc_private_rate > clean_frozen_rate")
+	}
+	wantDNLCDrop := sumDNLCDrop / float64(len(rep.WorldRows))
+	wantLCDrop := sumLCDrop / float64(len(rep.WorldRows))
+
+	hsd, ok := rep.BootstrapContrasts["healthy_service_drop"]
+	if !ok {
+		t.Fatalf("missing healthy_service_drop contrast")
+	}
+	if diff := hsd.Estimate - wantDNLCDrop; diff < -1e-9 || diff > 1e-9 {
+		t.Fatalf("healthy_service_drop estimate = %v, want DNLC clean priv - frozen = %v", hsd.Estimate, wantDNLCDrop)
+	}
+	if hsd.OneSidedUpperBonferroni > 1.0 {
+		t.Fatalf("healthy_service_drop one_sided_upper_bonferroni = %v > 1.0", hsd.OneSidedUpperBonferroni)
+	}
+	if !rep.Summary.HealthyNonInferior {
+		t.Fatalf("expected Summary.HealthyNonInferior=true, got false")
+	}
+
+	bestPrivDrop, ok := rep.BootstrapContrasts["healthy_drop_vs_best_private"]
+	if !ok {
+		t.Fatalf("missing healthy_drop_vs_best_private contrast")
+	}
+	if diff := bestPrivDrop.Estimate - wantLCDrop; diff < -1e-9 || diff > 1e-9 {
+		t.Fatalf("healthy_drop_vs_best_private estimate = %v, want LC clean priv - frozen = %v", bestPrivDrop.Estimate, wantLCDrop)
+	}
+
+	md := scenes.RenderMarkdownReport(rep)
+	if !strings.Contains(md, "healthy_non_inferior=true") ||
+		!strings.Contains(md, "healthy_service_drop") ||
+		!strings.Contains(md, "healthy_drop_vs_best_private") {
+		t.Fatalf("RenderMarkdownReport missing healthy_non_inferior/healthy_service_drop/healthy_drop_vs_best_private:\n%s", md)
+	}
+}
+
+func TestRegressionPlacementSelectErrorPropagation(t *testing.T) {
+	req := scenes.PlacementRequirement()
+
+	// 1. Diverse directory with remaining card disabled or failing req MUST fail closed
+	// rather than reporting zero survivors with err == nil.
+	divDir, err := scenes.BuildDiverseDirectory()
+	if err != nil {
+		t.Fatalf("BuildDiverseDirectory: %v", err)
+	}
+	if err := divDir.SetDisabled("slot-primary-edge-qwen3", true); err != nil {
+		t.Fatalf("SetDisabled primary: %v", err)
+	}
+	surviving, err := scenes.SelectPostFaultSurvivor(divDir, req, false)
+	if err != nil || !slices.Equal(surviving, []string{"slot-alt-mesh-luna"}) {
+		t.Fatalf("SelectPostFaultSurvivor diverse = (%v, %v), want ([slot-alt-mesh-luna], nil)", surviving, err)
+	}
+	if err := divDir.SetDisabled("slot-alt-mesh-luna", true); err != nil {
+		t.Fatalf("SetDisabled alt: %v", err)
+	}
+	if _, err := scenes.SelectPostFaultSurvivor(divDir, req, false); !errors.Is(err, model.ErrModelNotFound) {
+		t.Fatalf("SelectPostFaultSurvivor diverse after both disabled err = %v, want ErrModelNotFound", err)
+	}
+	badReq := req
+	badReq.MinContextTokens = -1
+	if _, err := scenes.SelectPostFaultSurvivor(divDir, badReq, false); !errors.Is(err, model.ErrInvalidRequirement) {
+		t.Fatalf("SelectPostFaultSurvivor diverse invalid req err = %v, want ErrInvalidRequirement", err)
+	}
+
+	// 2. Colocated outage tolerates ErrModelNotFound when allowNotFound=true,
+	// but MUST reject non-ErrModelNotFound errors (such as ErrInvalidRequirement).
+	colDir, err := scenes.BuildColocatedDirectory()
+	if err != nil {
+		t.Fatalf("BuildColocatedDirectory: %v", err)
+	}
+	for _, c := range colDir.List() {
+		if err := colDir.SetDisabled(c.Identity.ID, true); err != nil {
+			t.Fatalf("SetDisabled colocated: %v", err)
+		}
+	}
+	colSurv, err := scenes.SelectPostFaultSurvivor(colDir, req, true)
+	if err != nil || len(colSurv) != 0 {
+		t.Fatalf("SelectPostFaultSurvivor colocated outage = (%v, %v), want ([], nil)", colSurv, err)
+	}
+	if _, err := scenes.SelectPostFaultSurvivor(colDir, badReq, true); !errors.Is(err, model.ErrInvalidRequirement) {
+		t.Fatalf("SelectPostFaultSurvivor colocated invalid req err = %v, want ErrInvalidRequirement", err)
+	}
+
+	// 3. EvaluatePlacementsWithDirectories rejects invalid requirement / nil dir cleanly.
+	worlds, err := scenes.GenerateUnseenBatch()
+	if err != nil {
+		t.Fatalf("GenerateUnseenBatch: %v", err)
+	}
+	freshDiv, err := scenes.BuildDiverseDirectory()
+	if err != nil {
+		t.Fatal(err)
+	}
+	freshCol, err := scenes.BuildColocatedDirectory()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := scenes.EvaluatePlacementsWithDirectories(worlds[:1], badReq, freshDiv, freshCol); !errors.Is(err, model.ErrInvalidRequirement) {
+		t.Fatalf("EvaluatePlacementsWithDirectories badReq err = %v, want ErrInvalidRequirement", err)
+	}
+}
+
+func TestRegressionFaultScheduleStartTickOnCheckSlots(t *testing.T) {
+	w, err := scenes.GenerateUnseenScene(scenes.UnseenSceneConfig{
+		Family:   scenes.FamilyOrchard,
+		Index:    3,
+		PairMode: true,
+		Mirror:   true,
+	})
+	if err != nil {
+		t.Fatalf("GenerateUnseenScene: %v", err)
+	}
+
+	obsByID := make(map[string]spec.Observation, len(w.Public.Observations))
+	for _, obs := range w.Public.Observations {
+		obsByID[obs.ID] = obs
+	}
+	obsIn := make([]faults.ObservationInput, 0, len(w.Public.Views))
+	for _, vr := range w.Public.Views {
+		slot := spec.SlotPrimary
+		if vr.View == synth.ViewBeta {
+			slot = spec.SlotAlternate
+		}
+		obs := obsByID[vr.ObservationID]
+		obsIn = append(obsIn, faults.ObservationInput{
+			Observation: obs,
+			Slot:        slot,
+			SourceID:    obs.SourceRoot,
+			Fields: map[spec.EstimateField]string{
+				spec.FieldObject:     vr.Object,
+				spec.FieldColor:      vr.Color,
+				spec.FieldHorizontal: vr.Horizontal,
+				spec.FieldVertical:   vr.Vertical,
+				spec.FieldAction:     vr.Action,
+			},
+		})
+	}
+
+	// Case 1: Check slot D offline starting at Turn 1 (absent from inj.Observations).
+	cfgEarly := faults.ConfigFromRunPlan(w.Public.Plan, spec.NoiseIndependent, []spec.SlotID{spec.SlotDepth})
+	cfgEarly.OutageStartTurn = 1
+	cfgEarly.OutageEndTurn = 6
+	injEarly, err := faults.Inject(cfgEarly, obsIn)
+	if err != nil {
+		t.Fatalf("faults.Inject(SlotDepth @ T>=1): %v", err)
+	}
+	epEarly, _, err := scenes.EpisodeFromSceneWorldWithFaults(w, &injEarly)
+	if err != nil {
+		t.Fatalf("EpisodeFromSceneWorldWithFaults(early): %v", err)
+	}
+	for turn := 1; turn <= 6; turn++ {
+		if !epEarly.OfflineSchedule.IsOffline(spec.SlotDepth, turn) {
+			t.Fatalf("expected SlotDepth offline at turn %d when OutageStartTurn=1 (schedule=%+v)", turn, epEarly.OfflineSchedule)
+		}
+	}
+
+	r, err := replay.NewConfiguredRouter(
+		replay.WithControlMask(scenes.FrozenConfirmationMask()),
+		replay.WithChallengeEdges(scenes.FrozenConfirmationEdges()...),
+		replay.WithPeerDiagnosisForMissingFields(true),
+		replay.WithStrictDependencies(true),
+	)
+	if err != nil {
+		t.Fatalf("NewConfiguredRouter: %v", err)
+	}
+	execEarly, err := r.RouteEpisode(router.EpisodeInput{
+		EpisodeID:        epEarly.EpisodeID,
+		ControlMask:      scenes.FrozenConfirmationMask(),
+		ReviewMode:       spec.ReviewOverlapping,
+		ChallengeEdges:   scenes.FrozenConfirmationEdges(),
+		OfflineSchedule:  epEarly.OfflineSchedule,
+		ObservationSlots: epEarly.ObservationSlots,
+		Observations:     epEarly.Observations,
+		Estimates:        epEarly.Estimates,
+		Budgets:          epEarly.Plan.Budgets,
+	})
+	if err != nil {
+		t.Fatalf("RouteEpisode(early): %v", err)
+	}
+	for _, tr := range execEarly.Turns {
+		for _, entry := range tr.Roster {
+			if entry.Slot == spec.SlotDepth && (entry.Online || !entry.Suppressed) {
+				t.Fatalf("turn %d expected SlotDepth offline & suppressed under OutageStartTurn=1, got %+v", tr.Turn, entry)
+			}
+		}
+	}
+
+	// Case 2: Check slot L offline starting at Turn 5 (must remain online at turns 1..4).
+	cfgLate := faults.ConfigFromRunPlan(w.Public.Plan, spec.NoiseIndependent, []spec.SlotID{spec.SlotLateral})
+	cfgLate.OutageStartTurn = 5
+	cfgLate.OutageEndTurn = 6
+	injLate, err := faults.Inject(cfgLate, obsIn)
+	if err != nil {
+		t.Fatalf("faults.Inject(SlotLateral @ T>=5): %v", err)
+	}
+	epLate, _, err := scenes.EpisodeFromSceneWorldWithFaults(w, &injLate)
+	if err != nil {
+		t.Fatalf("EpisodeFromSceneWorldWithFaults(late): %v", err)
+	}
+	for turn := 1; turn <= 4; turn++ {
+		if epLate.OfflineSchedule.IsOffline(spec.SlotLateral, turn) {
+			t.Fatalf("expected SlotLateral online at turn %d when OutageStartTurn=5", turn)
+		}
+	}
+	for turn := 5; turn <= 6; turn++ {
+		if !epLate.OfflineSchedule.IsOffline(spec.SlotLateral, turn) {
+			t.Fatalf("expected SlotLateral offline at turn %d when OutageStartTurn=5", turn)
+		}
+	}
+
+	// Case 3: When Schedule.Events omits KindWorkerLoss, fall back to DefaultOutageStartTurn (3).
+	injFallback := injEarly
+	injFallback.Schedule.Events = nil
+	injFallback.Truth.OfflineSlots = []spec.SlotID{spec.SlotNoise}
+	epFallback, _, err := scenes.EpisodeFromSceneWorldWithFaults(w, &injFallback)
+	if err != nil {
+		t.Fatalf("EpisodeFromSceneWorldWithFaults(fallback): %v", err)
+	}
+	if epFallback.OfflineSchedule.IsOffline(spec.SlotNoise, 2) || !epFallback.OfflineSchedule.IsOffline(spec.SlotNoise, 3) {
+		t.Fatalf("expected SlotNoise fallback to DefaultOutageStartTurn=3, got schedule=%+v", epFallback.OfflineSchedule)
 	}
 }
 

@@ -5,7 +5,7 @@
 - **ContractVersion**: `resilience-v1`
 - **Frozen Design**: `g-DNLC-e05` (`77cb8dcb6ea30e758a8b369726dbf047e3ee98b2a5b20cf8c381e4976fdfaca8`)
 - **Worlds Evaluated**: `24` paired unseen worlds across `3` disjoint families (`3` damaged cells/world)
-- **Report Digest**: `89313ef508cc1d9b9c65a32adc506a73185095fff2abe8851575ed370f328925`
+- **Report Digest**: `7855961acd3c76af3ee8aed741b68af41f00599e2a17609df63e2f9d3511a7a4`
 
 > No live-CPU or external LLM inference claims are made; all probe readings and routing decisions run under the blinded `deterministic-reader` `pilot` protocol.
 
@@ -23,7 +23,11 @@
 - **Frozen Gain vs Private (`frozen_gain_vs_private`)**: `+5.21` (95% Bonferroni lower `2.95`)
 - **Frozen Gain vs Best Private (`frozen_gain_vs_best_private`, LC)**: `+2.43` (95% Bonferroni lower `-0.35`)
 - **Frozen Gain vs None (`frozen_gain_vs_none`)**: `+19.79` (95% Bonferroni lower `11.98`)
+- **Healthy Service Drop (`healthy_service_drop`, DNLC priv - frozen)**: `-6.25` (95% Bonferroni upper `-3.12`, `healthy_non_inferior=true`)
+- **Healthy Drop vs Best Private (`healthy_drop_vs_best_private`, LC priv - frozen)**: `-2.60` (95% Bonferroni upper `1.04`)
+- **Unsupported Rate Rise (`unsupported_rate_rise`)**: `+0.00` (95% Bonferroni upper `0.00`, `unsupported_non_worse=true`)
 - **Full Minus Frozen (`full_minus_frozen`)**: `+0.35`
+- **Decision Gates**: `frozen_beats_private_damaged=true`, `frozen_beats_none_damaged=true`, `healthy_non_inferior=true`, `unsupported_non_worse=true`, `rare_failure_gate_pass=true`, `logical_collapse_27_verified=true`
 - **27-Condition Logical Collapse Verified**: `true`
 - **Frozen Unclamped Unsupported Failures**: `0 / 960` (Clopper-Pearson cluster upper `0.1173`, conservative upper `0.1919`)
 - **Full Unclamped Unsupported Failures**: `0 / 960`

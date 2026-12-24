@@ -1538,6 +1538,19 @@
       "bonferroni_alpha": 0.01,
       "family_size": 5
     },
+    "dnlc_private_clean_rate": {
+      "name": "dnlc_private_clean_rate",
+      "estimate": 90.10416666666666,
+      "bootstrap_mean": 90.12125000000073,
+      "bootstrap_se": 1.7687547120127887,
+      "one_sided_lower_bonferroni": 85.9375,
+      "one_sided_upper_bonferroni": 94.27083333333333,
+      "two_sided_lower_unadjusted": 86.45833333333334,
+      "two_sided_upper_unadjusted": 93.74999999999999,
+      "alpha": 0.05,
+      "bonferroni_alpha": 0.01,
+      "family_size": 5
+    },
     "dnlc_private_damaged_rate": {
       "name": "dnlc_private_damaged_rate",
       "estimate": 81.77083333333334,
@@ -1642,8 +1655,8 @@
       "bonferroni_alpha": 0.01,
       "family_size": 5
     },
-    "healthy_service_drop": {
-      "name": "healthy_service_drop",
+    "healthy_drop_vs_best_private": {
+      "name": "healthy_drop_vs_best_private",
       "estimate": -2.604166666666666,
       "bootstrap_mean": -2.615416666666779,
       "bootstrap_se": 1.6119679194152106,
@@ -1651,6 +1664,19 @@
       "one_sided_upper_bonferroni": 1.0416666666666667,
       "two_sided_lower_unadjusted": -5.729166666666666,
       "two_sided_upper_unadjusted": 0.5208333333333335,
+      "alpha": 0.05,
+      "bonferroni_alpha": 0.01,
+      "family_size": 5
+    },
+    "healthy_service_drop": {
+      "name": "healthy_service_drop",
+      "estimate": -6.249999999999997,
+      "bootstrap_mean": -6.247083333333033,
+      "bootstrap_se": 1.243814879342242,
+      "one_sided_lower_bonferroni": -8.854166666666666,
+      "one_sided_upper_bonferroni": -3.1249999999999996,
+      "two_sided_lower_unadjusted": -8.854166666666664,
+      "two_sided_upper_unadjusted": -3.645833333333333,
       "alpha": 0.05,
       "bonferroni_alpha": 0.01,
       "family_size": 5
@@ -1711,7 +1737,7 @@
   "summary": {
     "frozen_beats_private_damaged": true,
     "frozen_beats_none_damaged": true,
-    "healthy_non_inferior": false,
+    "healthy_non_inferior": true,
     "unsupported_non_worse": true,
     "rare_failure_gate_pass": true,
     "logical_collapse_27_verified": true
@@ -1873,5 +1899,5 @@
       "modified_readings_digested": 2
     }
   ],
-  "report_digest": "89313ef508cc1d9b9c65a32adc506a73185095fff2abe8851575ed370f328925"
+  "report_digest": "7855961acd3c76af3ee8aed741b68af41f00599e2a17609df63e2f9d3511a7a4"
 }

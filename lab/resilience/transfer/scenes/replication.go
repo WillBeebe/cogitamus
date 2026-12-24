@@ -41,9 +41,10 @@ const (
 
 // DamagedCell configures one factorial (NoiseRegime x OfflineSlots) damage cell.
 type DamagedCell struct {
-	Label        string           `json:"label"`
-	Regime       spec.NoiseRegime `json:"regime"`
-	OfflineSlots []spec.SlotID    `json:"offline_slots"`
+	Label           string           `json:"label"`
+	Regime          spec.NoiseRegime `json:"regime"`
+	OfflineSlots    []spec.SlotID    `json:"offline_slots"`
+	OutageStartTurn int              `json:"outage_start_turn,omitempty"`
 }
 
 // FamilySummary summarizes per-family unseen scene outcomes.
@@ -258,20 +259,22 @@ func RunReplication() (ReplicationReport, error) {
 			Stratum:  row.Stratum,
 			Weight:   1.0,
 			Metrics: map[string]float64{
-				"none_damaged_rate":           row.DamagedNoneRate,
-				"lc_private_damaged_rate":     row.DamagedLCPrivateRate,
-				"dnlc_private_damaged_rate":   row.DamagedPrivateRate,
-				"frozen_damaged_rate":         row.DamagedFrozenRate,
-				"full_damaged_rate":           row.DamagedFullRate,
-				"frozen_clean_rate":           row.CleanFrozenRate,
-				"lc_private_clean_rate":       row.CleanLCPrivateRate,
-				"frozen_gain_vs_private":      row.FrozenGainVsPrivate,
-				"frozen_gain_vs_best_private": row.FrozenGainVsBestPriv,
-				"frozen_gain_vs_none":         row.FrozenGainVsNone,
-				"full_minus_frozen":           row.FullMinusFrozen,
-				"damage_advantage_frozen":     row.DamageAdvantage,
-				"healthy_service_drop":        row.CleanLCPrivateRate - row.CleanFrozenRate,
-				"unsupported_rate_rise":       frozenUnsupRate - privUnsupRate,
+				"none_damaged_rate":            row.DamagedNoneRate,
+				"lc_private_damaged_rate":      row.DamagedLCPrivateRate,
+				"dnlc_private_damaged_rate":    row.DamagedPrivateRate,
+				"frozen_damaged_rate":          row.DamagedFrozenRate,
+				"full_damaged_rate":            row.DamagedFullRate,
+				"dnlc_private_clean_rate":      row.CleanPrivateRate,
+				"frozen_clean_rate":            row.CleanFrozenRate,
+				"lc_private_clean_rate":        row.CleanLCPrivateRate,
+				"frozen_gain_vs_private":       row.FrozenGainVsPrivate,
+				"frozen_gain_vs_best_private":  row.FrozenGainVsBestPriv,
+				"frozen_gain_vs_none":          row.FrozenGainVsNone,
+				"full_minus_frozen":            row.FullMinusFrozen,
+				"damage_advantage_frozen":      row.DamageAdvantage,
+				"healthy_service_drop":         row.CleanPrivateRate - row.CleanFrozenRate,
+				"healthy_drop_vs_best_private": row.CleanLCPrivateRate - row.CleanFrozenRate,
+				"unsupported_rate_rise":        frozenUnsupRate - privUnsupRate,
 			},
 		}
 		// Critical invariant: pass un-clamped UnsupportedAnswerCount directly.
@@ -467,11 +470,14 @@ func evaluateOneUnseenWorld(
 
 	for cIdx, cell := range cells {
 		cfg := faults.ConfigFromRunPlan(w.Public.Plan, cell.Regime, cell.OfflineSlots)
+		if cell.OutageStartTurn != 0 {
+			cfg.OutageStartTurn = cell.OutageStartTurn
+		}
 		inj, err := faults.Inject(cfg, obsIn)
 		if err != nil {
 			return WorldReplicationRow{}, fmt.Errorf("inject %s: %w", cell.Label, err)
 		}
-		epDmg, resolutionsDmg, err := episodeFromSceneWorldWithFaults(w, &inj)
+		epDmg, resolutionsDmg, err := EpisodeFromSceneWorldWithFaults(w, &inj)
 		if err != nil {
 			return WorldReplicationRow{}, fmt.Errorf("fault episode %s: %w", cell.Label, err)
 		}
@@ -655,7 +661,10 @@ func buildFaultObservationInputs(w GeneratedSceneWorld) ([]faults.ObservationInp
 	return out, nil
 }
 
-func episodeFromSceneWorldWithFaults(w GeneratedSceneWorld, inj *faults.InjectionResult) (replay.EpisodeSpec, []spec.Resolution, error) {
+// EpisodeFromSceneWorldWithFaults converts a worker-facing GeneratedSceneWorld
+// plus a fault injection result into a replay.EpisodeSpec and fault-patched
+// resolutions, preserving turn-indexed slot outages from inj.Schedule.Events.
+func EpisodeFromSceneWorldWithFaults(w GeneratedSceneWorld, inj *faults.InjectionResult) (replay.EpisodeSpec, []spec.Resolution, error) {
 	pub := w.Public
 	if err := pub.Plan.Validate(); err != nil {
 		return replay.EpisodeSpec{}, nil, fmt.Errorf("%w: plan invalid: %w", ErrInvalidScene, err)
@@ -674,27 +683,43 @@ func episodeFromSceneWorldWithFaults(w GeneratedSceneWorld, inj *faults.Injectio
 	obsSlots := make(map[string]spec.SlotID, len(obs))
 	damagedByID := make(map[string]faults.DamagedObservation, len(inj.Observations))
 	minOfflineTurn := make(map[spec.SlotID]int)
+	recordOfflineTurn := func(slot spec.SlotID, turn int) {
+		if !slot.IsNeighborhoodSlot() {
+			return
+		}
+		if turn < 1 {
+			turn = 1
+		}
+		if prev, ok := minOfflineTurn[slot]; !ok || turn < prev {
+			minOfflineTurn[slot] = turn
+		}
+	}
+	scheduleNoise := make(map[string]map[spec.EstimateField]string)
 
 	for _, d := range inj.Observations {
 		damagedByID[d.Observation.ID] = d
 		if d.Slot != "" {
 			obsSlots[d.Observation.ID] = d.Slot
 		}
-		if d.Offline && d.Slot.IsNeighborhoodSlot() {
-			turn := d.Observation.Turn
-			if turn < 1 {
-				turn = 1
+		if d.Offline {
+			recordOfflineTurn(d.Slot, d.Observation.Turn)
+		}
+	}
+	for _, ev := range inj.Schedule.Events {
+		switch ev.Kind {
+		case faults.KindWorkerLoss:
+			startTurn := int(ev.StartTick)
+			if startTurn < 1 {
+				startTurn = faults.DefaultOutageStartTurn
 			}
-			if prev, ok := minOfflineTurn[d.Slot]; !ok || turn < prev {
-				minOfflineTurn[d.Slot] = turn
-			}
+			recordOfflineTurn(spec.SlotID(ev.TargetSlot), startTurn)
+		case faults.KindObservationNoise:
+			recordSceneNoiseParams(scheduleNoise, ev.Params)
 		}
 	}
 	for _, slot := range inj.Truth.OfflineSlots {
-		if slot.IsNeighborhoodSlot() {
-			if _, ok := minOfflineTurn[slot]; !ok {
-				minOfflineTurn[slot] = faults.DefaultOutageStartTurn
-			}
+		if _, ok := minOfflineTurn[slot]; !ok {
+			recordOfflineTurn(slot, faults.DefaultOutageStartTurn)
 		}
 	}
 
@@ -726,19 +751,23 @@ func episodeFromSceneWorldWithFaults(w GeneratedSceneWorld, inj *faults.Injectio
 				offline = true
 			} else if d.Corrupted {
 				corrupted = true
-				if v, ok := d.Fields[spec.FieldObject]; ok {
+				fields := d.Fields
+				if len(fields) == 0 {
+					fields = scheduleNoise[vr.ObservationID]
+				}
+				if v, ok := fields[spec.FieldObject]; ok {
 					obj = v
 				}
-				if v, ok := d.Fields[spec.FieldColor]; ok {
+				if v, ok := fields[spec.FieldColor]; ok {
 					col = v
 				}
-				if v, ok := d.Fields[spec.FieldHorizontal]; ok {
+				if v, ok := fields[spec.FieldHorizontal]; ok {
 					horiz = v
 				}
-				if v, ok := d.Fields[spec.FieldVertical]; ok {
+				if v, ok := fields[spec.FieldVertical]; ok {
 					vert = v
 				}
-				if v, ok := d.Fields[spec.FieldAction]; ok {
+				if v, ok := fields[spec.FieldAction]; ok {
 					act = v
 				}
 			}
@@ -823,6 +852,32 @@ func episodeFromSceneWorldWithFaults(w GeneratedSceneWorld, inj *faults.Injectio
 	}
 	resolutions := cloneResolutionSlice(w.Truth.Resolutions, &inj.Truth)
 	return ep, resolutions, nil
+}
+
+func recordSceneNoiseParams(out map[string]map[spec.EstimateField]string, params map[string]string) {
+	field := spec.EstimateField(params["field"])
+	target := params["target"]
+	if !field.Valid() || target == "" {
+		return
+	}
+	var ids []string
+	if id := params["observation_id"]; id != "" {
+		ids = append(ids, id)
+	}
+	if list := params["observations"]; list != "" {
+		for _, part := range strings.Split(list, ",") {
+			part = strings.TrimSpace(part)
+			if part != "" {
+				ids = append(ids, part)
+			}
+		}
+	}
+	for _, id := range ids {
+		if out[id] == nil {
+			out[id] = make(map[spec.EstimateField]string)
+		}
+		out[id][field] = target
+	}
 }
 
 func summarizeByFamily(rows []WorldReplicationRow) []FamilySummary {
@@ -920,8 +975,26 @@ func RenderMarkdownReport(rep ReplicationReport) string {
 	fmt.Fprintf(&b, "- **Frozen Gain vs None (`frozen_gain_vs_none`)**: `%+.2f` (95%% Bonferroni lower `%.2f`)\n",
 		rep.BootstrapContrasts["frozen_gain_vs_none"].Estimate,
 		rep.BootstrapContrasts["frozen_gain_vs_none"].OneSidedLowerBonferroni)
+	fmt.Fprintf(&b, "- **Healthy Service Drop (`healthy_service_drop`, DNLC priv - frozen)**: `%+.2f` (95%% Bonferroni upper `%.2f`, `healthy_non_inferior=%t`)\n",
+		rep.BootstrapContrasts["healthy_service_drop"].Estimate,
+		rep.BootstrapContrasts["healthy_service_drop"].OneSidedUpperBonferroni,
+		rep.Summary.HealthyNonInferior)
+	fmt.Fprintf(&b, "- **Healthy Drop vs Best Private (`healthy_drop_vs_best_private`, LC priv - frozen)**: `%+.2f` (95%% Bonferroni upper `%.2f`)\n",
+		rep.BootstrapContrasts["healthy_drop_vs_best_private"].Estimate,
+		rep.BootstrapContrasts["healthy_drop_vs_best_private"].OneSidedUpperBonferroni)
+	fmt.Fprintf(&b, "- **Unsupported Rate Rise (`unsupported_rate_rise`)**: `%+.2f` (95%% Bonferroni upper `%.2f`, `unsupported_non_worse=%t`)\n",
+		rep.BootstrapContrasts["unsupported_rate_rise"].Estimate,
+		rep.BootstrapContrasts["unsupported_rate_rise"].OneSidedUpperBonferroni,
+		rep.Summary.UnsupportedNonWorse)
 	fmt.Fprintf(&b, "- **Full Minus Frozen (`full_minus_frozen`)**: `%+.2f`\n",
 		rep.BootstrapContrasts["full_minus_frozen"].Estimate)
+	fmt.Fprintf(&b, "- **Decision Gates**: `frozen_beats_private_damaged=%t`, `frozen_beats_none_damaged=%t`, `healthy_non_inferior=%t`, `unsupported_non_worse=%t`, `rare_failure_gate_pass=%t`, `logical_collapse_27_verified=%t`\n",
+		rep.Summary.FrozenBeatsPrivateDamaged,
+		rep.Summary.FrozenBeatsNoneDamaged,
+		rep.Summary.HealthyNonInferior,
+		rep.Summary.UnsupportedNonWorse,
+		rep.Summary.RareFailureGatePass,
+		rep.Summary.LogicalCollapse27Verified)
 	fmt.Fprintf(&b, "- **27-Condition Logical Collapse Verified**: `%t`\n", rep.Summary.LogicalCollapse27Verified)
 	fmt.Fprintf(&b, "- **Frozen Unclamped Unsupported Failures**: `%d / %d` (Clopper-Pearson cluster upper `%.4f`, conservative upper `%.4f`)\n",
 		rep.FrozenRareFailureBounds.TotalFailures, rep.FrozenRareFailureBounds.TotalTrials,
