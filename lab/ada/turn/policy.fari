@@ -1,0 +1,41 @@
+fari 4
+# Ada 07 server-side state-transition and admission policy.
+# Draft lifecycle, audio validation, locking, and streaming stay in Go.
+
+type Count = Range<0,1000000000>
+
+# Admit a speculative preview only when speculation is enabled, active drafts
+# are below capacity, per-turn attempts remain within budget, no final or
+# playback ACK is pending, the turn/revision is not fenced, the request is not
+# expired, and the canonical PCM16 WAV payload is valid.
+export refrain admit_preview(spec_enabled: Bool, active_drafts: Count, max_drafts: Count, attempts: Count, max_attempts: Count, final_or_ack_pending: Bool, fenced: Bool, expired: Bool, wav_valid: Bool) -> Bool ! {}
+    return spec_enabled and active_drafts < max_drafts and attempts < max_attempts and not final_or_ack_pending and not fenced and not expired and wav_valid
+end
+
+# Promote an existing speculative draft into the single final /ask owner only
+# when a draft is present and matches exact revision, session generation,
+# versioned history/F1 context, resolved model, prompt fingerprint, exact RAM
+# PCM16 WAV bytes, and is neither fenced, expired, nor already promoted.
+export refrain can_promote(draft_present: Bool, revision_match: Bool, gen_match: Bool, context_match: Bool, model_match: Bool, prompt_match: Bool, wav_exact_match: Bool, fenced: Bool, expired: Bool, already_promoted: Bool) -> Bool ! {}
+    return draft_present and revision_match and gen_match and context_match and model_match and prompt_match and wav_exact_match and not fenced and not expired and not already_promoted
+end
+
+# Commit a pending conversation exchange exactly once on confirmed playback ACK,
+# rejecting unfinished, failed-playback, duplicate, stopped, cleared, or
+# stale-epoch acknowledgments.
+export refrain can_commit_ack(turn_finished: Bool, playback_ok: Bool, already_acked: Bool, stopped: Bool, cleared: Bool, epoch_match: Bool) -> Bool ! {}
+    return turn_finished and playback_ok and not already_acked and not stopped and not cleared and epoch_match
+end
+
+# Accept F1 presentation suppression only for non-draft finals matching the
+# active conversation epoch and a valid turn identifier.
+export refrain can_accept_presented(is_draft: Bool, epoch_match: Bool, turn_valid: Bool) -> Bool ! {}
+    return not is_draft and epoch_match and turn_valid
+end
+
+# Allow at most one fresh retry if an adopted speculative draft fails strictly
+# before the first outward event is emitted. Once visible output starts, use
+# terminal error handling instead of retrying.
+export refrain can_retry_adopted(first_event_emitted: Bool, retries_used: Count) -> Bool ! {}
+    return not first_event_emitted and retries_used == 0
+end

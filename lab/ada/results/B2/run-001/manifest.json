@@ -1,0 +1,28 @@
+{
+  "schema_version": "ada-experiment-artifact/v1",
+  "experiment_id": "B2",
+  "run_id": "b2-seed-7107",
+  "code_revision": "430425f",
+  "model_id": "deterministic-plan-oracle",
+  "voice_hash": "sha256:fixed_voice_control_b2",
+  "seed": 7107,
+  "input_provenance": "frozen_b2_suffix_corpus_v1",
+  "backend_mode": "deterministic_dag_oracle",
+  "clock_mode": "virtual",
+  "condition": "full_replan_vs_exact_dag_invalidation",
+  "arms": [
+    "full_replan_fallback",
+    "dag_exact_invalidation"
+  ],
+  "frozen_manifest": {
+    "categories": [
+      "target",
+      "quantity",
+      "negation",
+      "style"
+    ],
+    "corpus_id": "b2_suffix_changes_v1",
+    "fixture_count": 24,
+    "policy_sha256": "9a4562f65c4bb67077a7de101560b12a1d1fab7ad6780ca57b53ca8163b5b447"
+  }
+}

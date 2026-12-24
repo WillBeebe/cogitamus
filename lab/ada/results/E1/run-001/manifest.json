@@ -1,0 +1,17 @@
+{
+  "schema_version": "ada-experiment-artifact/v1",
+  "experiment_id": "E1",
+  "run_id": "e1-seed-7107",
+  "code_revision": "430425f",
+  "model_id": "whisper-fake+qwen3-1.7b",
+  "voice_hash": "186dcc751b78b953",
+  "seed": 7107,
+  "input_provenance": "synthetic_100races_12paired",
+  "backend_mode": "fake_whisper_qwen_1slot",
+  "clock_mode": "virtual",
+  "condition": "1_whisper_slot_1_qwen_slot",
+  "arms": [
+    "immediate_dispatch",
+    "bounded_final_priority"
+  ]
+}

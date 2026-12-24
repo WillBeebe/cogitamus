@@ -1,0 +1,38 @@
+{
+  "schema_version": "ada-experiment-artifact/v1",
+  "experiment_id": "E4",
+  "run_id": "e4-seed7107",
+  "code_revision": "430425f",
+  "model_id": "cogitamus-e4-ucb-wave3-v1",
+  "voice_hash": "sha256:291b057ff63c0e36174e22ddb03324aeddfb95a5959c7f398372a56d0afb20ba",
+  "seed": 7107,
+  "input_provenance": "locked_120turns_4slices_4sessions_disjoint_cal40",
+  "backend_mode": "wave3_a3_b3_c3_d3_e3_integrated",
+  "clock_mode": "virtual",
+  "condition": "chronological_per_session_reset",
+  "arms": [
+    "E4_S0",
+    "E4_BEST_FIXED",
+    "E4_ADAPTIVE_ONLINE"
+  ],
+  "frozen_manifest": {
+    "policy_sha256": "0610cb19ba305ba4dc06c872162f29b43f39e15888877e05f49dc290d78ad03c",
+    "total_turns": 120,
+    "calibration_turns": 40,
+    "frozen_best_fixed_action": "plan",
+    "session_count": 4,
+    "prespecified_slices": [
+      "stable_short_idle",
+      "hesitant_corrections",
+      "long_context_moderate_load",
+      "high_cpu_load_mixed"
+    ],
+    "wave3_parents": [
+      "A3",
+      "B3",
+      "C3",
+      "D3",
+      "E3"
+    ]
+  }
+}

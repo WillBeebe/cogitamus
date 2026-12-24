@@ -1,0 +1,37 @@
+fari 4
+# Ada Voice D3 ("Prepare speech in silence") admission, promotion, and gate rules.
+# Pure integer and boolean decision predicates; isolated speculative rendering,
+# predictor snapshot cloning, PCM synthesis, and race simulation stay in Go.
+
+type Count = Range<0,1000000000>
+type BufferBytes = Range<0,10000000>
+type Millis = Range<0,60000>
+
+# Silent-render admission guard:
+# Admit a silent speculative RAM buffer ONLY when opt-in is enabled, the draft
+# arrives over the revision-scoped private channel, no buffer is already active
+# for this turn (hard cap: 1 buffer per turn), buffer size is positive and
+# within both max_buf_bytes and the hard 2-second 16 kHz mono PCM16 ceiling
+# (64000 bytes), and the turn has not been stopped.
+export refrain admit_silent_render(opt_in: Bool, private_channel: Bool, active_buffers: Count, buf_bytes: BufferBytes, max_buf_bytes: BufferBytes, turn_stopped: Bool) -> Bool ! {}
+    return opt_in and private_channel and active_buffers == 0 and buf_bytes > 0 and max_buf_bytes <= 64000 and buf_bytes <= max_buf_bytes and not turn_stopped
+end
+
+# Strict 6-invariant promotion guard:
+# Promote a silent RAM buffer directly into the playback graph ONLY when ALL 6
+# invariants match (phrase, phoneme plan, context digest, voice build hash,
+# predictor state hash, revision) and the buffer has neither been stopped nor
+# evicted.
+export refrain can_promote_buffer(phrase_match: Bool, phoneme_match: Bool, context_match: Bool, voice_build_match: Bool, predictor_state_match: Bool, revision_match: Bool, stopped: Bool, evicted: Bool) -> Bool ! {}
+    return phrase_match and phoneme_match and context_match and voice_build_match and predictor_state_match and revision_match and not stopped and not evicted
+end
+
+# D3 advancement gate:
+# Advance only with 0 unauthorized audio emissions, 0 unauthorized visible text
+# emissions, 0 leaked predictor mutations, 100% exact PCM byte-parity across
+# promoted trials (promoted_count > 0 and pcm_parity_mismatches == 0), median
+# latency saving >= 40 ms, positive 95% bootstrap CI lower bound on promoted
+# stable trials, and memory high-water mark <= 64000 bytes PCM per turn.
+export refrain accept_d3_advancement(unauthorized_audio: Count, unauthorized_text: Count, leaked_predictor_updates: Count, promoted_count: Count, pcm_parity_mismatches: Count, median_saving_ms: Millis, stable_ci95_low_positive: Bool, peak_pcm_bytes_per_turn: BufferBytes) -> Bool ! {}
+    return unauthorized_audio == 0 and unauthorized_text == 0 and leaked_predictor_updates == 0 and promoted_count > 0 and pcm_parity_mismatches == 0 and median_saving_ms >= 40 and stable_ci95_low_positive and peak_pcm_bytes_per_turn <= 64000
+end

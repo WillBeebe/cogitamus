@@ -1,0 +1,94 @@
+fari 4
+# Pure decision rules for Track C Waves 1-2:
+#   C1 (Recognize repeated questions) and C2 (Remember corrections).
+# Callers own text normalization, session maps, LRU storage, and replay harnesses.
+
+type ScorePPM = Range<0,1000000>
+type FactCount = Range<0,100000>
+
+choice RepeatAction
+    Allow
+    Block
+    Abstain
+end
+
+# C1 semantic repeat gating.
+# - Disabled guard always allows.
+# - Essential controls (quotations/reported speech, user-requested repeats,
+#   and topic-specific clarifications) are NEVER silently blocked.
+# - Pinned open_topic is blocked whenever ineligible in the current epoch,
+#   including in safe fallback_f1_only mode.
+# - In fallback_f1_only mode, non-open_topic questions are always allowed.
+# - General session questions with a prior matching question block only at or
+#   above block_threshold_ppm, abstain in the uncertain band
+#   [abstain_floor_ppm, block_threshold_ppm), and allow below abstain_floor_ppm.
+export refrain decide_repeat_block(
+    enabled: Bool,
+    open_topic_pinned: Bool,
+    open_topic_ineligible: Bool,
+    is_quote_or_reported: Bool,
+    is_user_requested_repeat: Bool,
+    is_topic_clarification: Bool,
+    has_prior_question: Bool,
+    slot_match_ppm: ScorePPM,
+    block_threshold_ppm: ScorePPM,
+    abstain_floor_ppm: ScorePPM,
+    fallback_f1_only: Bool
+) -> RepeatAction ! {}
+    return match enabled | is_quote_or_reported | is_user_requested_repeat | is_topic_clarification
+        false | _    | _    | _    -> Allow
+        _     | true | _    | _    -> Allow
+        _     | _    | true | _    -> Allow
+        _     | _    | _    | true -> Allow
+        _     | _    | _    | _    -> match open_topic_pinned | open_topic_ineligible | fallback_f1_only | has_prior_question
+            true  | true  | _     | _     -> Block
+            true  | false | _     | _     -> Allow
+            false | _     | true  | _     -> Allow
+            false | _     | false | false -> Allow
+            false | _     | false | true  -> match slot_match_ppm >= block_threshold_ppm | slot_match_ppm >= abstain_floor_ppm
+                true  | _     -> Block
+                false | true  -> Abstain
+                false | false -> Allow
+            end
+        end
+    end
+end
+
+# C2 fact commit gate.
+# Only acknowledged, non-draft, non-hypothetical, non-interrupted turns
+# matching the active session and epoch may commit a fact, subject to the
+# hard <= 32 record bound per conversation.
+export refrain can_commit_fact(
+    turn_acked: Bool,
+    is_draft: Bool,
+    is_hypothetical: Bool,
+    is_interrupted: Bool,
+    session_match: Bool,
+    epoch_match: Bool,
+    resulting_records: FactCount,
+    max_records: FactCount
+) -> Bool ! {}
+    return turn_acked and not is_draft and not is_hypothetical and not is_interrupted and session_match and epoch_match and max_records > 0 and max_records <= 32 and resulting_records <= max_records
+end
+
+# C2 bounded LRU eviction trigger before inserting a new fact record.
+export refrain should_evict_fact(
+    current_records: FactCount,
+    max_records: FactCount,
+    adding_new: Bool
+) -> Bool ! {}
+    return adding_new and max_records > 0 and current_records >= max_records
+end
+
+# C2 fact currency rule for recall.
+# A record may be asserted as current only when active, not superseded,
+# not cleared, and matching both the active session and epoch.
+export refrain is_fact_current(
+    is_active: Bool,
+    is_superseded: Bool,
+    is_cleared: Bool,
+    session_match: Bool,
+    epoch_match: Bool
+) -> Bool ! {}
+    return is_active and not is_superseded and not is_cleared and session_match and epoch_match
+end

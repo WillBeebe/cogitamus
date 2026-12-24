@@ -1,0 +1,33 @@
+{
+  "schema_version": "ada-experiment-artifact/v1",
+  "experiment_id": "A3",
+  "run_id": "a3-seed7107",
+  "code_revision": "430425f",
+  "model_id": "a2-locked-plus-a3-fari-v1",
+  "voice_hash": "e2-verified-prefix-tail-v1",
+  "seed": 7107,
+  "input_provenance": "shadow_100turns_40longpauses_breaths_corrections_overlaps",
+  "backend_mode": "offline_shadow_endpoint_replay",
+  "clock_mode": "virtual",
+  "condition": "shadow_mode_locked_a2_e2_verified",
+  "arms": [
+    "A3_FIXED_560",
+    "A3_ADAPTIVE_SHADOW"
+  ],
+  "frozen_manifest": {
+    "policy_sha256": "82437a8341de22827615ef1f4a88e8fef1188372097532b4139907a7714da98f",
+    "a2_policy_sha256": "7441797eb7a595a4942060e063c4cc9dd95840a53be8d041929beac4789ec8c6",
+    "total_turns": 100,
+    "long_pause_count": 40,
+    "accepted_thresholds": {
+      "min_conf_320_ppm": 840000,
+      "max_cont_320_ppm": 80000,
+      "min_conf_400_ppm": 720000,
+      "max_cont_400_ppm": 140000,
+      "min_conf_480_ppm": 600000,
+      "max_cont_480_ppm": 200000
+    },
+    "shadow_mode_first": true,
+    "next_step_advisory": "Move only to a supervised private trial"
+  }
+}

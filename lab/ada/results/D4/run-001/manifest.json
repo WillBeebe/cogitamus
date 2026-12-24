@@ -1,0 +1,258 @@
+{
+  "schema_version": "ada-experiment-artifact/v1",
+  "experiment_id": "D4",
+  "run_id": "d4-seed7107",
+  "code_revision": "430425f",
+  "model_id": "ada-voice-64spec-d4",
+  "voice_hash": "sha256:291b057ff63c0e36174e22ddb03324aeddfb95a5959c7f398372a56d0afb20ba",
+  "seed": 7107,
+  "input_provenance": "synthetic_d4_delivery_corpus_v1",
+  "backend_mode": "pure_go_parametric_64spec",
+  "clock_mode": "virtual",
+  "condition": "neutral_control_vs_bounded_expressive_delivery_24_lines",
+  "arms": [
+    "neutral_control",
+    "expressive_delivery"
+  ],
+  "frozen_manifest": {
+    "experiment": "D4",
+    "specialists": 64,
+    "utterance_count": 24,
+    "sample_rate_hz": 16000,
+    "target_loudness_dbfs": -20,
+    "max_extra_gen_ms": 40,
+    "policy_sha256": "cf6069fbb62fc4436387a0a5949fe00bda093db3b6e11c8b6256065ff3969606",
+    "style_control_ranges": [
+      {
+        "style": "neutral",
+        "style_id": 0,
+        "description": "Balanced neutral baseline and safe fallback preserving D1/D3 phrase continuity",
+        "pace_multiplier": {
+          "min": 0.98,
+          "target": 1,
+          "max": 1.02
+        },
+        "pitch_movement_semitones": {
+          "min": -0.3,
+          "target": 0,
+          "max": 0.3
+        },
+        "f0_range_hz": {
+          "min": 145,
+          "target": 192,
+          "max": 255
+        },
+        "emphasis_db": {
+          "min": 0,
+          "target": 0,
+          "max": 0.4
+        },
+        "clause_pause_ms": {
+          "min": 74,
+          "target": 84,
+          "max": 94
+        },
+        "sibilant_deess_headroom_db": {
+          "min": 0,
+          "target": 0.4,
+          "max": 1.2
+        },
+        "spectral_tilt_shift_db": {
+          "min": -0.4,
+          "target": 0,
+          "max": 0.4
+        },
+        "breathiness_shift": {
+          "min": -0.02,
+          "target": 0,
+          "max": 0.02
+        },
+        "preserve_phrase_continuity": true
+      },
+      {
+        "style": "encouragement",
+        "style_id": 1,
+        "description": "Warm, steady lift with gentle focal emphasis and softened sibilants",
+        "pace_multiplier": {
+          "min": 0.97,
+          "target": 1.02,
+          "max": 1.06
+        },
+        "pitch_movement_semitones": {
+          "min": 0.4,
+          "target": 1.1,
+          "max": 1.8
+        },
+        "f0_range_hz": {
+          "min": 152,
+          "target": 204,
+          "max": 268
+        },
+        "emphasis_db": {
+          "min": 0.5,
+          "target": 1.1,
+          "max": 1.7
+        },
+        "clause_pause_ms": {
+          "min": 66,
+          "target": 76,
+          "max": 88
+        },
+        "sibilant_deess_headroom_db": {
+          "min": 0.8,
+          "target": 1.6,
+          "max": 2.6
+        },
+        "spectral_tilt_shift_db": {
+          "min": -0.8,
+          "target": -0.3,
+          "max": 0.4
+        },
+        "breathiness_shift": {
+          "min": 0,
+          "target": 0.02,
+          "max": 0.05
+        },
+        "preserve_phrase_continuity": true
+      },
+      {
+        "style": "correction",
+        "style_id": 2,
+        "description": "Clear, gently direct, slightly measured pace with crisp focal emphasis and deliberate pause",
+        "pace_multiplier": {
+          "min": 0.91,
+          "target": 0.95,
+          "max": 0.99
+        },
+        "pitch_movement_semitones": {
+          "min": -0.6,
+          "target": 0.5,
+          "max": 1.2
+        },
+        "f0_range_hz": {
+          "min": 146,
+          "target": 188,
+          "max": 256
+        },
+        "emphasis_db": {
+          "min": 0.8,
+          "target": 1.5,
+          "max": 2.2
+        },
+        "clause_pause_ms": {
+          "min": 88,
+          "target": 102,
+          "max": 118
+        },
+        "sibilant_deess_headroom_db": {
+          "min": 1,
+          "target": 1.8,
+          "max": 2.8
+        },
+        "spectral_tilt_shift_db": {
+          "min": -1,
+          "target": -0.4,
+          "max": 0.3
+        },
+        "breathiness_shift": {
+          "min": -0.03,
+          "target": -0.01,
+          "max": 0.02
+        },
+        "preserve_phrase_continuity": true
+      },
+      {
+        "style": "curiosity",
+        "style_id": 3,
+        "description": "Attentive, light upward inquiry movement without shrill pitch spikes",
+        "pace_multiplier": {
+          "min": 0.98,
+          "target": 1.03,
+          "max": 1.07
+        },
+        "pitch_movement_semitones": {
+          "min": 0.6,
+          "target": 1.4,
+          "max": 2.2
+        },
+        "f0_range_hz": {
+          "min": 156,
+          "target": 210,
+          "max": 276
+        },
+        "emphasis_db": {
+          "min": 0.4,
+          "target": 0.9,
+          "max": 1.5
+        },
+        "clause_pause_ms": {
+          "min": 64,
+          "target": 72,
+          "max": 84
+        },
+        "sibilant_deess_headroom_db": {
+          "min": 0.8,
+          "target": 1.7,
+          "max": 2.6
+        },
+        "spectral_tilt_shift_db": {
+          "min": -0.7,
+          "target": -0.2,
+          "max": 0.5
+        },
+        "breathiness_shift": {
+          "min": 0,
+          "target": 0.01,
+          "max": 0.04
+        },
+        "preserve_phrase_continuity": true
+      },
+      {
+        "style": "reassurance",
+        "style_id": 4,
+        "description": "Calm, grounded, unhurried pace with warmer spectral tilt and generous clause breathing room",
+        "pace_multiplier": {
+          "min": 0.88,
+          "target": 0.92,
+          "max": 0.96
+        },
+        "pitch_movement_semitones": {
+          "min": -1.2,
+          "target": -0.6,
+          "max": 0.3
+        },
+        "f0_range_hz": {
+          "min": 136,
+          "target": 176,
+          "max": 234
+        },
+        "emphasis_db": {
+          "min": 0,
+          "target": 0.4,
+          "max": 0.9
+        },
+        "clause_pause_ms": {
+          "min": 98,
+          "target": 114,
+          "max": 132
+        },
+        "sibilant_deess_headroom_db": {
+          "min": 1.2,
+          "target": 2.1,
+          "max": 3
+        },
+        "spectral_tilt_shift_db": {
+          "min": -2,
+          "target": -1.1,
+          "max": -0.3
+        },
+        "breathiness_shift": {
+          "min": 0.01,
+          "target": 0.04,
+          "max": 0.08
+        },
+        "preserve_phrase_continuity": true
+      }
+    ]
+  }
+}
