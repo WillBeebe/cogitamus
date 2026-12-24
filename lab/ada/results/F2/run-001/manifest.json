@@ -1,0 +1,18 @@
+{
+  "schema_version": "ada-experiment-artifact/v1",
+  "experiment_id": "F2",
+  "run_id": "f2-seed-7107",
+  "code_revision": "430425f",
+  "model_id": "qwen3-1.7b",
+  "voice_hash": "voice-64spec-frozen-v1",
+  "seed": 7107,
+  "input_provenance": "synthetic-spec-offline",
+  "backend_mode": "offline-fake-elora",
+  "clock_mode": "virtual",
+  "condition": "f2-mic-readiness-and-preroll-study",
+  "arms": [
+    "baseline_ada06",
+    "f2"
+  ],
+  "created_at_utc": "2026-12-24T00:35:03Z"
+}

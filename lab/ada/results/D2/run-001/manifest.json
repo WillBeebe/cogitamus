@@ -1,0 +1,42 @@
+{
+  "schema_version": "ada-experiment-artifact/v1",
+  "experiment_id": "D2",
+  "run_id": "d2-seed7107",
+  "code_revision": "430425f",
+  "model_id": "ada-voice-64spec-v1",
+  "voice_hash": "sha256:291b057ff63c0e36174e22ddb03324aeddfb95a5959c7f398372a56d0afb20ba",
+  "seed": 7107,
+  "input_provenance": "synthetic_voice_corpus_v1",
+  "backend_mode": "pure_go_fari_codec_shadow",
+  "clock_mode": "virtual",
+  "condition": "fari_precision_sweep_and_mixed_width_vs_million_word",
+  "arms": [
+    "million_word_baseline",
+    "mixed_width"
+  ],
+  "frozen_manifest": {
+    "experiment": "D2",
+    "phrase_count": 24,
+    "total_phones": 408,
+    "wire_header_bytes": 8,
+    "scale_table_version": 1,
+    "million_profile": "fari/million8/v1",
+    "mixed_width_profile": {
+      "name": "mixed_width",
+      "levels": [
+        100000,
+        1000,
+        100000,
+        1000,
+        1000,
+        64,
+        64,
+        1000
+      ],
+      "use_million_word": false,
+      "scale_version": 1
+    },
+    "reference_digest_sha256": "bbe66d07a098c465018f3c2e56f1b7334f1f8f2f9209097449dd3efa5e251cee",
+    "policy_sha256": "e6f0b4911f2ea5949016df4596350b6aef252cabda13d670d7fbbb028ba156c9"
+  }
+}

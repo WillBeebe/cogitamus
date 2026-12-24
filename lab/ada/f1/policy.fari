@@ -1,0 +1,136 @@
+fari 4
+# Pure decision rules for F1 (Ask the opener once).
+# Callers own RAM-only Memoria session storage, text normalization, and stream buffering.
+
+type Count = Range<0,1000000>
+type HoldbackLen = Range<0,100000>
+
+choice OpenerAction
+    Allow
+    Hold
+    Drop
+    Fallback
+end
+
+choice DeliveryAction
+    EmitClean
+    SuppressTrailing
+    RetryOnce
+    EmitFallback
+    RequestRetry
+end
+
+choice LatchOutcome
+    NoChange
+    MarkReserved
+    MarkPresented
+    MarkSuppressed
+    DiscardReservation
+    ResetEpoch
+end
+
+choice MemoryMutation
+    DenyDraft
+    DenyStaleEpoch
+    Apply
+    IdempotentNoop
+end
+
+# An epoch allows at most one unsolicited open-topic invitation.
+# Any prior reservation, presentation, suppression, answer, non-answer (asked),
+# or local session latch makes further unsolicited openers ineligible.
+export refrain opener_eligible(epoch_active: Bool, asked: Bool, reserved: Bool, presented: Bool, suppressed: Bool, session_latched: Bool) -> Bool ! {}
+    return epoch_active and not asked and not reserved and not presented and not suppressed and not session_latched
+end
+
+# Decide whether a recognized opener or ambiguous variant must be blocked.
+# Control utterances (quotes, titles, clarification, specific follow-ups, user-authored)
+# are never blocked. Ambiguous variants fail closed when ineligible.
+export refrain should_block_opener(enabled: Bool, eligible: Bool, is_control: Bool, matched_opener: Bool, is_ambiguous: Bool) -> Bool ! {}
+    return match enabled | is_control | eligible | matched_opener | is_ambiguous
+        false | _    | _     | _     | _    -> false
+        _     | true | _     | _     | _    -> false
+        _     | _    | true  | _     | false -> false
+        _     | _    | true  | _     | true -> true
+        _     | _    | false | true  | _    -> true
+        _     | _    | false | false | true -> true
+        _     | _    | _     | _     | _    -> false
+    end
+end
+
+# Streaming holdback action before delta emission and clause splitting.
+# Caps unresolved candidate prefixes at max_holdback (160 chars) and fails closed
+# to Fallback on uncertainty when an opener cannot be emitted.
+export refrain decide_holdback(enabled: Bool, eligible: Bool, candidate_prefix: Bool, resolved: Bool, held_chars: HoldbackLen, max_holdback: HoldbackLen) -> OpenerAction ! {}
+    return match enabled | candidate_prefix | resolved
+        false | _     | _     -> Allow
+        _     | false | _     -> Allow
+        _     | _     | true  -> Allow
+        _     | _     | false -> match held_chars >= max_holdback | eligible
+            true  | _ -> Fallback
+            false | _ -> Hold
+        end
+    end
+end
+
+# Choose the delivery action for a resolved sentence/response.
+# Drops a repeated trailing invitation when other accepted content exists;
+# otherwise retries once, falls back to a reviewed declarative line, or requests retry.
+export refrain decide_delivery(enabled: Bool, blocked: Bool, has_other_content: Bool, retry_attempted: Bool, retry_succeeded: Bool, fallback_available: Bool) -> DeliveryAction ! {}
+    return match enabled | blocked | has_other_content | retry_attempted | retry_succeeded | fallback_available
+        false | _     | _     | _     | _     | _     -> EmitClean
+        _     | false | _     | _     | _     | _     -> EmitClean
+        _     | true  | true  | _     | _     | _     -> SuppressTrailing
+        _     | true  | false | false | _     | _     -> RetryOnce
+        _     | true  | false | true  | true  | _     -> EmitClean
+        _     | true  | false | true  | false | true  -> EmitFallback
+        _     | _     | _     | _     | _     | _     -> RequestRetry
+    end
+end
+
+# Transition rule for opener reservation and presentation latches.
+# Private drafts cannot reserve or mutate state.
+# Unseen stop/error discards reservation only before presentation.
+# Ambiguous delivery fails closed by suppressing further invitations in the epoch.
+export refrain decide_latch(fresh_epoch: Bool, is_draft: Bool, epoch_match: Bool, already_presented: Bool, already_suppressed: Bool, already_reserved_other_turn: Bool, unseen_stop_or_error: Bool, ambiguous_delivery: Bool) -> LatchOutcome ! {}
+    return match fresh_epoch | is_draft | epoch_match | ambiguous_delivery | unseen_stop_or_error | already_presented | already_suppressed | already_reserved_other_turn
+        true  | _    | _     | _    | _    | _     | _    | _    -> ResetEpoch
+        false | true | _     | _    | _    | _     | _    | _    -> NoChange
+        false | _    | false | _    | _    | _     | _    | _    -> NoChange
+        false | _    | true  | true | _    | _     | _    | _    -> MarkSuppressed
+        false | _    | true  | _    | true | false | _    | _    -> DiscardReservation
+        false | _    | true  | _    | true | true  | _    | _    -> NoChange
+        false | _    | true  | _    | _    | true  | _    | _    -> NoChange
+        false | _    | true  | _    | _    | _     | true | _    -> NoChange
+        false | _    | true  | _    | _    | _     | _    | true -> NoChange
+        _     | _    | _     | _    | _    | _     | _    | _    -> MarkReserved
+    end
+end
+
+# Gate for idempotent presentation recording.
+export refrain record_presented(is_draft: Bool, epoch_match: Bool, already_presented: Bool) -> MemoryMutation ! {}
+    return match is_draft | epoch_match | already_presented
+        true  | _     | _     -> DenyDraft
+        false | false | _     -> DenyStaleEpoch
+        false | true  | true  -> IdempotentNoop
+        _     | _     | _     -> Apply
+    end
+end
+
+# Gate for playback ACK commit. Only normal playback ACK commits once.
+export refrain commit_ack(is_draft: Bool, epoch_match: Bool, valid_pending: Bool, stopped_before_playback: Bool, already_committed: Bool) -> MemoryMutation ! {}
+    return match is_draft | epoch_match | stopped_before_playback | already_committed | valid_pending
+        true  | _     | _    | _    | _     -> DenyDraft
+        false | false | _    | _    | _     -> DenyStaleEpoch
+        false | true  | true | _    | _     -> DenyStaleEpoch
+        false | true  | _    | true | _     -> IdempotentNoop
+        false | true  | _    | _    | false -> DenyStaleEpoch
+        _     | _     | _    | _    | _     -> Apply
+    end
+end
+
+# Bounded RAM LRU rule: never evict pinned open_topic; evict oldest non-pinned
+# key when count exceeds max_non_pinned (32).
+export refrain should_evict_key(is_pinned_open_topic: Bool, non_pinned_count: Count, max_non_pinned: Count) -> Bool ! {}
+    return not is_pinned_open_topic and non_pinned_count > max_non_pinned
+end

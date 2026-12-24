@@ -1,0 +1,43 @@
+fari 4
+# Ada Voice D1 prosody continuity and D2 Fari precision policy rules.
+# Pure integer and boolean decision predicates; waveform synthesis,
+# quantization codecs, and acoustic telemetry stay in Go.
+
+type Count = Range<0,1000000000>
+type BasisPoints = Range<0,10000>
+type MilliHz = Range<0,1000000>
+type CentiDB = Range<0,10000>
+type Millis = Range<0,60000>
+
+# D1 join-continuity guard:
+# Accept a clause join only when the pitch (F0) jump and energy jump stay within
+# their explicit bounds, first-buffer latency overhead is within budget and
+# <= 50 ms, zero PCM samples clip, and zero critical word errors occur.
+export refrain accept_prosody_join(f0_jump_mhz: MilliHz, max_f0_jump_mhz: MilliHz, energy_jump_cdb: CentiDB, max_energy_jump_cdb: CentiDB, first_buffer_cost_ms: Millis, max_first_buffer_ms: Millis, clipped_samples: Count, critical_word_errors: Count) -> Bool ! {}
+    return f0_jump_mhz <= max_f0_jump_mhz and energy_jump_cdb <= max_energy_jump_cdb and first_buffer_cost_ms <= max_first_buffer_ms and max_first_buffer_ms <= 50 and clipped_samples == 0 and critical_word_errors == 0
+end
+
+# D1 advancement gate:
+# Advance only with at least 3 listeners, >= 16/24 utterance-majority
+# preferences over the persistent control voice, zero critical word errors,
+# zero clipping, and median first-buffer latency cost <= 50 ms.
+export refrain accept_d1_advancement(listener_count: Count, majority_preferences: Count, total_utterances: Count, critical_word_errors: Count, clipped_samples: Count, median_first_buffer_cost_ms: Millis) -> Bool ! {}
+    return listener_count >= 3 and total_utterances >= 24 and majority_preferences >= 16 and critical_word_errors == 0 and clipped_samples == 0 and median_first_buffer_cost_ms <= 50
+end
+
+# D2 quantization safety and advancement gate:
+# Accept a reduced-precision encoding only when serialized byte savings are at
+# least 20% (2000 bps), range errors == 0, decode errors == 0, word errors == 0,
+# at least 3 blind listeners completed screening, and utterance-majority quality
+# losses stay within max_majority_losses (<= 2). Returns false when
+# listener_count < 3.
+export refrain accept_precision_reduction(byte_savings_bps: BasisPoints, range_errors: Count, decode_errors: Count, word_errors: Count, listener_count: Count, majority_losses: Count, max_majority_losses: Count) -> Bool ! {}
+    return byte_savings_bps >= 2000 and range_errors == 0 and decode_errors == 0 and word_errors == 0 and listener_count >= 3 and max_majority_losses <= 2 and majority_losses <= max_majority_losses
+end
+
+# D2 offline readiness check:
+# Separates offline quantization/byte-savings verification from pending
+# 3-listener blind perceptual screening.
+export refrain offline_precision_ready(byte_savings_bps: BasisPoints, range_errors: Count, decode_errors: Count, word_errors: Count) -> Bool ! {}
+    return byte_savings_bps >= 2000 and range_errors == 0 and decode_errors == 0 and word_errors == 0
+end

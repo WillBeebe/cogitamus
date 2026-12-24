@@ -1,0 +1,27 @@
+{
+  "schema_version": "ada-experiment-artifact/v1",
+  "experiment_id": "D1",
+  "run_id": "d1-seed7107",
+  "code_revision": "430425f",
+  "model_id": "ada-voice-64spec-v1",
+  "voice_hash": "sha256:291b057ff63c0e36174e22ddb03324aeddfb95a5959c7f398372a56d0afb20ba",
+  "seed": 7107,
+  "input_provenance": "synthetic_voice_corpus_v1",
+  "backend_mode": "pure_go_parametric_synth",
+  "clock_mode": "virtual",
+  "condition": "clause_join_prosody_reset_vs_persistent_vs_lookahead",
+  "arms": [
+    "reset",
+    "persistent",
+    "lookahead"
+  ],
+  "frozen_manifest": {
+    "experiment": "D1",
+    "specialists": 64,
+    "specialist_groups": 8,
+    "utterance_count": 24,
+    "sample_rate_hz": 16000,
+    "target_loudness_dbfs": -20,
+    "policy_sha256": "e6f0b4911f2ea5949016df4596350b6aef252cabda13d670d7fbbb028ba156c9"
+  }
+}

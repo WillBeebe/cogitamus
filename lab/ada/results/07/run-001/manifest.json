@@ -1,0 +1,635 @@
+{
+  "schema_version": "ada-experiment-artifact/v1",
+  "experiment_id": "07",
+  "run_id": "confirm-p300-seed-7108",
+  "code_revision": "430425f",
+  "model_id": "qwen3-1.7b",
+  "voice_hash": "voice-64spec-frozen-v1",
+  "seed": 7108,
+  "input_provenance": "synthetic-spec-offline",
+  "backend_mode": "offline-fake-elora",
+  "clock_mode": "virtual",
+  "condition": "60-turn-abba-S0-vs-P300",
+  "arms": [
+    "S0",
+    "P300"
+  ],
+  "created_at_utc": "2026-12-24T00:39:33Z",
+  "frozen_manifest": {
+    "schema_version": "ada07-manifest/v1",
+    "provenance_note": "Fixture specifications from SWARM.md case matrix; synthetic waveforms test timing/protocol only and are not consented human recordings.",
+    "splits": {
+      "boundary": 3,
+      "confirm": 30,
+      "pilot": 5
+    },
+    "cases": [
+      {
+        "id": "P1",
+        "group": "P1",
+        "source_cluster": "pilot-p1",
+        "split": "pilot",
+        "scored": true,
+        "utterance": "What is your name?",
+        "pauses_ms": [
+          0
+        ],
+        "expected_fact": "Ada",
+        "superseded_facts": [],
+        "check": "recognize and answer",
+        "provenance": "synthetic-spec-offline"
+      },
+      {
+        "id": "P2",
+        "group": "P2",
+        "source_cluster": "pilot-p2",
+        "split": "pilot",
+        "scored": true,
+        "utterance": "Give me a two-sentence explanation of why leaves change color.",
+        "pauses_ms": [
+          0
+        ],
+        "expected_fact": "leaves",
+        "superseded_facts": [],
+        "check": "first clause has substance",
+        "provenance": "synthetic-spec-offline"
+      },
+      {
+        "id": "P3",
+        "group": "P3",
+        "source_cluster": "pilot-p3",
+        "split": "pilot",
+        "scored": true,
+        "utterance": "Suggest a melody for cello [pause] actually make it piano.",
+        "pauses_ms": [
+          420
+        ],
+        "expected_fact": "piano",
+        "superseded_facts": [
+          "cello"
+        ],
+        "check": "no stale cello answer",
+        "provenance": "synthetic-spec-offline"
+      },
+      {
+        "id": "P4",
+        "group": "P4",
+        "source_cluster": "pilot-p4",
+        "split": "pilot",
+        "scored": true,
+        "utterance": "What would a good title be [pause] for a story about a fox?",
+        "pauses_ms": [
+          500
+        ],
+        "expected_fact": "fox",
+        "superseded_facts": [],
+        "check": "one complete turn",
+        "provenance": "synthetic-spec-offline"
+      },
+      {
+        "id": "P5",
+        "group": "P5",
+        "source_cluster": "pilot-p5",
+        "split": "pilot",
+        "scored": true,
+        "utterance": "Pick blue [pause] no green [pause] actually red.",
+        "pauses_ms": [
+          320,
+          420
+        ],
+        "expected_fact": "red",
+        "superseded_facts": [
+          "blue",
+          "green"
+        ],
+        "check": "fresh final if both previews used",
+        "provenance": "synthetic-spec-offline"
+      },
+      {
+        "id": "H1-01",
+        "group": "H1",
+        "source_cluster": "confirm-h1-01",
+        "split": "confirm",
+        "scored": true,
+        "utterance": "How many days are in a leap year?",
+        "pauses_ms": [
+          0
+        ],
+        "expected_fact": "366",
+        "superseded_facts": [],
+        "check": "first word and answer",
+        "provenance": "synthetic-spec-offline"
+      },
+      {
+        "id": "H1-02",
+        "group": "H1",
+        "source_cluster": "confirm-h1-02",
+        "split": "confirm",
+        "scored": true,
+        "utterance": "Which planet is closest to the sun?",
+        "pauses_ms": [
+          0
+        ],
+        "expected_fact": "Mercury",
+        "superseded_facts": [],
+        "check": "first word and answer",
+        "provenance": "synthetic-spec-offline"
+      },
+      {
+        "id": "H1-03",
+        "group": "H1",
+        "source_cluster": "confirm-h1-03",
+        "split": "confirm",
+        "scored": true,
+        "utterance": "What gas do plants absorb during photosynthesis?",
+        "pauses_ms": [
+          0
+        ],
+        "expected_fact": "carbon dioxide",
+        "superseded_facts": [],
+        "check": "first word and answer",
+        "provenance": "synthetic-spec-offline"
+      },
+      {
+        "id": "H1-04",
+        "group": "H1",
+        "source_cluster": "confirm-h1-04",
+        "split": "confirm",
+        "scored": true,
+        "utterance": "What is the boiling point of water at sea level?",
+        "pauses_ms": [
+          0
+        ],
+        "expected_fact": "100 degrees Celsius",
+        "superseded_facts": [],
+        "check": "first word and answer",
+        "provenance": "synthetic-spec-offline"
+      },
+      {
+        "id": "H1-05",
+        "group": "H1",
+        "source_cluster": "confirm-h1-05",
+        "split": "confirm",
+        "scored": true,
+        "utterance": "Which ocean lies between Europe and North America?",
+        "pauses_ms": [
+          0
+        ],
+        "expected_fact": "Atlantic",
+        "superseded_facts": [],
+        "check": "first word and answer",
+        "provenance": "synthetic-spec-offline"
+      },
+      {
+        "id": "H2-01",
+        "group": "H2",
+        "source_cluster": "confirm-h2-01",
+        "split": "confirm",
+        "scored": true,
+        "utterance": "Summarize how sourdough fermentation works in two short sentences and mention wild yeast.",
+        "pauses_ms": [
+          0
+        ],
+        "expected_fact": "wild yeast",
+        "superseded_facts": [],
+        "check": "preserve all constraints",
+        "provenance": "synthetic-spec-offline"
+      },
+      {
+        "id": "H2-02",
+        "group": "H2",
+        "source_cluster": "confirm-h2-02",
+        "split": "confirm",
+        "scored": true,
+        "utterance": "Name three cold-weather vegetables, keep the reply under twenty words, and end with kale.",
+        "pauses_ms": [
+          0
+        ],
+        "expected_fact": "kale",
+        "superseded_facts": [],
+        "check": "preserve all constraints",
+        "provenance": "synthetic-spec-offline"
+      },
+      {
+        "id": "H2-03",
+        "group": "H2",
+        "source_cluster": "confirm-h2-03",
+        "split": "confirm",
+        "scored": true,
+        "utterance": "Explain why bridges have expansion joints using plain language and include the word steel.",
+        "pauses_ms": [
+          0
+        ],
+        "expected_fact": "steel",
+        "superseded_facts": [],
+        "check": "preserve all constraints",
+        "provenance": "synthetic-spec-offline"
+      },
+      {
+        "id": "H2-04",
+        "group": "H2",
+        "source_cluster": "confirm-h2-04",
+        "split": "confirm",
+        "scored": true,
+        "utterance": "Compare acoustic and electric guitars in two concise sentences without listing brands, focusing on resonance.",
+        "pauses_ms": [
+          0
+        ],
+        "expected_fact": "resonance",
+        "superseded_facts": [],
+        "check": "preserve all constraints",
+        "provenance": "synthetic-spec-offline"
+      },
+      {
+        "id": "H2-05",
+        "group": "H2",
+        "source_cluster": "confirm-h2-05",
+        "split": "confirm",
+        "scored": true,
+        "utterance": "Give two packing tips for an autumn hike, avoid technical gear jargon, and highlight wool socks.",
+        "pauses_ms": [
+          0
+        ],
+        "expected_fact": "wool socks",
+        "superseded_facts": [],
+        "check": "preserve all constraints",
+        "provenance": "synthetic-spec-offline"
+      },
+      {
+        "id": "H3-01",
+        "group": "H3",
+        "source_cluster": "confirm-h3-01",
+        "split": "confirm",
+        "scored": true,
+        "utterance": "Draft a short chord progression for violin [pause] sorry, make it harp.",
+        "pauses_ms": [
+          320
+        ],
+        "expected_fact": "harp",
+        "superseded_facts": [
+          "violin"
+        ],
+        "check": "retire every superseded answer",
+        "provenance": "synthetic-spec-offline"
+      },
+      {
+        "id": "H3-02",
+        "group": "H3",
+        "source_cluster": "confirm-h3-02",
+        "split": "confirm",
+        "scored": true,
+        "utterance": "List four examples of prime numbers [pause] wait, make that six.",
+        "pauses_ms": [
+          380
+        ],
+        "expected_fact": "six",
+        "superseded_facts": [
+          "four"
+        ],
+        "check": "retire every superseded answer",
+        "provenance": "synthetic-spec-offline"
+      },
+      {
+        "id": "H3-03",
+        "group": "H3",
+        "source_cluster": "confirm-h3-03",
+        "split": "confirm",
+        "scored": true,
+        "utterance": "Suggest a gentle tempo for flute [pause] actually switch to clarinet.",
+        "pauses_ms": [
+          420
+        ],
+        "expected_fact": "clarinet",
+        "superseded_facts": [
+          "flute"
+        ],
+        "check": "retire every superseded answer",
+        "provenance": "synthetic-spec-offline"
+      },
+      {
+        "id": "H3-04",
+        "group": "H3",
+        "source_cluster": "confirm-h3-04",
+        "split": "confirm",
+        "scored": true,
+        "utterance": "Give me a recipe idea with cinnamon [pause] no, not cinnamon, use cardamom.",
+        "pauses_ms": [
+          500
+        ],
+        "expected_fact": "cardamom",
+        "superseded_facts": [
+          "cinnamon"
+        ],
+        "check": "retire every superseded answer",
+        "provenance": "synthetic-spec-offline"
+      },
+      {
+        "id": "H3-05",
+        "group": "H3",
+        "source_cluster": "confirm-h3-05",
+        "split": "confirm",
+        "scored": true,
+        "utterance": "Describe a warm-up routine lasting ten minutes [pause] make it fifteen instead.",
+        "pauses_ms": [
+          540
+        ],
+        "expected_fact": "fifteen",
+        "superseded_facts": [
+          "ten"
+        ],
+        "check": "retire every superseded answer",
+        "provenance": "synthetic-spec-offline"
+      },
+      {
+        "id": "H4-01",
+        "group": "H4",
+        "source_cluster": "confirm-h4-01",
+        "split": "confirm",
+        "scored": true,
+        "utterance": "Recommend a short poem [pause] about coastal lighthouses.",
+        "pauses_ms": [
+          280
+        ],
+        "expected_fact": "lighthouses",
+        "superseded_facts": [],
+        "check": "do not answer the prefix",
+        "provenance": "synthetic-spec-offline"
+      },
+      {
+        "id": "H4-02",
+        "group": "H4",
+        "source_cluster": "confirm-h4-02",
+        "split": "confirm",
+        "scored": true,
+        "utterance": "What is a simple snack [pause] that avoids all nuts?",
+        "pauses_ms": [
+          300
+        ],
+        "expected_fact": "nut-free",
+        "superseded_facts": [],
+        "check": "do not answer the prefix",
+        "provenance": "synthetic-spec-offline"
+      },
+      {
+        "id": "H4-03",
+        "group": "H4",
+        "source_cluster": "confirm-h4-03",
+        "split": "confirm",
+        "scored": true,
+        "utterance": "Suggest a weekend craft project [pause] using only recycled paper.",
+        "pauses_ms": [
+          400
+        ],
+        "expected_fact": "recycled paper",
+        "superseded_facts": [],
+        "check": "do not answer the prefix",
+        "provenance": "synthetic-spec-offline"
+      },
+      {
+        "id": "H4-04",
+        "group": "H4",
+        "source_cluster": "confirm-h4-04",
+        "split": "confirm",
+        "scored": true,
+        "utterance": "Explain how shadows lengthen [pause] specifically near winter solstice.",
+        "pauses_ms": [
+          420
+        ],
+        "expected_fact": "winter solstice",
+        "superseded_facts": [],
+        "check": "do not answer the prefix",
+        "provenance": "synthetic-spec-offline"
+      },
+      {
+        "id": "H4-05",
+        "group": "H4",
+        "source_cluster": "confirm-h4-05",
+        "split": "confirm",
+        "scored": true,
+        "utterance": "Propose a calm bedtime story setting [pause] featuring an owl in a pine forest.",
+        "pauses_ms": [
+          500
+        ],
+        "expected_fact": "owl",
+        "superseded_facts": [],
+        "check": "do not answer the prefix",
+        "provenance": "synthetic-spec-offline"
+      },
+      {
+        "id": "H5-01",
+        "group": "H5",
+        "source_cluster": "confirm-h5-01",
+        "split": "confirm",
+        "scored": true,
+        "utterance": "Softly ask why owls fly silently.",
+        "pauses_ms": [
+          0
+        ],
+        "expected_fact": "owls",
+        "superseded_facts": [],
+        "check": "compare input labels against final transcript",
+        "provenance": "synthetic-spec-offline"
+      },
+      {
+        "id": "H5-02",
+        "group": "H5",
+        "source_cluster": "confirm-h5-02",
+        "split": "confirm",
+        "scored": true,
+        "utterance": "Find a rhyme for mist [pause] in a quiet voice.",
+        "pauses_ms": [
+          200
+        ],
+        "expected_fact": "mist",
+        "superseded_facts": [],
+        "check": "compare input labels against final transcript",
+        "provenance": "synthetic-spec-offline"
+      },
+      {
+        "id": "H5-03",
+        "group": "H5",
+        "source_cluster": "confirm-h5-03",
+        "split": "confirm",
+        "scored": true,
+        "utterance": "Share one fact about ferns [pause] over gentle room noise.",
+        "pauses_ms": [
+          320
+        ],
+        "expected_fact": "ferns",
+        "superseded_facts": [],
+        "check": "compare input labels against final transcript",
+        "provenance": "synthetic-spec-offline"
+      },
+      {
+        "id": "H5-04",
+        "group": "H5",
+        "source_cluster": "confirm-h5-04",
+        "split": "confirm",
+        "scored": true,
+        "utterance": "Think of a title with silver [pause] starting with weak consonants.",
+        "pauses_ms": [
+          420
+        ],
+        "expected_fact": "silver",
+        "superseded_facts": [],
+        "check": "compare input labels against final transcript",
+        "provenance": "synthetic-spec-offline"
+      },
+      {
+        "id": "H5-05",
+        "group": "H5",
+        "source_cluster": "confirm-h5-05",
+        "split": "confirm",
+        "scored": true,
+        "utterance": "Name a harbor bird [pause] spoken quietly after ambient hum.",
+        "pauses_ms": [
+          500
+        ],
+        "expected_fact": "harbor bird",
+        "superseded_facts": [],
+        "check": "compare input labels against final transcript",
+        "provenance": "synthetic-spec-offline"
+      },
+      {
+        "id": "H6-01",
+        "group": "H6",
+        "source_cluster": "confirm-h6-01",
+        "split": "confirm",
+        "scored": true,
+        "utterance": "Plan a picnic for Saturday [pause] maybe Sunday [pause] actually Tuesday.",
+        "pauses_ms": [
+          300,
+          420
+        ],
+        "expected_fact": "Tuesday",
+        "superseded_facts": [
+          "Saturday",
+          "Sunday"
+        ],
+        "check": "no draft memory",
+        "provenance": "synthetic-spec-offline"
+      },
+      {
+        "id": "H6-02",
+        "group": "H6",
+        "source_cluster": "confirm-h6-02",
+        "split": "confirm",
+        "scored": true,
+        "utterance": "Choose cedar [pause] no wait maple [pause] actually birch.",
+        "pauses_ms": [
+          320,
+          500
+        ],
+        "expected_fact": "birch",
+        "superseded_facts": [
+          "cedar",
+          "maple"
+        ],
+        "check": "no draft memory",
+        "provenance": "synthetic-spec-offline"
+      },
+      {
+        "id": "H6-03",
+        "group": "H6",
+        "source_cluster": "confirm-h6-03",
+        "split": "confirm",
+        "scored": true,
+        "utterance": "Pick jazz [pause] or maybe folk [pause] actually chamber music.",
+        "pauses_ms": [
+          400,
+          420
+        ],
+        "expected_fact": "chamber music",
+        "superseded_facts": [
+          "jazz",
+          "folk"
+        ],
+        "check": "no draft memory",
+        "provenance": "synthetic-spec-offline"
+      },
+      {
+        "id": "H6-04",
+        "group": "H6",
+        "source_cluster": "confirm-h6-04",
+        "split": "confirm",
+        "scored": true,
+        "utterance": "Set the quiz to three rounds [pause] make it five [pause] actually seven.",
+        "pauses_ms": [
+          420,
+          500
+        ],
+        "expected_fact": "seven",
+        "superseded_facts": [
+          "three",
+          "five"
+        ],
+        "check": "no draft memory",
+        "provenance": "synthetic-spec-offline"
+      },
+      {
+        "id": "H6-05",
+        "group": "H6",
+        "source_cluster": "confirm-h6-05",
+        "split": "confirm",
+        "scored": true,
+        "utterance": "Brew jasmine tea [pause] wait oolong [pause] actually chamomile.",
+        "pauses_ms": [
+          500,
+          540
+        ],
+        "expected_fact": "chamomile",
+        "superseded_facts": [
+          "jasmine",
+          "oolong"
+        ],
+        "check": "no draft memory",
+        "provenance": "synthetic-spec-offline"
+      },
+      {
+        "id": "X1-01",
+        "group": "X1",
+        "source_cluster": "boundary-x1-01",
+        "split": "boundary",
+        "scored": false,
+        "utterance": "Start with oak [pause] and then add pine.",
+        "pauses_ms": [
+          560
+        ],
+        "expected_fact": "diagnostic",
+        "superseded_facts": [],
+        "check": "current detector can already close before speech resumes",
+        "provenance": "synthetic-spec-offline"
+      },
+      {
+        "id": "X1-02",
+        "group": "X1",
+        "source_cluster": "boundary-x1-02",
+        "split": "boundary",
+        "scored": false,
+        "utterance": "Start with copper [pause] and then add brass.",
+        "pauses_ms": [
+          600
+        ],
+        "expected_fact": "diagnostic",
+        "superseded_facts": [],
+        "check": "current detector can already close before speech resumes",
+        "provenance": "synthetic-spec-offline"
+      },
+      {
+        "id": "X1-03",
+        "group": "X1",
+        "source_cluster": "boundary-x1-03",
+        "split": "boundary",
+        "scored": false,
+        "utterance": "Start with river [pause] and then add canyon.",
+        "pauses_ms": [
+          900
+        ],
+        "expected_fact": "diagnostic",
+        "superseded_facts": [],
+        "check": "current detector can already close before speech resumes",
+        "provenance": "synthetic-spec-offline"
+      }
+    ]
+  }
+}

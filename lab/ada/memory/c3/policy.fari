@@ -1,0 +1,56 @@
+fari 4
+# Pure decision rules for Track C Wave 3:
+#   C3 (Retrieve just enough context).
+# Callers own deterministic tokenization, relevance scoring, session/epoch state,
+# C2 FactIndex, B2 PlanDAG active constraints, F1 question guard, and replay harness.
+
+type TokenCount = Range<0,100000>
+type ScorePPM = Range<0,1000000>
+
+choice AdmitDecision
+    Reject
+    AdmitPinned
+    AdmitRelevant
+end
+
+# C3 context item admission and pinning rule.
+# - Strictly rejects cross-session, mismatched-epoch, superseded, empty (0-token),
+#   or over-budget items.
+# - Always prioritizes pinned latest corrections and open obligations whenever
+#   they fit in remaining_budget, regardless of relevance_ppm.
+# - Admits remaining items by relevance (relevance_ppm >= 200000, i.e. 0.20)
+#   strictly within remaining_budget.
+export refrain admit_context_item(
+    same_session: Bool,
+    epoch_match: Bool,
+    is_pinned_correction: Bool,
+    is_open_obligation: Bool,
+    is_superseded: Bool,
+    item_tokens: TokenCount,
+    remaining_budget: TokenCount,
+    relevance_ppm: ScorePPM
+) -> AdmitDecision ! {}
+    return match same_session | epoch_match | is_superseded | item_tokens > 0 | item_tokens <= remaining_budget
+        false | _     | _    | _     | _     -> Reject
+        _     | false | _    | _     | _     -> Reject
+        _     | _     | true | _     | _     -> Reject
+        _     | _     | _    | false | _     -> Reject
+        _     | _     | _    | _     | false -> Reject
+        _     | _     | _    | _     | _     -> match is_pinned_correction | is_open_obligation | relevance_ppm >= 200000
+            true  | _     | _     -> AdmitPinned
+            false | true  | _     -> AdmitPinned
+            false | false | true  -> AdmitRelevant
+            false | false | false -> Reject
+        end
+    end
+end
+
+# C3 safe selector mode gate.
+# Reverts to the deterministic 5-turn fallback whenever budgeted selection is
+# disabled or configured with a zero token budget.
+export refrain use_budgeted_selector(
+    enabled: Bool,
+    budget_tokens: TokenCount
+) -> Bool ! {}
+    return enabled and budget_tokens > 0
+end

@@ -1,0 +1,17 @@
+{
+  "schema_version": "ada-experiment-artifact/v1",
+  "experiment_id": "C2",
+  "run_id": "c2-seed-7107",
+  "code_revision": "430425f",
+  "model_id": "deterministic-fact-index-v1",
+  "voice_hash": "none",
+  "seed": 7107,
+  "input_provenance": "synthetic_corpus_c2",
+  "backend_mode": "offline_deterministic",
+  "clock_mode": "virtual",
+  "condition": "20_conversations_x_12_turns",
+  "arms": [
+    "S0-rolling-5turn",
+    "C2-fact-index"
+  ]
+}

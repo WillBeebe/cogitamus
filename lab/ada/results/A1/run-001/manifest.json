@@ -1,0 +1,35 @@
+{
+  "schema_version": "ada-experiment-artifact/v1",
+  "experiment_id": "A1",
+  "run_id": "a1-seed7107",
+  "code_revision": "430425f",
+  "model_id": "listen-a1-dsp-v1",
+  "voice_hash": "synthetic-envelope-v1",
+  "seed": 7107,
+  "input_provenance": "synthetic_envelope_24speech_12noise_3snr",
+  "backend_mode": "offline_dsp",
+  "clock_mode": "virtual",
+  "condition": "frozen_endpoint_and_trim",
+  "arms": [
+    "A1_S0",
+    "A1_ADAPT"
+  ],
+  "frozen_manifest": {
+    "policy_sha256": "7441797eb7a595a4942060e063c4cc9dd95840a53be8d041929beac4789ec8c6",
+    "adaptive_params": {
+      "min_noise_floor": 0.003,
+      "high_threshold_mult": 2.6,
+      "low_threshold_mult": 1.5,
+      "max_hang_frames": 3,
+      "noise_alpha": 0.12,
+      "signal_alpha": 0.18,
+      "signal_floor_ratio": 0.045,
+      "warmup_frames": 4
+    },
+    "noise_levels": [
+      "low_noise",
+      "medium_noise",
+      "high_noise"
+    ]
+  }
+}

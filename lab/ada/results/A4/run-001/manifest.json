@@ -1,0 +1,33 @@
+{
+  "schema_version": "ada-experiment-artifact/v1",
+  "experiment_id": "A4",
+  "run_id": "a4-seed7107",
+  "code_revision": "430425f",
+  "model_id": "a4-fari-bargein-v1",
+  "voice_hash": "d3-stop-handle-a3-endpoint-v1",
+  "seed": 7107,
+  "input_provenance": "a4_20int_20echo_10ack_1muted_corpus",
+  "backend_mode": "offline_full_duplex_bargein_replay",
+  "clock_mode": "virtual",
+  "condition": "consented_full_duplex_speaker_headphones_muted",
+  "arms": [
+    "manual_interrupt",
+    "echo_canceled_vad",
+    "duck_then_stop"
+  ],
+  "frozen_manifest": {
+    "policy_sha256": "095d01899a0fa0d955eea33334ed4100e655255e9627aa26c38a6e85808bcba3",
+    "a3_policy_sha256": "82437a8341de22827615ef1f4a88e8fef1188372097532b4139907a7714da98f",
+    "d3_policy_sha256": "dfbdabcfb8a1e996395fd1de0177fe852d24d45c70ec53a985c27f2866882295",
+    "real_interruption_count": 20,
+    "speaker_echo_count": 20,
+    "short_ack_count": 10,
+    "muted_control_count": 1,
+    "stop_deadline_ms": 250,
+    "policies": [
+      "manual_interrupt",
+      "echo_canceled_vad",
+      "duck_then_stop"
+    ]
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "schema_version": "ada-experiment-artifact/v1",
+  "experiment_id": "B3",
+  "run_id": "b3-seed-7107",
+  "code_revision": "430425f",
+  "model_id": "deterministic-b3-hypothesis-oracle",
+  "voice_hash": "sha256:fixed_voice_control_b3",
+  "seed": 7107,
+  "input_provenance": "frozen_b3_ambiguous_prefix_corpus_v1",
+  "backend_mode": "deterministic_b2_dag_a2_pause_oracle",
+  "clock_mode": "virtual",
+  "condition": "single_draft_vs_defer_vs_dual_sketch",
+  "arms": [
+    "single_draft",
+    "defer",
+    "dual_sketch"
+  ],
+  "frozen_manifest": {
+    "a2_frozen": true,
+    "a2_predictor": "acoustics_plus_transcript",
+    "b2_dag_enabled": true,
+    "corpus_id": "b3_ambiguous_prefixes_v1",
+    "max_llm_slots": 1,
+    "policy_sha256": "443335b463492729a8cf7fa2d20ff1a0256d8719226cfde4d04f0957f1a8d04a",
+    "prefix_count": 40,
+    "strata": [
+      "high",
+      "medium",
+      "low",
+      "abstain"
+    ]
+  }
+}

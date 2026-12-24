@@ -1,0 +1,29 @@
+{
+  "schema_version": "ada-experiment-artifact/v1",
+  "experiment_id": "D3",
+  "run_id": "d3-seed7107",
+  "code_revision": "430425f",
+  "model_id": "ada-voice-64spec-v1",
+  "voice_hash": "sha256:291b057ff63c0e36174e22ddb03324aeddfb95a5959c7f398372a56d0afb20ba",
+  "seed": 7107,
+  "input_provenance": "synthetic_b2_dag_clause_corpus_v1",
+  "backend_mode": "pure_go_isolated_speculative_worker",
+  "clock_mode": "virtual",
+  "condition": "silent_speculative_first_clause_vs_normal_synthesis_40turns_plus_races",
+  "arms": [
+    "normal_synthesis",
+    "silent_speculative"
+  ],
+  "frozen_manifest": {
+    "experiment": "D3",
+    "turn_count": 40,
+    "stable_turn_count": 20,
+    "late_change_turn_count": 20,
+    "race_audit_count": 16,
+    "max_silent_buffer_bytes": 64000,
+    "max_silent_buffers_per_turn": 1,
+    "total_specialists": 64,
+    "policy_sha256": "dfbdabcfb8a1e996395fd1de0177fe852d24d45c70ec53a985c27f2866882295",
+    "voice_build_hash": "sha256:291b057ff63c0e36174e22ddb03324aeddfb95a5959c7f398372a56d0afb20ba"
+  }
+}

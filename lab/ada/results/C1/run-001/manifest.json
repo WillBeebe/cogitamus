@@ -1,0 +1,17 @@
+{
+  "schema_version": "ada-experiment-artifact/v1",
+  "experiment_id": "C1",
+  "run_id": "c1-seed-7107",
+  "code_revision": "430425f",
+  "model_id": "deterministic-intent-v1",
+  "voice_hash": "none",
+  "seed": 7107,
+  "input_provenance": "synthetic_corpus_c1",
+  "backend_mode": "offline_deterministic",
+  "clock_mode": "virtual",
+  "condition": "40_paraphrase_pairs_40_controls",
+  "arms": [
+    "S0-f1-exact",
+    "C1-semantic-matcher"
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "schema_version": "ada-experiment-artifact/v1",
+  "experiment_id": "E2",
+  "run_id": "e2-seed-7107",
+  "code_revision": "430425f",
+  "model_id": "capture-sinc-16k-pcm16",
+  "voice_hash": "0a739f72299cb87b",
+  "seed": 7107,
+  "input_provenance": "synthetic_20short_20long_lan15_wan80",
+  "backend_mode": "nexum_audio_transport_sim",
+  "clock_mode": "virtual",
+  "condition": "20_short_20_long_2_delays_faults_and_100pct_miss",
+  "arms": [
+    "full_wav",
+    "sequenced_chunks",
+    "verified_prefix_tail"
+  ]
+}

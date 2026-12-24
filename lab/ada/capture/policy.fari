@@ -1,0 +1,31 @@
+fari 4
+# Ada 07 capture and speculative preview timing policy.
+# Audio DSP, frame cursor stepping, and WAV framing stay in Go.
+type Count = Range<0,1000000000>
+type Millis = Range<0,1000000000>
+
+# Emit at most one preview per distinct pause once speech is active with at
+# least 5 voiced frames, silence reaches trigger_ms, budget remains, no preview
+# is currently active, and no prior playback ACK is pending.
+export refrain can_preview(enabled: Bool, consented: Bool, speech_active: Bool, voiced_frames: Count, silence_ms: Millis, trigger_ms: Millis, attempts: Count, max_attempts: Count, preview_active: Bool, ack_pending: Bool) -> Bool ! {}
+    return enabled and consented and speech_active and voiced_frames >= 5 and trigger_ms > 0 and silence_ms >= trigger_ms and attempts < max_attempts and not preview_active and not ack_pending
+end
+
+# Any newly voiced frame while a preview is active revokes it locally first.
+export refrain should_revoke(preview_active: Bool, frame_voiced: Bool) -> Bool ! {}
+    return preview_active and frame_voiced
+end
+
+# Automatic endpoint fires when speech is active and accumulated silence meets
+# or exceeds the endpoint gate (550 ms -> fires at 560 ms on the 20 ms grid).
+export refrain endpoint_reached(speech_active: Bool, silence_ms: Millis, gate_ms: Millis) -> Bool ! {}
+    return speech_active and gate_ms > 0 and silence_ms >= gate_ms
+end
+
+# Speculation is allowed only for automatic microphone turns on the private
+# route when no playback ACK is pending and the backend declares compatibility.
+# Typed, manual, sample, denied, offline, public-model, ack-pending, and
+# incompatible routes stay on baseline S0.
+export refrain is_eligible_for_speculation(source_mic: Bool, private_route: Bool, ack_pending: Bool, backend_compatible: Bool) -> Bool ! {}
+    return source_mic and private_route and not ack_pending and backend_compatible
+end

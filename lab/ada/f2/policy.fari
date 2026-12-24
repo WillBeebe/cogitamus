@@ -1,0 +1,62 @@
+fari 4
+# Pure F2 capture readiness, cue gating, and track lifecycle rules.
+# Callers own monotonic timestamps, sample buffers, and acoustic analysis.
+type Count = Range<0,1000000000>
+type Millis = Range<0,3600000>
+
+# Confirm readiness only when the track is live, enabled, and unmuted,
+# the AudioContext is running, input timestamps are advancing, a short run
+# of verified frames has arrived with non-zero progression (never a voice
+# amplitude threshold), and the turn is uncanceled on the active epoch.
+export refrain can_confirm_ready(track_live: Bool, track_enabled: Bool, track_unmuted: Bool, context_running: Bool, timestamps_advancing: Bool, confirmed_frames: Count, required_frames: Count, non_zero_progress: Bool, canceled: Bool, epoch_match: Bool) -> Bool ! {}
+    return track_live and track_enabled and track_unmuted and context_running and timestamps_advancing and required_frames > 0 and confirmed_frames >= required_frames and non_zero_progress and not canceled and epoch_match
+end
+
+# Show "Listening — speak now" only after confirmed readiness on an active,
+# uncanceled, authorized turn with matching epoch.
+export refrain can_show_listening(ready_confirmed: Bool, canceled: Bool, permission_denied: Bool, epoch_match: Bool, active_turn: Bool) -> Bool ! {}
+    return ready_confirmed and not canceled and not permission_denied and epoch_match and active_turn
+end
+
+# Optional ready tone plays only when enabled, unmuted, confirmed ready,
+# capture is live, not canceled, not denied, and epoch matches.
+export refrain can_play_ready_tone(tone_enabled: Bool, tone_muted: Bool, ready_confirmed: Bool, capture_live: Bool, canceled: Bool, permission_denied: Bool, epoch_match: Bool) -> Bool ! {}
+    return tone_enabled and not tone_muted and ready_confirmed and capture_live and not canceled and not permission_denied and epoch_match
+end
+
+# Release tracks on End, hidden tab, navigation, route change, permission loss,
+# device error, cancel, or single-turn completion outside consented continuous mode.
+export refrain should_release_tracks(single_turn_done: Bool, continuous_mode: Bool, continuous_consented: Bool, ended: Bool, tab_hidden: Bool, navigated: Bool, route_changed: Bool, permission_lost: Bool, device_error: Bool, canceled: Bool) -> Bool ! {}
+    return ended or tab_hidden or navigated or route_changed or permission_lost or device_error or canceled or (single_turn_done and not (continuous_mode and continuous_consented))
+end
+
+# Stop late tracks arriving after cancel, epoch advance, or inactive session.
+export refrain should_stop_late_track(canceled: Bool, epoch_match: Bool, session_active: Bool) -> Bool ! {}
+    return canceled or not epoch_match or not session_active
+end
+
+# Detect prolonged hardware-dead exact all-zero startup stalls while allowing
+# genuine silent rooms with a low non-zero ambient noise floor.
+export refrain is_prolonged_zero_stall(zero_frames: Count, threshold_frames: Count, has_any_non_zero: Bool) -> Bool ! {}
+    return not has_any_non_zero and threshold_frames > 0 and zero_frames >= threshold_frames
+end
+
+# Enforce bounded permission/device startup timeout before declaring retry.
+export refrain should_timeout_startup(elapsed_ms: Millis, budget_ms: Millis, ready_confirmed: Bool, canceled: Bool) -> Bool ! {}
+    return not ready_confirmed and not canceled and budget_ms > 0 and elapsed_ms >= budget_ms
+end
+
+# Cue echo alone must never submit a turn.
+export refrain can_submit_turn(has_user_speech: Bool, cue_echo_only: Bool, ready_confirmed: Bool, canceled: Bool, epoch_match: Bool) -> Bool ! {}
+    return has_user_speech and not cue_echo_only and ready_confirmed and not canceled and epoch_match
+end
+
+# Drop all between-turn audio immediately in continuous mode.
+export refrain should_drop_between_turn_audio(continuous_mode: Bool, between_turns: Bool) -> Bool ! {}
+    return continuous_mode and between_turns
+end
+
+# Speech starting before the first available device frame is not recoverable.
+export refrain is_recoverable_onset(speech_at_or_after_first_frame: Bool) -> Bool ! {}
+    return speech_at_or_after_first_frame
+end

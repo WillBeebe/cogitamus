@@ -1,0 +1,20 @@
+{
+  "schema_version": "ada-experiment-artifact/v1",
+  "experiment_id": "07-offline",
+  "run_id": "offline-seed-7107",
+  "code_revision": "430425f",
+  "model_id": "qwen3-1.7b",
+  "voice_hash": "voice-64spec-frozen-v1",
+  "seed": 7107,
+  "input_provenance": "synthetic-spec-offline",
+  "backend_mode": "offline-fake-elora",
+  "clock_mode": "virtual",
+  "arms": [
+    "S0",
+    "R300",
+    "R400",
+    "P300",
+    "P400"
+  ],
+  "created_at_utc": "2026-12-24T00:39:31Z"
+}

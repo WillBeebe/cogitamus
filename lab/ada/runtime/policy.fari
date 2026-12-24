@@ -1,0 +1,34 @@
+fari 4
+# Ada 07 Track E (E1 & E2) runtime admission, backpressure, and audio reuse policy.
+# Scheduler queues, reclamation tracking, DSP resampling, and packet framing stay in Go.
+
+type Count = Range<0,1000000000>
+
+# E1: Admit a speculative preview job only when speculation is enabled, no final
+# turn is waiting, the stage queue depth is strictly below its backpressure limit,
+# slot capacity is certain, no slot reclamation is pending, and the target slot
+# is not currently occupied (reserving the single Whisper and single Qwen slots
+# for final work).
+export refrain admit_speculative_job(spec_enabled: Bool, final_waiting: Bool, queue_depth: Count, queue_limit: Count, slot_uncertain: Bool, reclamation_pending: Bool, slot_busy: Bool) -> Bool ! {}
+    return spec_enabled and not final_waiting and queue_limit > 0 and queue_depth < queue_limit and not slot_uncertain and not reclamation_pending and not slot_busy
+end
+
+# E1 fallback rule: explicitly skip speculative preview whenever a real final
+# turn is waiting, slot capacity is uncertain, or slot reclamation is pending.
+export refrain should_skip_preview(final_waiting: Bool, capacity_uncertain: Bool, reclamation_pending: Bool) -> Bool ! {}
+    return final_waiting or capacity_uncertain or reclamation_pending
+end
+
+# E2: Approve incremental audio prefix/tail reuse before ASR only when the
+# verified prefix digest matches, the reconstructed canonical PCM16 WAV matches
+# byte-for-byte, zero chunks are missing or truncated, the windowed-sinc
+# resampling join context is valid, and the canonical WAV header/payload is valid.
+export refrain decide_audio_reuse(prefix_digest_match: Bool, wav_exact_match: Bool, missing_chunks: Count, truncated_chunks: Count, resample_ctx_valid: Bool, wav_valid: Bool) -> Bool ! {}
+    return prefix_digest_match and wav_exact_match and missing_chunks == 0 and truncated_chunks == 0 and resample_ctx_valid and wav_valid
+end
+
+# E2 fallback rule: on any reuse rejection/mismatch, request the full final WAV
+# exactly once (never loop or re-request once already requested).
+export refrain should_request_full_wav_once(reuse_approved: Bool, full_wav_already_requested: Bool) -> Bool ! {}
+    return not reuse_approved and not full_wav_already_requested
+end

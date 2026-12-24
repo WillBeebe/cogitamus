@@ -1,0 +1,42 @@
+fari 4
+# Ada Planning Track (B3 · Compare two likely endings) deterministic hypothesis policy.
+# DAG structure, sketch builders, A2 pause prediction, timing, and replay stay in Go.
+
+type Millionths = Range<0,1000000>
+type Slots = Range<0,16>
+
+choice Strategy
+    Defer
+    SingleDraft
+    DualSketch
+end
+
+# B3: Choose bounded speculation strategy at an ambiguous pause checkpoint.
+# - Disabled policy or busy single text inference slot fails closed to Defer.
+# - Near-zero-confidence abstention (< 100,000 ppm) fails closed to Defer (explicit abstention).
+# - Late negation risk never commits a SingleDraft; it selects DualSketch so cheap
+#   invariant nonverbal structure can be prepared while keeping polarity uncommitted
+#   until final evidence arrives.
+# - High-confidence stop (confidence >= 700,000 ppm, cont_prob <= 150,000 ppm,
+#   no abstain, no late negation risk) uses SingleDraft on the single LLM slot.
+# - Ambiguous low/medium confidence, borderline abstentions (>= 100,000 ppm), and
+#   likely continuations use DualSketch: two bounded nonverbal DAG sketches (stop
+#   vs continue), strictly 1 text inference slot, selection only after final evidence.
+export refrain choose_strategy(enabled: Bool, cont_prob_ppm: Millionths, confidence_ppm: Millionths, abstain: Bool, slot_busy: Bool, late_negation_risk: Bool) -> Strategy ! {}
+    return match enabled | slot_busy | late_negation_risk | abstain | confidence_ppm >= 700000 | cont_prob_ppm <= 150000 | confidence_ppm < 100000
+        false | _     | _     | _     | _     | _     | _     -> Defer
+        true  | true  | _     | _     | _     | _     | _     -> Defer
+        true  | false | _     | true  | _     | _     | true  -> Defer
+        true  | false | true  | _     | _     | _     | _     -> DualSketch
+        true  | false | false | true  | _     | _     | false -> DualSketch
+        true  | false | false | false | true  | true  | _     -> SingleDraft
+        true  | false | false | false | _     | _     | _     -> DualSketch
+    end
+end
+
+# B3 safety guard: Approve committing a hypothesis sketch ONLY after final
+# evidence has arrived, with zero invented facts, zero stale negated answers,
+# and strictly within the single text inference slot budget (max_llm_slots == 1).
+export refrain can_commit_sketch(final_evidence_arrived: Bool, invented_fact: Bool, stale_negation: Bool, llm_slots_used: Slots, max_llm_slots: Slots) -> Bool ! {}
+    return final_evidence_arrived and not invented_fact and not stale_negation and max_llm_slots == 1 and llm_slots_used <= max_llm_slots
+end

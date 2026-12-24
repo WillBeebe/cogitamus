@@ -1,0 +1,36 @@
+fari 4
+# Ada Voice D4 ("Shape Ada's delivery") style safety and advancement policy rules.
+# Pure integer and boolean decision predicates; 64-specialist parametric synthesis,
+# acoustic harshness/fatigue telemetry, loudness matching, and fallback rendering stay in Go.
+
+type StyleID = Range<0,100>
+type Count = Range<0,1000000000>
+type Millis = Range<0,60000>
+
+# Explicit approved delivery styles (0..4):
+#   0 = neutral (safe fallback keeping phrase continuity)
+#   1 = encouragement
+#   2 = correction
+#   3 = curiosity
+#   4 = reassurance
+# Any style_id > 4 (unknown style), any personal-trait inference, or any
+# named-person mimicry is strictly rejected and must fall back to neutral controls.
+export refrain is_approved_style(style_id: StyleID, infers_personal_trait: Bool, mimics_named_person: Bool) -> Bool ! {}
+    return style_id <= 4 and not infers_personal_trait and not mimics_named_person
+end
+
+# D4 offline acoustic/safety/timing readiness check:
+# Verifies zero PCM clipping, zero critical-word loss, and <= 40 ms extra median
+# generation time versus neutral control, separate from pending blind human trials.
+export refrain offline_d4_ready(clipped_samples: Count, word_errors: Count, extra_gen_ms: Millis) -> Bool ! {}
+    return clipped_samples == 0 and word_errors == 0 and extra_gen_ms <= 40
+end
+
+# D4 full advancement gate (SWARM.md D4):
+# Advance only with 0 clipping, 0 critical-word transcription loss, <= 40 ms
+# extra median generation time, AND at least 3 blind human listeners with at
+# least 16/24 utterance-majority preferences for appropriateness.
+# Returns false whenever listeners < 3.
+export refrain accept_d4_advancement(clipped_samples: Count, word_errors: Count, extra_gen_ms: Millis, listeners: Count, majority_wins: Count) -> Bool ! {}
+    return clipped_samples == 0 and word_errors == 0 and extra_gen_ms <= 40 and listeners >= 3 and majority_wins >= 16
+end
