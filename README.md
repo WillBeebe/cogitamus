@@ -24,15 +24,15 @@
 </p>
 
 > [!NOTE]
-> **Layer 05 of Catena 1.0.1** (commit `7d761d0f`) · **[Apache-2.0](LICENSE)** · Go `1.26+` + Fari 4/5 (stdlib-only verification via `go run -mod=readonly ./lab/check`). Preserves negative controls explicitly: deterministic rules tied both frozen teaching (`1,152 / 1,152`) and Cogito probing (`2,048 / 2,048`); stale Memoria vote banks underperform bare students on regime shifts. No independent security audit has been completed.
+> **[v0.1.0](https://github.com/WillBeebe/cogitamus/tree/v0.1.0)** · **Layer 05 of Catena 1.0.1** (commit `7d761d0f`) · **[Apache-2.0](LICENSE)** · Go `1.26+` + Fari 4/5 (stdlib-only verification via `go run -mod=readonly ./lab/check`). Preserves negative controls explicitly: deterministic rules tied both frozen teaching (`1,152 / 1,152`) and Cogito probing (`2,048 / 2,048`); stale Memoria vote banks underperform bare students on regime shifts. No independent security audit has been completed.
 
 ---
 
 ## The thinking loop
 
-After every turn, [Nectere 2](https://nectere.fyi/#loop) works out what its team of agents should do next. It follows plain rules and never calls a model. Cogitamus gives it a quick second opinion about one thing: when to step aside for another team. It sees twenty numbers and none of your text. [Try the switches](https://cogitamus.fyi/#loop).
+After every turn, [Nectere 2](https://nectere.fyi/#loop) works out what its team of agents should do next. It follows plain rules and never calls a model. Cogitamus gives it a quick second opinion about one thing: when to step aside for another team. It sees twenty-seven plain facts and none of your text. [Try the switches](https://cogitamus.fyi/#loop).
 
-In detail: Cogitamus supplies `cogitamus-local-linear/v1` (`internal/turnloop/collective/cogitamus.go`), a frozen linear scorer over 20 bounded numeric inputs with a 2 ms limit; any error, panic, timeout, NaN, or low confidence falls back to deterministic rules, and advice never grants authority ([details on the engineering page](https://cogitamus.fyi/engineering.html#loop)).
+In detail: Cogitamus supplies `cogitamus-local-linear/v1` (`internal/turnloop/collective/cogitamus.go`), a frozen linear scorer over 27 bounded inputs with a 2 ms limit; any error, panic, timeout, NaN, or low confidence falls back to deterministic rules, and advice never grants authority ([details on the engineering page](https://cogitamus.fyi/engineering.html#loop)).
 
 ## Core Engineering Architecture
 
@@ -42,7 +42,7 @@ In detail: Cogitamus supplies `cogitamus-local-linear/v1` (`internal/turnloop/co
 | **Cogito Active Probing** ([`lab/patch/`](lab/patch/), [`lab/compiler/`](lab/compiler/), [`lab/async/`](lab/async/), [`lab/synthesis/`](lab/synthesis/)) | 25-param scorers choose bounded clarification and differential queries across patches, Fari’s parser, Go/OTP actors, and `faridiff`. | `2,048 / 2,048` patches (silent `1,024`, swapped `0`); `4 / 4` masked Fari precedence rows in `11` queries (byte-exact); Go/OTP decimal bug on trial `7 / 36`; `375` words / `1,456` bigrams for `faridiff`. |
 | **Memoria Vote-Bank Handoff** ([`handoff/`](handoff/), [`docs/memoria-handoff.md`](docs/memoria-handoff.md)) | Separate `cogitamus-votes-v1` SHA-256 snapshot packed into 1 signed Fari frame (`SealVoteBank`), blended at `T = 8.0` with frozen `WeightsDigest()`. | `405 -> 859 / 1,152` (`+39.41 pp`, `1.206 -> 0.837` nats); swapped room `382`; tampered envelope abstains `1,152 / 1,152` cleanly. |
 | **Fari 4 Epistemic Review &amp; Base** ([`review/`](review/), [`base/`](base/)) | Compiled Fari 4 pure policies (`ShouldConsult`, `Supported`, `Pair`, `Quarantine`, `Allocate`) plus 8-gen `base/curriculum`, 4-policy `base/metalearn`, and `base/neighborhood`. | `160` trust + `64` verifier-shift + `64` paid replay tests; Go parity verified against pinned Fari source digests. |
-| **Embedded `.f32` Fleet in Nectere 2.0.0** (`internal/cogitamus/*.f32`, `cogitamus/meaning/intent.f32`) | 16 pure-Go float32 models (`361,358` bytes total): 15 files in `internal/cogitamus` (`329,102` B) for DAG planning, routing/taper/arbiter, and 6 context-elasticity gates, plus `cogitamus/meaning/intent.f32` (`32,256` B). | Runs in-process in Go with zero GPU, zero Python, and zero network calls. |
+| **Embedded `.f32` Fleet in Nectere 2.5.2** (`internal/cogitamus/*.f32`, `cogitamus/meaning/intent.f32`) | 17 pure-Go float32 models (`365,486` bytes total): 16 files in `internal/cogitamus` (`333,230` B) for DAG planning, task difficulty, routing/taper/arbiter, and 6 context-elasticity gates, plus `cogitamus/meaning/intent.f32` (`32,256` B). | Runs in-process in Go with zero GPU, zero Python, and zero network calls. |
 
 ## Engineering Page (`cogitamus.fyi/engineering.html`)
 
@@ -54,8 +54,8 @@ Inspect the drawn schematics and all 23 source-cited notes on [cogitamus.fyi/eng
 | **Cogito Asks First** | [`#cogito`](https://cogitamus.fyi/engineering.html#cogito) | Patch choice with, without and with swapped answers; masked Fari precedence repair (`11` queries); Go-vs-OTP actor bug (`7/36`); and `faridiff` vocabulary |
 | **Compounding, and When It Misleads** | [`#dwg-02`](https://cogitamus.fyi/engineering.html#dwg-02) | Recursive discovery misses (`26 -> 18 -> 1` of 64) and 8-generation sensor inheritance, with the case where it hurts |
 | **Lab Ledger &amp; Vote-Bank Handoff** | [`#dwg-03`](https://cogitamus.fyi/engineering.html#dwg-03) | Six lab findings, isolated `cogitamus-votes-v1`, atomic `.publishing` swap, single-frame `SealVoteBank`, `T = 8.0` blend (`+39.41 pp`), and tamper abstention |
-| **Thinking Loop Evaluator** | [`#loop`](https://cogitamus.fyi/engineering.html#loop) | All frozen weights of `cogitamus-local-linear/v1`, all 20 `CollectiveFeatures` inputs by name, 2 ms limit, every deterministic fallback, and authority stop line |
-| **16 Embedded `.f32` Models &amp; Base** | [`#dwg-04`](https://cogitamus.fyi/engineering.html#dwg-04) | Exact byte sizes of all 16 in-process `.f32` models (`361,358` B), `review/policy.fari`, and `base/curriculum` / `metalearn` |
+| **Thinking Loop Evaluator** | [`#loop`](https://cogitamus.fyi/engineering.html#loop) | All frozen weights of `cogitamus-local-linear/v1`, all 27 `CollectiveFeatures` inputs by name, 2 ms limit, every deterministic fallback, and authority stop line |
+| **17 Embedded `.f32` Models &amp; Base** | [`#dwg-04`](https://cogitamus.fyi/engineering.html#dwg-04) | Exact byte sizes of all 17 in-process `.f32` models (`365,486` B), `review/policy.fari`, and `base/curriculum` / `metalearn` |
 
 ## Verify Locally (Zero Cloud Spend)
 
@@ -70,8 +70,8 @@ go vet -mod=readonly ./base/... ./handoff/... ./teaching/... ./review/... ./lab/
 To build and test the static website locally:
 
 ```sh
-python3 site/build.py
-python3 -B -m unittest discover -s site
+go run -mod=readonly ./site/cmd/build
+go test -mod=readonly -count=1 ./site/...
 ```
 
 To retrain all reference weights from scratch (seeds `109`, `263`, `587`) and replay signed exchanges offline:

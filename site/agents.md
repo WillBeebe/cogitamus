@@ -20,9 +20,9 @@ Fixed rules tied both models. These pilots demonstrate information transfer and 
 
 ## The thinking loop and embedded models
 
-In [Nectere 2.0.0](https://nectere.fyi/#loop), a thinking loop (`TurnLoop`) runs after every model turn and on five non-turn triggers without calling an external model. Cogitamus supplies `cogitamus-local-linear/v1` (`internal/turnloop/collective/cogitamus.go`), a frozen linear evaluator over 20 bounded numeric inputs inside a 2 ms timeout. It suggests yielding or tapering when sigmoid reaches 0.55; any error, panic, timeout, NaN, or low confidence falls back to deterministic rules. Advice never grants authority. Nectere checks the live lease and the scope again before each action, and the owner epoch and fence too when an action starts a worker. See [Cogitamus in the thinking loop](https://cogitamus.fyi/engineering.html#loop).
+In [Nectere 2](https://nectere.fyi/#loop), a thinking loop (`TurnLoop`) runs after every model turn and on five non-turn triggers without calling an external model. Cogitamus supplies `cogitamus-local-linear/v1` (`internal/turnloop/collective/cogitamus.go`), a frozen linear evaluator over 27 bounded inputs inside a 2 ms timeout. It suggests yielding or tapering when sigmoid reaches 0.55; any error, panic, timeout, NaN, or low confidence falls back to deterministic rules. Advice never grants authority. Nectere checks the live lease and the scope again before each action, and the owner epoch and fence too when an action starts a worker. See [Cogitamus in the thinking loop](https://cogitamus.fyi/engineering.html#loop).
 
-Nectere 2.0.0 embeds 16 `.f32` Cogitamus models totalling 361,358 bytes: 15 files in `internal/cogitamus` (329,102 bytes) plus `cogitamus/meaning/intent.f32` (32,256 bytes). Catena 1.0.1 pins Cogitamus commit `7d761d0f`.
+Nectere 2.5.2 embeds 17 `.f32` Cogitamus models totalling 365,486 bytes: 16 files in `internal/cogitamus` (333,230 bytes) plus `cogitamus/meaning/intent.f32` (32,256 bytes). The newest Cogitamus tag is v0.1.0. Catena 1.0.1 pins the earlier commit `7d761d0f`.
 
 ## Reproduce
 

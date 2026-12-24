@@ -136,7 +136,7 @@
       </svg>
       <p class="loop-math" id="loop-math" aria-live="polite">−1.8 + 1.6 + 1.2 + 0.8 + 0.5 = +2.3</p>
       <p class="loop-note" id="loop-explain" aria-live="polite">It’s over the line, so it makes the suggestion. Nectere’s own rules still decide.</p>
-      <p class="small mut gap-s">These are the real weights. It only ever sees twenty plain numbers, never anybody’s words, and it has two thousandths of a second. If it’s late or something looks wrong, Nectere carries on without it. <a href="./engineering.html#loop">See all twenty numbers</a>.</p>
+      <p class="small mut gap-s">These are the real weights. It only ever sees twenty-seven plain facts, never anybody’s words, and it has two thousandths of a second. If it’s late or something looks wrong, Nectere carries on without it. <a href="./engineering.html#loop">See all twenty-seven</a>.</p>
     </div>
   </div>
 </section>
@@ -149,7 +149,7 @@
   <div class="trio gap">
     <div class="stack-s">
       <h3>Nectere 2</h3>
-      <p class="mut">The thinking loop is on from the start, and it never calls an outside model. Cogitamus sits inside it, along with sixteen small models that come built in. <a href="https://nectere.fyi/#nectere-2">What’s new in Nectere 2</a></p>
+      <p class="mut">The thinking loop is on from the start, and it never calls an outside model. Cogitamus sits inside it, along with seventeen small models that come built in. <a href="https://nectere.fyi/#nectere-2">What’s new in Nectere 2</a></p>
     </div>
     <div class="stack-s">
       <h3>Fari 5</h3>
@@ -186,7 +186,7 @@
     </div>
     <div class="stack-s">
       <h3>How small can useful be?</h3>
-      <p class="mut">All sixteen models inside Nectere come to 361 kilobytes. They run on your own machine, with no graphics card and no network. <a href="./engineering.html#dwg-04">See each one’s size</a></p>
+      <p class="mut">All seventeen models inside Nectere come to 365 kilobytes. They run on your own machine, with no graphics card and no network. <a href="./engineering.html#dwg-04">See each one’s size</a></p>
     </div>
     <div class="stack-s">
       <h3>What would prove us wrong?</h3>
@@ -277,12 +277,12 @@
 
 <section class="sec" id="fleet">
   <div class="split lean">
-    <h2>Sixteen small models, already at work.</h2>
-    <p class="lede mut">They come inside Nectere and run on your own machine. Together they take up 361 kilobytes. <a href="./engineering.html#dwg-04">See every one of them</a>.</p>
+    <h2>Seventeen small models, already at work.</h2>
+    <p class="lede mut">They come inside Nectere and run on your own machine. Together they take up 365 kilobytes. <a href="./engineering.html#dwg-04">See every one of them</a>.</p>
   </div>
-  <dl class="nums nums-band" aria-label="What the sixteen models do">
+  <dl class="nums nums-band" aria-label="What the seventeen models do">
     <div><dt>plan the work. They split a goal into steps and judge which step should come next.</dt><dd>3</dd></div>
-    <div><dt>watch the cost. They suggest which size of model a job needs, and when a second look is worth it.</dt><dd>6</dd></div>
+    <div><dt>watch the cost. They judge how hard a job looks, which size of model it needs, and when a second look is worth it.</dt><dd>7</dd></div>
     <div><dt>keep things tidy. They judge what an agent should keep in mind and what it can put away.</dt><dd>6</dd></div>
     <div><dt>reads plain English. If it can’t tell what you meant, it says so.</dt><dd>1</dd></div>
   </dl>
@@ -291,7 +291,7 @@
 <section class="sec band" id="labs">
   <div class="split lean">
     <h2>Twelve experiments worth a look.</h2>
-    <p class="lede">There are 34 in all. Each keeps its failures next to its wins, and the code to run it again. <a href="./blue-jeans.html">Listen to the Blue Jeans restoration</a></p>
+    <p class="lede">There are 37 in all. Each keeps its failures next to its wins, and the code to run it again. <a href="./blue-jeans.html">Listen to the Blue Jeans restoration</a></p>
   </div>
   <div class="cg-lab-filters" role="group" aria-label="Choose a topic">
     <button type="button" class="btn-chip is-active" data-lab-filter="all" aria-pressed="true">All twelve</button>
@@ -425,9 +425,9 @@ Fixed rules tied both models. These pilots demonstrate information transfer and 
 
 ## The thinking loop and embedded models
 
-In [Nectere 2.0.0](https://nectere.fyi/#loop), a thinking loop (`TurnLoop`) runs after every model turn and on five non-turn triggers without calling an external model. Cogitamus supplies `cogitamus-local-linear/v1` (`internal/turnloop/collective/cogitamus.go`), a frozen linear evaluator over 20 bounded numeric inputs inside a 2 ms timeout. It suggests yielding or tapering when sigmoid reaches 0.55; any error, panic, timeout, NaN, or low confidence falls back to deterministic rules. Advice never grants authority. Nectere checks the live lease and the scope again before each action, and the owner epoch and fence too when an action starts a worker. See [Cogitamus in the thinking loop](https://cogitamus.fyi/engineering.html#loop).
+In [Nectere 2](https://nectere.fyi/#loop), a thinking loop (`TurnLoop`) runs after every model turn and on five non-turn triggers without calling an external model. Cogitamus supplies `cogitamus-local-linear/v1` (`internal/turnloop/collective/cogitamus.go`), a frozen linear evaluator over 27 bounded inputs inside a 2 ms timeout. It suggests yielding or tapering when sigmoid reaches 0.55; any error, panic, timeout, NaN, or low confidence falls back to deterministic rules. Advice never grants authority. Nectere checks the live lease and the scope again before each action, and the owner epoch and fence too when an action starts a worker. See [Cogitamus in the thinking loop](https://cogitamus.fyi/engineering.html#loop).
 
-Nectere 2.0.0 embeds 16 `.f32` Cogitamus models totalling 361,358 bytes: 15 files in `internal/cogitamus` (329,102 bytes) plus `cogitamus/meaning/intent.f32` (32,256 bytes). Catena 1.0.1 pins Cogitamus commit `7d761d0f`.
+Nectere 2.5.2 embeds 17 `.f32` Cogitamus models totalling 365,486 bytes: 16 files in `internal/cogitamus` (333,230 bytes) plus `cogitamus/meaning/intent.f32` (32,256 bytes). The newest Cogitamus tag is v0.1.0. Catena 1.0.1 pins the earlier commit `7d761d0f`.
 
 ## Reproduce
 
