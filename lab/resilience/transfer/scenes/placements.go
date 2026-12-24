@@ -220,12 +220,24 @@ func ApplyClusterOutage(
 	pub := w.Public
 	pub.Observations = cloneObservationSlice(w.Public.Observations)
 	pub.Views = cloneViewReadingSlice(w.Public.Views)
+	if len(pub.Observations) != len(pub.Views) {
+		return GeneratedSceneWorld{}, router.OfflineSchedule{}, 0, false, fmt.Errorf("%w: observations/views length mismatch %d != %d", ErrInvalidScene, len(pub.Observations), len(pub.Views))
+	}
+	obsIdxByID, err := indexSceneObservations(pub.Observations)
+	if err != nil {
+		return GeneratedSceneWorld{}, router.OfflineSchedule{}, 0, false, err
+	}
 
 	sharedRoot := pub.WorldID + "-common-root"
 	modifiedCount := 0
-	for i := range pub.Observations {
+	seenViews := make(map[string]struct{}, len(pub.Views))
+	for i := range pub.Views {
 		vr := &pub.Views[i]
-		obs := &pub.Observations[i]
+		obsIdx, err := matchViewObservation(pub.Observations, obsIdxByID, *vr, seenViews)
+		if err != nil {
+			return GeneratedSceneWorld{}, router.OfflineSchedule{}, 0, false, err
+		}
+		obs := &pub.Observations[obsIdx]
 		card := primaryCard
 		slotDown := primaryOut
 		if vr.View == synth.ViewBeta {
@@ -264,7 +276,12 @@ func ApplyClusterOutage(
 	digestsOK := true
 	for i := range pub.Views {
 		vr := pub.Views[i]
-		obs := pub.Observations[i]
+		obsIdx, ok := obsIdxByID[vr.ObservationID]
+		if !ok {
+			digestsOK = false
+			break
+		}
+		obs := pub.Observations[obsIdx]
 		if err := vr.Validate(); err != nil {
 			digestsOK = false
 			break
@@ -510,7 +527,19 @@ func EpisodeFromSceneWorld(w GeneratedSceneWorld, sched router.OfflineSchedule) 
 	if err := pub.Plan.Validate(); err != nil {
 		return replay.EpisodeSpec{}, err
 	}
+	if len(sched.Rules) > 0 {
+		if err := sched.Validate(); err != nil {
+			return replay.EpisodeSpec{}, err
+		}
+	}
 	obs := cloneObservationSlice(pub.Observations)
+	if len(obs) != len(pub.Views) {
+		return replay.EpisodeSpec{}, fmt.Errorf("%w: observations/views length mismatch %d != %d", ErrInvalidScene, len(obs), len(pub.Views))
+	}
+	obsIdxByID, err := indexSceneObservations(obs)
+	if err != nil {
+		return replay.EpisodeSpec{}, err
+	}
 	obsSlots := make(map[string]spec.SlotID, len(obs))
 	offlineBySlot := make(map[spec.SlotID]int)
 	for _, r := range sched.Rules {
@@ -521,8 +550,13 @@ func EpisodeFromSceneWorld(w GeneratedSceneWorld, sched router.OfflineSchedule) 
 
 	estimates := make([]spec.Estimate, 0, len(pub.Views))
 	viewReadings := make([]synth.ViewReading, 0, len(pub.Views))
+	seenViews := make(map[string]struct{}, len(pub.Views))
 
-	for i, vr := range pub.Views {
+	for _, vr := range pub.Views {
+		obsIdx, err := matchViewObservation(obs, obsIdxByID, vr, seenViews)
+		if err != nil {
+			return replay.EpisodeSpec{}, err
+		}
 		role := spec.RolePrimary
 		slot := spec.SlotPrimary
 		if vr.View == synth.ViewBeta {
@@ -534,7 +568,7 @@ func EpisodeFromSceneWorld(w GeneratedSceneWorld, sched router.OfflineSchedule) 
 		obj, col, horiz, vert, act := vr.Object, vr.Color, vr.Horizontal, vr.Vertical, vr.Action
 		status := spec.StatusTentative
 		offline := false
-		if obs[i].Status == spec.ObsMissing {
+		if obs[obsIdx].Status == spec.ObsMissing {
 			offline = true
 		} else if fromTurn, off := offlineBySlot[slot]; off && (fromTurn <= 1 || vr.Turn >= fromTurn) {
 			offline = true

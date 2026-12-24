@@ -102,12 +102,22 @@ func evalCounterexampleLateralToThreeSixtyDepthOffline() (CounterexampleResult, 
 	pub.Observations = cloneObservationSlice(w.Public.Observations)
 	pub.Views = cloneViewReadingSlice(w.Public.Views)
 
+	obsIdxByID, err := indexSceneObservations(pub.Observations)
+	if err != nil {
+		return CounterexampleResult{}, err
+	}
+	seenViews := make(map[string]struct{}, len(pub.Views))
+
 	t6Truth := w.Truth.Turns[5]
 	var alphaObsT6ID, betaObsT6ID string
 	modified := 0
 	for i := range pub.Views {
 		vr := &pub.Views[i]
-		obs := &pub.Observations[i]
+		obsIdx, err := matchViewObservation(pub.Observations, obsIdxByID, *vr, seenViews)
+		if err != nil {
+			return CounterexampleResult{}, err
+		}
+		obs := &pub.Observations[obsIdx]
 		if vr.Turn != 6 {
 			continue
 		}
@@ -283,6 +293,12 @@ func evalCounterexampleCorrelatedSystematicBias() (CounterexampleResult, error) 
 	pub.Observations = cloneObservationSlice(w.Public.Observations)
 	pub.Views = cloneViewReadingSlice(w.Public.Views)
 
+	obsIdxByID, err := indexSceneObservations(pub.Observations)
+	if err != nil {
+		return CounterexampleResult{}, err
+	}
+	seenViews := make(map[string]struct{}, len(pub.Views))
+
 	t6Truth := w.Truth.Turns[5]
 	// Force corrupted biased horizontal (true left/right written directly into
 	// FrameMirroredHorizontal so alignment produces opposite/wrong main side).
@@ -294,7 +310,11 @@ func evalCounterexampleCorrelatedSystematicBias() (CounterexampleResult, error) 
 	modified := 0
 	for i := range pub.Views {
 		vr := &pub.Views[i]
-		obs := &pub.Observations[i]
+		obsIdx, err := matchViewObservation(pub.Observations, obsIdxByID, *vr, seenViews)
+		if err != nil {
+			return CounterexampleResult{}, err
+		}
+		obs := &pub.Observations[obsIdx]
 		if vr.Turn >= 3 && vr.Turn <= 5 {
 			// Correlated shared bias across both views on Action/Color makes both
 			// views systematically agree on a false non-true action/color.
@@ -419,12 +439,22 @@ func evalCounterexampleAmbiguousReflection() (CounterexampleResult, error) {
 	pub.Observations = cloneObservationSlice(w.Public.Observations)
 	pub.Views = cloneViewReadingSlice(w.Public.Views)
 
+	obsIdxByID, err := indexSceneObservations(pub.Observations)
+	if err != nil {
+		return CounterexampleResult{}, err
+	}
+	seenViews := make(map[string]struct{}, len(pub.Views))
+
 	t6Truth := w.Truth.Turns[5]
 	var alphaObsT6ID, betaObsT6ID string
 	modified := 0
 	for i := range pub.Views {
 		vr := &pub.Views[i]
-		obs := &pub.Observations[i]
+		obsIdx, err := matchViewObservation(pub.Observations, obsIdxByID, *vr, seenViews)
+		if err != nil {
+			return CounterexampleResult{}, err
+		}
+		obs := &pub.Observations[obsIdx]
 		if vr.Turn == 6 {
 			if vr.View == synth.ViewAlpha {
 				alphaObsT6ID = vr.ObservationID

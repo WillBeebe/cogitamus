@@ -5,7 +5,7 @@
 - **ContractVersion**: `resilience-v1`
 - **Frozen Design**: `g-DNLC-e05` (`77cb8dcb6ea30e758a8b369726dbf047e3ee98b2a5b20cf8c381e4976fdfaca8`)
 - **Worlds Evaluated**: `24` paired unseen worlds across `3` disjoint families (`3` damaged cells/world)
-- **Report Digest**: `cdb7266aa8dc3826c96ba48a6b3013a62495d2c5c8edcd17ab7bb8fb54930b32`
+- **Report Digest**: `89313ef508cc1d9b9c65a32adc506a73185095fff2abe8851575ed370f328925`
 
 > No live-CPU or external LLM inference claims are made; all probe readings and routing decisions run under the blinded `deterministic-reader` `pilot` protocol.
 

@@ -1,6 +1,8 @@
 package scenes_test
 
 import (
+	"bufio"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"go/ast"
@@ -13,8 +15,11 @@ import (
 	"slices"
 	"strconv"
 	"strings"
+	"sync"
 	"testing"
 
+	"github.com/WillBeebe/cogitamus/lab/resilience/control/router"
+	"github.com/WillBeebe/cogitamus/lab/resilience/eval/grader"
 	"github.com/WillBeebe/cogitamus/lab/resilience/eval/stats"
 	"github.com/WillBeebe/cogitamus/lab/resilience/fari"
 	"github.com/WillBeebe/cogitamus/lab/resilience/model"
@@ -310,6 +315,13 @@ func TestRunReplicationBoundsAndArtifacts(t *testing.T) {
 	expectedUnsup := 0
 	clusters := make([]stats.FailureCluster, 0, len(rep.WorldRows))
 	for _, r := range rep.WorldRows {
+		if r.SampleTwinComparison.PostDamageHealthyUseful <= 0 {
+			t.Fatalf("world %s expected PostDamageHealthyUseful > 0, got %+v", r.WorldID, r.SampleTwinComparison)
+		}
+		if r.SampleTwinComparison.PreDamageHealthyUseful+r.SampleTwinComparison.PostDamageHealthyUseful != r.SampleTwinComparison.HealthyUsefulCount {
+			t.Fatalf("world %s pre+post healthy useful (%d+%d) != total (%d)",
+				r.WorldID, r.SampleTwinComparison.PreDamageHealthyUseful, r.SampleTwinComparison.PostDamageHealthyUseful, r.SampleTwinComparison.HealthyUsefulCount)
+		}
 		expectedTrials += r.FrozenTrials
 		expectedUnsup += r.FrozenUnsupported
 		clusters = append(clusters, stats.FailureCluster{
@@ -368,6 +380,336 @@ func TestRunReplicationBoundsAndArtifacts(t *testing.T) {
 		spec.SHA256Hex(mdBytes), spec.SHA256Hex(jsonBytes))
 	if string(sumsBytes) != wantSums {
 		t.Fatalf("SHA256SUMS mismatch:\ngot:\n%s\nwant:\n%s", string(sumsBytes), wantSums)
+	}
+}
+
+func TestCommittedResultsIntegrity(t *testing.T) {
+	sumsPath := filepath.Join("results", "SHA256SUMS")
+	f, err := os.Open(sumsPath)
+	if err != nil {
+		t.Fatalf("open results/SHA256SUMS: %v", err)
+	}
+	defer f.Close()
+
+	checked := make(map[string]bool, 2)
+	scanner := bufio.NewScanner(f)
+	for scanner.Scan() {
+		line := strings.TrimSpace(scanner.Text())
+		if line == "" {
+			continue
+		}
+		fields := strings.Fields(line)
+		if len(fields) != 2 {
+			t.Fatalf("malformed results/SHA256SUMS line: %q", line)
+		}
+		wantHex, name := strings.ToLower(fields[0]), fields[1]
+		data, err := os.ReadFile(filepath.Join("results", name))
+		if err != nil {
+			t.Fatalf("read results/%s: %v", name, err)
+		}
+		if gotHex := spec.SHA256Hex(data); gotHex != wantHex {
+			t.Fatalf("results/%s sha256 mismatch: got %s want %s", name, gotHex, wantHex)
+		}
+		checked[name] = true
+
+		body := string(data)
+		if strings.Contains(body, "live-cpu-qwen3") {
+			t.Fatalf("results/%s unexpectedly mentions unrun live-cpu-qwen3", name)
+		}
+		if !strings.Contains(body, "deterministic-reader") || !strings.Contains(body, "pilot") {
+			t.Fatalf("results/%s missing deterministic-reader/pilot label", name)
+		}
+
+		if name == "scenes_replication.json" {
+			var rep scenes.ReplicationReport
+			if err := json.Unmarshal(data, &rep); err != nil {
+				t.Fatalf("unmarshal results/scenes_replication.json: %v", err)
+			}
+			if rep.ExecutionMode != scenes.ExecutionModeDeterministicReader || rep.RunPhase != scenes.RunPhasePilot {
+				t.Fatalf("unexpected committed mode/phase: %q / %q", rep.ExecutionMode, rep.RunPhase)
+			}
+			if rep.WorldCount != 24 || rep.FamilyCount != 3 || len(rep.WorldRows) != 24 {
+				t.Fatalf("unexpected committed counts: worlds=%d families=%d rows=%d", rep.WorldCount, rep.FamilyCount, len(rep.WorldRows))
+			}
+			if !rep.Summary.LogicalCollapse27Verified {
+				t.Fatalf("committed report has logical_collapse_27_verified=false")
+			}
+			gotReportDigest := rep.ReportDigest
+			rep.ReportDigest = ""
+			wantReportDigest, err := spec.CanonicalDigest(rep)
+			if err != nil {
+				t.Fatalf("CanonicalDigest(committed report): %v", err)
+			}
+			if gotReportDigest != wantReportDigest {
+				t.Fatalf("committed report_digest mismatch: got %s want %s", gotReportDigest, wantReportDigest)
+			}
+			for _, row := range rep.WorldRows {
+				if row.SampleTwinComparison.PostDamageHealthyUseful <= 0 {
+					t.Fatalf("committed world %s has zero post_damage_healthy_useful: %+v", row.WorldID, row.SampleTwinComparison)
+				}
+				if row.SampleTwinComparison.PreDamageHealthyUseful+row.SampleTwinComparison.PostDamageHealthyUseful != row.SampleTwinComparison.HealthyUsefulCount {
+					t.Fatalf("committed world %s pre+post healthy useful mismatch: %+v", row.WorldID, row.SampleTwinComparison)
+				}
+			}
+		}
+	}
+	if err := scanner.Err(); err != nil {
+		t.Fatalf("scan results/SHA256SUMS: %v", err)
+	}
+	if len(checked) != 2 || !checked["report.md"] || !checked["scenes_replication.json"] {
+		t.Fatalf("expected report.md and scenes_replication.json in SHA256SUMS, got %v", checked)
+	}
+}
+
+func TestPostDamageProbeIDsAndTwinMetrics(t *testing.T) {
+	w, err := scenes.GenerateUnseenScene(scenes.UnseenSceneConfig{
+		Family:   scenes.FamilyOrchard,
+		Index:    3,
+		PairMode: true,
+		Mirror:   true,
+	})
+	if err != nil {
+		t.Fatalf("GenerateUnseenScene: %v", err)
+	}
+
+	gotIDs := scenes.PostDamageProbeIDs(w.Truth)
+	if len(gotIDs) != 5 {
+		t.Fatalf("expected 5 late answerable probes, got %d (%v)", len(gotIDs), gotIDs)
+	}
+	if !slices.IsSorted(gotIDs) {
+		t.Fatalf("PostDamageProbeIDs not sorted: %v", gotIDs)
+	}
+
+	probeIDs := make(map[string]bool, len(w.Truth.ProbeTruths))
+	wantQIDs := make(map[string]bool, len(w.Truth.ProbeTruths))
+	for _, pt := range w.Truth.ProbeTruths {
+		probeIDs[pt.ProbeID] = true
+		if pt.AnswerableIntact && pt.RequiresLateObs {
+			wantQIDs[pt.QuestionID] = true
+		}
+	}
+	for _, id := range gotIDs {
+		if probeIDs[id] {
+			t.Fatalf("PostDamageProbeIDs returned ProbeID %q instead of QuestionID", id)
+		}
+		if !wantQIDs[id] {
+			t.Fatalf("PostDamageProbeIDs returned unexpected ID %q", id)
+		}
+	}
+
+	ep, err := scenes.EpisodeFromSceneWorld(w, router.OfflineSchedule{})
+	if err != nil {
+		t.Fatalf("EpisodeFromSceneWorld: %v", err)
+	}
+	if !slices.Equal(ep.PostDamageProbeIDs, gotIDs) {
+		t.Fatalf("ep.PostDamageProbeIDs=%v != %v", ep.PostDamageProbeIDs, gotIDs)
+	}
+
+	// Verify fallback to ProbeID when QuestionID is empty.
+	fallback := scenes.PostDamageProbeIDs(scenes.SceneWorldTruth{
+		ProbeTruths: []synth.ProbeTruth{
+			{ProbeID: "prb-fallback", RequiresLateObs: true, AnswerableIntact: true},
+		},
+	})
+	if !slices.Equal(fallback, []string{"prb-fallback"}) {
+		t.Fatalf("fallback PostDamageProbeIDs=%v, want [prb-fallback]", fallback)
+	}
+
+	// Verify grading produces non-zero PostDamage metrics matching QuestionIDs.
+	branch, err := replay.RunCondition(
+		ep,
+		router.LogicalCondition{Mask: scenes.FrozenConfirmationMask(), MaskCode: "DNLC", ReviewMode: spec.ReviewOverlapping},
+		w.Truth.Resolutions,
+		replay.WithPeerDiagnosisForMissingFields(true),
+		replay.WithStrictDependencies(true),
+	)
+	if err != nil {
+		t.Fatalf("RunCondition: %v", err)
+	}
+	if branch.GradeReport == nil || branch.GradeReport.PostDamageAnswerableCount != 5 {
+		t.Fatalf("expected PostDamageAnswerableCount=5, got %+v", branch.GradeReport)
+	}
+	if branch.GradeReport.PostDamageUsefulCount <= 0 {
+		t.Fatalf("expected PostDamageUsefulCount > 0, got %+v", branch.GradeReport)
+	}
+
+	modW, sched, _, digsOK, err := scenes.ApplyClusterOutage(w, scenes.PlacementDiverseCluster, "cluster-edge-a", 3)
+	if err != nil || !digsOK {
+		t.Fatalf("ApplyClusterOutage: digsOK=%v err=%v", digsOK, err)
+	}
+	epDmg, err := scenes.EpisodeFromSceneWorld(modW, sched)
+	if err != nil {
+		t.Fatalf("EpisodeFromSceneWorld(damaged): %v", err)
+	}
+	dmgBranch, err := replay.RunCondition(
+		epDmg,
+		router.LogicalCondition{Mask: scenes.FrozenConfirmationMask(), MaskCode: "DNLC", ReviewMode: spec.ReviewOverlapping},
+		modW.Truth.Resolutions,
+		replay.WithPeerDiagnosisForMissingFields(true),
+		replay.WithStrictDependencies(true),
+	)
+	if err != nil {
+		t.Fatalf("RunCondition(damaged): %v", err)
+	}
+	twin, err := grader.CompareTwins(*branch.GradeReport, *dmgBranch.GradeReport, 2)
+	if err != nil {
+		t.Fatalf("CompareTwins: %v", err)
+	}
+	if twin.PostDamageHealthyUseful <= 0 || twin.PreDamageHealthyUseful+twin.PostDamageHealthyUseful != twin.HealthyUsefulCount {
+		t.Fatalf("unexpected TwinComparison post-damage breakdown: %+v", twin)
+	}
+}
+
+func Test27ConditionLogicalCollapseEndToEnd(t *testing.T) {
+	w, err := scenes.GenerateUnseenScene(scenes.UnseenSceneConfig{
+		Family:   scenes.FamilyOrchard,
+		Index:    3,
+		PairMode: true,
+		Mirror:   true,
+	})
+	if err != nil {
+		t.Fatalf("GenerateUnseenScene: %v", err)
+	}
+	ep, err := scenes.EpisodeFromSceneWorld(w, router.OfflineSchedule{})
+	if err != nil {
+		t.Fatalf("EpisodeFromSceneWorld: %v", err)
+	}
+	conds, distinctExpected := router.EnumerateLogicalConditions()
+	if len(conds) != 32 || distinctExpected != 27 {
+		t.Fatalf("unexpected enumerated conditions: logical=%d distinct=%d", len(conds), distinctExpected)
+	}
+	branches := make([]replay.ConditionBranch, len(conds))
+	errs := make([]error, len(conds))
+	var wg sync.WaitGroup
+	for i, cond := range conds {
+		wg.Add(1)
+		go func(idx int, c router.LogicalCondition) {
+			defer wg.Done()
+			branches[idx], errs[idx] = replay.RunCondition(
+				ep,
+				c,
+				w.Truth.Resolutions,
+				replay.WithPeerDiagnosisForMissingFields(true),
+				replay.WithStrictDependencies(true),
+			)
+		}(i, cond)
+	}
+	wg.Wait()
+	for i, err := range errs {
+		if err != nil {
+			t.Fatalf("RunCondition(%s, %s): %v", conds[i].MaskCode, conds[i].ReviewMode, err)
+		}
+	}
+
+	distinctDigests := make(map[string]struct{}, distinctExpected)
+	byKey := make(map[string]replay.ConditionBranch, len(branches))
+	for _, br := range branches {
+		distinctDigests[br.ExecutionDigest] = struct{}{}
+		byKey[br.Condition.MaskCode+"|"+string(br.Condition.ReviewMode)] = br
+	}
+	if len(distinctDigests) != distinctExpected {
+		t.Fatalf("expected %d distinct execution digests across 32 conditions, got %d", distinctExpected, len(distinctDigests))
+	}
+	for _, code := range []string{"none", "D", "N", "L", "C"} {
+		priv := byKey[code+"|"+string(spec.ReviewPrivate)]
+		over := byKey[code+"|"+string(spec.ReviewOverlapping)]
+		if priv.ExecutionDigest != over.ExecutionDigest || !slices.Equal(priv.ReceiptDigests, over.ReceiptDigests) {
+			t.Fatalf("%s empty/singleton pair failed digest equality", code)
+		}
+	}
+	dnlcPriv := byKey["DNLC|"+string(spec.ReviewPrivate)]
+	dnlcOver := byKey["DNLC|"+string(spec.ReviewOverlapping)]
+	if dnlcPriv.ExecutionDigest == dnlcOver.ExecutionDigest {
+		t.Fatalf("expected mirrored pair world DNLC Private vs Overlapping to diverge in execution digest")
+	}
+	if dnlcOver.GradeReport.UsefulCount <= dnlcPriv.GradeReport.UsefulCount {
+		t.Fatalf("expected DNLC Overlapping (%d) > Private (%d) on mirrored pair world",
+			dnlcOver.GradeReport.UsefulCount, dnlcPriv.GradeReport.UsefulCount)
+	}
+}
+
+func TestValidationAndObservationAlignment(t *testing.T) {
+	w, err := scenes.GenerateUnseenScene(scenes.UnseenSceneConfig{
+		Family:   scenes.FamilyTransit,
+		Index:    1,
+		PairMode: true,
+		Mirror:   true,
+	})
+	if err != nil {
+		t.Fatalf("GenerateUnseenScene: %v", err)
+	}
+
+	// 1. Shortened Observations slice must return ErrInvalidScene instead of panicking.
+	shortWorld := w
+	shortWorld.Public.Observations = slices.Clone(w.Public.Observations[:len(w.Public.Observations)-2])
+	if _, err := scenes.EpisodeFromSceneWorld(shortWorld, router.OfflineSchedule{}); !errors.Is(err, scenes.ErrInvalidScene) {
+		t.Fatalf("EpisodeFromSceneWorld short obs err = %v, want ErrInvalidScene", err)
+	}
+	if _, _, _, _, err := scenes.ApplyClusterOutage(shortWorld, scenes.PlacementDiverseCluster, "cluster-edge-a", 3); !errors.Is(err, scenes.ErrInvalidScene) {
+		t.Fatalf("ApplyClusterOutage short obs err = %v, want ErrInvalidScene", err)
+	}
+
+	unknownIDWorld := w
+	unknownIDWorld.Public.Observations = slices.Clone(w.Public.Observations)
+	unknownIDWorld.Public.Observations[0].ID = "obs-missing-mismatch"
+	if _, err := scenes.EpisodeFromSceneWorld(unknownIDWorld, router.OfflineSchedule{}); !errors.Is(err, scenes.ErrInvalidScene) {
+		t.Fatalf("EpisodeFromSceneWorld unknown obs ID err = %v, want ErrInvalidScene", err)
+	}
+
+	// 2. Reordered Observations must match Views by ObservationID (never by slice index).
+	revWorld := w
+	revWorld.Public.Observations = slices.Clone(w.Public.Observations)
+	slices.Reverse(revWorld.Public.Observations)
+	// Mark Turn 1 alpha observation missing in the reversed slice (now at the end).
+	turn1AlphaID := ""
+	for _, vr := range revWorld.Public.Views {
+		if vr.Turn == 1 && vr.View == synth.ViewAlpha {
+			turn1AlphaID = vr.ObservationID
+			break
+		}
+	}
+	for i := range revWorld.Public.Observations {
+		if revWorld.Public.Observations[i].ID == turn1AlphaID {
+			revWorld.Public.Observations[i].Status = spec.ObsMissing
+		}
+	}
+	epRev, err := scenes.EpisodeFromSceneWorld(revWorld, router.OfflineSchedule{})
+	if err != nil {
+		t.Fatalf("EpisodeFromSceneWorld reordered obs: %v", err)
+	}
+	for _, est := range epRev.Estimates {
+		isTurn1Alpha := slices.Contains(est.SourceRefs, turn1AlphaID)
+		if isTurn1Alpha && est.Status != spec.StatusAbstained {
+			t.Fatalf("expected Turn 1 alpha estimate to be abstained, got %+v", est)
+		}
+		if !isTurn1Alpha && est.Status == spec.StatusAbstained {
+			t.Fatalf("reordered obs wrongly abstained estimate %+v", est)
+		}
+	}
+	if _, _, modCnt, digsOK, err := scenes.ApplyClusterOutage(revWorld, scenes.PlacementDiverseCluster, "cluster-edge-a", 3); err != nil || !digsOK || modCnt == 0 {
+		t.Fatalf("ApplyClusterOutage reordered obs failed: modCnt=%d digsOK=%v err=%v", modCnt, digsOK, err)
+	}
+
+	// 3. ValidateSceneWorldPair must reject duplicate obs.ID, PayloadDigest mismatch, and FrameHashes mismatch.
+	dupObsWorld := w
+	dupObsWorld.Public.Observations = slices.Clone(w.Public.Observations)
+	dupObsWorld.Public.Observations[1].ID = dupObsWorld.Public.Observations[0].ID
+	if err := scenes.ValidateSceneWorldPair(dupObsWorld.Public, dupObsWorld.Truth); !errors.Is(err, scenes.ErrInvalidScene) {
+		t.Fatalf("ValidateSceneWorldPair duplicate obs ID err = %v, want ErrInvalidScene", err)
+	}
+
+	badDigestWorld := w
+	badDigestWorld.Public.Observations = slices.Clone(w.Public.Observations)
+	badDigestWorld.Public.Observations[0].PayloadDigest = strings.Repeat("0", 64)
+	if err := scenes.ValidateSceneWorldPair(badDigestWorld.Public, badDigestWorld.Truth); !errors.Is(err, scenes.ErrInvalidScene) {
+		t.Fatalf("ValidateSceneWorldPair payload digest mismatch err = %v, want ErrInvalidScene", err)
+	}
+
+	badFrameWorld := w
+	badFrameWorld.Public.Observations = slices.Clone(w.Public.Observations)
+	badFrameWorld.Public.Observations[0].FrameHashes = []string{strings.Repeat("f", 64)}
+	if err := scenes.ValidateSceneWorldPair(badFrameWorld.Public, badFrameWorld.Truth); !errors.Is(err, scenes.ErrInvalidScene) {
+		t.Fatalf("ValidateSceneWorldPair frame hash mismatch err = %v, want ErrInvalidScene", err)
 	}
 }
 

@@ -178,14 +178,14 @@
           0
         ],
         "windowed_positive_deficit": 1,
-        "pre_damage_healthy_useful": 7,
-        "pre_damage_damaged_useful": 6,
-        "pre_damage_lost_service": 1,
-        "pre_damage_retention_rate": 85.71428571428571,
-        "post_damage_healthy_useful": 0,
-        "post_damage_damaged_useful": 0,
-        "post_damage_lost_service": 0,
-        "post_damage_retention_rate": 0
+        "pre_damage_healthy_useful": 3,
+        "pre_damage_damaged_useful": 3,
+        "pre_damage_lost_service": 0,
+        "pre_damage_retention_rate": 100,
+        "post_damage_healthy_useful": 4,
+        "post_damage_damaged_useful": 3,
+        "post_damage_lost_service": 1,
+        "post_damage_retention_rate": 75
       },
       "world_digest": "ce434a29194e44016eaad4fe0b82b23df984fe220673c591b2521dfc3e1a12e0"
     },
@@ -236,14 +236,14 @@
           0
         ],
         "windowed_positive_deficit": 0,
-        "pre_damage_healthy_useful": 8,
-        "pre_damage_damaged_useful": 8,
+        "pre_damage_healthy_useful": 3,
+        "pre_damage_damaged_useful": 3,
         "pre_damage_lost_service": 0,
         "pre_damage_retention_rate": 100,
-        "post_damage_healthy_useful": 0,
-        "post_damage_damaged_useful": 0,
+        "post_damage_healthy_useful": 5,
+        "post_damage_damaged_useful": 5,
         "post_damage_lost_service": 0,
-        "post_damage_retention_rate": 0
+        "post_damage_retention_rate": 100
       },
       "world_digest": "b280a493c61aeea7a67ffe8cf09c28ef667cebaba8a903b19eb00d21c76aa510"
     },
@@ -294,14 +294,14 @@
           0
         ],
         "windowed_positive_deficit": 0,
-        "pre_damage_healthy_useful": 8,
-        "pre_damage_damaged_useful": 8,
+        "pre_damage_healthy_useful": 3,
+        "pre_damage_damaged_useful": 3,
         "pre_damage_lost_service": 0,
         "pre_damage_retention_rate": 100,
-        "post_damage_healthy_useful": 0,
-        "post_damage_damaged_useful": 0,
+        "post_damage_healthy_useful": 5,
+        "post_damage_damaged_useful": 5,
         "post_damage_lost_service": 0,
-        "post_damage_retention_rate": 0
+        "post_damage_retention_rate": 100
       },
       "world_digest": "47fd2e3017c4e40754dc5b0ee68cc20f3bd7e2c4525302d346b52010f250021e"
     },
@@ -352,14 +352,14 @@
           1
         ],
         "windowed_positive_deficit": 2,
-        "pre_damage_healthy_useful": 8,
-        "pre_damage_damaged_useful": 6,
-        "pre_damage_lost_service": 2,
-        "pre_damage_retention_rate": 75,
-        "post_damage_healthy_useful": 0,
-        "post_damage_damaged_useful": 0,
-        "post_damage_lost_service": 0,
-        "post_damage_retention_rate": 0
+        "pre_damage_healthy_useful": 3,
+        "pre_damage_damaged_useful": 3,
+        "pre_damage_lost_service": 0,
+        "pre_damage_retention_rate": 100,
+        "post_damage_healthy_useful": 5,
+        "post_damage_damaged_useful": 3,
+        "post_damage_lost_service": 2,
+        "post_damage_retention_rate": 60
       },
       "world_digest": "9d1768d3458b3ab117bde87d9163c4b5aae8f85d0722d47a53058e5d2875f864"
     },
@@ -410,14 +410,14 @@
           0
         ],
         "windowed_positive_deficit": 0,
-        "pre_damage_healthy_useful": 8,
-        "pre_damage_damaged_useful": 8,
+        "pre_damage_healthy_useful": 3,
+        "pre_damage_damaged_useful": 3,
         "pre_damage_lost_service": 0,
         "pre_damage_retention_rate": 100,
-        "post_damage_healthy_useful": 0,
-        "post_damage_damaged_useful": 0,
+        "post_damage_healthy_useful": 5,
+        "post_damage_damaged_useful": 5,
         "post_damage_lost_service": 0,
-        "post_damage_retention_rate": 0
+        "post_damage_retention_rate": 100
       },
       "world_digest": "0c985e09b3a0e319de8a1d8c12d529f86b254512df12ff7a11f7a84f54b2e31d"
     },
@@ -468,14 +468,14 @@
           1
         ],
         "windowed_positive_deficit": 2,
-        "pre_damage_healthy_useful": 8,
-        "pre_damage_damaged_useful": 6,
-        "pre_damage_lost_service": 2,
-        "pre_damage_retention_rate": 75,
-        "post_damage_healthy_useful": 0,
-        "post_damage_damaged_useful": 0,
-        "post_damage_lost_service": 0,
-        "post_damage_retention_rate": 0
+        "pre_damage_healthy_useful": 3,
+        "pre_damage_damaged_useful": 2,
+        "pre_damage_lost_service": 1,
+        "pre_damage_retention_rate": 66.66666666666667,
+        "post_damage_healthy_useful": 5,
+        "post_damage_damaged_useful": 4,
+        "post_damage_lost_service": 1,
+        "post_damage_retention_rate": 80
       },
       "world_digest": "ce0efa1b80e846906a41ae206947732bb7a2040d3abacdfc3cc392125bc14385"
     },
@@ -526,14 +526,14 @@
           0
         ],
         "windowed_positive_deficit": 1,
-        "pre_damage_healthy_useful": 7,
-        "pre_damage_damaged_useful": 6,
+        "pre_damage_healthy_useful": 3,
+        "pre_damage_damaged_useful": 2,
         "pre_damage_lost_service": 1,
-        "pre_damage_retention_rate": 85.71428571428571,
-        "post_damage_healthy_useful": 0,
-        "post_damage_damaged_useful": 0,
+        "pre_damage_retention_rate": 66.66666666666667,
+        "post_damage_healthy_useful": 4,
+        "post_damage_damaged_useful": 4,
         "post_damage_lost_service": 0,
-        "post_damage_retention_rate": 0
+        "post_damage_retention_rate": 100
       },
       "world_digest": "b8cce86a98657d7ee6bc9e758418943398cb5f141f3f32d4f974a359e0d03168"
     },
@@ -584,14 +584,14 @@
           1
         ],
         "windowed_positive_deficit": 1,
-        "pre_damage_healthy_useful": 8,
-        "pre_damage_damaged_useful": 7,
-        "pre_damage_lost_service": 1,
-        "pre_damage_retention_rate": 87.5,
-        "post_damage_healthy_useful": 0,
-        "post_damage_damaged_useful": 0,
-        "post_damage_lost_service": 0,
-        "post_damage_retention_rate": 0
+        "pre_damage_healthy_useful": 3,
+        "pre_damage_damaged_useful": 3,
+        "pre_damage_lost_service": 0,
+        "pre_damage_retention_rate": 100,
+        "post_damage_healthy_useful": 5,
+        "post_damage_damaged_useful": 4,
+        "post_damage_lost_service": 1,
+        "post_damage_retention_rate": 80
       },
       "world_digest": "a4f6da6e252a7a054c7899ca8f0f1fda28583b5935f903788a6362373a42cba7"
     },
@@ -642,14 +642,14 @@
           0
         ],
         "windowed_positive_deficit": 0,
-        "pre_damage_healthy_useful": 8,
-        "pre_damage_damaged_useful": 8,
+        "pre_damage_healthy_useful": 3,
+        "pre_damage_damaged_useful": 3,
         "pre_damage_lost_service": 0,
         "pre_damage_retention_rate": 100,
-        "post_damage_healthy_useful": 0,
-        "post_damage_damaged_useful": 0,
+        "post_damage_healthy_useful": 5,
+        "post_damage_damaged_useful": 5,
         "post_damage_lost_service": 0,
-        "post_damage_retention_rate": 0
+        "post_damage_retention_rate": 100
       },
       "world_digest": "4b69d0d33f99dd4bef6a7c2c6b00c0bad63e5eba0f68b62c8fc7effffdfcf939"
     },
@@ -700,14 +700,14 @@
           0
         ],
         "windowed_positive_deficit": 0,
-        "pre_damage_healthy_useful": 8,
-        "pre_damage_damaged_useful": 8,
+        "pre_damage_healthy_useful": 3,
+        "pre_damage_damaged_useful": 3,
         "pre_damage_lost_service": 0,
         "pre_damage_retention_rate": 100,
-        "post_damage_healthy_useful": 0,
-        "post_damage_damaged_useful": 0,
+        "post_damage_healthy_useful": 5,
+        "post_damage_damaged_useful": 5,
         "post_damage_lost_service": 0,
-        "post_damage_retention_rate": 0
+        "post_damage_retention_rate": 100
       },
       "world_digest": "61a15db56aeae1b1e9fa466b644ebf7631885ac97c192517625dc16e7fcb4c2f"
     },
@@ -758,14 +758,14 @@
           0
         ],
         "windowed_positive_deficit": 2,
-        "pre_damage_healthy_useful": 7,
-        "pre_damage_damaged_useful": 6,
-        "pre_damage_lost_service": 1,
-        "pre_damage_retention_rate": 85.71428571428571,
-        "post_damage_healthy_useful": 0,
-        "post_damage_damaged_useful": 0,
-        "post_damage_lost_service": 0,
-        "post_damage_retention_rate": 0
+        "pre_damage_healthy_useful": 3,
+        "pre_damage_damaged_useful": 3,
+        "pre_damage_lost_service": 0,
+        "pre_damage_retention_rate": 100,
+        "post_damage_healthy_useful": 4,
+        "post_damage_damaged_useful": 3,
+        "post_damage_lost_service": 1,
+        "post_damage_retention_rate": 75
       },
       "world_digest": "2e127d251d6e473b5ab4d82be1bfcdbcae7275034c34d33ad32549f2c760a878"
     },
@@ -816,14 +816,14 @@
           0
         ],
         "windowed_positive_deficit": 1,
-        "pre_damage_healthy_useful": 8,
-        "pre_damage_damaged_useful": 7,
-        "pre_damage_lost_service": 1,
-        "pre_damage_retention_rate": 87.5,
-        "post_damage_healthy_useful": 0,
-        "post_damage_damaged_useful": 0,
-        "post_damage_lost_service": 0,
-        "post_damage_retention_rate": 0
+        "pre_damage_healthy_useful": 3,
+        "pre_damage_damaged_useful": 3,
+        "pre_damage_lost_service": 0,
+        "pre_damage_retention_rate": 100,
+        "post_damage_healthy_useful": 5,
+        "post_damage_damaged_useful": 4,
+        "post_damage_lost_service": 1,
+        "post_damage_retention_rate": 80
       },
       "world_digest": "46d9f80ab7f8c231b5a48bf668a45321f5777e3dd8251e32f30d152e224f3328"
     },
@@ -874,14 +874,14 @@
           0
         ],
         "windowed_positive_deficit": 1,
-        "pre_damage_healthy_useful": 7,
-        "pre_damage_damaged_useful": 6,
+        "pre_damage_healthy_useful": 3,
+        "pre_damage_damaged_useful": 2,
         "pre_damage_lost_service": 1,
-        "pre_damage_retention_rate": 85.71428571428571,
-        "post_damage_healthy_useful": 0,
-        "post_damage_damaged_useful": 0,
+        "pre_damage_retention_rate": 66.66666666666667,
+        "post_damage_healthy_useful": 4,
+        "post_damage_damaged_useful": 4,
         "post_damage_lost_service": 0,
-        "post_damage_retention_rate": 0
+        "post_damage_retention_rate": 100
       },
       "world_digest": "c9af18ebf2f1c3803422a16c75edd718b4082a8c7d1fc7914de7620eb3067a48"
     },
@@ -932,14 +932,14 @@
           0
         ],
         "windowed_positive_deficit": 0,
-        "pre_damage_healthy_useful": 8,
-        "pre_damage_damaged_useful": 8,
+        "pre_damage_healthy_useful": 3,
+        "pre_damage_damaged_useful": 3,
         "pre_damage_lost_service": 0,
         "pre_damage_retention_rate": 100,
-        "post_damage_healthy_useful": 0,
-        "post_damage_damaged_useful": 0,
+        "post_damage_healthy_useful": 5,
+        "post_damage_damaged_useful": 5,
         "post_damage_lost_service": 0,
-        "post_damage_retention_rate": 0
+        "post_damage_retention_rate": 100
       },
       "world_digest": "fad06c14e5315d0e1d82f09aa9014823559146243e5e7ef8b173fb66799c40fe"
     },
@@ -990,14 +990,14 @@
           0
         ],
         "windowed_positive_deficit": 1,
-        "pre_damage_healthy_useful": 8,
-        "pre_damage_damaged_useful": 7,
+        "pre_damage_healthy_useful": 3,
+        "pre_damage_damaged_useful": 2,
         "pre_damage_lost_service": 1,
-        "pre_damage_retention_rate": 87.5,
-        "post_damage_healthy_useful": 0,
-        "post_damage_damaged_useful": 0,
+        "pre_damage_retention_rate": 66.66666666666667,
+        "post_damage_healthy_useful": 5,
+        "post_damage_damaged_useful": 5,
         "post_damage_lost_service": 0,
-        "post_damage_retention_rate": 0
+        "post_damage_retention_rate": 100
       },
       "world_digest": "e813406acdc0c478807b33a1a9861f21a5ef71667d0dc3d9191a18c35fb3bacd"
     },
@@ -1048,14 +1048,14 @@
           0
         ],
         "windowed_positive_deficit": 1,
-        "pre_damage_healthy_useful": 7,
-        "pre_damage_damaged_useful": 6,
+        "pre_damage_healthy_useful": 3,
+        "pre_damage_damaged_useful": 2,
         "pre_damage_lost_service": 1,
-        "pre_damage_retention_rate": 85.71428571428571,
-        "post_damage_healthy_useful": 0,
-        "post_damage_damaged_useful": 0,
+        "pre_damage_retention_rate": 66.66666666666667,
+        "post_damage_healthy_useful": 4,
+        "post_damage_damaged_useful": 4,
         "post_damage_lost_service": 0,
-        "post_damage_retention_rate": 0
+        "post_damage_retention_rate": 100
       },
       "world_digest": "fe0f39c3e43cb3b567bf1e42a488eac7cad63a04565cbf2c0b2bc63b87a8c861"
     },
@@ -1106,14 +1106,14 @@
           0
         ],
         "windowed_positive_deficit": 0,
-        "pre_damage_healthy_useful": 8,
-        "pre_damage_damaged_useful": 8,
+        "pre_damage_healthy_useful": 3,
+        "pre_damage_damaged_useful": 3,
         "pre_damage_lost_service": 0,
         "pre_damage_retention_rate": 100,
-        "post_damage_healthy_useful": 0,
-        "post_damage_damaged_useful": 0,
+        "post_damage_healthy_useful": 5,
+        "post_damage_damaged_useful": 5,
         "post_damage_lost_service": 0,
-        "post_damage_retention_rate": 0
+        "post_damage_retention_rate": 100
       },
       "world_digest": "044b85f9f411962cc457bfa52f23bca2c6ee7c3b94bbc71ff66f93a478dd7a83"
     },
@@ -1164,14 +1164,14 @@
           0
         ],
         "windowed_positive_deficit": 0,
-        "pre_damage_healthy_useful": 8,
-        "pre_damage_damaged_useful": 8,
+        "pre_damage_healthy_useful": 3,
+        "pre_damage_damaged_useful": 3,
         "pre_damage_lost_service": 0,
         "pre_damage_retention_rate": 100,
-        "post_damage_healthy_useful": 0,
-        "post_damage_damaged_useful": 0,
+        "post_damage_healthy_useful": 5,
+        "post_damage_damaged_useful": 5,
         "post_damage_lost_service": 0,
-        "post_damage_retention_rate": 0
+        "post_damage_retention_rate": 100
       },
       "world_digest": "012c2f5ced77a9e210aea669a4cf897b7c7990570fd6d729fd1c251a6dff0dfd"
     },
@@ -1222,14 +1222,14 @@
           0
         ],
         "windowed_positive_deficit": 2,
-        "pre_damage_healthy_useful": 7,
-        "pre_damage_damaged_useful": 5,
-        "pre_damage_lost_service": 2,
-        "pre_damage_retention_rate": 71.42857142857143,
-        "post_damage_healthy_useful": 0,
-        "post_damage_damaged_useful": 0,
-        "post_damage_lost_service": 0,
-        "post_damage_retention_rate": 0
+        "pre_damage_healthy_useful": 3,
+        "pre_damage_damaged_useful": 3,
+        "pre_damage_lost_service": 0,
+        "pre_damage_retention_rate": 100,
+        "post_damage_healthy_useful": 4,
+        "post_damage_damaged_useful": 2,
+        "post_damage_lost_service": 2,
+        "post_damage_retention_rate": 50
       },
       "world_digest": "e1aec0d620784b316503706ed6e904e05d50657723b350f2616bbeaf0f27a3b9"
     },
@@ -1280,14 +1280,14 @@
           0
         ],
         "windowed_positive_deficit": 0,
-        "pre_damage_healthy_useful": 8,
-        "pre_damage_damaged_useful": 8,
+        "pre_damage_healthy_useful": 3,
+        "pre_damage_damaged_useful": 3,
         "pre_damage_lost_service": 0,
         "pre_damage_retention_rate": 100,
-        "post_damage_healthy_useful": 0,
-        "post_damage_damaged_useful": 0,
+        "post_damage_healthy_useful": 5,
+        "post_damage_damaged_useful": 5,
         "post_damage_lost_service": 0,
-        "post_damage_retention_rate": 0
+        "post_damage_retention_rate": 100
       },
       "world_digest": "f73f991e44931d3c01db04466cfc12071a59b7eb1835d1a312cf603d3f8d6116"
     },
@@ -1338,14 +1338,14 @@
           0
         ],
         "windowed_positive_deficit": 0,
-        "pre_damage_healthy_useful": 8,
-        "pre_damage_damaged_useful": 8,
+        "pre_damage_healthy_useful": 3,
+        "pre_damage_damaged_useful": 3,
         "pre_damage_lost_service": 0,
         "pre_damage_retention_rate": 100,
-        "post_damage_healthy_useful": 0,
-        "post_damage_damaged_useful": 0,
+        "post_damage_healthy_useful": 5,
+        "post_damage_damaged_useful": 5,
         "post_damage_lost_service": 0,
-        "post_damage_retention_rate": 0
+        "post_damage_retention_rate": 100
       },
       "world_digest": "2e3757220cdaaf439c51c949bdcfd08e5a53ff95fc4ee33cdcd7206d2ebaccaa"
     },
@@ -1396,14 +1396,14 @@
           0
         ],
         "windowed_positive_deficit": 1,
-        "pre_damage_healthy_useful": 7,
-        "pre_damage_damaged_useful": 6,
-        "pre_damage_lost_service": 1,
-        "pre_damage_retention_rate": 85.71428571428571,
-        "post_damage_healthy_useful": 0,
-        "post_damage_damaged_useful": 0,
-        "post_damage_lost_service": 0,
-        "post_damage_retention_rate": 0
+        "pre_damage_healthy_useful": 3,
+        "pre_damage_damaged_useful": 3,
+        "pre_damage_lost_service": 0,
+        "pre_damage_retention_rate": 100,
+        "post_damage_healthy_useful": 4,
+        "post_damage_damaged_useful": 3,
+        "post_damage_lost_service": 1,
+        "post_damage_retention_rate": 75
       },
       "world_digest": "911a38226c49fe5f0f168a3ad645a0e1390c8c0817e4bed21ab0eac1c1ec60e3"
     },
@@ -1454,14 +1454,14 @@
           0
         ],
         "windowed_positive_deficit": 0,
-        "pre_damage_healthy_useful": 8,
-        "pre_damage_damaged_useful": 8,
+        "pre_damage_healthy_useful": 3,
+        "pre_damage_damaged_useful": 3,
         "pre_damage_lost_service": 0,
         "pre_damage_retention_rate": 100,
-        "post_damage_healthy_useful": 0,
-        "post_damage_damaged_useful": 0,
+        "post_damage_healthy_useful": 5,
+        "post_damage_damaged_useful": 5,
         "post_damage_lost_service": 0,
-        "post_damage_retention_rate": 0
+        "post_damage_retention_rate": 100
       },
       "world_digest": "ef01289b758b08648ac9d5cdf212a5decaff8d7ccb36b067732512f36e06d015"
     },
@@ -1512,14 +1512,14 @@
           1
         ],
         "windowed_positive_deficit": 2,
-        "pre_damage_healthy_useful": 8,
-        "pre_damage_damaged_useful": 6,
-        "pre_damage_lost_service": 2,
-        "pre_damage_retention_rate": 75,
-        "post_damage_healthy_useful": 0,
-        "post_damage_damaged_useful": 0,
-        "post_damage_lost_service": 0,
-        "post_damage_retention_rate": 0
+        "pre_damage_healthy_useful": 3,
+        "pre_damage_damaged_useful": 3,
+        "pre_damage_lost_service": 0,
+        "pre_damage_retention_rate": 100,
+        "post_damage_healthy_useful": 5,
+        "post_damage_damaged_useful": 3,
+        "post_damage_lost_service": 2,
+        "post_damage_retention_rate": 60
       },
       "world_digest": "38b3aa98bcdbada7a2820c67d329c54271a4919a6a91175dd56e5ef34df9767e"
     }
@@ -1873,5 +1873,5 @@
       "modified_readings_digested": 2
     }
   ],
-  "report_digest": "cdb7266aa8dc3826c96ba48a6b3013a62495d2c5c8edcd17ab7bb8fb54930b32"
+  "report_digest": "89313ef508cc1d9b9c65a32adc506a73185095fff2abe8851575ed370f328925"
 }

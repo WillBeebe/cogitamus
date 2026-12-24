@@ -367,72 +367,59 @@ func verifySingleWorldCollapse(
 	if err != nil {
 		return false, err
 	}
-	type execKey struct {
-		maskIdx int
-		mode    spec.ReviewMode
+	matrix, err := replay.RunAllConditions(
+		ep,
+		w.Truth.Resolutions,
+		replay.WithPeerDiagnosisForMissingFields(true),
+		replay.WithStrictDependencies(true),
+	)
+	if err != nil {
+		return false, err
 	}
-	type taskItem struct {
-		mask  spec.ControlMask
-		edges []spec.ChallengeEdge
-		mode  spec.ReviewMode
+	if len(matrix.Branches) != len(logicalConds) || len(matrix.Branches) != stats.LogicalConditionCount {
+		return false, fmt.Errorf("collapse check ran %d branches, want %d", len(matrix.Branches), len(logicalConds))
 	}
-	cache := make(map[execKey]struct{}, expectedDistinct)
-	tasks := make([]taskItem, 0, expectedDistinct)
-	for _, cond := range logicalConds {
-		effMode := cond.ReviewMode
-		if effMode == spec.ReviewOverlapping && activeSwitchCount(cond.Mask) < 2 {
-			effMode = spec.ReviewPrivate
-		}
-		k := execKey{maskIdx: stats.MaskIndex(cond.Mask), mode: effMode}
-		if _, ok := cache[k]; !ok {
-			cache[k] = struct{}{}
-			var edges []spec.ChallengeEdge
-			if effMode == spec.ReviewOverlapping {
-				edges = allEdgesForMask(cond.Mask)
-			}
-			tasks = append(tasks, taskItem{mask: cond.Mask, edges: edges, mode: effMode})
-		}
+	if matrix.DistinctCount != expectedDistinct {
+		return false, fmt.Errorf("distinct execution digests = %d, want %d", matrix.DistinctCount, expectedDistinct)
 	}
-	errs := make([]error, len(tasks))
-	jobs := make(chan int, len(tasks))
-	for i := range tasks {
-		jobs <- i
+	if !matrix.UniqueReceiptCheck {
+		return false, fmt.Errorf("matrix receipt commitment check failed")
 	}
-	close(jobs)
-	workers := min(runtime.GOMAXPROCS(0), len(tasks))
-	if workers < 1 {
-		workers = 1
+	if !matrix.LogicalCollapse.AllIn113 ||
+		matrix.LogicalCollapse.LogicalCount != len(logicalConds) ||
+		matrix.LogicalCollapse.DistinctCount != expectedDistinct {
+		return false, fmt.Errorf("logical collapse metadata mismatch: %+v", matrix.LogicalCollapse)
 	}
-	var wg sync.WaitGroup
-	for range workers {
-		wg.Add(1)
-		go func() {
-			defer wg.Done()
-			for idx := range jobs {
-				t := tasks[idx]
-				r, rErr := replay.NewConfiguredRouter(
-					replay.WithControlMask(t.mask),
-					replay.WithChallengeEdges(t.edges...),
-					replay.WithPeerDiagnosisForMissingFields(true),
-					replay.WithStrictDependencies(true),
-				)
-				if rErr != nil {
-					errs[idx] = rErr
-					continue
-				}
-				if _, rErr := runArmWithRouter(r, ep, w.Truth.Resolutions, t.mask, t.edges, t.mode); rErr != nil {
-					errs[idx] = rErr
-				}
-			}
-		}()
+	if len(matrix.EquivalenceProof.Pairs) != 5 {
+		return false, fmt.Errorf("expected 5 empty/singleton equivalence pairs, got %d", len(matrix.EquivalenceProof.Pairs))
 	}
-	wg.Wait()
-	for _, e := range errs {
-		if e != nil {
-			return false, e
+	for _, pair := range matrix.EquivalenceProof.Pairs {
+		if !pair.IdenticalPass2 || !pair.IdenticalResolved || !pair.IdenticalExecution {
+			return false, fmt.Errorf("empty/singleton pair %s failed turn equivalence proof", pair.MaskCode)
 		}
 	}
-	return len(cache) == expectedDistinct, nil
+
+	byKey := make(map[string]replay.ConditionBranch, len(matrix.Branches))
+	distinctDigests := make(map[string]struct{}, expectedDistinct)
+	for _, br := range matrix.Branches {
+		key := fmt.Sprintf("%s|%s", br.Condition.MaskCode, br.Condition.ReviewMode)
+		byKey[key] = br
+		distinctDigests[br.ExecutionDigest] = struct{}{}
+	}
+	for _, code := range []string{"none", "D", "N", "L", "C"} {
+		priv, okPriv := byKey[code+"|"+string(spec.ReviewPrivate)]
+		over, okOver := byKey[code+"|"+string(spec.ReviewOverlapping)]
+		if !okPriv || !okOver {
+			return false, fmt.Errorf("missing empty/singleton branch pair for %s", code)
+		}
+		if priv.ExecutionDigest != over.ExecutionDigest {
+			return false, fmt.Errorf("%s empty/singleton execution digest mismatch: %s vs %s", code, priv.ExecutionDigest, over.ExecutionDigest)
+		}
+		if !slices.Equal(priv.ReceiptDigests, over.ReceiptDigests) {
+			return false, fmt.Errorf("%s empty/singleton receipt digest mismatch", code)
+		}
+	}
+	return len(distinctDigests) == expectedDistinct, nil
 }
 
 func evaluateOneUnseenWorld(
@@ -473,7 +460,10 @@ func evaluateOneUnseenWorld(
 
 	var firstTwin grader.TwinComparison
 	var haveTwin bool
-	obsIn := buildFaultObservationInputs(w)
+	obsIn, err := buildFaultObservationInputs(w)
+	if err != nil {
+		return WorldReplicationRow{}, fmt.Errorf("fault inputs: %w", err)
+	}
 
 	for cIdx, cell := range cells {
 		cfg := faults.ConfigFromRunPlan(w.Public.Plan, cell.Regime, cell.OfflineSlots)
@@ -630,27 +620,13 @@ func runArmWithRouter(
 	return grader.GradeEpisodeResolutions(answers, resolutions, opts...)
 }
 
-func activeSwitchCount(m spec.ControlMask) int {
-	c := 0
-	if m.Depth {
-		c++
-	}
-	if m.Noise {
-		c++
-	}
-	if m.Lateral {
-		c++
-	}
-	if m.ThreeSixty {
-		c++
-	}
-	return c
-}
-
-func buildFaultObservationInputs(w GeneratedSceneWorld) []faults.ObservationInput {
+func buildFaultObservationInputs(w GeneratedSceneWorld) ([]faults.ObservationInput, error) {
 	out := make([]faults.ObservationInput, 0, len(w.Public.Views))
 	obsByID := make(map[string]spec.Observation, len(w.Public.Observations))
 	for _, obs := range w.Public.Observations {
+		if _, dup := obsByID[obs.ID]; dup {
+			return nil, fmt.Errorf("%w: duplicate observation id %q", ErrInvalidScene, obs.ID)
+		}
 		obsByID[obs.ID] = obs
 	}
 	for _, vr := range w.Public.Views {
@@ -658,7 +634,10 @@ func buildFaultObservationInputs(w GeneratedSceneWorld) []faults.ObservationInpu
 		if vr.View == synth.ViewBeta {
 			slot = spec.SlotAlternate
 		}
-		obs := obsByID[vr.ObservationID]
+		obs, ok := obsByID[vr.ObservationID]
+		if !ok {
+			return nil, fmt.Errorf("%w: view %q references unknown observation %q", ErrInvalidScene, vr.ObservationID, vr.ObservationID)
+		}
 		fields := map[spec.EstimateField]string{
 			spec.FieldObject:     vr.Object,
 			spec.FieldColor:      vr.Color,
@@ -673,12 +652,25 @@ func buildFaultObservationInputs(w GeneratedSceneWorld) []faults.ObservationInpu
 			Fields:      fields,
 		})
 	}
-	return out
+	return out, nil
 }
 
 func episodeFromSceneWorldWithFaults(w GeneratedSceneWorld, inj *faults.InjectionResult) (replay.EpisodeSpec, []spec.Resolution, error) {
 	pub := w.Public
+	if err := pub.Plan.Validate(); err != nil {
+		return replay.EpisodeSpec{}, nil, fmt.Errorf("%w: plan invalid: %w", ErrInvalidScene, err)
+	}
+	if inj == nil {
+		return replay.EpisodeSpec{}, nil, fmt.Errorf("%w: nil fault injection result", ErrInvalidScene)
+	}
 	obs := inj.WorkerObservations()
+	if len(obs) != len(pub.Views) {
+		return replay.EpisodeSpec{}, nil, fmt.Errorf("%w: worker observations/views length mismatch %d != %d", ErrInvalidScene, len(obs), len(pub.Views))
+	}
+	obsIdxByID, err := indexSceneObservations(obs)
+	if err != nil {
+		return replay.EpisodeSpec{}, nil, err
+	}
 	obsSlots := make(map[string]spec.SlotID, len(obs))
 	damagedByID := make(map[string]faults.DamagedObservation, len(inj.Observations))
 	minOfflineTurn := make(map[spec.SlotID]int)
@@ -708,8 +700,13 @@ func episodeFromSceneWorldWithFaults(w GeneratedSceneWorld, inj *faults.Injectio
 
 	estimates := make([]spec.Estimate, 0, len(pub.Views))
 	viewReadings := make([]synth.ViewReading, 0, len(pub.Views))
+	seenViews := make(map[string]struct{}, len(pub.Views))
 
-	for i, vr := range pub.Views {
+	for _, vr := range pub.Views {
+		obsIdx, err := matchViewObservation(obs, obsIdxByID, vr, seenViews)
+		if err != nil {
+			return replay.EpisodeSpec{}, nil, err
+		}
 		role := spec.RolePrimary
 		slot := spec.SlotPrimary
 		if vr.View == synth.ViewBeta {
@@ -722,7 +719,7 @@ func episodeFromSceneWorldWithFaults(w GeneratedSceneWorld, inj *faults.Injectio
 
 		obj, col, horiz, vert, act := vr.Object, vr.Color, vr.Horizontal, vr.Vertical, vr.Action
 		status := spec.StatusTentative
-		offline := false
+		offline := obs[obsIdx].Status == spec.ObsMissing
 		corrupted := false
 		if d, ok := damagedByID[vr.ObservationID]; ok {
 			if d.Offline {
@@ -763,7 +760,7 @@ func episodeFromSceneWorldWithFaults(w GeneratedSceneWorld, inj *faults.Injectio
 			vrCopy.Vertical = vert
 			vrCopy.Action = act
 			if corrupted {
-				if err := RecomputeObservationIntegrity(&obs[i], &vrCopy); err != nil {
+				if err := RecomputeObservationIntegrity(&obs[obsIdx], &vrCopy); err != nil {
 					return replay.EpisodeSpec{}, nil, err
 				}
 			}
@@ -826,24 +823,6 @@ func episodeFromSceneWorldWithFaults(w GeneratedSceneWorld, inj *faults.Injectio
 	}
 	resolutions := cloneResolutionSlice(w.Truth.Resolutions, &inj.Truth)
 	return ep, resolutions, nil
-}
-
-func allEdgesForMask(mask spec.ControlMask) []spec.ChallengeEdge {
-	var roles []spec.SwitchRole
-	for _, r := range []spec.SwitchRole{spec.SwitchDepth, spec.SwitchNoise, spec.SwitchLateral, spec.SwitchThreeSixty} {
-		if mask.Has(r) {
-			roles = append(roles, r)
-		}
-	}
-	edges := make([]spec.ChallengeEdge, 0, len(roles)*(max(len(roles)-1, 0)))
-	for _, from := range roles {
-		for _, to := range roles {
-			if from != to {
-				edges = append(edges, spec.ChallengeEdge{From: from, To: to})
-			}
-		}
-	}
-	return edges
 }
 
 func summarizeByFamily(rows []WorldReplicationRow) []FamilySummary {

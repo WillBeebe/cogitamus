@@ -441,11 +441,67 @@ func ValidateSceneWorldPair(pub PublicSceneWorld, truth SceneWorldTruth) error {
 		if obs.EpisodeID != pub.EpisodeID {
 			return fmt.Errorf("%w: observation %q episode mismatch", ErrInvalidScene, obs.ID)
 		}
+		if obs.Turn < 1 || obs.Turn > synth.NumTurns {
+			return fmt.Errorf("%w: observation %q turn %d outside [1..%d]", ErrInvalidScene, obs.ID, obs.Turn, synth.NumTurns)
+		}
+		if !fari.IsValidFrame(obs.CoordinateFrame) {
+			return fmt.Errorf("%w: observation %q invalid frame %q", ErrInvalidScene, obs.ID, obs.CoordinateFrame)
+		}
+		if len(obs.FrameHashes) != 1 {
+			return fmt.Errorf("%w: observation %q expected 1 frame hash, got %d", ErrInvalidScene, obs.ID, len(obs.FrameHashes))
+		}
+		if _, dup := obsByID[obs.ID]; dup {
+			return fmt.Errorf("%w: duplicate observation id %q", ErrInvalidScene, obs.ID)
+		}
 		obsByID[obs.ID] = obs
 	}
+	for _, obs := range pub.Observations {
+		if _, err := spec.DerivedRoots(pub.Observations, obs.ID); err != nil {
+			return fmt.Errorf("%w: observation %q derived roots: %w", ErrInvalidScene, obs.ID, err)
+		}
+	}
+
+	seenViewObs := make(map[string]struct{}, len(pub.Views))
+	turnViews := make(map[int]map[synth.ViewID]struct{}, synth.NumTurns)
 	for _, vr := range pub.Views {
 		if err := vr.Validate(); err != nil {
 			return fmt.Errorf("%w: view %q invalid: %w", ErrInvalidScene, vr.ObservationID, err)
+		}
+		if _, dup := seenViewObs[vr.ObservationID]; dup {
+			return fmt.Errorf("%w: duplicate view for observation %q", ErrInvalidScene, vr.ObservationID)
+		}
+		seenViewObs[vr.ObservationID] = struct{}{}
+
+		obs, ok := obsByID[vr.ObservationID]
+		if !ok {
+			return fmt.Errorf("%w: view references unknown observation %q", ErrInvalidScene, vr.ObservationID)
+		}
+		if obs.Turn != vr.Turn || obs.CoordinateFrame != vr.CoordinateFrame {
+			return fmt.Errorf("%w: view %q turn/frame mismatch vs observation", ErrInvalidScene, vr.ObservationID)
+		}
+		if obs.PayloadDigest != vr.PayloadDigest {
+			return fmt.Errorf("%w: observation %q payload_digest mismatch vs view", ErrInvalidScene, vr.ObservationID)
+		}
+		wantFrameHash, err := vr.ComputeFrameHash()
+		if err != nil {
+			return fmt.Errorf("%w: view %q frame hash: %w", ErrInvalidScene, vr.ObservationID, err)
+		}
+		if obs.FrameHashes[0] != wantFrameHash {
+			return fmt.Errorf("%w: observation %q frame hash mismatch vs view", ErrInvalidScene, vr.ObservationID)
+		}
+		byView, ok := turnViews[vr.Turn]
+		if !ok {
+			byView = make(map[synth.ViewID]struct{}, synth.NumViews)
+			turnViews[vr.Turn] = byView
+		}
+		if _, dup := byView[vr.View]; dup {
+			return fmt.Errorf("%w: duplicate view %q at turn %d", ErrInvalidScene, vr.View, vr.Turn)
+		}
+		byView[vr.View] = struct{}{}
+	}
+	for turn := 1; turn <= synth.NumTurns; turn++ {
+		if len(turnViews[turn]) != synth.NumViews {
+			return fmt.Errorf("%w: turn %d view count %d != %d", ErrInvalidScene, turn, len(turnViews[turn]), synth.NumViews)
 		}
 	}
 	if len(pub.Probes) != synth.NumProbes {
@@ -454,6 +510,9 @@ func ValidateSceneWorldPair(pub PublicSceneWorld, truth SceneWorldTruth) error {
 
 	ptByQ := make(map[string]synth.ProbeTruth, len(truth.ProbeTruths))
 	for _, pt := range truth.ProbeTruths {
+		if _, dup := ptByQ[pt.QuestionID]; dup {
+			return fmt.Errorf("%w: duplicate probe truth question_id %q", ErrInvalidScene, pt.QuestionID)
+		}
 		ptByQ[pt.QuestionID] = pt
 	}
 	resByQ := make(map[string]spec.Resolution, len(truth.Resolutions))
@@ -461,13 +520,26 @@ func ValidateSceneWorldPair(pub PublicSceneWorld, truth SceneWorldTruth) error {
 		if err := r.Validate(); err != nil {
 			return fmt.Errorf("%w: resolution %q invalid: %w", ErrInvalidScene, r.QuestionID, err)
 		}
+		if _, dup := resByQ[r.QuestionID]; dup {
+			return fmt.Errorf("%w: duplicate resolution question_id %q", ErrInvalidScene, r.QuestionID)
+		}
 		resByQ[r.QuestionID] = r
 	}
 
+	seenProbeID := make(map[string]struct{}, len(pub.Probes))
+	seenQuestionID := make(map[string]struct{}, len(pub.Probes))
 	for _, p := range pub.Probes {
 		if err := p.Validate(); err != nil {
 			return fmt.Errorf("%w: probe %q invalid: %w", ErrInvalidScene, p.ProbeID, err)
 		}
+		if _, dup := seenProbeID[p.ProbeID]; dup {
+			return fmt.Errorf("%w: duplicate probe_id %q", ErrInvalidScene, p.ProbeID)
+		}
+		seenProbeID[p.ProbeID] = struct{}{}
+		if _, dup := seenQuestionID[p.QuestionID]; dup {
+			return fmt.Errorf("%w: duplicate question_id %q", ErrInvalidScene, p.QuestionID)
+		}
+		seenQuestionID[p.QuestionID] = struct{}{}
 		pt, ok := ptByQ[p.QuestionID]
 		if !ok {
 			return fmt.Errorf("%w: missing probe truth %q", ErrInvalidScene, p.QuestionID)
@@ -527,9 +599,50 @@ func RecomputeObservationIntegrity(obs *spec.Observation, vr *synth.ViewReading)
 	return nil
 }
 
-// PostDamageProbeIDs computes late-turn post-damage probe IDs directly from
-// withheld SceneWorldTruth matching replay.PostDamageProbeIDsFromSynthTruth.
+func indexSceneObservations(obs []spec.Observation) (map[string]int, error) {
+	byID := make(map[string]int, len(obs))
+	for i := range obs {
+		if err := obs[i].Validate(); err != nil {
+			return nil, fmt.Errorf("%w: observation %q invalid: %w", ErrInvalidScene, obs[i].ID, err)
+		}
+		if len(obs[i].TransformLineage) == 0 {
+			return nil, fmt.Errorf("%w: observation %q missing transform_lineage", ErrInvalidScene, obs[i].ID)
+		}
+		if _, dup := byID[obs[i].ID]; dup {
+			return nil, fmt.Errorf("%w: duplicate observation id %q", ErrInvalidScene, obs[i].ID)
+		}
+		byID[obs[i].ID] = i
+	}
+	return byID, nil
+}
+
+func matchViewObservation(
+	obs []spec.Observation,
+	obsIdxByID map[string]int,
+	vr synth.ViewReading,
+	seenViews map[string]struct{},
+) (int, error) {
+	if err := vr.Validate(); err != nil {
+		return -1, fmt.Errorf("%w: view %q invalid: %w", ErrInvalidScene, vr.ObservationID, err)
+	}
+	if _, dup := seenViews[vr.ObservationID]; dup {
+		return -1, fmt.Errorf("%w: duplicate view for observation %q", ErrInvalidScene, vr.ObservationID)
+	}
+	seenViews[vr.ObservationID] = struct{}{}
+	obsIdx, ok := obsIdxByID[vr.ObservationID]
+	if !ok {
+		return -1, fmt.Errorf("%w: view %q references unknown observation %q", ErrInvalidScene, vr.ObservationID, vr.ObservationID)
+	}
+	if obs[obsIdx].Turn != vr.Turn || obs[obsIdx].CoordinateFrame != vr.CoordinateFrame {
+		return -1, fmt.Errorf("%w: view %q turn/frame mismatch vs observation", ErrInvalidScene, vr.ObservationID)
+	}
+	return obsIdx, nil
+}
+
+// PostDamageProbeIDs computes sorted late-turn post-damage question IDs directly
+// from withheld SceneWorldTruth matching replay.PostDamageProbeIDsFromSynthTruth.
 func PostDamageProbeIDs(truth SceneWorldTruth) []string {
+	seen := make(map[string]struct{}, len(truth.ProbeTruths))
 	ids := make([]string, 0, len(truth.ProbeTruths))
 	for _, pt := range truth.ProbeTruths {
 		if !pt.AnswerableIntact {
@@ -544,10 +657,26 @@ func PostDamageProbeIDs(truth SceneWorldTruth) []string {
 				}
 			}
 		}
-		if late {
-			ids = append(ids, pt.ProbeID)
+		if !late {
+			continue
 		}
+		id := pt.QuestionID
+		if id == "" {
+			id = pt.ProbeID
+		}
+		if id == "" {
+			continue
+		}
+		if _, dup := seen[id]; dup {
+			continue
+		}
+		seen[id] = struct{}{}
+		ids = append(ids, id)
 	}
+	if len(ids) == 0 {
+		return nil
+	}
+	slices.Sort(ids)
 	return ids
 }
 
