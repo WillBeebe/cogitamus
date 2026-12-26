@@ -6,7 +6,7 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/WillBeebe/nectere/v2/fari"
+	fari "github.com/WillBeebe/fari/wire/stream"
 )
 
 func TestRoundTrip(t *testing.T) {

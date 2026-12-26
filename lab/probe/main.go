@@ -11,7 +11,7 @@ import (
 	"os"
 	"slices"
 
-	"github.com/WillBeebe/nectere/v2/fari"
+	fari "github.com/WillBeebe/fari/wire/stream"
 	"github.com/WillBeebe/nexum/v3/nex"
 )
 

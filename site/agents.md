@@ -30,6 +30,6 @@ Nectere 2.5.2 embeds 17 `.f32` Cogitamus models totalling 365,486 bytes: 16 file
 
 ## Related projects
 
-[Fari](https://fari.fyi/) carries the signed examples and compiles pure policies. [Nexum](https://nexum.fyi/) supplies identities and verifiable leases. The in-memory Fari codec comes from [Nectere](https://nectere.fyi/). [Memoria](https://fari.fyi/memoria/) stores advisory count snapshots, and [Eventum](https://eventum.fyi/) provides durable orchestration.
+[Fari](https://fari.fyi/) carries the signed examples (`fari/wire/stream`) and compiles pure policies. [Nexum](https://nexum.fyi/) supplies identities and verifiable leases. [Nectere](https://nectere.fyi/) embeds the runtime thinking loop and models. [Memoria](https://fari.fyi/memoria/) stores advisory count snapshots, and [Eventum](https://eventum.fyi/) provides durable orchestration.
 
 Explore the wider [Catena](https://catena.fyi/) collection ([overview](https://catena.fyi/#collection), [engineering](https://catena.fyi/engineering.html)), including [Comlink](https://comlink.fyi/) for private calls, [Fides](https://fides.fyi/) for worker records, [Fabrica](https://fabrica.fyi/) for compute reservations, [Speculum](https://speculum.fyi/) for independent builds and workspace checkpoints, and [Vestigium](https://vestigium.fyi/) for tracking stale conclusions.
