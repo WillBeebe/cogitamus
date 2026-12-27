@@ -1,0 +1,66 @@
+{
+  "schema": "memoria/support-handoff/v1",
+  "room": "l01-handoff-room",
+  "pin": "efac1545935c758dd87ca3d53eb1af3dade25fe65f9f04fb675a0bafc9e61b35",
+  "policy_revision": "l01-policy-v1",
+  "authority": {
+    "tenant": "t1",
+    "subject": "alpha-sub",
+    "principal": "reader",
+    "purpose": "handoff"
+  },
+  "observed_generation": 2,
+  "claims": [
+    {
+      "claim_id": "alpha-expiry-gate",
+      "revision": 2,
+      "required": true
+    },
+    {
+      "claim_id": "alpha-source",
+      "revision": 2,
+      "required": true
+    }
+  ],
+  "writers": 1,
+  "counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    7,
+    0,
+    5,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "counters": {
+    "accepted_observed": 15,
+    "superseded_events": 3,
+    "source_duplicates": 1,
+    "excluded_forecasts": 1,
+    "contested_inputs": 0,
+    "active_observed": 12
+  },
+  "support_reconstructible": true,
+  "rebuild_verified": true,
+  "support_sha256": "9981f8fe9150fd729fc550b178c062a9b646af838bf647017d735be57bb3f73e"
+}

@@ -1,0 +1,155 @@
+fari 5
+
+export application cogitamus_l02_support_policy
+
+profile
+    name "cogitamus_l02_support_policy"
+    max_loop_steps 4096
+    max_alloc_bytes 1048576
+    max_call_depth 16
+end
+
+export record SelectionInput
+    has_support: Bool
+    support_valid: Bool
+    artifact_verified: Bool
+    identity_revoked: Bool
+    authority_trusted: Bool
+    policy_match: Bool
+    schema_isolated: Bool
+    has_conflict: Bool
+    support_complete: Bool
+    stale_revision: Bool
+    generation_rollback: Bool
+    explicitly_revoked: Bool
+    frozen_weights_intact: Bool
+    has_cell_support: Bool
+end
+
+export record SelectionDecision
+    eligible: Bool
+    quarantine: Bool
+    historical_only: Bool
+    code: Utf8<0, 64>
+end
+
+pure fn deny_selection(quarantine: Bool, historical_only: Bool, code: Utf8<0, 64>) -> SelectionDecision
+    SelectionDecision {
+        eligible: false,
+        quarantine: quarantine,
+        historical_only: historical_only,
+        code: code,
+    }
+end
+
+pure fn allow_selection() -> SelectionDecision
+    SelectionDecision {
+        eligible: true,
+        quarantine: false,
+        historical_only: false,
+        code: "eligible",
+    }
+end
+
+export pure fn classify_advice_selection(in: SelectionInput) -> SelectionDecision
+    if !in.has_support then
+        deny_selection(true, in.artifact_verified, "absent_support")
+    else
+        if !in.support_valid then
+            deny_selection(true, in.artifact_verified, "invalid_support")
+        else
+            if !in.artifact_verified then
+                deny_selection(true, false, "artifact_mismatch")
+            else
+                if in.identity_revoked then
+                    deny_selection(true, true, "revoked_identity")
+                else
+                    if !in.authority_trusted then
+                        deny_selection(true, true, "untrusted_authority")
+                    else
+                        if !in.policy_match then
+                            deny_selection(true, true, "policy_mismatch")
+                        else
+                            if !in.schema_isolated then
+                                deny_selection(true, true, "schema_isolation_violation")
+                            else
+                                if in.has_conflict then
+                                    deny_selection(true, true, "conflict")
+                                else
+                                    if !in.support_complete then
+                                        deny_selection(true, true, "absent_support")
+                                    else
+                                        if in.stale_revision || in.explicitly_revoked then
+                                            deny_selection(true, true, "stale_revision")
+                                        else
+                                            if in.generation_rollback then
+                                                deny_selection(true, true, "generation_rollback")
+                                            else
+                                                if !in.frozen_weights_intact then
+                                                    deny_selection(true, false, "weights_mutated")
+                                                else
+                                                    if !in.has_cell_support then
+                                                        deny_selection(false, false, "unseen_context")
+                                                    else
+                                                        allow_selection()
+                                                    end
+                                                end
+                                            end
+                                        end
+                                    end
+                                end
+                            end
+                        end
+                    end
+                end
+            end
+        end
+    end
+end
+
+export record IsolationInput
+    schema_is_observed: Bool
+    schema_is_votes_v1: Bool
+    input_is_observed: Bool
+    input_is_teacher_vote: Bool
+    input_is_forecast: Bool
+    input_is_held_out: Bool
+    rooms_distinct: Bool
+end
+
+export record IsolationDecision
+    allowed: Bool
+    code: Utf8<0, 64>
+end
+
+export pure fn check_source_isolation(in: IsolationInput) -> IsolationDecision
+    if !in.rooms_distinct then
+        IsolationDecision { allowed: false, code: "room_alias_violation" }
+    else
+        if in.schema_is_votes_v1 then
+            IsolationDecision { allowed: false, code: "vote_bank_in_observed_source" }
+        else
+            if in.input_is_teacher_vote || in.input_is_forecast || in.input_is_held_out then
+                IsolationDecision { allowed: false, code: "non_observed_input_rejected" }
+            else
+                if !in.schema_is_observed || !in.input_is_observed then
+                    IsolationDecision { allowed: false, code: "unknown_source_kind" }
+                else
+                    IsolationDecision { allowed: true, code: "ok" }
+                end
+            end
+        end
+    end
+end
+
+export pure fn admit_revocation(cur_revoked_gen: UInt64, trigger_gen: UInt64) -> UInt64
+    if trigger_gen > cur_revoked_gen then
+        trigger_gen
+    else
+        cur_revoked_gen
+    end
+end
+
+export pure fn can_register_generation(candidate_gen: UInt64, max_gen: UInt64, revoked_gen: UInt64) -> Bool
+    candidate_gen > 0u64 && candidate_gen > max_gen && candidate_gen > revoked_gen
+end

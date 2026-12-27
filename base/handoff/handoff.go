@@ -69,29 +69,37 @@ func Seal(payload []uint16) ([]byte, error) {
 // Open verifies the single signed frame before exposing its symbols. The
 // caller decodes and checks the particular lesson's opcode, version and shape.
 func Open(envelope []byte) ([]uint16, error) {
+	_, tokens, _, err := openRecording(envelope)
+	if err != nil {
+		return nil, err
+	}
+	return tokens, nil
+}
+
+func openRecording(envelope []byte) (recording, []uint16, []byte, error) {
 	var compact bytes.Buffer
-	if len(envelope) > 128<<10 || json.Compact(&compact, envelope) != nil {
-		return nil, errors.New("handoff: invalid recording")
+	if len(envelope) > MaxEnvelopeBytes || json.Compact(&compact, envelope) != nil {
+		return recording{}, nil, nil, errors.New("handoff: invalid recording")
 	}
 	var r recording
 	if err := json.Unmarshal(compact.Bytes(), &r); err != nil {
-		return nil, err
+		return recording{}, nil, nil, err
 	}
 	// Allow indentation but reject duplicate keys, aliases and extra fields.
 	canonical, err := json.Marshal(r)
 	if err != nil || !bytes.Equal(compact.Bytes(), canonical) {
-		return nil, errors.New("handoff: noncanonical recording")
+		return recording{}, nil, nil, errors.New("handoff: noncanonical recording")
 	}
 	rx, err := r.stream()
 	if err != nil {
-		return nil, err
+		return recording{}, nil, nil, err
 	}
 	f, err := rx.Open(r.Sender.ID(), r.Packet)
 	if err != nil {
-		return nil, err
+		return recording{}, nil, nil, err
 	}
 	if f.Kind != "teach" || f.Seq != 1 || f.ReplyTo != "" || !valid(f.Tokens) {
-		return nil, errors.New("handoff: expected a single teach frame")
+		return recording{}, nil, nil, errors.New("handoff: expected a single teach frame")
 	}
-	return f.Tokens, nil
+	return r, f.Tokens, canonical, nil
 }

@@ -675,10 +675,7 @@ func replaceFile(root *os.Root, tmp, dest string, data []byte) error {
 	return root.Rename(tmp, dest)
 }
 
-// SealVoteBank encodes a VoteBank into nonzero uint16 limbs (<= fari.MaxTokensV1)
-// and seals one signed Fari teach frame via cogitamus/base/handoff.Seal.
-// If vb.Pin is empty, CanonicalPin() is computed and embedded.
-func SealVoteBank(vb VoteBank) ([]byte, error) {
+func encodeVoteBankTokens(vb VoteBank) ([]uint16, error) {
 	if err := vb.Valid(); err != nil {
 		return nil, err
 	}
@@ -711,6 +708,17 @@ func SealVoteBank(vb VoteBank) ([]byte, error) {
 	}
 	if len(tokens) > fari.MaxTokensV1 {
 		return nil, fmt.Errorf("%w: encoded frame exceeds fari.MaxTokensV1", ErrInvalidInput)
+	}
+	return tokens, nil
+}
+
+// SealVoteBank encodes a VoteBank into nonzero uint16 limbs (<= fari.MaxTokensV1)
+// and seals one signed Fari teach frame via cogitamus/base/handoff.Seal.
+// If vb.Pin is empty, CanonicalPin() is computed and embedded.
+func SealVoteBank(vb VoteBank) ([]byte, error) {
+	tokens, err := encodeVoteBankTokens(vb)
+	if err != nil {
+		return nil, err
 	}
 	return basehandoff.Seal(tokens)
 }
