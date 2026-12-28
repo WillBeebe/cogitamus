@@ -27,6 +27,20 @@ type Model struct {
 // Fit visits regular .fari sources in stable path order, without following
 // symlinks. The corpus digest frames both relative names and raw file bytes.
 func Fit(examples fs.FS) (Model, error) {
+	return FitFiles(examples, nil)
+}
+
+// FitFiles restricts training to a frozen list of example paths. Walk the
+// same tree as Fit so a symlink cannot stand in for a missing example.
+// A nil list selects every example.
+func FitFiles(examples fs.FS, paths []string) (Model, error) {
+	wanted := make(map[string]bool, len(paths))
+	for _, path := range paths {
+		if !fs.ValidPath(path) || !strings.HasSuffix(path, ".fari") || wanted[path] {
+			return Model{}, fmt.Errorf("invalid or duplicate example path %q", path)
+		}
+		wanted[path] = true
+	}
 	m := Model{
 		Format:    "cogito.fari/1",
 		Names:     map[string]int{},
@@ -40,6 +54,10 @@ func Fit(examples fs.FS) (Model, error) {
 		if err != nil || !d.Type().IsRegular() || !strings.HasSuffix(path, ".fari") {
 			return err
 		}
+		if paths != nil && !wanted[path] {
+			return nil
+		}
+		delete(wanted, path)
 		src, err := fs.ReadFile(examples, path)
 		if err != nil {
 			return err
@@ -55,6 +73,11 @@ func Fit(examples fs.FS) (Model, error) {
 	})
 	if err != nil {
 		return Model{}, err
+	}
+	for _, path := range paths {
+		if wanted[path] {
+			return Model{}, fmt.Errorf("missing regular example %q", path)
+		}
 	}
 	if m.Files == 0 {
 		return Model{}, fmt.Errorf("no .fari examples")

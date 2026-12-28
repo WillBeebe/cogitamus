@@ -8,6 +8,7 @@ import (
 	"maps"
 	"os"
 	"slices"
+	"strings"
 
 	"github.com/WillBeebe/cogitamus/base/memoria"
 	"github.com/WillBeebe/cogitamus/lab/synthesis"
@@ -49,6 +50,7 @@ func profile(m synthesis.Model) []memoria.Event {
 
 func main() {
 	examples := flag.String("examples", "../fari/examples", "root of the public Fari example corpus")
+	manifest := flag.String("manifest", "", "restrict training to these relative example paths, one per line")
 	pool := flag.String("pool", "", "verify the training profile in this Memoria pool")
 	publish := flag.String("publish", "", "native Memoria executable to initialize a fresh pool")
 	flag.Parse()
@@ -57,7 +59,15 @@ func main() {
 		flag.Usage()
 		os.Exit(2)
 	}
-	m, err := synthesis.Fit(os.DirFS(*examples))
+	var paths []string
+	if *manifest != "" {
+		data, err := os.ReadFile(*manifest)
+		if err != nil {
+			log.Fatal(err)
+		}
+		paths = strings.Split(strings.TrimSuffix(string(data), "\n"), "\n")
+	}
+	m, err := synthesis.FitFiles(os.DirFS(*examples), paths)
 	if err != nil {
 		log.Fatal(err)
 	}

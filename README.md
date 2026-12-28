@@ -34,6 +34,12 @@ After every turn, [Nectere 2](https://nectere.fyi/#loop) works out what its team
 
 In detail: Cogitamus supplies `cogitamus-local-linear/v1` (`internal/turnloop/collective/cogitamus.go`), a frozen linear scorer over 27 bounded inputs with a 2 ms limit; any error, panic, timeout, NaN, or low confidence falls back to deterministic rules, and advice never grants authority ([details on the engineering page](https://cogitamus.fyi/engineering.html#loop)).
 
+## Can a camera play a record before the needle gets there?
+
+Cogito reads a simulated groove and produces sound from silent images. The stylus checks each prediction half a turn later. Compare a new melody with a complete performance recalled from Memoria. Hear what happens when the speed changes or the same passage appears twice.
+
+[Listen locally](lab/vinyl/README.md) · [Find the needle](lab/vinyl/position/README.md) · [Inspect the controls](lab/vinyl/position/gate.md)
+
 ## Core Engineering Architecture
 
 | Engine / Package | Technical Scope | Verified Evidence &amp; Control |

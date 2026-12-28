@@ -15,6 +15,7 @@ go vet -mod=readonly ./lab/synthesis/...
 go test -race -mod=readonly -count=1 ./lab/synthesis/...
 go run -mod=readonly ./lab/synthesis/train \
     -examples "$FARI_ROOT/examples" \
+    -manifest "$lab/train/examples-v1.txt" \
     -pool "$lab/memoria" > "$tmp/cogito.model"
 cmp "$FARI_ROOT/wire/cmd/faridiff/cogito.model" "$tmp/cogito.model"
 echo 'Freshly trained model matches wire/cmd/faridiff/cogito.model byte for byte and Memoria pin verified.'

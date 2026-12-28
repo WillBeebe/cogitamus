@@ -14,11 +14,12 @@ To run the training comparison directly:
 
 ```sh
 go test -race -count=1 ./lab/synthesis/...
-go run -mod=readonly ./lab/synthesis/train -examples ../fari/examples -pool lab/synthesis/memoria |
+go run -mod=readonly ./lab/synthesis/train -examples ../fari/examples \
+    -manifest lab/synthesis/train/examples-v1.txt -pool lab/synthesis/memoria |
     cmp - ../fari/wire/cmd/faridiff/cogito.model
 ```
 
-The [trainer](model.go) walks files in stable path order, skipping symlinks. The corpus digest covers each relative path and file content, each prefixed by its decimal byte length and a colon. Omit `-pool` to train on a changed corpus without requiring the original profile.
+The [trainer](model.go) walks files in stable path order, skipping symlinks. Verification uses the [66 original example paths](train/examples-v1.txt) so new examples, including Fari 5 conversations, stay outside this training run. Missing or repeated paths fail the run. The corpus digest covers each relative path and file content, each prefixed by its decimal byte length and a colon. The byte comparison with the frozen model detects changes to those files. Omit both `-manifest` and `-pool` to train on all current examples without requiring the original profile.
 
 ## What it learned
 

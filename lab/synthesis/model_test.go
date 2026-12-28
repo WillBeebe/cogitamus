@@ -46,6 +46,28 @@ refrain left_2
 	}
 }
 
+func TestFrozenExamples(t *testing.T) {
+	examples := fstest.MapFS{
+		"a.fari": {Data: []byte("a")},
+		"b.fari": {Data: []byte("b")},
+	}
+	want, err := Fit(examples)
+	if err != nil {
+		t.Fatal(err)
+	}
+	examples["fari5/new.fari"] = &fstest.MapFile{Data: []byte{0xff}}
+	examples["link.fari"] = &fstest.MapFile{Mode: fs.ModeSymlink, Data: []byte("a.fari")}
+	got, err := FitFiles(examples, []string{"b.fari", "a.fari"})
+	if err != nil || !reflect.DeepEqual(got, want) {
+		t.Fatalf("new examples or manifest order changed training: %+v, %v", got, err)
+	}
+	for _, paths := range [][]string{{}, {"a.fari", "a.fari"}, {"a.fari", "missing.fari"}, {"link.fari"}, {"../a.fari"}} {
+		if _, err := FitFiles(examples, paths); err == nil {
+			t.Errorf("accepted invalid manifest %q", paths)
+		}
+	}
+}
+
 func TestLimits(t *testing.T) {
 	examples := fstest.MapFS{}
 	if _, err := Fit(examples); err == nil {
