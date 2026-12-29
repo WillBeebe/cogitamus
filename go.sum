@@ -1,11 +1,11 @@
-github.com/WillBeebe/comlink v1.8.1 h1:VKRdb3QGtQPmB4w6MGVA3U78wsWCnJJUtCKjAIl1WaU=
-github.com/WillBeebe/comlink v1.8.1/go.mod h1:jSRXlIdkyP1+AjgI9IMPrqqzXdwkUMb/kQqL8u7nr3g=
-github.com/WillBeebe/fari/wire v0.3.2 h1:0LNOaNOLYSOeiYC+IRVn+ri9xFqDiarajWpxcsSfuNg=
-github.com/WillBeebe/fari/wire v0.3.2/go.mod h1:v7vcOanyKeH4mtA1/a70GcMUFVcyYhViJmMj5LvpnVg=
+github.com/WillBeebe/comlink v1.8.2 h1:dHgGY6ShSos6vEqnVWDl1+06KsOZD+2O2Y6EfAv6BmU=
+github.com/WillBeebe/comlink v1.8.2/go.mod h1:Rc9KEeMQeebAsiryo5NisoelW4y9goJ+h6R8seRsAV0=
+github.com/WillBeebe/fari/wire v0.4.0 h1:/F7fdYMJG4Ms+VxmLQbQQrWCg2ydbvdEqbyAQFT0gF8=
+github.com/WillBeebe/fari/wire v0.4.0/go.mod h1:FRaoSTsRiPB7+ccH65Yj33RmswsbPKsW9sZwjlTMVKk=
 github.com/WillBeebe/memoria v0.3.1 h1:cCaW3WT0bAYCeD/opNFI0uWdN20hhs+a7aPpG3pJTNE=
 github.com/WillBeebe/memoria v0.3.1/go.mod h1:TfWytuMo+p6R+0d0Fd/tXbWElkLdm1F+NgFH6rNTPWY=
-github.com/WillBeebe/nexum/v3 v3.12.1 h1:jsm7WwxzNdpQBPXr4OBZLciiZuBM8vbrq3PFtxZP+x0=
-github.com/WillBeebe/nexum/v3 v3.12.1/go.mod h1:oy+OgxW3GPH2IoJQBtXN30ZU/MXQuG5xp5lGm/CAEoY=
+github.com/WillBeebe/nexum/v3 v3.12.2 h1:EJc1y2nOMKvg4NnpjyB6a1JgTBJEMKTVAspzXoNmQWE=
+github.com/WillBeebe/nexum/v3 v3.12.2/go.mod h1:3BcRlPYqbQy8xeXy0wu+VnwwvhuCMNRuwPoc5s01OXQ=
 github.com/google/jsonschema-go v0.4.2 h1:tmrUohrwoLZZS/P3x7ex0WAVknEkBZM46iALbcqoRA8=
 github.com/google/jsonschema-go v0.4.2/go.mod h1:r5quNTdLOYEz95Ru18zA0ydNbBuYoo9tgaYcxEYhJVE=
 github.com/modelcontextprotocol/go-sdk v1.4.1 h1:M4x9GyIPj+HoIlHNGpK2hq5o3BFhC+78PkEaldQRphc=
