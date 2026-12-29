@@ -1,7 +1,7 @@
 github.com/WillBeebe/comlink v1.8.1 h1:VKRdb3QGtQPmB4w6MGVA3U78wsWCnJJUtCKjAIl1WaU=
 github.com/WillBeebe/comlink v1.8.1/go.mod h1:jSRXlIdkyP1+AjgI9IMPrqqzXdwkUMb/kQqL8u7nr3g=
-github.com/WillBeebe/fari/wire v0.3.1 h1:0UTa2HECCSYPfk+f5w2H2XQMFSaVGpnB7EMiyibeZZc=
-github.com/WillBeebe/fari/wire v0.3.1/go.mod h1:v7vcOanyKeH4mtA1/a70GcMUFVcyYhViJmMj5LvpnVg=
+github.com/WillBeebe/fari/wire v0.3.2 h1:0LNOaNOLYSOeiYC+IRVn+ri9xFqDiarajWpxcsSfuNg=
+github.com/WillBeebe/fari/wire v0.3.2/go.mod h1:v7vcOanyKeH4mtA1/a70GcMUFVcyYhViJmMj5LvpnVg=
 github.com/WillBeebe/memoria v0.3.1 h1:cCaW3WT0bAYCeD/opNFI0uWdN20hhs+a7aPpG3pJTNE=
 github.com/WillBeebe/memoria v0.3.1/go.mod h1:TfWytuMo+p6R+0d0Fd/tXbWElkLdm1F+NgFH6rNTPWY=
 github.com/WillBeebe/nexum/v3 v3.12.1 h1:jsm7WwxzNdpQBPXr4OBZLciiZuBM8vbrq3PFtxZP+x0=
