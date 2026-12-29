@@ -8,7 +8,7 @@ With one question per turn, the instrument-trained mind gathered **1.782 bits pe
 
 ## Run locally
 
-From the repository root, use Go 1.26 or later.
+From the repository root, use Go 1.27 or later.
 
 ```sh
 go run ./lab/base

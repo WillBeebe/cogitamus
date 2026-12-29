@@ -90,7 +90,7 @@ Median time from a complete clip to a synthesized answer was 966 ms on the test 
 
 ## Run locally
 
-Run these commands from `lab/talk` in a clone of Cogitamus. The terminal version uses Bash, Go 1.26+ and Python 3.9+. Go downloads the pinned public modules on first use. Type `/quit` to exit.
+Run these commands from `lab/talk` in a clone of Cogitamus. The terminal version uses Bash, Go 1.27+ and Python 3.9+. Go downloads the pinned public modules on first use. Type `/quit` to exit.
 
 ```sh
 ./run.sh check

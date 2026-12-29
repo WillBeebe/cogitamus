@@ -4,7 +4,7 @@ Can a camera hear the next note before the needle reaches it? In this simulation
 
 ## Listen
 
-From the Cogitamus root with Go 1.26 or later, run
+From the Cogitamus root with Go 1.27 or later, run
 
 ```sh
 go run ./lab/vinyl/listen

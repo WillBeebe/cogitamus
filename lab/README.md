@@ -84,7 +84,7 @@ The voice experiments have independent launchers and tests. Run `./lab/talk/run.
 
 ## Check the records
 
-From the repository root, use Go 1.26 or later. The checker needs only the standard library.
+From the repository root, use Go 1.27 or later. The checker needs only the standard library.
 
 ```sh
 go run ./lab/check
@@ -96,7 +96,7 @@ To check a fresh copy, pass the directory containing `lessons/` and `patch/` as 
 
 ## Reproduce the experiments
 
-Use Bash, [Go](https://go.dev/dl/) 1.26 or later with a C compiler for the race detector, and [uv](https://docs.astral.sh/uv/). The script selects Python 3.12 and installs [PyTorch and NumPy](requirements.txt) in a uv-managed environment. First use may download tools and packages. The experiments use local CPU computation, synthetic data and disposable identities. They need no service credentials.
+Use Bash, [Go](https://go.dev/dl/) 1.27 or later with a C compiler for the race detector, and [uv](https://docs.astral.sh/uv/). The script selects Python 3.12 and installs [PyTorch and NumPy](requirements.txt) in a uv-managed environment. First use may download tools and packages. The experiments use local CPU computation, synthetic data and disposable identities. They need no service credentials.
 
 ```sh
 ./lab/verify.sh

@@ -6,7 +6,7 @@ Does a flash coincide with a tone? A Fari actor receives measurements from text,
 
 ## Replay it
 
-Use Go 1.26+, Bash, `shasum`, Erlang/OTP 27+ and a sibling checkout of Fari with the async compiler and replay command. Set `FARI_ROOT` to the absolute path of another checkout to use it instead. From the Cogitamus root run
+Use Go 1.27+, Bash, `shasum`, Erlang/OTP 27+ and a sibling checkout of Fari with the async compiler and replay command. Set `FARI_ROOT` to the absolute path of another checkout to use it instead. From the Cogitamus root run
 
 ```sh
 ./lab/async/verify.sh

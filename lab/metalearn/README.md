@@ -10,7 +10,7 @@ A successor has two chances to examine a device it has never seen. Even a flawle
 go run ./lab/metalearn
 ```
 
-Use Go 1.26 or newer from the repository root. Open [the replay](http://127.0.0.1:8201/), choose an input, then reveal which one Atlas actually tested. Switch to [generation five](http://127.0.0.1:8201/#task-25) to see the first successor after an unannounced change.
+Use Go 1.27 or newer from the repository root. Open [the replay](http://127.0.0.1:8201/), choose an input, then reveal which one Atlas actually tested. Switch to [generation five](http://127.0.0.1:8201/#task-25) to see the first successor after an unannounced change.
 
 ## The question a mind has to answer
 

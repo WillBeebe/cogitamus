@@ -4,7 +4,7 @@ This optional Cogitamus Base reader uses the shared [Memoria Go engine and Fari 
 
 ## Try the pinned room
 
-From the Cogitamus repository root with Go 1.26 or later, run the tests and three constructed examples. The module dependency contains the learned room. The example verifies its digest before evaluation.
+From the Cogitamus repository root with Go 1.27 or later, run the tests and three constructed examples. The module dependency contains the learned room. The example verifies its digest before evaluation.
 
 ```sh
 go test -race ./base/neighborhood/...

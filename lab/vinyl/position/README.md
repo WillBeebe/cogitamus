@@ -25,7 +25,7 @@ The strongest contrast came after the speed changed at two seconds. Over the sec
 
 ## Listen and replay
 
-From the Cogitamus root with Go 1.26 or later, run the study and export the four versions of the speed-change clip. Set `-trial 5` to hear the wrong-record control. The files are 16 kHz mono PCM16 WAV.
+From the Cogitamus root with Go 1.27 or later, run the study and export the four versions of the speed-change clip. Set `-trial 5` to hear the wrong-record control. The files are 16 kHz mono PCM16 WAV.
 
 ```sh
 go test ./lab/vinyl/position/...
