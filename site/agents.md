@@ -4,7 +4,7 @@
 
 ## Check the evidence
 
-Use a fresh checkout and Go 1.26 or later. The quick check uses only the standard library.
+Use a fresh checkout and Go 1.27 or later. The quick check uses only the standard library.
 
 ```sh
 git clone https://github.com/WillBeebe/cogitamus.git
@@ -26,7 +26,7 @@ Nectere 2.5.2 embeds 17 `.f32` Cogitamus models totalling 365,486 bytes: 16 file
 
 ## Reproduce
 
-[Follow the lab guide](https://github.com/WillBeebe/cogitamus/tree/main/lab) to train fresh models, verify signed messages, and repeat the comparisons locally. The script uses Go 1.26+, a C compiler, Bash, and uv. No service keys, hosted models, or cloud allocation are needed.
+[Follow the lab guide](https://github.com/WillBeebe/cogitamus/tree/main/lab) to train fresh models, verify signed messages, and repeat the comparisons locally. The script uses Go 1.27+, a C compiler, Bash, and uv. No service keys, hosted models, or cloud allocation are needed.
 
 ## Related projects
 

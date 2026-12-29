@@ -8,7 +8,7 @@ Give a mind two dials, one light and twelve chances to make the light respond. T
 
 ## Walk through the experiment
 
-From the repository root, use Go 1.26 or later.
+From the repository root, use Go 1.27 or later.
 
 ```sh
 go run ./lab/curriculum

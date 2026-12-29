@@ -15,7 +15,7 @@ Each correlation compares the two continuous waveforms for a complete six-second
 
 ## Replay
 
-Run from the Cogitamus root with Go 1.26 or later.
+Run from the Cogitamus root with Go 1.27 or later.
 
 ```sh
 go run ./lab/vinyl/retune

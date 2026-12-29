@@ -6,7 +6,7 @@
 
 ## Try it
 
-Install [Go](https://go.dev/dl/) 1.26 or later, [uv](https://docs.astral.sh/uv/getting-started/installation/) and Bash. From the repository root, run the following commands.
+Install [Go](https://go.dev/dl/) 1.27 or later, [uv](https://docs.astral.sh/uv/getting-started/installation/) and Bash. From the repository root, run the following commands.
 
 ```sh
 cd lab/human

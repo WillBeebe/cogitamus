@@ -6,7 +6,7 @@ Hide four rows of Fari's own precedence table. Give a student three yes-or-no qu
 
 ## Reproduce it
 
-Use Bash, Go 1.26 and a sibling checkout of Fari containing the `wire/internal/selfhost` driver and parsing policy. Set `FARI_ROOT` to the Fari repository root to override the sibling location. From the Cogitamus root run
+Use Bash, Go 1.27 and a sibling checkout of Fari containing the `wire/internal/selfhost` driver and parsing policy. Set `FARI_ROOT` to the Fari repository root to override the sibling location. From the Cogitamus root run
 
 ```sh
 ./lab/compiler/verify.sh
