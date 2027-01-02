@@ -1,0 +1,13 @@
+fari 2
+# A frozen cohort can prioritize questions but cannot authorize work.
+input observations 0
+input concerns 0
+input half 0
+ask = match observations | concerns
+    < 10 | _ -> true
+    _ | > observations -> true
+    _ | > half -> true
+    _ | _ -> false
+end
+answer = a <say> $ask
+serve /curiosity $answer
